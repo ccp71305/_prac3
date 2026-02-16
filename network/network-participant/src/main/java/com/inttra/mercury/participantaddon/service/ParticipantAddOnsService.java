@@ -1,8 +1,8 @@
-
 package com.inttra.mercury.participantaddon.service;
 
 import java.time.format.DateTimeFormatter;
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 
 import java.util.Date;
 import java.util.List;
@@ -31,7 +31,7 @@ public class ParticipantAddOnsService {
     private final ParticipantAddOnsDao participantAddOnsDao;
     private final MercuryCompanyService mercuryCompanyService;
 
-    public static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd:hh:mm:ss");
+    public static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd:HH:mm:ss");
 
     @Inject
     public ParticipantAddOnsService(ParticipantAddOnsDao participantAddOnsDao,
@@ -100,10 +100,21 @@ public class ParticipantAddOnsService {
 
         }
 
+        // Check if ParticipantAddOn already exists for this networkParticipantId and
+        // addOnType
+        ParticipantAddOn existingAddOn = participantAddOnsDao.findByNetworkParticipantIdAndAddOnType(
+                participantAddon.getNetworkParticipantId(), participantAddOnType.getId());
+        if (existingAddOn != null) {
+            throw new WebApplicationException(
+                    "ParticipantAddOn already exists for this networkParticipantId and addOnType",
+                    Response.Status.CONFLICT);
+        }
+
         if (!ParticipantAddonStatusType.isValid(participantAddon.getStatus())) {
             throw new WebApplicationException("Invalid status value", Response.Status.BAD_REQUEST);
         }
         validateAddOnAttributes(participantAddon, participantAddOnType);
+
         populateParticipantAddOn(participantAddon, participantAddOnType, networkParticipant, inttraPrincipal);
 
     }
@@ -113,47 +124,52 @@ public class ParticipantAddOnsService {
      * ParticipantAddOnType.
      * This is a placeholder; implement attribute validation logic as needed.
      */
-    private void validateAddOnAttributes(ParticipantAddOn participantAddon, ParticipantAddOnType participantAddOnType) {
+    private void validateAddOnAttributes(ParticipantAddOn participantAddOn, ParticipantAddOnType participantAddOnType) {
 
-        List<ParticipantAddOnAttribute> attributes = participantAddon.getAttributes();
-        if (attributes == null || attributes.isEmpty()) {
-            return; // No attributes to validate
-        }
-        for (ParticipantAddOnAttribute attr : participantAddon.getAttributes()) {
-            if (!ParticipantAddOnTypeAttributeType.isValid(attr.getAddOnAttributeType())) {
-                throw new WebApplicationException("Invalid attribute name: " + attr.getAddOnAttributeType(),
-                        Response.Status.BAD_REQUEST);
+        // Validate all attributes first - check type and value
+        if (participantAddOn.getAttributes() != null && !participantAddOn.getAttributes().isEmpty()) {
+            for (ParticipantAddOnAttribute attr : participantAddOn.getAttributes()) {
+                if (!ParticipantAddOnTypeAttributeType.isValid(attr.getAddOnAttributeType())) {
+                    throw new WebApplicationException("Invalid attribute type: " + attr.getAddOnAttributeType(),
+                            Response.Status.BAD_REQUEST);
+                }
+                if (attr.getValue() == null || StringUtils.isBlank(attr.getValue().toString())) {
+                    throw new WebApplicationException(
+                            "Attribute value cannot be null or empty for type: " + attr.getAddOnAttributeType(),
+                            Response.Status.BAD_REQUEST);
+                }
+                // Check if backend-populated date fields are provided in the payload
+                if (ParticipantAddOnTypeAttributeType.ENROLLED_DATE.getValue()
+                        .equalsIgnoreCase(attr.getAddOnAttributeType())
+                        || ParticipantAddOnTypeAttributeType.DECLINED_DATE.getValue()
+                                .equalsIgnoreCase(attr.getAddOnAttributeType())
+                        || ParticipantAddOnTypeAttributeType.CONFIRMED_DATE.getValue()
+                                .equalsIgnoreCase(attr.getAddOnAttributeType())) {
+                    throw new WebApplicationException(
+                            "(EnrolledDate, DeclinedDate, ConfirmedDate) cannot be provided in the payload",
+                            Response.Status.BAD_REQUEST);
+                }
             }
         }
 
-        if (participantAddon.getStatus().equalsIgnoreCase(ParticipantAddonStatusType.DECLINED.getValue())) {
+        // Validate StatusReason if new status is DECLINED
+        if (participantAddOn.getStatus().equalsIgnoreCase(ParticipantAddonStatusType.DECLINED.getValue())) {
             boolean validCancellationReasonProvided = false;
-            for (ParticipantAddOnAttribute attr : participantAddon.getAttributes()) {
-                if (ParticipantAddOnTypeAttributeType.CANCELLATION_REASON.getValue()
-                        .equalsIgnoreCase(attr.getAddOnAttributeType())) {
-                    if (attr.getValue() != null && !StringUtils.isEmpty(attr.getValue().toString())) {
-                        validCancellationReasonProvided = true;
-                        break;
+            if (participantAddOn.getAttributes() != null && !participantAddOn.getAttributes().isEmpty()) {
+                for (ParticipantAddOnAttribute attr : participantAddOn.getAttributes()) {
+                    if (ParticipantAddOnTypeAttributeType.STATUS_REASON.getValue()
+                            .equalsIgnoreCase(attr.getAddOnAttributeType())) {
+                        if (attr.getValue() != null && !StringUtils.isEmpty(attr.getValue().toString())) {
+                            validCancellationReasonProvided = true;
+                            break;
+                        }
                     }
                 }
             }
             if (!validCancellationReasonProvided) {
-                throw new WebApplicationException("Cancellation reason is required", Response.Status.BAD_REQUEST);
-            }
-
-        } else {
-            // For statuses other than DECLINED, ensure that cancellation reason is not
-            // provided
-            for (ParticipantAddOnAttribute attr : participantAddon.getAttributes()) {
-                if (ParticipantAddOnTypeAttributeType.CANCELLATION_REASON.getValue()
-                        .equalsIgnoreCase(attr.getAddOnAttributeType())) {
-                    if (attr.getValue() != null && !StringUtils.isEmpty(attr.getValue().toString())) {
-                        throw new WebApplicationException(
-                                "Cancellation reason should not be provided for status: "
-                                        + participantAddon.getStatus(),
-                                Response.Status.BAD_REQUEST);
-                    }
-                }
+                throw new WebApplicationException(ParticipantAddOnTypeAttributeType.STATUS_REASON.getValue()
+                        + " is required when changing status to " + ParticipantAddonStatusType.DECLINED.getValue(),
+                        Response.Status.BAD_REQUEST);
             }
         }
 
@@ -173,22 +189,25 @@ public class ParticipantAddOnsService {
         if (participantAddon.getStatus().equalsIgnoreCase(ParticipantAddonStatusType.ENROLLED.getValue())) {
             ParticipantAddOnAttribute enrolledDateAttr = new ParticipantAddOnAttribute();
             enrolledDateAttr.setAddOnAttributeType(ParticipantAddOnTypeAttributeType.ENROLLED_DATE.getValue());
-            enrolledDateAttr.setValue(DATE_TIME_FORMATTER.format(LocalDateTime.now()));
+            enrolledDateAttr.setValue(DATE_TIME_FORMATTER.format(LocalDateTime.now(ZoneOffset.UTC)));
             participantAddon.getAttributes().add(enrolledDateAttr);
         } else if (participantAddon.getStatus().equalsIgnoreCase(ParticipantAddonStatusType.DECLINED.getValue())) {
             ParticipantAddOnAttribute declinedDateAttr = new ParticipantAddOnAttribute();
             declinedDateAttr.setAddOnAttributeType(ParticipantAddOnTypeAttributeType.DECLINED_DATE.getValue());
-            declinedDateAttr.setValue(DATE_TIME_FORMATTER.format(LocalDateTime.now()));
+            declinedDateAttr.setValue(DATE_TIME_FORMATTER.format(LocalDateTime.now(ZoneOffset.UTC)));
             participantAddon.getAttributes().add(declinedDateAttr);
 
         } else if (participantAddon.getStatus().equalsIgnoreCase(ParticipantAddonStatusType.CONFIRMED.getValue())) {
             ParticipantAddOnAttribute confirmedDateAttr = new ParticipantAddOnAttribute();
             confirmedDateAttr.setAddOnAttributeType(ParticipantAddOnTypeAttributeType.CONFIRMED_DATE.getValue());
-            confirmedDateAttr.setValue(DATE_TIME_FORMATTER.format(LocalDateTime.now()));
+            confirmedDateAttr.setValue(DATE_TIME_FORMATTER.format(LocalDateTime.now(ZoneOffset.UTC)));
             participantAddon.getAttributes().add(confirmedDateAttr);
         }
 
         for (ParticipantAddOnAttribute attr : participantAddon.getAttributes()) {
+            if (participantAddon.getId() != null) {
+                attr.setAddOnId(participantAddon.getId());
+            }
             attr.setLastModifiedBy(inttraPrincipal.calcFullName());
             attr.setCreatedBy(inttraPrincipal.calcFullName());
             attr.setCreatedDate(currentDate);
@@ -199,61 +218,127 @@ public class ParticipantAddOnsService {
 
     public ParticipantAddOn findParticipantAddOnsByCompanyIdAndAddOnType(Integer inttraCompanyId, Integer id) {
 
-        NetworkParticipant networkParticipant = mercuryCompanyService.getNetworkParticipantByInttraCompanyId(String.valueOf(inttraCompanyId));
+        NetworkParticipant networkParticipant = mercuryCompanyService
+                .getNetworkParticipantByInttraCompanyId(String.valueOf(inttraCompanyId));
         if (networkParticipant == null) {
             throw new WebApplicationException("Invalid inttraCompanyId", Response.Status.BAD_REQUEST);
         }
-        ParticipantAddOn participantAddOn = participantAddOnsDao.findByNetworkParticipantIdAndAddOnType(networkParticipant.getId(), id);
-     
+        ParticipantAddOn participantAddOn = participantAddOnsDao
+                .findByNetworkParticipantIdAndAddOnType(networkParticipant.getId(), id);
+
         return participantAddOn;
     }
 
-     public ParticipantAddOn findParticipantAddOnsByNetworkParticipantIdAndAddOnType(Integer networkParticipantId, Integer id) {
+    public ParticipantAddOn findParticipantAddOnsByNetworkParticipantIdAndAddOnType(Integer networkParticipantId,
+            Integer id) {
 
         NetworkParticipant networkParticipant = mercuryCompanyService.getNetworkParticipantById(networkParticipantId);
         if (networkParticipant == null) {
             throw new WebApplicationException("Invalid networkParticipantId", Response.Status.BAD_REQUEST);
         }
-        ParticipantAddOn participantAddOn = participantAddOnsDao.findByNetworkParticipantIdAndAddOnType(networkParticipant.getId(), id);
-     
+        ParticipantAddOn participantAddOn = participantAddOnsDao
+                .findByNetworkParticipantIdAndAddOnType(networkParticipant.getId(), id);
+
         return participantAddOn;
     }
 
-     public List<ParticipantAddOn> findParticipantAddOns(Integer inttraCompanyId, Integer networkParticipantId) {
-        
-        if(inttraCompanyId != null && inttraCompanyId > 0) {
-            NetworkParticipant networkParticipant = mercuryCompanyService.getNetworkParticipantByInttraCompanyId(String.valueOf(inttraCompanyId));
+    public List<ParticipantAddOn> findParticipantAddOns(Integer inttraCompanyId, Integer networkParticipantId) {
+
+        if (inttraCompanyId != null && inttraCompanyId > 0) {
+            NetworkParticipant networkParticipant = mercuryCompanyService
+                    .getNetworkParticipantByInttraCompanyId(String.valueOf(inttraCompanyId));
             if (networkParticipant == null) {
                 throw new WebApplicationException("Invalid inttraCompanyId", Response.Status.BAD_REQUEST);
             }
             return participantAddOnsDao.findByNetworkParticipantId(networkParticipant.getId());
         } else if (networkParticipantId != null && networkParticipantId > 0) {
-            NetworkParticipant networkParticipant = mercuryCompanyService.getNetworkParticipantById(networkParticipantId);
+            NetworkParticipant networkParticipant = mercuryCompanyService
+                    .getNetworkParticipantById(networkParticipantId);
             if (networkParticipant == null) {
                 throw new WebApplicationException("Invalid networkParticipantId", Response.Status.BAD_REQUEST);
             }
             return participantAddOnsDao.findByNetworkParticipantId(networkParticipant.getId());
         } else {
-            throw new WebApplicationException("inttraCompanyId or networkParticipantId is required", Response.Status.BAD_REQUEST);
+            throw new WebApplicationException("inttraCompanyId or networkParticipantId is required",
+                    Response.Status.BAD_REQUEST);
 
         }
-     }
+    }
 
-     public void deleteByNetworkParticipantIdAndAddOnId(Integer networkParticipantId,String addOnType) {
-            ParticipantAddOnType participantAddOnType = participantAddOnsDao.getByAddOnType(addOnType);
-            if(participantAddOnType == null) {
-                throw new WebApplicationException("Invalid addOnType", Response.Status.BAD_REQUEST);
-            }
-             NetworkParticipant networkParticipant = mercuryCompanyService.getNetworkParticipantById(networkParticipantId);
-             if (networkParticipant == null) {
-                throw new WebApplicationException("Invalid networkParticipantId", Response.Status.BAD_REQUEST);
+    public void deleteByNetworkParticipantIdAndAddOnId(Integer networkParticipantId, String addOnType) {
+        ParticipantAddOnType participantAddOnType = participantAddOnsDao.getByAddOnType(addOnType);
+        if (participantAddOnType == null) {
+            throw new WebApplicationException("Invalid addOnType", Response.Status.BAD_REQUEST);
+        }
+        NetworkParticipant networkParticipant = mercuryCompanyService.getNetworkParticipantById(networkParticipantId);
+        if (networkParticipant == null) {
+            throw new WebApplicationException("Invalid networkParticipantId", Response.Status.BAD_REQUEST);
 
-            }
-        ParticipantAddOn participantAddOn = participantAddOnsDao.findByNetworkParticipantIdAndAddOnType(networkParticipantId, participantAddOnType.getId());
+        }
+        ParticipantAddOn participantAddOn = participantAddOnsDao
+                .findByNetworkParticipantIdAndAddOnType(networkParticipantId, participantAddOnType.getId());
         if (participantAddOn == null) {
-            throw new WebApplicationException("Addon not found for this networkParticipantId and addOnType", Response.Status.BAD_REQUEST);
+            throw new WebApplicationException("Addon not found for this networkParticipantId and addOnType",
+                    Response.Status.BAD_REQUEST);
         }
-         participantAddOnsDao.deleteByNetworkParticipantIdAndAddOnId(networkParticipantId,participantAddOn.getId());
-     }
+        participantAddOnsDao.deleteByNetworkParticipantIdAndAddOnId(networkParticipantId, participantAddOn.getId());
+    }
+
+    @Transactional
+    public ParticipantAddOn updateParticipantAddOn(Integer networkParticipantId, ParticipantAddOn participantAddOn,
+            InttraPrincipal inttraPrincipal) {
+        // Validate the addOnType exists and is active
+        ParticipantAddOnType participantAddOnType = participantAddOnsDao
+                .getByAddOnType(participantAddOn.getAddOnType().trim());
+        if (participantAddOnType == null) {
+            throw new WebApplicationException("Invalid addOnType", Response.Status.BAD_REQUEST);
+        }
+        if (participantAddOnType.getIsActive() == null || !participantAddOnType.getIsActive()) {
+            throw new WebApplicationException("addOnType is not active", Response.Status.BAD_REQUEST);
+        }
+
+        // Validate networkParticipant exists and is active
+        NetworkParticipant networkParticipant = mercuryCompanyService.getNetworkParticipantById(networkParticipantId);
+        if (networkParticipant == null) {
+            throw new WebApplicationException("Invalid networkParticipantId", Response.Status.BAD_REQUEST);
+        }
+
+        // Find existing ParticipantAddOn
+        ParticipantAddOn existingAddOn = participantAddOnsDao.findByNetworkParticipantIdAndAddOnType(
+                networkParticipantId, participantAddOnType.getId());
+        if (existingAddOn == null) {
+            throw new WebApplicationException("ParticipantAddOn not found", Response.Status.NOT_FOUND);
+        }
+
+        // Validate status if provided
+        if (StringUtils.isNotEmpty(participantAddOn.getStatus())) {
+            if (!ParticipantAddonStatusType.isValid(participantAddOn.getStatus())) {
+                throw new WebApplicationException("Invalid status value", Response.Status.BAD_REQUEST);
+            }
+
+            String newStatus = ParticipantAddonStatusType.fromString(participantAddOn.getStatus()).getValue();
+            // Check if there's a delta - throw error if status is not changing
+            if (newStatus.equalsIgnoreCase(existingAddOn.getStatus())) {
+                throw new WebApplicationException(
+                        "No status change detected. Status is already: " + existingAddOn.getStatus(),
+                        Response.Status.BAD_REQUEST);
+            }
+        }
+
+        validateAddOnAttributes(participantAddOn, participantAddOnType);
+        participantAddOn.setId(existingAddOn.getId());
+        participantAddOn.setAddOnTypeId(existingAddOn.getAddOnTypeId());
+        participantAddOn.setLastModifiedBy(inttraPrincipal.calcFullName());
+        participantAddOn.setLastModifiedDate(new Date());
+        populateParticipantAddOn(participantAddOn, participantAddOnType, networkParticipant, inttraPrincipal);
+
+        // Upsert all attributes at once
+        participantAddOnsDao.upsertParticipantAddOnAttributes(participantAddOn.getAttributes());
+
+            // Update in database
+        participantAddOnsDao.updateParticipantAddOn(participantAddOn);
+
+        return participantAddOnsDao.findAddOnByAddOnId(participantAddOn.getId());
+    }
 
 }

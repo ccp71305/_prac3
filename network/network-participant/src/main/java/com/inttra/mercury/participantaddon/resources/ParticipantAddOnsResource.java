@@ -15,6 +15,9 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.participantaddon.model.ParticipantAddOn;
 import com.inttra.mercury.participantaddon.model.ParticipantAddOnType;
 import com.inttra.mercury.participantaddon.service.ParticipantAddOnsService;
+import com.inttra.mercury.participantaddon.util.ParticipantAddOnUtils;
+
+import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DELETE;
@@ -44,6 +47,7 @@ public class ParticipantAddOnsResource {
     }
 
     @POST
+    @RolesAllowed({"NETWORK_ADMIN"})
     public ParticipantAddOn addParticipantAddOn(@Context SecurityContext securityContext,
             ParticipantAddOn participantAddon) {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
@@ -52,6 +56,7 @@ public class ParticipantAddOnsResource {
         }
         ParticipantAddOn participantAddOn = participantAddOnsService.saveParticipantAddOn(participantAddon,
                 inttraPrincipal);
+        ParticipantAddOnUtils.setEffectiveStatus(participantAddOn);
         return participantAddOn;
     }
 
@@ -96,15 +101,48 @@ public class ParticipantAddOnsResource {
     }
 
     @DELETE
+    @RolesAllowed({"NETWORK_ADMIN"})
     @jakarta.ws.rs.Path("/{networkParticipantId}/{addOnType}")
-    public Response deleteParticipantAddon(@PathParam("networkParticipantId") Integer networkParticipantId, @PathParam("addOnType") String addOnType) {
-         if (networkParticipantId == null || networkParticipantId <= 0) {
+    public Response deleteParticipantAddon(@Context SecurityContext securityContext,@PathParam("networkParticipantId") Integer networkParticipantId, @PathParam("addOnType") String addOnType) {
+         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+
+        if (networkParticipantId == null || networkParticipantId <= 0) {
             throw new WebApplicationException("networkParticipantId is required", Response.Status.BAD_REQUEST);
         }
          if (StringUtils.isEmpty(addOnType)) {
             throw new WebApplicationException("addOnType is required", Response.Status.BAD_REQUEST);
         }
+          if (!INTTRA_COMPANY_ID.equalsIgnoreCase(inttraPrincipal.getCompanyId().toString())) {
+            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+        }
         participantAddOnsService.deleteByNetworkParticipantIdAndAddOnId(networkParticipantId, addOnType);
         return Response.noContent().build();
+    }
+
+    @jakarta.ws.rs.PUT
+    @jakarta.ws.rs.Path("/{networkParticipantId}")
+    @RolesAllowed({"NETWORK_ADMIN"})
+    public ParticipantAddOn updateParticipantAddOn(@Context SecurityContext securityContext,
+            @PathParam("networkParticipantId") Integer networkParticipantId,
+            ParticipantAddOn participantAddOn) {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        if (!INTTRA_COMPANY_ID.equalsIgnoreCase(inttraPrincipal.getCompanyId().toString())) {
+            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+        }
+        if (participantAddOn == null) {
+            throw new WebApplicationException("ParticipantAddOn is required", Response.Status.BAD_REQUEST);
+        }
+        if (networkParticipantId == null || networkParticipantId <= 0) {
+            throw new WebApplicationException("networkParticipantId is required", Response.Status.BAD_REQUEST);
+        }
+        if (StringUtils.isEmpty(participantAddOn.getAddOnType())) {
+            throw new WebApplicationException("addOnType is required", Response.Status.BAD_REQUEST);
+        }
+        if(StringUtils.isEmpty(participantAddOn.getStatus())) {
+            throw new WebApplicationException("status is required", Response.Status.BAD_REQUEST);
+        }
+        ParticipantAddOn returnValue = participantAddOnsService.updateParticipantAddOn(networkParticipantId, participantAddOn, inttraPrincipal);
+        ParticipantAddOnUtils.setEffectiveStatus(returnValue);
+        return returnValue;
     }
 }

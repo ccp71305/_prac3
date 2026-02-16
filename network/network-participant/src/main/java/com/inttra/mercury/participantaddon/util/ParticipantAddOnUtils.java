@@ -11,7 +11,7 @@ public final class ParticipantAddOnUtils {
 
     public static ParticipantAddOn setEffectiveStatus(ParticipantAddOn participantAddon) {
 
-        if (participantAddon.getStatus().equalsIgnoreCase(ParticipantAddonStatusType.ENROLLED.getValue())) {
+        if (participantAddon.getStatus() != null && participantAddon.getStatus().equalsIgnoreCase(ParticipantAddonStatusType.ENROLLED.getValue())) {
             participantAddon.setEffectiveStatus(true);
         } else {
             participantAddon.setEffectiveStatus(false);

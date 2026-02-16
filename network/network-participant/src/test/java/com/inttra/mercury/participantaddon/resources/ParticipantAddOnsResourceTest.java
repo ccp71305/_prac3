@@ -115,7 +115,7 @@ class ParticipantAddOnsResourceTest {
     @Test
     void deleteParticipantAddon_success() {
         doNothing().when(participantAddOnsService).deleteByNetworkParticipantIdAndAddOnId(anyInt(), anyString());
-        Response result = resource.deleteParticipantAddon(123, "TYPE");
+        Response result = resource.deleteParticipantAddon(securityContext, 123, "TYPE");
         assertNotNull(result);
         assertEquals(Response.Status.NO_CONTENT.getStatusCode(), result.getStatus());
         verify(participantAddOnsService).deleteByNetworkParticipantIdAndAddOnId(123, "TYPE");
@@ -123,17 +123,17 @@ class ParticipantAddOnsResourceTest {
 
     @Test
     void deleteParticipantAddon_missingNetworkParticipantId() {
-        assertThrows(WebApplicationException.class, () -> resource.deleteParticipantAddon(null, "TYPE"));
+        assertThrows(WebApplicationException.class, () -> resource.deleteParticipantAddon(securityContext, null, "TYPE"));
     }
 
     @Test
     void deleteParticipantAddon_missingAddOnType() {
-        assertThrows(WebApplicationException.class, () -> resource.deleteParticipantAddon(123, null));
+        assertThrows(WebApplicationException.class, () -> resource.deleteParticipantAddon(securityContext, 123, null));
     }
 
     @Test
     void deleteParticipantAddon_zeroNetworkParticipantId() {
-        assertThrows(WebApplicationException.class, () -> resource.deleteParticipantAddon(0, "TYPE"));
+        assertThrows(WebApplicationException.class, () -> resource.deleteParticipantAddon(securityContext, 0, "TYPE"));
     }
 
     // UPDATE tests

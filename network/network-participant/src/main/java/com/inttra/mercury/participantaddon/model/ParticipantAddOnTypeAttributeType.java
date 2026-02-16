@@ -4,11 +4,10 @@ package com.inttra.mercury.participantaddon.model;
 import org.apache.commons.lang3.StringUtils;
 
 public enum ParticipantAddOnTypeAttributeType {
-    ENROLLED_DATE("Enrolled_Date"),
-    DECLINED_DATE("Declined_Date"),
-    CONFIRMED_DATE("Confirmed_Date"),
-    CANCELLATION_REASON("Cancellation_Reason"),
-    DETAILS("Details");
+    ENROLLED_DATE("EnrolledDate"),
+    DECLINED_DATE("DeclinedDate"),
+    CONFIRMED_DATE("ConfirmedDate"),
+    STATUS_REASON("StatusReason");
 
     private final String value;
 

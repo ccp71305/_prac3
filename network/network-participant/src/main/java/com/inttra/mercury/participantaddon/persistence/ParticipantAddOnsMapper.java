@@ -26,7 +26,7 @@ public interface ParticipantAddOnsMapper {
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int insertParticipantAddOn(ParticipantAddOn participantAddOn);
 
-    @Update("UPDATE Network.ParticipantAddOns SET addOnTypeId=#{addOnTypeId}, networkParticipantId=#{networkParticipantId}, status=#{status}, createdDate=#{createdDate}, createdBy=#{createdBy}, lastModifiedDate=#{lastModifiedDate}, lastModifiedBy=#{lastModifiedBy} WHERE id=#{id}")
+    @Update("UPDATE Network.ParticipantAddOns SET addOnTypeId=#{addOnTypeId}, networkParticipantId=#{networkParticipantId}, status=#{status},lastModifiedDate=#{lastModifiedDate}, lastModifiedBy=#{lastModifiedBy} WHERE id=#{id}")
     int updateParticipantAddOn(ParticipantAddOn participantAddOn);
 
     @Insert("INSERT INTO Network.ParticipantAddOnAttribute (id,addOnId, addOnAttributeType, value, createdDate, createdBy, lastModifiedDate, lastModifiedBy) "
@@ -59,6 +59,11 @@ public interface ParticipantAddOnsMapper {
     @Select("SELECT id, addOnId, addOnAttributeType, value, createdDate, createdBy, lastModifiedDate, lastModifiedBy FROM Network.ParticipantAddOnAttribute WHERE addOnId = #{addOnId}")
     List<ParticipantAddOnAttribute> findAttributesByAddOnId(@Param("addOnId") Integer addOnId);
 
+    @Select("SELECT id, addOnId, addOnAttributeType, value, createdDate, createdBy, lastModifiedDate, lastModifiedBy FROM Network.ParticipantAddOnAttribute WHERE addOnId = #{addOnId} AND addOnAttributeType = #{addOnAttributeType}")
+    ParticipantAddOnAttribute findAttributeByAddOnIdAndType(@Param("addOnId") Integer addOnId, @Param("addOnAttributeType") String addOnAttributeType);
+
+    @Update("UPDATE Network.ParticipantAddOnAttribute SET value=#{value}, lastModifiedDate=#{lastModifiedDate}, lastModifiedBy=#{lastModifiedBy} WHERE id=#{id}")
+    int updateParticipantAddOnAttribute(ParticipantAddOnAttribute attribute);
     
     @Select("SELECT pa.id, pa.addOnTypeId as addOnTypeId, pat.addOnType as addOnType, pa.networkParticipantId as networkParticipantId, pa.status as status, pa.createdDate as createdDate, pa.createdBy as createdBy, pa.lastModifiedDate as lastModifiedDate, pa.lastModifiedBy as lastModifiedBy "
             + "FROM Network.ParticipantAddOns pa "
@@ -82,4 +87,21 @@ public interface ParticipantAddOnsMapper {
 
     @Delete("DELETE FROM Network.ParticipantAddOnAttribute WHERE addOnId = #{addOnId}")
     void deleteParticipantAddOnAttributeByAddOnId(@Param("addOnId") Integer addOnId);
+
+    @Select("SELECT pa.id, pa.addOnTypeId as addOnTypeId, pat.addOnType as addOnType, pa.networkParticipantId as networkParticipantId, pa.status as status, pa.createdDate as createdDate, pa.createdBy as createdBy, pa.lastModifiedDate as lastModifiedDate, pa.lastModifiedBy as lastModifiedBy "
+            + "FROM Network.ParticipantAddOns pa "
+            + "INNER JOIN Network.ParticipantAddOnType pat ON pa.addOnTypeId = pat.id "
+            + "WHERE pa.id = #{addOnId}")
+    @Results({
+            @Result(property = "id", column = "id"),
+            @Result(property = "addOnTypeId", column = "addOnTypeId"),
+            @Result(property = "addOnType", column = "addOnType"),
+            @Result(property = "networkParticipantId", column = "networkParticipantId"),
+            @Result(property = "status", column = "status"),
+            @Result(property = "createdDate", column = "createdDate"),
+            @Result(property = "createdBy", column = "createdBy"),
+            @Result(property = "lastModifiedDate", column = "lastModifiedDate"),
+            @Result(property = "lastModifiedBy", column = "lastModifiedBy")
+    })
+    ParticipantAddOn findAddOnByAddOnId(@Param("addOnId") Integer addOnId);
 }

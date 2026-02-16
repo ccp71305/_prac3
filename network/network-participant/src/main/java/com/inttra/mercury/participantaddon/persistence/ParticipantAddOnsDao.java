@@ -36,9 +36,41 @@ public class ParticipantAddOnsDao {
         return participantAddOnsMapper.insertParticipantAddOnAttribute(attribute);
     }
 
+    public int upsertParticipantAddOnAttribute(ParticipantAddOnAttribute attribute) {
+        ParticipantAddOnAttribute existing = participantAddOnsMapper.findAttributeByAddOnIdAndType(
+                attribute.getAddOnId(), attribute.getAddOnAttributeType());
+        if (existing != null) {
+            attribute.setId(existing.getId());
+            attribute.setCreatedBy(existing.getCreatedBy());
+            attribute.setCreatedDate(existing.getCreatedDate());
+            return participantAddOnsMapper.updateParticipantAddOnAttribute(attribute);
+        } else {
+            return participantAddOnsMapper.insertParticipantAddOnAttribute(attribute);
+        }
+    }
+
+    public void upsertParticipantAddOnAttributes(List<ParticipantAddOnAttribute> attributes) {
+        if (attributes != null && !attributes.isEmpty()) {
+            for (ParticipantAddOnAttribute attribute : attributes) {
+                upsertParticipantAddOnAttribute(attribute);
+            }
+        }
+    }
+
     public ParticipantAddOn findByNetworkParticipantIdAndAddOnType(Integer networkParticipantId, Integer addOnTypeId) {
         
         ParticipantAddOn participantAddOn = participantAddOnsMapper.findByNetworkParticipantIdAndAddOnType(networkParticipantId, addOnTypeId);
+        if (participantAddOn != null) {
+            participantAddOn = ParticipantAddOnUtils.setEffectiveStatus(participantAddOn);
+            List<ParticipantAddOnAttribute> attributes = participantAddOnsMapper.findAttributesByAddOnId(participantAddOn.getId());
+            participantAddOn.setAttributes(attributes);
+        }
+        return participantAddOn;
+    }
+
+        public ParticipantAddOn findAddOnByAddOnId(Integer addOnId) {
+        
+        ParticipantAddOn participantAddOn = participantAddOnsMapper.findAddOnByAddOnId(addOnId);
         if (participantAddOn != null) {
             participantAddOn = ParticipantAddOnUtils.setEffectiveStatus(participantAddOn);
             List<ParticipantAddOnAttribute> attributes = participantAddOnsMapper.findAttributesByAddOnId(participantAddOn.getId());
