@@ -3,6 +3,7 @@ package com.inttra.mercury.visibility.inbound.service;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.messaging.model.MetaData;
+import com.inttra.mercury.messaging.sqs.SQSClient;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.visibility.common.service.S3WorkspaceService;
 import com.inttra.mercury.visibility.inbound.config.VisibilityInboundApplicationConfig;
@@ -37,16 +38,19 @@ public class CargoVisibilityService {
 
     private final S3WorkspaceService s3WorkspaceService;
     private final VisibilityInboundApplicationConfig config;
+    private final SQSClient sqsClient;
     private final CargoVisibilityValidator validator;
     private final CsvParserUtil csvParserUtil;
 
     @Inject
     public CargoVisibilityService(S3WorkspaceService s3WorkspaceService,
                                   VisibilityInboundApplicationConfig config,
+                                  SQSClient sqsClient,
                                   CargoVisibilityValidator validator,
                                   CsvParserUtil csvParserUtil) {
         this.s3WorkspaceService = s3WorkspaceService;
         this.config = config;
+        this.sqsClient = sqsClient;
         this.validator = validator;
         this.csvParserUtil = csvParserUtil;
     }
@@ -171,6 +175,9 @@ public class CargoVisibilityService {
 
         s3WorkspaceService.putObject(metaData.getBucket(), metaData.getFileName(), Json.toJsonString(subscription));
 
+        // Publish to SQS
+        publishToSqs(subscription, metaData);
+
         return CargoVisibilityResponse.builder()
                 .status("SUCCESS")
                 .message("Cargo visibility data processed successfully")
@@ -216,6 +223,17 @@ public class CargoVisibilityService {
         subscription.setRequestedRecipients(Set.of(String.valueOf(actor.getCompanyId())));
 
         return subscription;
+    }
+
+    /**
+     * Publish subscription to SQS
+     */
+    private void publishToSqs(CargoVisibilitySubscription subscription, MetaData metaData) {
+        String queueUrl = config.getCargoVisibilityConfig().getCargoVisibilitySubscriptionQueue();
+        String message = Json.toJsonString(metaData);
+        sqsClient.sendMessage(queueUrl, message);
+        log.debug("Published subscription to SQS for carrier: {}, booking: {}",
+                subscription.getCarrierScac(), subscription.getCarrierBookingNumber());
     }
 
     /**
