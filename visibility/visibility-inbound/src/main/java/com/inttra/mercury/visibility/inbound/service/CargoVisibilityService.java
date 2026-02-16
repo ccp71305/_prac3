@@ -4,6 +4,7 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.messaging.sqs.SQSClient;
+import com.inttra.mercury.visibility.common.logging.EventLogHandler;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.visibility.common.service.S3WorkspaceService;
 import com.inttra.mercury.visibility.inbound.config.VisibilityInboundApplicationConfig;
@@ -34,8 +35,8 @@ import java.util.UUID;
 @Slf4j
 public class CargoVisibilityService {
 
-    private static final String COMPONENT_CARGO_VISIBILITY_API = "cargo-visibility-api";
-
+    public static final String COMPONENT_CARGO_VISIBILITY_API = "cargo-visibility-api";
+    private final EventLogHandler eventLogHandler;
     private final S3WorkspaceService s3WorkspaceService;
     private final VisibilityInboundApplicationConfig config;
     private final SQSClient sqsClient;
@@ -43,11 +44,13 @@ public class CargoVisibilityService {
     private final CsvParserUtil csvParserUtil;
 
     @Inject
-    public CargoVisibilityService(S3WorkspaceService s3WorkspaceService,
+    public CargoVisibilityService(EventLogHandler eventLogHandler,
+                                  S3WorkspaceService s3WorkspaceService,
                                   VisibilityInboundApplicationConfig config,
                                   SQSClient sqsClient,
                                   CargoVisibilityValidator validator,
                                   CsvParserUtil csvParserUtil) {
+        this.eventLogHandler = eventLogHandler;
         this.s3WorkspaceService = s3WorkspaceService;
         this.config = config;
         this.sqsClient = sqsClient;
@@ -92,6 +95,7 @@ public class CargoVisibilityService {
                 responseList.add(errorResponse);
                 log.warn("Failed to process record for carrier_scac: {}, booking_number: {}",
                         request.getCarrierScac(), request.getBookingNumber(), e);
+                eventLogHandler.logEvent(metaData, null, COMPONENT_CARGO_VISIBILITY_API, false, tokens, e);
             }
         }
 
@@ -146,6 +150,7 @@ public class CargoVisibilityService {
                         request.getCarrierScac(), request.getBookingNumber(), e);
                 CargoVisibilityResponse errorResponse = createErrorResponse(request, e);
                 responseList.add(errorResponse);
+                eventLogHandler.logEvent(metaData, null, COMPONENT_CARGO_VISIBILITY_API, false, tokens, e);
             }
         }
 
@@ -177,6 +182,9 @@ public class CargoVisibilityService {
 
         // Publish to SQS
         publishToSqs(subscription, metaData);
+
+        // Log success
+        logSuccessfulProcessing(request, actor, tokens, metaData);
 
         return CargoVisibilityResponse.builder()
                 .status("SUCCESS")
@@ -220,7 +228,7 @@ public class CargoVisibilityService {
         subscription.setState(SubscriptionState.SUBMITTED);
         subscription.setReferences(references);
         subscription.setEnableLocationTracking(false);
-        subscription.setRequestedRecipients(Set.of(String.valueOf(actor.getCompanyId())));
+        subscription.setRequestedRecipients(Set.of(String.valueOf(actor.getCompanyId()),"802441","802442")); //TODO: Remove hardcoded recipient ids and use actual recipient list based on actor's company and network
 
         return subscription;
     }
@@ -234,6 +242,23 @@ public class CargoVisibilityService {
         sqsClient.sendMessage(queueUrl, message);
         log.debug("Published subscription to SQS for carrier: {}, booking: {}",
                 subscription.getCarrierScac(), subscription.getCarrierBookingNumber());
+    }
+
+    /**
+     * Log successful processing
+     */
+    private void logSuccessfulProcessing(CargoVisibilityRequest request,
+                                         InttraPrincipal actor,
+                                         Map<String, String> tokens,
+                                         MetaData metaData) {
+        log.info("Processing cargo visibility for carrier_scac: {}, booking_number: {}, bill_of_lading_number: {} by company: {}",
+                request.getCarrierScac(), request.getBookingNumber(),
+                request.getBillOfLadingNumber(), actor.getCompanyId());
+
+        MetaData updatedMetaData = new MetaData.Builder(metaData)
+                .setWorkflowId(UUID.randomUUID().toString())
+                .build();
+        eventLogHandler.logEvent(updatedMetaData, null, COMPONENT_CARGO_VISIBILITY_API, true, tokens, null);
     }
 
     /**
