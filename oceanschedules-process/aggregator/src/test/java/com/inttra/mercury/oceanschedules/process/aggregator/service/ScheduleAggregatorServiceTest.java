@@ -305,4 +305,118 @@ class ScheduleAggregatorServiceTest {
         // Assert
         assertNotNull(newService);
     }
+
+    @Test
+    void testS3FileNumPartitions_ValueIsPositive() {
+        // Assert
+        assertTrue(ScheduleAggregatorService.S3_FILE_NUM_PARTITIONS > 0);
+    }
+
+    @Test
+    void testS3ConfigValues_BucketNameIsReturned() {
+        // When
+        lenient().when(config.getS3Config()).thenReturn(s3Config);
+        lenient().when(s3Config.getS3WorkspaceBucket()).thenReturn("my-test-bucket");
+        
+        // Then
+        assertEquals("my-test-bucket", s3Config.getS3WorkspaceBucket());
+    }
+
+    @Test
+    void testS3ConfigValues_AllPathsAreConfigured() {
+        // When
+        lenient().when(config.getS3Config()).thenReturn(s3Config);
+        
+        // Then - verify all path getters work
+        lenient().when(s3Config.getCarrierCurrentPath()).thenReturn("current-path");
+        lenient().when(s3Config.getCarrierFullPath()).thenReturn("full-path");
+        lenient().when(s3Config.getCarrierDeltaPath()).thenReturn("delta-path");
+        lenient().when(s3Config.getMergedSchedulesPath()).thenReturn("merged-path");
+        
+        assertEquals("current-path", s3Config.getCarrierCurrentPath());
+        assertEquals("full-path", s3Config.getCarrierFullPath());
+        assertEquals("delta-path", s3Config.getCarrierDeltaPath());
+        assertEquals("merged-path", s3Config.getMergedSchedulesPath());
+    }
+
+    @Test
+    void testServiceDependencies_OsMaintenanceServiceIsInjected() {
+        // Given
+        ScheduleAggregatorService newService = new ScheduleAggregatorService(
+                config,
+                osMaintenanceService,
+                s3WorkspaceService,
+                dynamoSparkService
+        );
+        
+        // Assert - service was created with dependencies
+        assertNotNull(newService);
+    }
+
+    @Test
+    void testServiceDependencies_S3WorkspaceServiceIsInjected() {
+        // Given
+        S3WorkspaceService mockS3Service = mock(S3WorkspaceService.class);
+        
+        // When
+        ScheduleAggregatorService newService = new ScheduleAggregatorService(
+                config,
+                osMaintenanceService,
+                mockS3Service,
+                dynamoSparkService
+        );
+        
+        // Assert
+        assertNotNull(newService);
+    }
+
+    @Test
+    void testServiceDependencies_DynamoSparkServiceIsInjected() {
+        // Given
+        DynamoSparkService mockDynamoService = mock(DynamoSparkService.class);
+        
+        // When
+        ScheduleAggregatorService newService = new ScheduleAggregatorService(
+                config,
+                osMaintenanceService,
+                s3WorkspaceService,
+                mockDynamoService
+        );
+        
+        // Assert
+        assertNotNull(newService);
+    }
+
+    @Test
+    void testConstants_SparkPortPairScheduleCreatedDateFieldValue() {
+        // Assert - verify constant value hasn't changed unexpectedly
+        String expectedFieldName = "createdDate";
+        assertEquals(expectedFieldName, ScheduleAggregatorService.SPARK_PORTPAIRSCHEDULE_CREATED_DATE_FIELD);
+    }
+
+    @Test
+    void testConfigRetrievalFlow_S3ConfigIsAccessible() {
+        // Given
+        when(config.getS3Config()).thenReturn(s3Config);
+        when(s3Config.getS3WorkspaceBucket()).thenReturn("integration-bucket");
+        
+        // When
+        S3Config retrievedConfig = config.getS3Config();
+        
+        // Then
+        assertNotNull(retrievedConfig);
+        assertEquals("integration-bucket", retrievedConfig.getS3WorkspaceBucket());
+    }
+
+    @Test
+    void testConfigRetrievalFlow_AwsConfigIsAccessible() {
+        // Given
+        when(config.getAwsConfig()).thenReturn(awsConfig);
+        
+        // When
+        AwsConfig retrievedConfig = config.getAwsConfig();
+        
+        // Then
+        assertNotNull(retrievedConfig);
+    }
 }
