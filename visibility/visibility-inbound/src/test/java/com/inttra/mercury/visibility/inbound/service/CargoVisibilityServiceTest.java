@@ -2,8 +2,10 @@ package com.inttra.mercury.visibility.inbound.service;
 
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.util.Json;
+import com.inttra.mercury.messaging.sqs.SQSClient;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.visibility.common.service.S3WorkspaceService;
+import com.inttra.mercury.visibility.inbound.config.CargoVisibilityConfig;
 import com.inttra.mercury.visibility.inbound.config.S3WorkspaceConfig;
 import com.inttra.mercury.visibility.inbound.config.VisibilityInboundApplicationConfig;
 import com.inttra.mercury.visibility.inbound.exception.CargoVisibilityPermissionException;
@@ -59,6 +61,11 @@ class CargoVisibilityServiceTest {
     @Mock
     private S3WorkspaceConfig s3WorkspaceConfig;
 
+    @Mock
+    private CargoVisibilityConfig cargoVisibilityConfig;
+
+    @Mock
+    SQSClient sqsClient;
 
     @Mock
     private CargoVisibilityValidator validator;
@@ -85,13 +92,16 @@ class CargoVisibilityServiceTest {
         service = new CargoVisibilityService(
                 s3WorkspaceService,
                 config,
+                sqsClient,
                 validator,
                 csvParserUtil
         );
 
         // Default mocks
+        when(cargoVisibilityConfig.getCargoVisibilitySubscriptionQueue()).thenReturn("test-queue");
         when(config.getS3WorkspaceConfig()).thenReturn(s3WorkspaceConfig);
         when(s3WorkspaceConfig.getBucket()).thenReturn("test-bucket");
+        when(config.getCargoVisibilityConfig()).thenReturn(cargoVisibilityConfig);
         when(actor.getCompanyId()).thenReturn(123456);
     }
 
@@ -115,6 +125,7 @@ class CargoVisibilityServiceTest {
             when(validator.validateAndGetCarrier("MSCU")).thenReturn(networkParticipant);
             doNothing().when(validator).validateRequest(any());
             doNothing().when(validator).validatePermission(any(), any());
+            doNothing().when(sqsClient).sendMessage(any(), any());
 
             // When
             CargoVisibilityBatchResponse response = service.processJsonSubmission(requests, actor);
@@ -158,6 +169,7 @@ class CargoVisibilityServiceTest {
             when(validator.validateAndGetCarrier("MSCU")).thenReturn(networkParticipant);
             doNothing().when(validator).validateRequest(any());
             doNothing().when(validator).validatePermission(any(), any());
+            doNothing().when(sqsClient).sendMessage(any(), any());
 
             // When
             CargoVisibilityBatchResponse response = service.processJsonSubmission(requests, actor);
@@ -196,6 +208,7 @@ class CargoVisibilityServiceTest {
             when(validator.validateAndGetCarrier("MSCU")).thenReturn(networkParticipant);
             doNothing().when(validator).validateRequest(any());
             doNothing().when(validator).validatePermission(any(), any());
+            doNothing().when(sqsClient).sendMessage(any(), any());
 
             // When
             CargoVisibilityBatchResponse response = service.processJsonSubmission(requests, actor);
@@ -503,6 +516,63 @@ class CargoVisibilityServiceTest {
             // When/Then
             assertThatThrownBy(() -> service.processCsvSubmission(inputStream, actor))
                     .isInstanceOf(CargoVisibilityPermissionException.class);
+        }
+    }
+
+    @Nested
+    @DisplayName("SQS Message Publishing Tests")
+    class SqsMessagePublishingTests {
+
+        @Test
+        @DisplayName("should_publishMessageToQueue_when_processingSucceeds")
+        void shouldPublishMessageToQueueWhenProcessingSucceeds() {
+            // Given
+            CargoVisibilityRequest request = CargoVisibilityRequest.builder()
+                    .carrierScac("MSCU")
+                    .bookingNumber("BN123")
+                    .billOfLadingNumber("BL456")
+                    .build();
+            List<CargoVisibilityRequest> requests = List.of(request);
+
+            when(networkParticipant.getName()).thenReturn("MSC");
+            when(networkParticipant.getInttraCompanyId()).thenReturn("800541");
+            when(networkParticipant.getScacCode()).thenReturn("MSCU");
+            when(validator.validateAndGetCarrier("MSCU")).thenReturn(networkParticipant);
+            doNothing().when(validator).validateRequest(any());
+            doNothing().when(validator).validatePermission(any(), any());
+            doNothing().when(sqsClient).sendMessage(anyString(), anyString());
+
+            // When
+            CargoVisibilityBatchResponse response = service.processJsonSubmission(requests, actor);
+
+            // Then
+            assertThat(response).isNotNull();
+            assertThat(response.getStatus()).isEqualTo("SUCCESS");
+
+            // Verify message was sent to SQS queue
+            verify(sqsClient, times(1)).sendMessage(anyString(), anyString());
+        }
+
+        @Test
+        @DisplayName("should_notPublishMessageToQueue_when_validationFails")
+        void shouldNotPublishMessageToQueueWhenValidationFails() {
+            // Given
+            CargoVisibilityRequest request = CargoVisibilityRequest.builder()
+                    .carrierScac("MSCU")
+                    .bookingNumber("BN123")
+                    .billOfLadingNumber("BL456")
+                    .build();
+            List<CargoVisibilityRequest> requests = List.of(request);
+
+            doThrow(new CargoVisibilityPermissionException(123456))
+                    .when(validator).validatePermission(any(), any());
+
+            // When/Then
+            assertThatThrownBy(() -> service.processJsonSubmission(requests, actor))
+                    .isInstanceOf(CargoVisibilityPermissionException.class);
+
+            // Verify no message was sent to SQS queue
+            verify(sqsClient, times(0)).sendMessage(anyString(), anyString());
         }
     }
 }
