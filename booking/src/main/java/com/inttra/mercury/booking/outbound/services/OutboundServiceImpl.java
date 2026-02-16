@@ -235,7 +235,6 @@ public class OutboundServiceImpl implements OutboundService {
          if(booker.isPresent()) {
              bookerId = booker.get().getPartyId();
             //TODO call platform for VP
-             vpActive = true;
          }
 
         // Override Carrier from calcCarrier for Brand swap
