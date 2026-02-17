@@ -33,7 +33,6 @@ import com.inttra.mercury.booking.outbound.email.converter.RequestAmendEmailVari
 import com.inttra.mercury.booking.outbound.email.subject.ErrorEmailSubjectGenerator;
 import com.inttra.mercury.booking.outbound.email.subject.SuccessSubjectGenerator;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
-import com.inttra.mercury.booking.outbound.model.MultiVersionAttributes;
 import com.inttra.mercury.booking.outbound.services.EnrichmentService;
 import com.inttra.mercury.booking.outbound.services.OutboundEmailService;
 import com.inttra.mercury.booking.outbound.services.PartyNameAddressFormatter;
@@ -76,12 +75,12 @@ import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyMap;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.atLeast;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 
 @Slf4j
 public class LegalTermsEmailTest {
