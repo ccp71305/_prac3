@@ -58,15 +58,14 @@ class OutboundServiceImplTest {
                 mock(BookingDetailDao.class),
                 executorService,
                 mock(MigrationLogic.class),
-                mock(DiffGenerator.class),
                 mock(WebHookService.class),
                 mock(IntegrationProfileFormatService.class),
-                mock(BookingConfig.class),
                 mock(EmailSenderConfig.class),
                 mock(PartyNameAddressFormatter.class),
                 mock(ServiceHelper.class),
                 mock(WatermillConfig.class),
-                mock(WatermillService.class)
+                mock(WatermillService.class),
+                mock(OutboundEmailService.class)
         );
     }
 

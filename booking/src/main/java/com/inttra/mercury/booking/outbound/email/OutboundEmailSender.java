@@ -161,10 +161,7 @@ public class OutboundEmailSender {
 																		   BookingRequestContract latestCustomerContract,
 																		   ConfirmPendingMessage latestCarrierContract,
 																		   List<String> recipients,
-																		   Channel channel,
-																		   String originalInttraReferenceNumber,
-																		   int version,
-                                                                           List<ValidationError> errors) {
+																		   EmailContext emailContext) {
         if (recipients == null || recipients.isEmpty()) {
             return null;
         }
@@ -175,32 +172,42 @@ public class OutboundEmailSender {
         switch (contract.getBookingStateValue()) {
             case REQUEST: case AMEND:
                 BookingRequestContract requestAmend = (BookingRequestContract) contract;
-                vars = requestAmendEmailVariablesConverter.convert(requestAmend, channel, version, Collections.emptyList());
+                vars = requestAmendEmailVariablesConverter.convert(requestAmend, emailContext.getChannel()
+                        , emailContext.getBookingVersionNumber(), Collections.emptyList());
                 vars.put("Subject", successSubjectGenerator.generatePushNotificationSubject(vars));
-                addWarningsToTemplateIfWarningsArePresent(errors, vars);
+                vars.put("sendLegalTerms",emailContext.isSendLegalTerms());
+                addWarningsToTemplateIfWarningsArePresent(emailContext.getErrors(), vars);
                 sendResults =  templateEmailSender.sendTemplateEmail("RequestAmendTemplate", recipients, vars);
                 break;
 
             case PENDING: case CONFIRM:
                 ConfirmPendingMessage pendingConfirm = (ConfirmPendingMessage) contract;
-                vars = confirmPendingEmailVariablesConverter.convert(pendingConfirm, channel, originalInttraReferenceNumber, version);
+                vars = confirmPendingEmailVariablesConverter.convert(pendingConfirm, emailContext.getChannel()
+                        , emailContext.getOriginalInttraReferenceNumber(), emailContext.getBookingVersionNumber());
                 vars.put("Subject", successSubjectGenerator.generatePushNotificationSubject(vars));
+                vars.put("sendLegalTerms",emailContext.isSendLegalTerms());
                 sendResults = templateEmailSender.sendTemplateEmail("PendingConfirmTemplate", recipients, vars);
                 break;
                 
             case REPLACE: case DECLINE:
                 DeclineReplaceMessage decline = (DeclineReplaceMessage) contract;
-                vars = declineReplaceEmailVariablesConverter.convert(decline, channel, version);
+                vars = declineReplaceEmailVariablesConverter.convert(decline, emailContext.getChannel()
+                        , emailContext.getBookingVersionNumber());
                 vars.put("PushNotification", true);
-                populateDataFromLastVersion(contract, latestCustomerContract, latestCarrierContract, channel, version, vars);
+                vars.put("sendLegalTerms",emailContext.isSendLegalTerms());
+                populateDataFromLastVersion(contract, latestCustomerContract, latestCarrierContract
+                        , emailContext.getChannel(), emailContext.getBookingVersionNumber(), vars);
                 sendResults = templateEmailSender.sendTemplateEmail("DeclineReplaceTemplate", recipients, vars);
                 break;
                 
             case CANCEL:
                 CancelMessage cancel = (CancelMessage) contract;
-                vars = cancelEmailVariablesConverter.convert(cancel, channel, version);
+                vars = cancelEmailVariablesConverter.convert(cancel, emailContext.getChannel()
+                        , emailContext.getBookingVersionNumber());
                 vars.put("PushNotification", true);
-                populateDataFromLastVersion(contract, latestCustomerContract, latestCarrierContract, channel, version, vars);
+                vars.put("sendLegalTerms",emailContext.isSendLegalTerms());
+                populateDataFromLastVersion(contract, latestCustomerContract, latestCarrierContract
+                        , emailContext.getChannel(), emailContext.getBookingVersionNumber(), vars);
                 sendResults = templateEmailSender.sendTemplateEmail("CancelTemplate", recipients, vars);
                 break;
                 

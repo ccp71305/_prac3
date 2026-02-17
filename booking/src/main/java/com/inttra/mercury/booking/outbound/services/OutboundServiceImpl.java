@@ -8,7 +8,6 @@ import com.inttra.mercury.booking.carrierrule.model.ValidationType;
 import com.inttra.mercury.booking.common.event.Event;
 import com.inttra.mercury.booking.common.event.EventGenerator;
 import com.inttra.mercury.booking.common.event.EventLogger;
-import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.config.WatermillConfig;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.dynamodb.Audit;
@@ -55,12 +54,9 @@ import com.inttra.mercury.booking.networkservices.subscription.model.PreferenceB
 import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.booking.networkservices.webhook.WebHookService;
 import com.inttra.mercury.booking.outbound.custom.CustomizationHandler;
-import com.inttra.mercury.booking.outbound.diffGenerator.DiffGenerator;
-import com.inttra.mercury.booking.outbound.diffGenerator.model.TranslatedDiff;
 import com.inttra.mercury.booking.outbound.email.OutboundEmailSender;
 import com.inttra.mercury.booking.outbound.model.AperakMessage;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
-import com.inttra.mercury.booking.outbound.model.NotificationCollector;
 import com.inttra.mercury.booking.outbound.model.ValidationMessage;
 import com.inttra.mercury.booking.util.BackwardCompatibilityUtil;
 import com.inttra.mercury.booking.util.Json;
@@ -86,7 +82,6 @@ import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -117,7 +112,6 @@ public class OutboundServiceImpl implements OutboundService {
     static final String CODE_999999 = "999999";
     private static final MessageSupport messages = new MessageSupport("BookingLocator");
     public static final String COMPONENT_SUFFIX_OUTBOUND = "-outbound";
-    private static boolean REMOVE_NESTED_EMAIL_TAG = false;
     private final ExecutorService executorService;
     private final EnrichmentService enrichmentService;
     private final SubscriptionService subscriptionService;
@@ -132,14 +126,13 @@ public class OutboundServiceImpl implements OutboundService {
     private final SubscriptionConditionEvaluator subscriptionConditionEvaluator;
     private final CustomizationHandler customizationHandler;
     private final BookingDetailDao bookingDetailDao;
-    private final DiffGenerator diffGenerator;
     private final WebHookService webHookService;
-    private final BookingConfig bookingConfig;
     private final EmailSenderConfig emailSenderConfig;
     private final PartyNameAddressFormatter partyNameAddressFormatter;
     private final ServiceHelper serviceHelper;
     private WatermillConfig watermillConfig;
     private WatermillService watermillService;
+    private OutboundEmailService outboundEmailService;
 
 
     @Inject
@@ -158,14 +151,13 @@ public class OutboundServiceImpl implements OutboundService {
             BookingDetailDao bookingDetailDao,
             @Named("outbound") ExecutorService executor,
             MigrationLogic migrationLogic,
-            DiffGenerator diffGenerator,
             WebHookService webHookService,
             IntegrationProfileFormatService integrationProfileFormatService,
-            BookingConfig bookingConfig,
             EmailSenderConfig emailSenderConfig,
             PartyNameAddressFormatter partyNameAddressFormatter,
             ServiceHelper serviceHelper, WatermillConfig watermillConfig,
-            WatermillService watermillService) {
+            WatermillService watermillService,
+            OutboundEmailService outboundEmailService) {
 
         this.enrichmentService = enrichmentService;
         this.subscriptionService = subscriptionService;
@@ -180,15 +172,14 @@ public class OutboundServiceImpl implements OutboundService {
         this.customizationHandler = customizationHandler;
         this.bookingDetailDao = bookingDetailDao;
         this.executorService = executor;
-        this.diffGenerator = diffGenerator;
         this.webHookService = webHookService;
         this.integrationProfileFormatService = integrationProfileFormatService;
-        this.bookingConfig = bookingConfig;
         this.emailSenderConfig = emailSenderConfig;
         this.partyNameAddressFormatter = partyNameAddressFormatter;
         this.serviceHelper = serviceHelper;
         this.watermillConfig = watermillConfig;
         this.watermillService = watermillService;
+        this.outboundEmailService = outboundEmailService;
     }
 
     @Override
@@ -293,136 +284,12 @@ public class OutboundServiceImpl implements OutboundService {
         }
 
         // send notification(Push & NotifyMe).
-        List<String> filteredRecipients = new ArrayList<>();
-        Event notificationEvent = eventLogger.logStartRunEvent(metaData, "-notifcation");
-        Map<String, String> notificationTokens = new HashMap<>();
-        Contract latestCustomerContract = null;
-
-        List<String> pushNotificationEmailAddresses;
-        if (detail.getState().isCarrierStatus()) {
-            // get the aggregated push NT emails for all customer versions from MVA 
-            pushNotificationEmailAddresses = booking.calcAllPushNotificationsFromEnrichedAttributes()
-                    .stream()
-                    .filter(Objects::nonNull)
-                    .filter(nc -> !nc.isCarrierStatus())
-                    .map(NotificationCollector::getPushNTEmails)
-                    .flatMap(Collection::stream)
-                    .distinct()
-                    .collect(Collectors.toList());
-
-            // add all the carrier Push NT from latest carrier version payload     
-            pushNotificationEmailAddresses.addAll(
-                    detail.getPayload().getTransactionParties()
-                            .stream()
-                            .map(TransactionParty::getPushNotificationEmailAddresses)
-                            .flatMap(Collection::stream)
-                            .distinct()
-                            .collect(Collectors.toList()));
-        } else {
-            // booking state is customer version Request/Amend so get aggregated list of push NT emails from MVA
-            pushNotificationEmailAddresses = booking.calcAllPushNotificationsFromEnrichedAttributes()
-                    .stream()
-                    .filter(Objects::nonNull)
-                    .filter(nc -> !nc.isCarrierStatus())
-                    .map(NotificationCollector::getPushNTEmails)
-                    .flatMap(Collection::stream)
-                    .distinct()
-                    .collect(Collectors.toList());
-        }
-
-        // filter blacklisted email
-        pushNotificationEmailAddresses = filterBlackListEmails(pushNotificationEmailAddresses);
-        log.info("Push notification email addresses processed are for workflow Id {} are {}"
-                ,Booking.getWorkflowId(metaData), pushNotificationEmailAddresses);
-
-        // Add to filtered list.
-        filteredRecipients.addAll(pushNotificationEmailAddresses);
-
-
-        /**
-         *
-         * 6/12/20
-         * Notify Me feature will now be sent on any type of message to match logic in BK2.
-         * Previously it only sent notifications for Carrier Status messages.
-         *
-         */
-        Map<String, Boolean> emailAddressNotifiyMeMap = new HashMap<>();
-
-        // fetch latest notifyme flag for each email address in Request/Amend transactions
-        booking.getDetails().stream()
-                .map(BookingDetail::getPayload)
-                .filter(contract -> contract.getBookingStateValue().isActive() && !contract.getBookingStateValue().isCarrierStatus())
-                .map(BookingRequestContract.class::cast)
-                .forEach(contract -> {
-                    if (contract.getTransactionContact() != null && contract.getTransactionContact().getEmails() != null) {
-                        contract.getTransactionContact().getEmails()
-                                .forEach(emailAddress -> emailAddressNotifiyMeMap.put(emailAddress, contract.isNotifyMe()));
-                    }
-                });
-
-        List<String> notifyMeEmailAddresses = emailAddressNotifiyMeMap.entrySet().stream()
-                .filter(Map.Entry::getValue).map(Map.Entry::getKey)
-                .filter(emailAddress -> !Strings.isNullOrEmpty(emailAddress)).distinct().collect(Collectors.toList());
-
-        // filter blacklisted email
-        notifyMeEmailAddresses = filterBlackListEmails(notifyMeEmailAddresses);
-        // Add to filtered list.
-        filteredRecipients.addAll(notifyMeEmailAddresses);
-
-        // enrich it with 0 as the ownerid , No alias resolution
-        SupplementationUtil.supplementOutboundContract(inputContract, booking);
-        inputContract = enrichmentService.enrich(inputContract, enrichedAttributes, null, 0, false, false, false);
-
-        // remove carrierScac
-        inputContract.getTransactionParties().stream().filter(party -> PartyRole.Carrier.equals(party.calcPartyRole()))
-                .forEach(transactionParty -> {
-                    transactionParty.setPartyScac(null);
-                    transactionParty.setPartyResolvedAlias(null);
-                });
-
-
-        BookingDetail latestCustomerBookingDetail = booking.getLatestCustomerBookingDetail();
-
-        if (latestCustomerBookingDetail != null) {
-            latestCustomerContract = latestCustomerBookingDetail.getPayload();
-            EnrichedAttributes latestCustomerEnrichedAttributes = latestCustomerBookingDetail.getEnrichedAttributes();
-            SupplementationUtil.supplementOutboundContract(latestCustomerContract, booking);
-            partyNameAddressFormatter.formatPartyAddressGeneralComments(latestCustomerContract);
-            latestCustomerContract = enrichmentService.enrich(latestCustomerContract,
-                    latestCustomerEnrichedAttributes, null, 0, false, false, false);
-            // remove carrierScac
-            latestCustomerContract.getTransactionParties().stream().filter(party -> PartyRole.Carrier.equals(party.calcPartyRole()))
-                    .forEach(transactionParty -> {
-                        transactionParty.setPartyScac(null);
-                        transactionParty.setPartyResolvedAlias(null);
-                    });
-        }
-
-        EmailResultCollector<EmailSendResult> sendResults;
-        ConfirmPendingMessage latestCarrierContract = booking.getLatestCarrierContract();
-        List<String> distinctFilteredRecipients = filteredRecipients.stream().distinct().collect(Collectors.toList());
-        sendResults = outboundEmailSender.sendPushNotificationEmail(inputContract, (BookingRequestContract) latestCustomerContract,
-                latestCarrierContract, distinctFilteredRecipients, channel,
-                detail.getOriginalInttraReferenceNumber(),
-                booking.getDetails().size(), errors);
-
-        log.info("Push / notify me emails sent to addresses {} workflow Id {} "
-                ,distinctFilteredRecipients,Booking.getWorkflowId(metaData));
-
-        final String tokenNotifyEmails = StringUtils.join(notifyMeEmailAddresses, ",");
-        notificationTokens.put(EventGenerator.TOKEN_NOTIFYME_EMAILS, tokenNotifyEmails);
-        log.debug(String.format("NotifyMe emails: %s", tokenNotifyEmails));
-
-        final String tokenPushNotifEmails = StringUtils.join(pushNotificationEmailAddresses, ";");
-        notificationTokens.put(EventGenerator.TOKEN_PUSHNOTIFICATION_EMAILS, tokenPushNotifEmails);
-        log.debug(String.format("PushNotificationEmails: %s", tokenPushNotifEmails));
-
-        if (sendResults != null && sendResults.getFailCount() > 0) {
-            final String tokenEmailSendFails = StringUtils.join(sendResults.getFailedEmailListAsString(), ",");
-            notificationTokens.put(EventGenerator.TOKEN_EMAIL_SEND_FAILURES, tokenEmailSendFails);
-            log.debug(String.format("EmailSendFailures: %s", tokenEmailSendFails));
-        }
-        eventLogger.logCloseRunEvent(notificationEvent, metaData, true, notificationTokens);
+        EmailContext emailContext = EmailContext.builder()
+                .errors(errors)
+                .sendLegalTerms(vpActive)
+                .channel(channel)
+                .build();
+        outboundEmailService.sendPushNotificationNotifyMeEmails(booking, metaData, detail, inputContract, enrichedAttributes,emailContext);
         log.info("Outbound processing completed for workflowId {}", Booking.getWorkflowId(metaData));
     }
 
@@ -537,34 +404,9 @@ public class OutboundServiceImpl implements OutboundService {
      * Entry point for manually (re)sending an outbound email enriched for a particular company.
      */
     public List<Action> reprocessEmail(String inttraReferenceNumber, String sequenceNumber, Integer ownerCompanyId, String email) {
-        return withBooking(inttraReferenceNumber, sequenceNumber, (booking, bookingDetail) -> processEmail(booking, new MetaData(), bookingDetail, ownerCompanyId, email));
+        return withBooking(inttraReferenceNumber, sequenceNumber, (booking, bookingDetail) -> outboundEmailService.processEmail(booking, new MetaData(), bookingDetail, ownerCompanyId, email));
     }
 
-    List<Action> processEmail(Booking booking, MetaData metaData, BookingDetail bookingDetail, Integer ownerCompanyId, String email) {
-        Integer ownerNetworkParticipantId = getNetworkParticipant(ownerCompanyId);
-        if (ownerNetworkParticipantId != null) {
-            Contract contractForSupplementation = bookingDetail.getPayload();
-            SupplementationUtil.supplementOutboundContract(contractForSupplementation, booking);
-            Contract copyOfContract = enrichmentService.enrich(contractForSupplementation,
-                    bookingDetail.getEnrichedAttributes(), null, ownerNetworkParticipantId, true);
-            partyNameAddressFormatter.formatPartyAddressGeneralComments(copyOfContract);
-            copyOfContract.setInttraReference(booking.getInttraReferenceNumber());
-            List<Action> emailActions = CollectionSupport.list(Action.builder().actionType(ActionType.EMAIL).refId(email).build());
-
-            Event event = eventLogger.logStartRunEvent(metaData, "-email");
-            Map<String, String> tokens = new HashMap<>();
-
-            EmailContext emailContext = EmailContext.builder().emailActions(emailActions)
-                    .diff(generateDiff(bookingDetail.getPayload(), booking))
-                    .includeHTMLAttachment(false).errors(null).subscriptionCompanyId(null).sendLegalTerms(false).build();
-            List<Action> actionsPerformed = processEmail(booking, metaData, bookingDetail, copyOfContract, tokens, emailContext);
-            eventLogger.logCloseRunEvent(event, metaData, true, tokens);
-
-            return actionsPerformed;
-        } else {
-            throw new IllegalArgumentException(String.format("No network participant for company %s", ownerCompanyId));
-        }
-    }
 
     Map<String, String> calcTokens(Booking booking, String sequenceNumber,String fromState) {
         Map<String, String> tokenAccumulator = new HashMap<>();
@@ -796,12 +638,12 @@ public class OutboundServiceImpl implements OutboundService {
                             actionsPerformed.addAll(sendOutboundAperak(copyOfContract, null, subscriptionEvent, subscription, metaData, subscriptionTokens));
                         }
 
-                        EmailContext emailContext = EmailContext.builder().emailActions(emailActions).diff(generateDiff(inputContract, booking))
+                        EmailContext emailContext = EmailContext.builder().emailActions(emailActions).diff(outboundEmailService.generateDiff(inputContract, booking))
                                 .includeHTMLAttachment(subscription.isIncludeHTMLAttachment())
                                 .channel(channel).errors(errors).subscriptionCompanyId(subscription.getInttraCompanyId())
                                 .sendLegalTerms(sendLegalTerms).build();
-                        actionsPerformed.addAll(processEmail(booking, metaData, detail, copyOfContract, subscriptionTokens,
-                                emailContext)); // TODO remove this last argument. Temporary check for Kintetsu companies
+                        actionsPerformed.addAll(outboundEmailService.processEmail(booking, metaData, detail, copyOfContract, subscriptionTokens,
+                                emailContext));
                         log.info("Email processing done for workflowId {} for subscription {} ",Booking.getWorkflowId(metaData),subscription.getHashKey());
                     }catch (Exception e) {
                         log.error(String.format("Error in processing subscription for inttraref: %s for subscription hashkey: %s and workflowId: %s",
@@ -1059,48 +901,7 @@ public class OutboundServiceImpl implements OutboundService {
         return Collections.emptyList();
     }
 
-    List<Action> processEmail(Booking booking, MetaData metaData, BookingDetail detail, Contract copyOfContract,
-                              Map<String, String> subscriptionTokens, EmailContext emailContext) { // TODO remove the CompanyId argument. Temp code to check for Kintetsu companies
-
-        BookingRequestContract latestCustomerContract = booking.getLatestCustomerContract();
-        ConfirmPendingMessage latestCarrierContract = booking.getLatestCarrierContract();
-        // send to email.
-        Set<String> recipients = emailContext.getEmailActions()
-                .stream()
-                .map(Action::getRefId)
-                .collect(Collectors.toSet());
-
-        // filterout blacklisted email
-        List<String> filteredRecipients = filterBlackListEmails(recipients);
-        EmailResultCollector<EmailSendResult> emailSendResults = null;
-
-        // TODO temporary check here
-        // Check if the Company id passed from the Subscription is a Kintetsu Company and if the
-        // flag to remove nested email tag in Config is true
-        REMOVE_NESTED_EMAIL_TAG = isKintetsuCompanyAndRemoveNestedFlagTrue(emailContext.getSubscriptionCompanyId());
-        if (!filteredRecipients.isEmpty()) {
-            emailContext.setChannel(booking.getChannel());
-            emailContext.setOriginalInttraReferenceNumber(detail.getOriginalInttraReferenceNumber());
-            emailContext.setBookingVersionNumber(booking.getDetails().size());
-            emailContext.setRemoveNestedEmailFlag(REMOVE_NESTED_EMAIL_TAG);
-            emailSendResults = outboundEmailSender.sendSuccessEmail(copyOfContract, latestCustomerContract, latestCarrierContract,
-                    filteredRecipients, emailContext);
-        }
-
-        log.info("Emails via subscription processed for workflowId {} for inttra company {} : {}",Booking.getWorkflowId(metaData),emailContext.getSubscriptionCompanyId(),filteredRecipients);
-        final String tokenSubscriptionEmails = StringUtils.join(filteredRecipients, ",");
-        subscriptionTokens.put(EventGenerator.TOKEN_SUBSCRIPTION_EMAILS, tokenSubscriptionEmails);
-        log.debug(String.format("subscriptionEmails: %s", tokenSubscriptionEmails));
-
-        if (emailSendResults != null && emailSendResults.getFailCount() > 0) {
-            final String tokenEmailSendFails = StringUtils.join(emailSendResults.getFailedEmailListAsString(), ",");
-            log.error("Email send failed for workflow Id {} for inttra company {} for emails {}"
-                    , Booking.getWorkflowId(metaData),emailContext.getSubscriptionCompanyId(),tokenEmailSendFails);
-            subscriptionTokens.put(EventGenerator.TOKEN_EMAIL_SEND_FAILURES, tokenEmailSendFails);
-            log.debug(String.format("EmailSendFailures %s", tokenEmailSendFails));
-        }
-        return emailContext.getEmailActions().stream().filter(x -> filteredRecipients.contains(x.getRefId())).collect(Collectors.toList());
-    }
+   
 
     @Override
     public void processBusinessErrors(Contract inputContract, EnrichedAttributes enrichedAttributes,
@@ -1145,7 +946,7 @@ public class OutboundServiceImpl implements OutboundService {
             Contact transactionContact = inputContract.getTransactionContact();
             if (transactionContact != null && !CollectionUtils.isNullOrEmpty(transactionContact.getEmails())) {
                 // filter blacklist emails
-                List<String> transactionContactEmailList = filterBlackListEmails(transactionContact.getEmails());
+                List<String> transactionContactEmailList = blacklistEmailService.validate(transactionContact.getEmails());
                 if (party != null) {
                     Integer ownerNetworkParticipantId = getNetworkParticipant(Integer.parseInt(party.getPartyINTTRACompanyId()));
                     Contract enrichedContract = enrichmentService.enrich(inputContract, enrichedAttributes, null,
@@ -1198,7 +999,7 @@ public class OutboundServiceImpl implements OutboundService {
                     if (actions != null && !actions.isEmpty()) {
                         List<String> emails = actions.stream().map(Action::getRefId).collect(Collectors.toList());
                         // filterout blacklisted email
-                        List<String> filteredRecipients = filterBlackListEmails(emails);
+                        List<String> filteredRecipients = blacklistEmailService.validate(emails);
                         EmailResultCollector<EmailSendResult> sendResults = outboundEmailSender.sendValidationErrorEmail(enrichedContract, errors, filteredRecipients, metaData, format, profile);
                         errorEmailList.addAll(filteredRecipients);
                         if (sendResults != null && sendResults.getFailCount() > 0) {
@@ -1252,7 +1053,7 @@ public class OutboundServiceImpl implements OutboundService {
         IntegrationProfile profile = getIntegrationProfileById(metaData);
         List<String> internalRecipients = emailSenderConfig.getInternalEmails();
         // filter for blacklist emails
-        internalRecipients = filterBlackListEmails(internalRecipients);
+        internalRecipients = blacklistEmailService.validate(internalRecipients);
         if (!internalRecipients.isEmpty()) {
             EmailResultCollector<EmailSendResult> sendResults = outboundEmailSender.sendInternalErrorEmail(inputContract, exception, metaData, format, profile, internalRecipients);
             if (sendResults != null && sendResults.getFailCount() > 0) {
@@ -1276,7 +1077,7 @@ public class OutboundServiceImpl implements OutboundService {
         IntegrationProfile profile = getIntegrationProfileById(metaData);
         List<String> internalRecipients = emailSenderConfig.getInternalEmails();
         // Filer for blacklist
-        internalRecipients = filterBlackListEmails(internalRecipients);
+        internalRecipients = blacklistEmailService.validate(internalRecipients);
         if (!internalRecipients.isEmpty()) {
             EmailResultCollector<EmailSendResult> sendResults = outboundEmailSender.sendAlertEmail(errors, metaData, format, profile, internalRecipients);
             if (sendResults != null && sendResults.getFailCount() > 0) {
@@ -1316,7 +1117,7 @@ public class OutboundServiceImpl implements OutboundService {
                     List<Action> actions = subscription.getErrorEmailActions();
                     if (actions != null && !actions.isEmpty()) {
                         List<String> recipients = actions.stream().map(Action::getRefId).collect(Collectors.toList());
-                        recipients = filterBlackListEmails(recipients);
+                        recipients = blacklistEmailService.validate(recipients);
                         EmailResultCollector<EmailSendResult> sendResults = outboundEmailSender.sendValidationErrorEmail(null, errors, recipients, metaData, format, profile);
                         final String tokenBusinessErrorEmails = StringUtils.join(recipients, ",");
                         tokenAccumulator.put(EventGenerator.TOKEN_BUSINESS_ERROR_EMAILS, tokenBusinessErrorEmails);
@@ -1367,10 +1168,6 @@ public class OutboundServiceImpl implements OutboundService {
         } else {
             return null;
         }
-    }
-
-    private List<String> filterBlackListEmails(Collection<String> emailAddress) {
-        return blacklistEmailService.validate(emailAddress);
     }
 
     private void publishErrorsToTracking(Contract inputContract, MetaData metaData, MultivaluedHashMap<String, ValidationMessage> errors, Map<String, String> tokenAccumalator, Event event, InternalException exception) {
@@ -1591,17 +1388,6 @@ public class OutboundServiceImpl implements OutboundService {
         }
     }
 
-    private List<TranslatedDiff> generateDiff(Contract inputContract, Booking booking) {
-        List<TranslatedDiff> diff = new ArrayList<>();
-        if (inputContract.getBookingStateValue().equals(BookingState.AMEND)) {
-            try {
-                diff = diffGenerator.generateDiff(booking);
-            } catch (Exception ex) {
-                log.error("Error in Diff :" + ExceptionUtils.getStackTrace(ex));
-            }
-        }
-        return diff;
-    }
 
     private void processWebHooks(Contract inputContract, List<Action> webHookActions,MetaData metaData) {
         for (Action action : webHookActions) {
@@ -1693,106 +1479,6 @@ public class OutboundServiceImpl implements OutboundService {
                 replace("\n\r", " ");
     }
 
-    /* TODO - temporary check for Kintetsu companies. Will be removed with next release */
-    private boolean isKintetsuCompanyAndRemoveNestedFlagTrue(Integer company) {
-        // return true only if the company passed in argument is in the list and the email config is true
-        // else return false
-        List<String> kintetsuCompanies = Arrays.asList(
-                "824042",
-                "804709",
-                "805438",
-                "825460",
-                "807306",
-                "808066",
-                "838506",
-                "828593",
-                "839644",
-                "817262",
-                "817327",
-                "841068",
-                "842525",
-                "820858",
-                "844591",
-                "823174",
-                "857115",
-                "861525",
-                "850019",
-                "862535",
-                "851031",
-                "852614",
-                "864537",
-                "872362",
-                "853921",
-                "854518",
-                "866918",
-                "873401",
-                "856272",
-                "873754",
-                "856770",
-                "874657",
-                "875225",
-                "875676",
-                "877028",
-                "877432",
-                "891007",
-                "893135",
-                "885586",
-                "886704",
-                "887616",
-                "887728",
-                "911618",
-                "889262",
-                "912814",
-                "901774",
-                "901789",
-                "930065",
-                "930066",
-                "930067",
-                "913804",
-                "931630",
-                "947018",
-                "953161",
-                "919123",
-                "954642",
-                "920558",
-                "921119",
-                "924220",
-                "925590",
-                "969125",
-                "972883",
-                "976473",
-                "983988",
-                "986471",
-                "987023",
-                "988197",
-                "991308",
-                "991366",
-                "991413",
-                "991426",
-                "991456",
-                "991458",
-                "991459",
-                "991464",
-                "991530",
-                "992220",
-                "806895", // CVT companies
-                "808439",
-                "808397",
-                "808440",
-                "808441",
-                "808443",
-                "808444",
-                "808445",
-                "808446",
-                "802442", // not a Kintetsu company, for Testing purpose only
-                "804545" // QA CVT company
-        );
-        if (company != null && bookingConfig.getMailConfig() != null && bookingConfig.getMailConfig().getRemoveNestedEmailTag() != null) {
-            return kintetsuCompanies.contains(company.toString()) && bookingConfig.getMailConfig().getRemoveNestedEmailTag();
-        } else {
-            return false;
-        }
-    }
 
     private boolean isWatermillSubscription(Subscription subscription) {
 
