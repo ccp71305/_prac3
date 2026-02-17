@@ -508,7 +508,8 @@ public class ServiceHelper {
         boolean sendLegalTerms;
         if(vpActive && StringUtils.isNotBlank(bookerId)
                 && StringUtils.isNumeric(bookerId)
-                && inttraCompanyId.equals(Integer.valueOf(bookerId))) {
+                && inttraCompanyId!=null && 
+                inttraCompanyId.equals(Integer.valueOf(bookerId))) {
             sendLegalTerms = true;
         }else{
             sendLegalTerms = false;
