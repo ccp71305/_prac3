@@ -17,7 +17,8 @@ public enum EntityType {
     PaymentTerms("PaymentTerms"),
     CarrierEblProviderConnection("CarrierEblProviderConnection"),
     EBLProvider("EBLProvider"),
-    User("User");
+    User("User"),
+    ParticipantAddOn("ParticipantAddOn");
 
     @Getter
     private String typeCode;
