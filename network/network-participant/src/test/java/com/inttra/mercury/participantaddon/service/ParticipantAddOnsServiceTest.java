@@ -1,5 +1,6 @@
 package com.inttra.mercury.participantaddon.service;
 
+import com.inttra.mercury.audittrail.service.AuditTrailService;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.service.provider.mercury.MercuryCompanyService;
@@ -30,6 +31,8 @@ class ParticipantAddOnsServiceTest {
     @Mock
     private MercuryCompanyService mercuryCompanyService;
     @Mock
+    private AuditTrailService auditTrailService;
+    @Mock
     private InttraPrincipal inttraPrincipal;
 
     private ParticipantAddOnsService service;
@@ -37,8 +40,9 @@ class ParticipantAddOnsServiceTest {
     @BeforeEach
     void setUp() {
         MockitoAnnotations.openMocks(this);
-        service = new ParticipantAddOnsService(participantAddOnsDao, mercuryCompanyService);
+        service = new ParticipantAddOnsService(participantAddOnsDao, mercuryCompanyService, auditTrailService);
         when(inttraPrincipal.calcFullName()).thenReturn("Test User");
+        when(inttraPrincipal.getId()).thenReturn("1");
     }
 
     @Test

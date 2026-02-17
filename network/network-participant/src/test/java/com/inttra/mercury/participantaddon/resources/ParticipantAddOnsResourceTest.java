@@ -114,11 +114,11 @@ class ParticipantAddOnsResourceTest {
 
     @Test
     void deleteParticipantAddon_success() {
-        doNothing().when(participantAddOnsService).deleteByNetworkParticipantIdAndAddOnId(anyInt(), anyString());
+        doNothing().when(participantAddOnsService).deleteByNetworkParticipantIdAndAddOnId(anyInt(), anyString(), any());
         Response result = resource.deleteParticipantAddon(securityContext, 123, "TYPE");
         assertNotNull(result);
         assertEquals(Response.Status.NO_CONTENT.getStatusCode(), result.getStatus());
-        verify(participantAddOnsService).deleteByNetworkParticipantIdAndAddOnId(123, "TYPE");
+        verify(participantAddOnsService).deleteByNetworkParticipantIdAndAddOnId(123, "TYPE", inttraPrincipal);
     }
 
     @Test
