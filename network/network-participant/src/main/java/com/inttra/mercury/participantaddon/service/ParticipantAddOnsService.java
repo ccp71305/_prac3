@@ -6,15 +6,21 @@ import java.time.ZoneOffset;
 
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.time.DateFormatUtils;
 import org.mybatis.guice.transactional.Transactional;
 
+import com.inttra.mercury.audittrail.model.AuditTrail;
+import com.inttra.mercury.audittrail.service.AuditTrailService;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.service.provider.mercury.MercuryCompanyService;
 import com.inttra.mercury.participantaddon.model.ParticipantAddOn;
 import com.inttra.mercury.participantaddon.persistence.ParticipantAddOnsDao;
+import com.inttra.mercury.participantaddon.util.ParticipantAddOnUtils;
+import com.inttra.mercury.paymentterms.model.PaymentTerms;
 import com.inttra.mercury.participantaddon.model.ParticipantAddOnType;
 import com.inttra.mercury.participantaddon.model.ParticipantAddonStatusType;
 import com.inttra.mercury.participantaddon.model.ParticipantAddOnTypeAttributeType;
@@ -30,14 +36,17 @@ import lombok.extern.slf4j.Slf4j;
 public class ParticipantAddOnsService {
     private final ParticipantAddOnsDao participantAddOnsDao;
     private final MercuryCompanyService mercuryCompanyService;
+    private final AuditTrailService auditTrailService;
 
     public static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd:HH:mm:ss");
 
     @Inject
     public ParticipantAddOnsService(ParticipantAddOnsDao participantAddOnsDao,
-            MercuryCompanyService mercuryCompanyService) {
+            MercuryCompanyService mercuryCompanyService,
+            AuditTrailService auditTrailService) {
         this.participantAddOnsDao = participantAddOnsDao;
         this.mercuryCompanyService = mercuryCompanyService;
+        this.auditTrailService = auditTrailService;
     }
 
     public int insertParticipantAddOnAttribute(ParticipantAddOnAttribute attribute) {
@@ -64,6 +73,21 @@ public class ParticipantAddOnsService {
 
         }
 
+        
+
+        AuditTrail participantAddOnAuditTrail = AuditTrail.builder()
+                .type(ParticipantAddOn.class)
+                .displayName("Participant AddOn")
+                .entityId(String.valueOf(participantAddon.getNetworkParticipantId()))
+                .attributeName(participantAddon.getAddOnType())
+                .newValue(participantAddon.getStatus())
+                .createdById(inttraPrincipal.getId())
+                .createdByName(inttraPrincipal.getName())
+                .createdDate(new Date())
+                .previousEntity(participantAddon)
+                .additionalInfo(ParticipantAddOnUtils.attributesToMap(participantAddon.getAttributes()))
+                .build();
+        auditTrailService.addAuditTrail(participantAddOnAuditTrail);
         return participantAddon;
 
     }
@@ -265,7 +289,7 @@ public class ParticipantAddOnsService {
         }
     }
 
-    public void deleteByNetworkParticipantIdAndAddOnId(Integer networkParticipantId, String addOnType) {
+    public void deleteByNetworkParticipantIdAndAddOnId(Integer networkParticipantId, String addOnType, InttraPrincipal inttraPrincipal) {
         ParticipantAddOnType participantAddOnType = participantAddOnsDao.getByAddOnType(addOnType);
         if (participantAddOnType == null) {
             throw new WebApplicationException("Invalid addOnType", Response.Status.BAD_REQUEST);
@@ -282,6 +306,19 @@ public class ParticipantAddOnsService {
                     Response.Status.BAD_REQUEST);
         }
         participantAddOnsDao.deleteByNetworkParticipantIdAndAddOnId(networkParticipantId, participantAddOn.getId());
+                AuditTrail participantAddOnAuditTrail = AuditTrail.builder()
+                .type(ParticipantAddOn.class)
+                .displayName("Participant AddOn")
+                .entityId(String.valueOf(participantAddOn.getNetworkParticipantId()))
+                .attributeName(participantAddOn.getAddOnType())
+                .newValue("Deleted AddOn")
+                .createdById(inttraPrincipal.getId())
+                .createdByName(inttraPrincipal.getName())
+                .createdDate(new Date())
+                .previousEntity(participantAddOn)
+                .additionalInfo(ParticipantAddOnUtils.attributesToMap(participantAddOn.getAttributes()))
+                .build();
+        auditTrailService.addAuditTrail(participantAddOnAuditTrail);
     }
 
     @Transactional
@@ -338,7 +375,24 @@ public class ParticipantAddOnsService {
             // Update in database
         participantAddOnsDao.updateParticipantAddOn(participantAddOn);
 
-        return participantAddOnsDao.findAddOnByAddOnId(participantAddOn.getId());
+       ParticipantAddOn returnAddon =participantAddOnsDao.findAddOnByAddOnId(participantAddOn.getId());
+        
+        AuditTrail participantAddOnAuditTrail = AuditTrail.builder()
+                .type(ParticipantAddOn.class)
+                .displayName("Participant AddOn")
+                .entityId(String.valueOf(returnAddon.getNetworkParticipantId()))
+                .attributeName(returnAddon.getAddOnType())
+                .newValue(returnAddon.getStatus())
+                .previousValue(existingAddOn.getStatus())
+                .createdById(inttraPrincipal.getId())
+                .createdByName(inttraPrincipal.getName())
+                .createdDate(new Date())
+                .previousEntity(existingAddOn)
+                .additionalInfo(ParticipantAddOnUtils.attributesToMap(returnAddon.getAttributes()))
+                .build();
+        auditTrailService.addAuditTrail(participantAddOnAuditTrail);
+
+        return returnAddon;
     }
 
 }

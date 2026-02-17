@@ -543,5 +543,464 @@ class ParticipantAddOnsServiceTest {
         assertTrue(exception.getMessage().contains("Attribute value cannot be null or empty"));
     }
 
-    // Add more tests for attribute validation, edge cases, etc. as needed.
+    @Test
+    void saveParticipantAddOn_existingAddOn() {
+        ParticipantAddOnType type = new ParticipantAddOnType(1, "TYPE", "Display", "desc", true, new Date(), "a", new Date(), "b");
+        NetworkParticipant np = new NetworkParticipant();
+        np.setId(10); np.setStatus("Active");
+        ParticipantAddOn addOn = new ParticipantAddOn();
+        addOn.setAddOnType("TYPE");
+        addOn.setNetworkParticipantId(10);
+        addOn.setStatus(ParticipantAddonStatusType.ENROLLED.getValue());
+        ParticipantAddOn existingAddOn = new ParticipantAddOn();
+        existingAddOn.setId(1);
+        when(participantAddOnsDao.getByAddOnType(anyString())).thenReturn(type);
+        when(mercuryCompanyService.getNetworkParticipantById(anyInt())).thenReturn(np);
+        when(participantAddOnsDao.findByNetworkParticipantIdAndAddOnType(anyInt(), anyInt())).thenReturn(existingAddOn);
+        WebApplicationException exception = assertThrows(WebApplicationException.class, 
+            () -> service.saveParticipantAddOn(addOn, inttraPrincipal));
+        assertTrue(exception.getMessage().contains("already exists"));
+    }
+
+    @Test
+    void saveParticipantAddOn_nullAddOnType() {
+        ParticipantAddOn addOn = new ParticipantAddOn();
+        addOn.setAddOnType(null);
+        addOn.setNetworkParticipantId(10);
+        addOn.setStatus("ENROLLED");
+        WebApplicationException exception = assertThrows(WebApplicationException.class, 
+            () -> service.saveParticipantAddOn(addOn, inttraPrincipal));
+        assertTrue(exception.getMessage().contains("addOnType is required"));
+    }
+
+    @Test
+    void saveParticipantAddOn_emptyAddOnType() {
+        ParticipantAddOn addOn = new ParticipantAddOn();
+        addOn.setAddOnType("");
+        addOn.setNetworkParticipantId(10);
+        addOn.setStatus("ENROLLED");
+        WebApplicationException exception = assertThrows(WebApplicationException.class, 
+            () -> service.saveParticipantAddOn(addOn, inttraPrincipal));
+        assertTrue(exception.getMessage().contains("addOnType is required"));
+    }
+
+    @Test
+    void saveParticipantAddOn_nullNetworkParticipantId() {
+        ParticipantAddOn addOn = new ParticipantAddOn();
+        addOn.setAddOnType("TYPE");
+        addOn.setNetworkParticipantId(null);
+        addOn.setStatus("ENROLLED");
+        WebApplicationException exception = assertThrows(WebApplicationException.class, 
+            () -> service.saveParticipantAddOn(addOn, inttraPrincipal));
+        assertTrue(exception.getMessage().contains("networkParticipantId is required"));
+    }
+
+    @Test
+    void saveParticipantAddOn_zeroNetworkParticipantId() {
+        ParticipantAddOn addOn = new ParticipantAddOn();
+        addOn.setAddOnType("TYPE");
+        addOn.setNetworkParticipantId(0);
+        addOn.setStatus("ENROLLED");
+        WebApplicationException exception = assertThrows(WebApplicationException.class, 
+            () -> service.saveParticipantAddOn(addOn, inttraPrincipal));
+        assertTrue(exception.getMessage().contains("networkParticipantId is required"));
+    }
+
+    @Test
+    void saveParticipantAddOn_nullStatus() {
+        ParticipantAddOn addOn = new ParticipantAddOn();
+        addOn.setAddOnType("TYPE");
+        addOn.setNetworkParticipantId(10);
+        addOn.setStatus(null);
+        WebApplicationException exception = assertThrows(WebApplicationException.class, 
+            () -> service.saveParticipantAddOn(addOn, inttraPrincipal));
+        assertTrue(exception.getMessage().contains("status is required"));
+    }
+
+    @Test
+    void saveParticipantAddOn_emptyStatus() {
+        ParticipantAddOn addOn = new ParticipantAddOn();
+        addOn.setAddOnType("TYPE");
+        addOn.setNetworkParticipantId(10);
+        addOn.setStatus("");
+        WebApplicationException exception = assertThrows(WebApplicationException.class, 
+            () -> service.saveParticipantAddOn(addOn, inttraPrincipal));
+        assertTrue(exception.getMessage().contains("status is required"));
+    }
+
+    @Test
+    void saveParticipantAddOn_confirmedStatus() {
+        ParticipantAddOnType type = new ParticipantAddOnType(1, "TYPE", "Display", "desc", true, new Date(), "a", new Date(), "b");
+        NetworkParticipant np = new NetworkParticipant();
+        np.setId(10); np.setStatus("Active");
+        ParticipantAddOn addOn = new ParticipantAddOn();
+        addOn.setAddOnType("TYPE");
+        addOn.setNetworkParticipantId(10);
+        addOn.setStatus(ParticipantAddonStatusType.CONFIRMED.getValue());
+        addOn.setAttributes(new ArrayList<>());
+        when(participantAddOnsDao.getByAddOnType(anyString())).thenReturn(type);
+        when(mercuryCompanyService.getNetworkParticipantById(anyInt())).thenReturn(np);
+        when(participantAddOnsDao.insertParticipantAddOn(any())).thenReturn(1);
+        ParticipantAddOn result = service.saveParticipantAddOn(addOn, inttraPrincipal);
+        assertNotNull(result);
+        assertNotNull(result.getAttributes());
+        assertTrue(result.getAttributes().stream()
+                .anyMatch(a -> "ConfirmedDate".equalsIgnoreCase(a.getAddOnAttributeType())));
+        verify(participantAddOnsDao).insertParticipantAddOn(any());
+    }
+
+    @Test
+    void saveParticipantAddOn_declinedStatusWithStatusReason() {
+        ParticipantAddOnType type = new ParticipantAddOnType(1, "TYPE", "Display", "desc", true, new Date(), "a", new Date(), "b");
+        NetworkParticipant np = new NetworkParticipant();
+        np.setId(10); np.setStatus("Active");
+        ParticipantAddOn addOn = new ParticipantAddOn();
+        addOn.setAddOnType("TYPE");
+        addOn.setNetworkParticipantId(10);
+        addOn.setStatus(ParticipantAddonStatusType.DECLINED.getValue());
+        List<ParticipantAddOnAttribute> attributes = new ArrayList<>();
+        ParticipantAddOnAttribute attr = new ParticipantAddOnAttribute();
+        attr.setAddOnAttributeType("StatusReason");
+        attr.setValue("Customer request");
+        attributes.add(attr);
+        addOn.setAttributes(attributes);
+        when(participantAddOnsDao.getByAddOnType(anyString())).thenReturn(type);
+        when(mercuryCompanyService.getNetworkParticipantById(anyInt())).thenReturn(np);
+        when(participantAddOnsDao.insertParticipantAddOn(any())).thenReturn(1);
+        ParticipantAddOn result = service.saveParticipantAddOn(addOn, inttraPrincipal);
+        assertNotNull(result);
+        assertNotNull(result.getAttributes());
+        assertTrue(result.getAttributes().stream()
+                .anyMatch(a -> "DeclinedDate".equalsIgnoreCase(a.getAddOnAttributeType())));
+        assertTrue(result.getAttributes().stream()
+                .anyMatch(a -> "StatusReason".equalsIgnoreCase(a.getAddOnAttributeType())));
+        verify(participantAddOnsDao).insertParticipantAddOn(any());
+    }
+
+    @Test
+    void saveParticipantAddOn_declinedStatusWithoutStatusReason() {
+        ParticipantAddOnType type = new ParticipantAddOnType(1, "TYPE", "Display", "desc", true, new Date(), "a", new Date(), "b");
+        NetworkParticipant np = new NetworkParticipant();
+        np.setId(10); np.setStatus("Active");
+        ParticipantAddOn addOn = new ParticipantAddOn();
+        addOn.setAddOnType("TYPE");
+        addOn.setNetworkParticipantId(10);
+        addOn.setStatus(ParticipantAddonStatusType.DECLINED.getValue());
+        addOn.setAttributes(new ArrayList<>());
+        when(participantAddOnsDao.getByAddOnType(anyString())).thenReturn(type);
+        when(mercuryCompanyService.getNetworkParticipantById(anyInt())).thenReturn(np);
+        WebApplicationException exception = assertThrows(WebApplicationException.class, 
+            () -> service.saveParticipantAddOn(addOn, inttraPrincipal));
+        assertTrue(exception.getMessage().contains("StatusReason is required"));
+    }
+
+    @Test
+    void saveParticipantAddOn_enrolledDateInPayload() {
+        ParticipantAddOnType type = new ParticipantAddOnType(1, "TYPE", "Display", "desc", true, new Date(), "a", new Date(), "b");
+        NetworkParticipant np = new NetworkParticipant();
+        np.setId(10); np.setStatus("Active");
+        ParticipantAddOn addOn = new ParticipantAddOn();
+        addOn.setAddOnType("TYPE");
+        addOn.setNetworkParticipantId(10);
+        addOn.setStatus(ParticipantAddonStatusType.ENROLLED.getValue());
+        List<ParticipantAddOnAttribute> attributes = new ArrayList<>();
+        ParticipantAddOnAttribute attr = new ParticipantAddOnAttribute();
+        attr.setAddOnAttributeType("EnrolledDate");
+        attr.setValue("2024-01-01:10:00:00");
+        attributes.add(attr);
+        addOn.setAttributes(attributes);
+        when(participantAddOnsDao.getByAddOnType(anyString())).thenReturn(type);
+        when(mercuryCompanyService.getNetworkParticipantById(anyInt())).thenReturn(np);
+        WebApplicationException exception = assertThrows(WebApplicationException.class, 
+            () -> service.saveParticipantAddOn(addOn, inttraPrincipal));
+        assertTrue(exception.getMessage().contains("cannot be provided in the payload"));
+    }
+
+    @Test
+    void saveParticipantAddOn_declinedDateInPayload() {
+        ParticipantAddOnType type = new ParticipantAddOnType(1, "TYPE", "Display", "desc", true, new Date(), "a", new Date(), "b");
+        NetworkParticipant np = new NetworkParticipant();
+        np.setId(10); np.setStatus("Active");
+        ParticipantAddOn addOn = new ParticipantAddOn();
+        addOn.setAddOnType("TYPE");
+        addOn.setNetworkParticipantId(10);
+        addOn.setStatus(ParticipantAddonStatusType.ENROLLED.getValue());
+        List<ParticipantAddOnAttribute> attributes = new ArrayList<>();
+        ParticipantAddOnAttribute attr = new ParticipantAddOnAttribute();
+        attr.setAddOnAttributeType("DeclinedDate");
+        attr.setValue("2024-01-01:10:00:00");
+        attributes.add(attr);
+        addOn.setAttributes(attributes);
+        when(participantAddOnsDao.getByAddOnType(anyString())).thenReturn(type);
+        when(mercuryCompanyService.getNetworkParticipantById(anyInt())).thenReturn(np);
+        WebApplicationException exception = assertThrows(WebApplicationException.class, 
+            () -> service.saveParticipantAddOn(addOn, inttraPrincipal));
+        assertTrue(exception.getMessage().contains("cannot be provided in the payload"));
+    }
+
+    @Test
+    void saveParticipantAddOn_confirmedDateInPayload() {
+        ParticipantAddOnType type = new ParticipantAddOnType(1, "TYPE", "Display", "desc", true, new Date(), "a", new Date(), "b");
+        NetworkParticipant np = new NetworkParticipant();
+        np.setId(10); np.setStatus("Active");
+        ParticipantAddOn addOn = new ParticipantAddOn();
+        addOn.setAddOnType("TYPE");
+        addOn.setNetworkParticipantId(10);
+        addOn.setStatus(ParticipantAddonStatusType.ENROLLED.getValue());
+        List<ParticipantAddOnAttribute> attributes = new ArrayList<>();
+        ParticipantAddOnAttribute attr = new ParticipantAddOnAttribute();
+        attr.setAddOnAttributeType("ConfirmedDate");
+        attr.setValue("2024-01-01:10:00:00");
+        attributes.add(attr);
+        addOn.setAttributes(attributes);
+        when(participantAddOnsDao.getByAddOnType(anyString())).thenReturn(type);
+        when(mercuryCompanyService.getNetworkParticipantById(anyInt())).thenReturn(np);
+        WebApplicationException exception = assertThrows(WebApplicationException.class, 
+            () -> service.saveParticipantAddOn(addOn, inttraPrincipal));
+        assertTrue(exception.getMessage().contains("cannot be provided in the payload"));
+    }
+
+    @Test
+    void saveParticipantAddOn_withMultipleAttributes() {
+        ParticipantAddOnType type = new ParticipantAddOnType(1, "TYPE", "Display", "desc", true, new Date(), "a", new Date(), "b");
+        NetworkParticipant np = new NetworkParticipant();
+        np.setId(10); np.setStatus("Active");
+        ParticipantAddOn addOn = new ParticipantAddOn();
+        addOn.setAddOnType("TYPE");
+        addOn.setNetworkParticipantId(10);
+        addOn.setStatus(ParticipantAddonStatusType.ENROLLED.getValue());
+        addOn.setId(100);
+        List<ParticipantAddOnAttribute> attributes = new ArrayList<>();
+        ParticipantAddOnAttribute attr1 = new ParticipantAddOnAttribute();
+        attr1.setAddOnAttributeType("StatusReason");
+        attr1.setValue("Test reason");
+        attributes.add(attr1);
+        ParticipantAddOnAttribute attr2 = new ParticipantAddOnAttribute();
+        attr2.setAddOnAttributeType("StatusReason");
+        attr2.setValue("Another value");
+        attributes.add(attr2);
+        addOn.setAttributes(attributes);
+        when(participantAddOnsDao.getByAddOnType(anyString())).thenReturn(type);
+        when(mercuryCompanyService.getNetworkParticipantById(anyInt())).thenReturn(np);
+        when(participantAddOnsDao.insertParticipantAddOn(any())).thenReturn(1);
+        ParticipantAddOn result = service.saveParticipantAddOn(addOn, inttraPrincipal);
+        assertNotNull(result);
+        verify(participantAddOnsDao, times(3)).insertParticipantAddOnAttribute(any()); // 2 custom + 1 EnrolledDate
+        verify(auditTrailService).addAuditTrail(any());
+    }
+
+    @Test
+    void deleteByNetworkParticipantIdAndAddOnId_success() {
+        ParticipantAddOnType type = new ParticipantAddOnType(1, "TYPE", "Display", "desc", true, new Date(), "a", new Date(), "b");
+        NetworkParticipant np = new NetworkParticipant();
+        np.setId(10);
+        ParticipantAddOn addOn = new ParticipantAddOn();
+        addOn.setId(1);
+        addOn.setNetworkParticipantId(10);
+        addOn.setAddOnType("TYPE");
+        addOn.setAttributes(new ArrayList<>());
+        when(participantAddOnsDao.getByAddOnType(anyString())).thenReturn(type);
+        when(mercuryCompanyService.getNetworkParticipantById(anyInt())).thenReturn(np);
+        when(participantAddOnsDao.findByNetworkParticipantIdAndAddOnType(anyInt(), anyInt())).thenReturn(addOn);
+        doNothing().when(participantAddOnsDao).deleteByNetworkParticipantIdAndAddOnId(anyInt(), anyInt());
+        service.deleteByNetworkParticipantIdAndAddOnId(10, "TYPE", inttraPrincipal);
+        verify(participantAddOnsDao).deleteByNetworkParticipantIdAndAddOnId(10, 1);
+        verify(auditTrailService).addAuditTrail(any());
+    }
+
+    @Test
+    void deleteByNetworkParticipantIdAndAddOnId_invalidAddOnType() {
+        when(participantAddOnsDao.getByAddOnType(anyString())).thenReturn(null);
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+            () -> service.deleteByNetworkParticipantIdAndAddOnId(10, "INVALID", inttraPrincipal));
+        assertTrue(exception.getMessage().contains("Invalid addOnType"));
+    }
+
+    @Test
+    void deleteByNetworkParticipantIdAndAddOnId_invalidNetworkParticipant() {
+        ParticipantAddOnType type = new ParticipantAddOnType(1, "TYPE", "Display", "desc", true, new Date(), "a", new Date(), "b");
+        when(participantAddOnsDao.getByAddOnType(anyString())).thenReturn(type);
+        when(mercuryCompanyService.getNetworkParticipantById(anyInt())).thenReturn(null);
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+            () -> service.deleteByNetworkParticipantIdAndAddOnId(10, "TYPE", inttraPrincipal));
+        assertTrue(exception.getMessage().contains("Invalid networkParticipantId"));
+    }
+
+    @Test
+    void deleteByNetworkParticipantIdAndAddOnId_addonNotFound() {
+        ParticipantAddOnType type = new ParticipantAddOnType(1, "TYPE", "Display", "desc", true, new Date(), "a", new Date(), "b");
+        NetworkParticipant np = new NetworkParticipant();
+        np.setId(10);
+        when(participantAddOnsDao.getByAddOnType(anyString())).thenReturn(type);
+        when(mercuryCompanyService.getNetworkParticipantById(anyInt())).thenReturn(np);
+        when(participantAddOnsDao.findByNetworkParticipantIdAndAddOnType(anyInt(), anyInt())).thenReturn(null);
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+            () -> service.deleteByNetworkParticipantIdAndAddOnId(10, "TYPE", inttraPrincipal));
+        assertTrue(exception.getMessage().contains("Addon not found"));
+    }
+
+    @Test
+    void insertParticipantAddOnAttribute_success() {
+        ParticipantAddOnAttribute attr = new ParticipantAddOnAttribute();
+        attr.setAddOnAttributeType("StatusReason");
+        attr.setValue("Test value");
+        when(participantAddOnsDao.insertParticipantAddOnAttribute(any())).thenReturn(1);
+        int result = service.insertParticipantAddOnAttribute(attr);
+        assertEquals(1, result);
+        verify(participantAddOnsDao).insertParticipantAddOnAttribute(attr);
+    }
+
+    @Test
+    void getParticipantAddOnType_success() {
+        ParticipantAddOnType type = new ParticipantAddOnType(1, "TYPE", "Display", "desc", true, new Date(), "a", new Date(), "b");
+        when(participantAddOnsDao.getByAddOnType("TYPE")).thenReturn(type);
+        ParticipantAddOnType result = service.getParticipantAddOnType("TYPE");
+        assertNotNull(result);
+        assertEquals("TYPE", result.getAddOnType());
+        verify(participantAddOnsDao).getByAddOnType("TYPE");
+    }
+
+    @Test
+    void getParticipantAddOnType_notFound() {
+        when(participantAddOnsDao.getByAddOnType("INVALID")).thenReturn(null);
+        ParticipantAddOnType result = service.getParticipantAddOnType("INVALID");
+        assertNull(result);
+        verify(participantAddOnsDao).getByAddOnType("INVALID");
+    }
+
+    @Test
+    void findParticipantAddOns_invalidCompanyId_byCompanyPath() {
+        when(mercuryCompanyService.getNetworkParticipantByInttraCompanyId(anyString())).thenReturn(null);
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+            () -> service.findParticipantAddOns(999, null));
+        assertTrue(exception.getMessage().contains("Invalid inttraCompanyId"));
+    }
+
+    @Test
+    void findParticipantAddOns_invalidNetworkParticipantId_byNetworkPath() {
+        when(mercuryCompanyService.getNetworkParticipantById(anyInt())).thenReturn(null);
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+            () -> service.findParticipantAddOns(null, 999));
+        assertTrue(exception.getMessage().contains("Invalid networkParticipantId"));
+    }
+
+    @Test
+    void updateParticipantAddOn_invalidStatus() {
+        ParticipantAddOnType type = new ParticipantAddOnType(1, "TYPE", "Display", "desc", true, new Date(), "a", new Date(), "b");
+        NetworkParticipant np = new NetworkParticipant();
+        np.setId(10); np.setStatus("Active");
+        ParticipantAddOn existingAddOn = new ParticipantAddOn();
+        existingAddOn.setId(1);
+        existingAddOn.setAddOnType("TYPE");
+        existingAddOn.setNetworkParticipantId(10);
+        existingAddOn.setStatus(ParticipantAddonStatusType.ENROLLED.getValue());
+        
+        ParticipantAddOn updateInput = new ParticipantAddOn();
+        updateInput.setAddOnType("TYPE");
+        updateInput.setStatus("INVALIDSTATUS");
+        
+        when(participantAddOnsDao.getByAddOnType(anyString())).thenReturn(type);
+        when(mercuryCompanyService.getNetworkParticipantById(anyInt())).thenReturn(np);
+        when(participantAddOnsDao.findByNetworkParticipantIdAndAddOnType(anyInt(), anyInt())).thenReturn(existingAddOn);
+        
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+            () -> service.updateParticipantAddOn(10, updateInput, inttraPrincipal));
+        assertTrue(exception.getMessage().contains("Invalid status value"));
+    }
+
+    @Test
+    void updateParticipantAddOn_inactiveAddOnType() {
+        ParticipantAddOnType type = new ParticipantAddOnType(1, "TYPE", "Display", "desc", false, new Date(), "a", new Date(), "b");
+        ParticipantAddOn updateInput = new ParticipantAddOn();
+        updateInput.setAddOnType("TYPE");
+        updateInput.setStatus(ParticipantAddonStatusType.CONFIRMED.getValue());
+        
+        when(participantAddOnsDao.getByAddOnType(anyString())).thenReturn(type);
+        
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+            () -> service.updateParticipantAddOn(10, updateInput, inttraPrincipal));
+        assertTrue(exception.getMessage().contains("addOnType is not active"));
+    }
+
+    @Test
+    void updateParticipantAddOn_enrolledDateInPayload() {
+        ParticipantAddOnType type = new ParticipantAddOnType(1, "TYPE", "Display", "desc", true, new Date(), "a", new Date(), "b");
+        NetworkParticipant np = new NetworkParticipant();
+        np.setId(10); np.setStatus("Active");
+        ParticipantAddOn existingAddOn = new ParticipantAddOn();
+        existingAddOn.setId(1);
+        existingAddOn.setAddOnType("TYPE");
+        existingAddOn.setNetworkParticipantId(10);
+        existingAddOn.setStatus(ParticipantAddonStatusType.DECLINED.getValue());
+        
+        ParticipantAddOn updateInput = new ParticipantAddOn();
+        updateInput.setAddOnType("TYPE");
+        updateInput.setStatus(ParticipantAddonStatusType.ENROLLED.getValue());
+        List<ParticipantAddOnAttribute> attributes = new ArrayList<>();
+        ParticipantAddOnAttribute attr = new ParticipantAddOnAttribute();
+        attr.setAddOnAttributeType("EnrolledDate");
+        attr.setValue("2024-01-01:10:00:00");
+        attributes.add(attr);
+        updateInput.setAttributes(attributes);
+        
+        when(participantAddOnsDao.getByAddOnType(anyString())).thenReturn(type);
+        when(mercuryCompanyService.getNetworkParticipantById(anyInt())).thenReturn(np);
+        when(participantAddOnsDao.findByNetworkParticipantIdAndAddOnType(anyInt(), anyInt())).thenReturn(existingAddOn);
+        
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+            () -> service.updateParticipantAddOn(10, updateInput, inttraPrincipal));
+        assertTrue(exception.getMessage().contains("cannot be provided in the payload"));
+    }
+
+    @Test
+    void saveParticipantAddOn_verifiesAuditTrail() {
+        ParticipantAddOnType type = new ParticipantAddOnType(1, "TYPE", "Display", "desc", true, new Date(), "a", new Date(), "b");
+        NetworkParticipant np = new NetworkParticipant();
+        np.setId(10); np.setStatus("Active");
+        ParticipantAddOn addOn = new ParticipantAddOn();
+        addOn.setAddOnType("TYPE");
+        addOn.setNetworkParticipantId(10);
+        addOn.setStatus(ParticipantAddonStatusType.ENROLLED.getValue());
+        addOn.setAttributes(new ArrayList<>());
+        when(participantAddOnsDao.getByAddOnType(anyString())).thenReturn(type);
+        when(mercuryCompanyService.getNetworkParticipantById(anyInt())).thenReturn(np);
+        when(participantAddOnsDao.insertParticipantAddOn(any())).thenReturn(1);
+        when(inttraPrincipal.getName()).thenReturn("Test User");
+        service.saveParticipantAddOn(addOn, inttraPrincipal);
+        verify(auditTrailService).addAuditTrail(any());
+    }
+
+    @Test
+    void updateParticipantAddOn_verifiesAuditTrail() {
+        ParticipantAddOnType type = new ParticipantAddOnType(1, "TYPE", "Display", "desc", true, new Date(), "a", new Date(), "b");
+        NetworkParticipant np = new NetworkParticipant();
+        np.setId(10); np.setStatus("Active");
+        ParticipantAddOn existingAddOn = new ParticipantAddOn();
+        existingAddOn.setId(1);
+        existingAddOn.setAddOnType("TYPE");
+        existingAddOn.setNetworkParticipantId(10);
+        existingAddOn.setStatus(ParticipantAddonStatusType.ENROLLED.getValue());
+        
+        ParticipantAddOn updateInput = new ParticipantAddOn();
+        updateInput.setAddOnType("TYPE");
+        updateInput.setStatus(ParticipantAddonStatusType.CONFIRMED.getValue());
+        
+        when(participantAddOnsDao.getByAddOnType(anyString())).thenReturn(type);
+        when(mercuryCompanyService.getNetworkParticipantById(anyInt())).thenReturn(np);
+        when(participantAddOnsDao.findByNetworkParticipantIdAndAddOnType(anyInt(), anyInt())).thenReturn(existingAddOn);
+        when(participantAddOnsDao.updateParticipantAddOn(any())).thenReturn(1);
+        doNothing().when(participantAddOnsDao).upsertParticipantAddOnAttributes(any());
+        
+        ParticipantAddOn resultAddOn = new ParticipantAddOn();
+        resultAddOn.setId(1);
+        resultAddOn.setAddOnType("TYPE");
+        resultAddOn.setNetworkParticipantId(10);
+        resultAddOn.setStatus(ParticipantAddonStatusType.CONFIRMED.getValue());
+        resultAddOn.setAttributes(new ArrayList<>());
+        when(participantAddOnsDao.findAddOnByAddOnId(anyInt())).thenReturn(resultAddOn);
+        when(inttraPrincipal.getName()).thenReturn("Test User");
+        
+        service.updateParticipantAddOn(10, updateInput, inttraPrincipal);
+        verify(auditTrailService).addAuditTrail(any());
+    }
 }

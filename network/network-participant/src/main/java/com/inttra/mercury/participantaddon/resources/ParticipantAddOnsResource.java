@@ -115,7 +115,7 @@ public class ParticipantAddOnsResource {
           if (!INTTRA_COMPANY_ID.equalsIgnoreCase(inttraPrincipal.getCompanyId().toString())) {
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         }
-        participantAddOnsService.deleteByNetworkParticipantIdAndAddOnId(networkParticipantId, addOnType);
+        participantAddOnsService.deleteByNetworkParticipantIdAndAddOnId(networkParticipantId, addOnType,inttraPrincipal);
         return Response.noContent().build();
     }
 
@@ -141,6 +141,12 @@ public class ParticipantAddOnsResource {
         if(StringUtils.isEmpty(participantAddOn.getStatus())) {
             throw new WebApplicationException("status is required", Response.Status.BAD_REQUEST);
         }
+        if (participantAddOn.getNetworkParticipantId() != null && 
+            !participantAddOn.getNetworkParticipantId().equals(networkParticipantId)) {
+            throw new WebApplicationException("networkParticipantId in payload does not match path parameter", 
+                Response.Status.BAD_REQUEST);
+        }
+        
         ParticipantAddOn returnValue = participantAddOnsService.updateParticipantAddOn(networkParticipantId, participantAddOn, inttraPrincipal);
         ParticipantAddOnUtils.setEffectiveStatus(returnValue);
         return returnValue;
