@@ -7,6 +7,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.junitpioneer.jupiter.SetEnvironmentVariable;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
@@ -129,6 +130,7 @@ class HandlerSupportUnitTest {
 
     // Test getS3ArchiveBucket
     @Test
+    @SetEnvironmentVariable(key = "s3ArchiveBucket", value = "test-subscription-bucket")
     @DisplayName("getS3ArchiveBucket - with s3ArchiveBucket environment variable set - should return bucket name")
     void getS3ArchiveBucket_withEnvVarSet_shouldReturnBucketName() {
         String result = HandlerSupport.getS3ArchiveBucket();

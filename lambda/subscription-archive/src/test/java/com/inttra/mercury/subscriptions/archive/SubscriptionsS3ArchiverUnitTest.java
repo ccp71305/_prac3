@@ -16,6 +16,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junitpioneer.jupiter.SetEnvironmentVariable;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -63,6 +64,7 @@ class SubscriptionsS3ArchiverUnitTest {
     }
 
     @Test
+    @SetEnvironmentVariable(key = "s3ArchiveBucket", value = "test-subscription-bucket")
     @DisplayName("constructor - no args - should create instance with HandlerSupport defaults")
     void constructor_noArgs_shouldCreateInstanceWithDefaults() {
         // When & Then

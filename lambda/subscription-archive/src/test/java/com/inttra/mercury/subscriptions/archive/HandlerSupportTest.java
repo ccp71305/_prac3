@@ -14,17 +14,17 @@ public class HandlerSupportTest {
     private static final String ENV_VALUE = "test-bucket";
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         System.setProperty(ENV_KEY, ENV_VALUE); // simulate env var
     }
 
     @AfterEach
-    public void cleanUp() {
+    void cleanUp() {
         System.clearProperty(ENV_KEY);
     }
 
     @Test
-    public void testGetEnv() {
+    void testGetEnv() {
         String actualEnvValue = System.getenv(ENV_KEY);
         if (actualEnvValue != null && !actualEnvValue.isEmpty()) {
             String result = HandlerSupport.getenv(ENV_KEY, val -> val.toUpperCase());
@@ -39,13 +39,13 @@ public class HandlerSupportTest {
 
 
     @Test
-    public void testNewS3ClientReturnsClient() {
+    void testNewS3ClientReturnsClient() {
         AmazonS3 client = HandlerSupport.newS3Client();
         assertNotNull(client);
     }
 
     @Test
-    public void testGetObjectMapperConfiguration() {
+    void testGetObjectMapperConfiguration() {
         ObjectMapper mapper = HandlerSupport.getObjectMapper();
         assertNotNull(mapper);
         assertTrue(mapper.isEnabled(com.fasterxml.jackson.databind.MapperFeature.ACCEPT_CASE_INSENSITIVE_PROPERTIES));

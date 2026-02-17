@@ -21,7 +21,7 @@ class SubscriptionsS3ArchiverTest {
     private SubscriptionsS3Archiver archiver;
 
     @BeforeEach
-    public void setup() {
+    void setup() {
         mockS3 = mock(AmazonS3.class);
         mapper = HandlerSupport.getObjectMapper();
         archiver = new SubscriptionsS3Archiver("test-bucket", mockS3, mapper);
@@ -46,7 +46,7 @@ class SubscriptionsS3ArchiverTest {
 
 
     @Test
-    public void testHandleRequestWithValidUpsert() throws Exception {
+    void testHandleRequestWithValidUpsert() throws Exception {
         SQSEvent sqsEvent = getSQSEvent("subscription_request_insert.json");
 
         // Invoke handler
@@ -86,14 +86,14 @@ class SubscriptionsS3ArchiverTest {
 //    }
 
     @Test
-    public void testExtractDynamoDbEvent() {
+    void testExtractDynamoDbEvent() {
         var sns = new com.amazonaws.services.lambda.runtime.events.SNSEvent.SNS();
         sns.setMessage(null);
         assertNull(archiver.extractDynamoDbEvent(mapper, sns));
     }
 
     @Test
-    public void testIsValidRecord() {
+    void testIsValidRecord() {
         assertFalse(archiver.isValidRecord(null, new com.amazonaws.services.lambda.runtime.events.SNSEvent.SNS()));
         var record = new com.amazonaws.services.lambda.runtime.events.DynamodbEvent.DynamodbStreamRecord();
         assertFalse(archiver.isValidRecord(record, new com.amazonaws.services.lambda.runtime.events.SNSEvent.SNS()));
