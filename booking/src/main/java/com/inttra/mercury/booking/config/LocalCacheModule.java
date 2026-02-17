@@ -7,6 +7,9 @@ import com.google.inject.Provides;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.booking.carrierrule.model.OptionalValidation;
+import com.inttra.mercury.booking.networkservices.participantaddon.ParticipantAddOnCacheKey;
+import com.inttra.mercury.booking.networkservices.participantaddon.ParticipantAddOnServiceImpl;
+import com.inttra.mercury.booking.networkservices.participantaddon.model.ParticipantAddOn;
 import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.booking.carrierrule.service.OptionalValidationsServiceImpl;
 import com.inttra.mercury.booking.dgs.service.DGSServiceImpl;
@@ -37,6 +40,8 @@ import io.dropwizard.core.setup.Environment;
 import lombok.extern.slf4j.Slf4j;
 
 import jakarta.inject.Named;
+import org.apache.lucene.document.IntRange;
+
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.TimeUnit;
@@ -60,6 +65,7 @@ public class LocalCacheModule extends AbstractModule {
     public static final String USER_CACHE = "USER_CACHE";
     public static final String DGS_DETAILS_CACHE = "DGS_DETAILS_CACHE";
     public static final String DGS_SEARCH_CACHE = "DGS_SEARCH_CACHE";
+    public static final String PARTICIPANT_ADDON_CACHE = "PARTICIPANT_ADDON_CACHE";
     private final int EXPIRE_DURATION_30 = 30;
     private final int EXPIRE_DURATION_DAY = 1440;
 
@@ -500,6 +506,30 @@ public class LocalCacheModule extends AbstractModule {
     @Override
     protected void configure() {
 
+    }
+
+    @Provides
+    @Named(PARTICIPANT_ADDON_CACHE)
+    @Singleton
+    public ServiceCache<ParticipantAddOnCacheKey, List<ParticipantAddOn>> provideCompanyIdToAddOnCache(ParticipantAddOnServiceImpl participantAddOnService) {
+        CacheLoader<ParticipantAddOnCacheKey, Optional<List<ParticipantAddOn>>> cacheLoader = new CacheLoader<ParticipantAddOnCacheKey, Optional<List<ParticipantAddOn>>>() {
+            @Override
+            public Optional<List<ParticipantAddOn>> load(ParticipantAddOnCacheKey key) {
+                log.debug("Loading {} with keys {} , {}", PARTICIPANT_ADDON_CACHE, key.getInttraCompanyId(), key.getAddOnType());
+                return Optional.of(participantAddOnService.getParticipantAddOn(Integer.parseInt(key.getInttraCompanyId()), key.getAddOnType()));
+            }
+        };
+
+        ServiceCache<ParticipantAddOnCacheKey, List<ParticipantAddOn>> cache = new ServiceCache<>(
+                CacheBuilder.newBuilder()
+                        .expireAfterWrite(EXPIRE_DURATION_30, TimeUnit.MINUTES)
+                        .recordStats()
+                        .build(cacheLoader),
+                PARTICIPANT_ADDON_CACHE);
+
+        environment.metrics().registerAll(GuavaCacheMetrics.metricsFor(cache));
+
+        return cache;
     }
 
 }

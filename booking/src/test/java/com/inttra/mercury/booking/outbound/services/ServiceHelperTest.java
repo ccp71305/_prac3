@@ -8,6 +8,7 @@ import com.inttra.mercury.booking.model.Common.Artifacts.HaulagePoint;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.GoodsReference;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.GoodsReferenceType;
+import com.inttra.mercury.booking.networkservices.participantaddon.ParticipantAddOnService;
 import com.inttra.mercury.booking.networkservices.subscription.model.SubscriptionPreferences;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.MarinePollutantType;
@@ -41,7 +42,8 @@ public class ServiceHelperTest {
                 "Å", "Æ", "Ç", "È", "É", "Ê", "Ë");
 
     ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
-    ServiceHelper serviceHelper = new ServiceHelper(referenceDataService);
+    ParticipantAddOnService participantAddOnService = Mockito.mock(ParticipantAddOnService.class);
+    ServiceHelper serviceHelper = new ServiceHelper(referenceDataService,participantAddOnService);
 
     @Test
     public void testProcessSubscriptionPreference() {

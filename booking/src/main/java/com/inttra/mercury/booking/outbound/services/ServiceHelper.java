@@ -6,6 +6,7 @@ import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import com.google.common.base.Stopwatch;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
+import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
@@ -16,6 +17,8 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.MarinePollutantType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageTypeCodeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.networkservices.participantaddon.ParticipantAddOnService;
+import com.inttra.mercury.booking.networkservices.participantaddon.model.ParticipantAddOn;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
 import com.inttra.mercury.booking.networkservices.subscription.model.PreferenceBasedEnhancements;
 import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
@@ -51,13 +54,16 @@ public class ServiceHelper {
     public static final String CONTRACT = "CONTRACT";
     private final ReferenceDataService referenceDataService;
     private static HashMap<String, List<SpecialCharCustomization>> splChar;
+    private final ParticipantAddOnService participantAddOnService;
 
 
     @Inject
     public ServiceHelper(
-            ReferenceDataService referenceDataService) {
+            ReferenceDataService referenceDataService,
+            ParticipantAddOnService participantAddOnService) {
         this.referenceDataService = referenceDataService;
         this.splChar = loadSpecialCharacterConfig();
+        this.participantAddOnService = participantAddOnService;
     }
 
     private HashMap<String, List<SpecialCharCustomization>> loadSpecialCharacterConfig(){
@@ -480,7 +486,34 @@ public class ServiceHelper {
         }
             
         return input;
-         
+    }
+
+
+    public boolean isValuePackActive(String bookerId, String addOnType) {
+
+        
+            if (StringUtils.isNotBlank(bookerId)) {
+                List<ParticipantAddOn> participantAddOns = 
+                        participantAddOnService.getParticipantAddOn(Integer.parseInt(bookerId), addOnType);
+                if (participantAddOns != null && !participantAddOns.isEmpty()) {
+                    ParticipantAddOn participantAddOn = participantAddOns.get(0);
+                    return participantAddOn.isEffectiveStatus();
+                }
+            }
+        
+        return false;
+    }
+
+    public boolean isSendLegalTerms(String bookerId,Integer inttraCompanyId, boolean vpActive) {
+        boolean sendLegalTerms;
+        if(vpActive && StringUtils.isNotBlank(bookerId)
+                && StringUtils.isNumeric(bookerId)
+                && inttraCompanyId.equals(Integer.valueOf(bookerId))) {
+            sendLegalTerms = true;
+        }else{
+            sendLegalTerms = false;
+        }
+        return sendLegalTerms;
     }
 }
 

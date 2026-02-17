@@ -32,6 +32,8 @@ import com.inttra.mercury.booking.networkservices.integrationprofileformat.Integ
 import com.inttra.mercury.booking.networkservices.integrationprofileformat.IntegrationProfileFormatServiceImpl;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceCacheImpl;
+import com.inttra.mercury.booking.networkservices.participantaddon.ParticipantAddOnService;
+import com.inttra.mercury.booking.networkservices.participantaddon.ParticipantAddOnServiceCacheImpl;
 import com.inttra.mercury.booking.networkservices.partnerships.PartnershipService;
 import com.inttra.mercury.booking.networkservices.partnerships.PartnershipServiceImpl;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
@@ -46,10 +48,9 @@ import com.inttra.mercury.email.module.EmailSenderConfig;
 import com.inttra.mercury.filters.JerseyClientRequestLoggingFilter;
 import io.dropwizard.client.JerseyClientBuilder;
 import io.dropwizard.core.setup.Environment;
-import org.glassfish.jersey.client.ClientProperties;
-
 import jakarta.inject.Named;
 import jakarta.ws.rs.client.Client;
+import org.glassfish.jersey.client.ClientProperties;
 
 public class BookingApplicationInjector extends AbstractModule {
 
@@ -130,6 +131,7 @@ public class BookingApplicationInjector extends AbstractModule {
         bind(OptionalValidationsService.class).to(OptionalValidationServiceCacheImpl.class);
         bind(PartnershipService.class).to(PartnershipServiceImpl.class);
         bind(DGSService.class).to(DGSServiceCacheImpl.class);
+        bind(ParticipantAddOnService.class).to(ParticipantAddOnServiceCacheImpl.class);
     }
 
     @Provides

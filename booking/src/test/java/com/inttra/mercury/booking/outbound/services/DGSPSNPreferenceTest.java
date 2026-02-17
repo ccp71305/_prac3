@@ -6,6 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.inttra.mercury.booking.networkservices.participantaddon.ParticipantAddOnService;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mockito;
@@ -20,6 +22,14 @@ import com.inttra.mercury.booking.networkservices.subscription.model.PreferenceB
 @ExtendWith(MockitoExtension.class)
 
 public class DGSPSNPreferenceTest {
+    
+    ParticipantAddOnService participantAddOnService;
+    
+    @BeforeEach
+    public void setup() {
+        participantAddOnService = Mockito.mock(ParticipantAddOnService.class);
+    }
+    
 
     @Test
     public void testDGSPSNFormatting_removeTrailingLowercase() {
@@ -282,7 +292,7 @@ public class DGSPSNPreferenceTest {
     @Test
     public void testNoPreferenceHasDGS() {
         ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
-        ServiceHelper serviceHelper = new ServiceHelper(referenceDataService);
+        ServiceHelper serviceHelper = new ServiceHelper(referenceDataService,participantAddOnService);
         
         // Create mock contract with dangerous goods
         BookingRequestContract contract = Mockito.mock(BookingRequestContract.class);
@@ -312,7 +322,7 @@ public class DGSPSNPreferenceTest {
     @Test
     public void testHasPreferenceHasDGS() {
         ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
-        ServiceHelper serviceHelper = new ServiceHelper(referenceDataService);
+        ServiceHelper serviceHelper = new ServiceHelper(referenceDataService,participantAddOnService);
         
         // Create mock contract with dangerous goods
         BookingRequestContract contract = new BookingRequestContract();
@@ -343,7 +353,7 @@ public class DGSPSNPreferenceTest {
     @Test
     public void testHasPreferenceNullPackageDetails() {
         ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
-        ServiceHelper serviceHelper = new ServiceHelper(referenceDataService);
+        ServiceHelper serviceHelper = new ServiceHelper(referenceDataService,participantAddOnService);
         
         // Create contract with null package details
         BookingRequestContract contract = new BookingRequestContract();
@@ -363,7 +373,7 @@ public class DGSPSNPreferenceTest {
     @Test
     public void testHasPreferenceEmptyPackageDetails() {
         ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
-        ServiceHelper serviceHelper = new ServiceHelper(referenceDataService);
+        ServiceHelper serviceHelper = new ServiceHelper(referenceDataService,participantAddOnService);
         
         // Create contract with empty package details
         BookingRequestContract contract = new BookingRequestContract();
@@ -384,7 +394,7 @@ public class DGSPSNPreferenceTest {
     @Test
     public void testHasPreferenceNullDangerousGoods() {
         ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
-        ServiceHelper serviceHelper = new ServiceHelper(referenceDataService);
+        ServiceHelper serviceHelper = new ServiceHelper(referenceDataService,participantAddOnService);
         
         // Create contract with package details but null dangerous goods
         BookingRequestContract contract = new BookingRequestContract();
@@ -409,7 +419,7 @@ public class DGSPSNPreferenceTest {
     @Test
     public void testHasPreferenceEmptyDangerousGoods() {
         ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
-        ServiceHelper serviceHelper = new ServiceHelper(referenceDataService);
+        ServiceHelper serviceHelper = new ServiceHelper(referenceDataService,participantAddOnService);
         
         // Create contract with package details but empty dangerous goods
         BookingRequestContract contract = new BookingRequestContract();
@@ -435,7 +445,7 @@ public class DGSPSNPreferenceTest {
     @Test
     public void testHasPreferenceMultiplePackageDetailsWithMultipleDangerousGoods() {
         ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
-        ServiceHelper serviceHelper = new ServiceHelper(referenceDataService);
+        ServiceHelper serviceHelper = new ServiceHelper(referenceDataService,participantAddOnService);
         
         // Create contract with multiple package details
         BookingRequestContract contract = new BookingRequestContract();
@@ -486,7 +496,7 @@ public class DGSPSNPreferenceTest {
     @Test
     public void testHasPreferenceWithNullShippingName() {
         ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
-        ServiceHelper serviceHelper = new ServiceHelper(referenceDataService);
+        ServiceHelper serviceHelper = new ServiceHelper(referenceDataService,participantAddOnService);
         
         // Create contract with dangerous goods having null shipping name
         BookingRequestContract contract = new BookingRequestContract();
@@ -516,7 +526,7 @@ public class DGSPSNPreferenceTest {
     @Test
     public void testHasPreferenceWithEmptyShippingName() {
         ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
-        ServiceHelper serviceHelper = new ServiceHelper(referenceDataService);
+        ServiceHelper serviceHelper = new ServiceHelper(referenceDataService,participantAddOnService);
         
         // Create contract with dangerous goods having empty shipping name
         BookingRequestContract contract = new BookingRequestContract();
