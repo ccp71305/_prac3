@@ -396,7 +396,19 @@ public class OutboundServiceImpl implements OutboundService {
      * Entry point for manually (re)sending an outbound email enriched for a particular company.
      */
     public List<Action> reprocessEmail(String inttraReferenceNumber, String sequenceNumber, Integer ownerCompanyId, String email) {
-        return withBooking(inttraReferenceNumber, sequenceNumber, (booking, bookingDetail) -> outboundEmailService.processEmail(booking, new MetaData(), bookingDetail, ownerCompanyId, email));
+        return withBooking(inttraReferenceNumber, sequenceNumber, (booking, bookingDetail) -> {
+            // Check if ownerCompanyId (inttraCompanyId) is the booker and get participant addon
+            boolean vpActive = false;
+            String bookerId = booking.getBookerId();
+            if (ownerCompanyId != null && StringUtils.isNotBlank(bookerId) && 
+                    StringUtils.isNumeric(bookerId) && ownerCompanyId.equals(Integer.valueOf(bookerId))) {
+                vpActive = serviceHelper.isValuePackActive(bookerId, "IONVB");
+                log.info("Participant addon check for booker {} with ownerCompanyId {} and inttraRef {}: {}",
+                        bookerId, ownerCompanyId, inttraReferenceNumber, vpActive);
+            }
+            
+            return outboundEmailService.processEmail(booking, new MetaData(), bookingDetail, ownerCompanyId, email,vpActive);
+        });
     }
 
 
