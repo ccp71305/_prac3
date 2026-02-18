@@ -92,6 +92,8 @@ serviceDefinitions:
     uri: https://api-beta.inttra.com/network/partnerships
   - name: dangerous-goods
     uri: https://api-beta.inttra.com/network/dgs
+  - name: participant-addon
+    uri: https://api-beta.inttra.com/network/participant/addons
 
 dynamoDbConfig:
   # set these when running the local Dynamo emulator
