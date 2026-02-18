@@ -426,7 +426,7 @@ public class OutboundEmailService {
         }
     }
 
-    public List<Action> processEmail(Booking booking, MetaData metaData, BookingDetail bookingDetail, Integer ownerCompanyId, String email) {
+    public List<Action> processEmail(Booking booking, MetaData metaData, BookingDetail bookingDetail, Integer ownerCompanyId, String email,boolean sendLegalTerms) {
         Integer ownerNetworkParticipantId = getNetworkParticipant(ownerCompanyId);
         if (ownerNetworkParticipantId != null) {
             Contract contractForSupplementation = bookingDetail.getPayload();
@@ -442,7 +442,7 @@ public class OutboundEmailService {
 
             EmailContext emailContext = EmailContext.builder().emailActions(emailActions)
                     .diff(generateDiff(bookingDetail.getPayload(), booking))
-                    .includeHTMLAttachment(false).errors(null).subscriptionCompanyId(null).sendLegalTerms(false).build();
+                    .includeHTMLAttachment(false).errors(null).subscriptionCompanyId(null).sendLegalTerms(sendLegalTerms).build();
             List<Action> actionsPerformed = processEmail(booking, metaData, bookingDetail, copyOfContract, tokens, emailContext);
             eventLogger.logCloseRunEvent(event, metaData, true, tokens);
 
