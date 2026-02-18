@@ -83,6 +83,8 @@ serviceDefinitions:
     uri: https://api.inttra.com/network/partnerships
   - name: dangerous-goods
     uri: https://api.inttra.com/network/dgs
+  - name: participant-addon
+    uri: https://api.inttra.com/network/participant/addons
     
 
 metrics:

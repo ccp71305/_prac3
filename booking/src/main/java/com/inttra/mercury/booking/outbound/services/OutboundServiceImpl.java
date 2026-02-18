@@ -228,14 +228,13 @@ public class OutboundServiceImpl implements OutboundService {
 
         // get subscriptions
         List<TransactionParty> transactionPartyList = booking.calcAllHeaderPartiesFromEnrichedAttributes();
-
-         Optional<TransactionParty> booker = ServiceHelper.getResolvedPartyByRole(enrichedAttributes, PartyRole.Booker);
-        String bookerId = null;
+        Optional<TransactionParty> booker = ServiceHelper.getResolvedPartyByRole(enrichedAttributes, PartyRole.Booker);
         boolean vpActive = false;
-         if(booker.isPresent()) {
-             bookerId = booker.get().getPartyId();
-            //TODO call platform for VP
-         }
+        String bookerId = null;
+        if (booker.isPresent()) {
+            bookerId = booker.get().getPartyId();
+            vpActive = serviceHelper.isValuePackActive(bookerId, "IONVB");
+        }
 
         // Override Carrier from calcCarrier for Brand swap
         for (int i = 0; i < transactionPartyList.size(); i++) {
@@ -268,15 +267,8 @@ public class OutboundServiceImpl implements OutboundService {
         }
 
         eventLogger.logCloseRunEvent(event, metaData, true, tokenAccumulator);
-            boolean sendLegalTerms = false;
         for (Integer inttraCompanyId : inttraCompanyIdList) {
-            if(vpActive && StringUtils.isNotBlank(bookerId) 
-                && StringUtils.isNumeric(bookerId) 
-            && inttraCompanyId.equals(Integer.valueOf(bookerId))) {
-               sendLegalTerms = true;
-            }else{
-               sendLegalTerms = false; 
-            }
+            boolean sendLegalTerms = serviceHelper.isSendLegalTerms(bookerId,inttraCompanyId, vpActive);
             log.info(String.format("Start - Subscription processing for InttraRef# %s, InttraCompanyID: %s and workflowId: %s", inputContract.getInttraReference(), inttraCompanyId,Booking.getWorkflowId(metaData)));
             List<Subscription> subscriptionList = subscriptionService.getSubscriptions(inttraCompanyId);
             processSubscriptions(subscriptionList, booking, metaData, event, detail, inputContract, channel, enrichedAttributes, true, errors,sendLegalTerms);
