@@ -1,0 +1,28 @@
+{
+  "hashKey": null,
+  "expiresOn": null,
+  "createdOn": null,
+  "modifiedOn": null,
+  "carrierBookingNumber": null,
+  "state": "SUBMITTED",
+  "type": null,
+  "subscriptionReference": null,
+  "carrierScac": "CA20",
+  "carrierName": "TESTqaCARRIER EDIF",
+  "carrierIntttraId": "802435",
+  "originUNLOC": null,
+  "destinationUNLOC": null,
+  "enableLocationTracking": false,
+  "serviceType": null,
+  "references": [
+    {
+      "referenceValue": "SC2dha01BL789-CW1",
+      "referenceType": "BillOfLadingNumber"
+    }
+  ],
+  "transportLegs": null,
+  "requestedRecipients": [
+    "802442"
+  ],
+  "responseReason": null
+}
