@@ -193,6 +193,7 @@ public class OutboundServiceTest {
     WatermillConfig watermillConfig ;
     WatermillService watermillService;
     OutboundEmailService outboundEmailService;
+    List<Subscription> subscriptionList;
     
     @BeforeMethod
     private void setUp() throws  Exception {
@@ -403,6 +404,12 @@ public class OutboundServiceTest {
         structuralErrorSubscriptionList = Arrays.asList(Subscription.builder()
                 .actions(Collections.singletonList(struct_error_email))
                 .ediId("CU2000")
+                .moduleType("Booking")
+                .build());
+
+        subscriptionList = Arrays.asList(Subscription.builder()
+                .actions(Arrays.asList(action, error_email, email_action))
+                .inttraCompanyId(Integer.valueOf(bookerID))
                 .moduleType("Booking")
                 .build());
 
@@ -2955,8 +2962,7 @@ public class OutboundServiceTest {
         
         // Mock ParticipantAddOnService to return a participant addon with active status
         ParticipantAddOnService testParticipantAddOnService = mock(ParticipantAddOnService.class);
-        ParticipantAddOn activeAddOn = 
-                new com.inttra.mercury.booking.networkservices.participantaddon.model.ParticipantAddOn();
+        ParticipantAddOn activeAddOn = new ParticipantAddOn();
         activeAddOn.setEffectiveStatus(true);
         when(testParticipantAddOnService.getParticipantAddOn(any(Integer.class), anyString()))
                 .thenReturn(CollectionSupport.list(activeAddOn));
@@ -3159,6 +3165,128 @@ public class OutboundServiceTest {
         verify(testParticipantAddOnService, times(1)).getParticipantAddOn(eq(Integer.parseInt(bookerID)), eq("IONVB"));
     }
 
+    @Test
+    public void testReprocessOutbound() {
+        String inttraReferenceNumber = "INTTRA_123";
+        String sequenceNumber = "SEQUENCE_NUMBER_12345";
+        String subscriptionHashKey = TestSupport.genRandomString("SUBSCRIPTION_");
+        Integer inttraCompanyId = 11111111;
+        String workflowId = TestSupport.genRandomString("WORKFLOW_ID_");
+
+        EventLogger eventLogger = mock(EventLogger.class);
+        MetaData metaData = mock(MetaData.class);
+        when(eventLogger.buildInitialMetaData(any(), any(), any())).thenReturn(metaData);
+
+        BookingDetailDao bookingDetailDao = mock(BookingDetailDao.class);
+        BookingRequestContract request = new BookingRequestContract();
+        request.setBookingState(BookingState.REQUEST);
+        BookingDetail detail0 = new BookingDetail(TestSupport.genRandomString("BOOKING_"), inttraReferenceNumber, request, new java.util.Date());
+        detail0.setSequenceNumber(sequenceNumber);
+        detail0.setBookerId(bookerID);
+        detail0.setState(BookingState.REQUEST);
+        EnrichedAttributes enrichedAttributes = mock(EnrichedAttributes.class);
+        detail0.setEnrichedAttributes(enrichedAttributes);
+        when(enrichedAttributes.getTransactionPartyList()).thenReturn(List.of(TransactionParty.builder().partyINTTRACompanyId(bookerID).partyRole("Booker").build()));
+        when(bookingDetailDao.findByInttraReferenceNumber(inttraReferenceNumber)).thenReturn(CollectionSupport.list(detail0));
+
+        ParticipantAddOnService testParticipantAddOnService = mock(ParticipantAddOnService.class);
+        ParticipantAddOn inactiveAddOn = new ParticipantAddOn();
+        inactiveAddOn.setEffectiveStatus(false);
+        when(testParticipantAddOnService.getParticipantAddOn(any(Integer.class), anyString()))
+                .thenReturn(CollectionSupport.list(inactiveAddOn));
+
+        Subscription subscription = mock(Subscription.class);
+        when(subscription.getInttraCompanyId()).thenReturn(Integer.valueOf(bookerID));
+        when(subscriptionProvider.findByHashKey(any())).thenReturn(subscription);
+
+        ReferenceDataService testRef = mock(ReferenceDataService.class);
+        ServiceHelper testServiceHelper = new ServiceHelper(testRef, testParticipantAddOnService);
+
+
+        OutboundServiceImpl outboundService =
+                new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
+                        integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
+                        subscriptionConditionEvaluator, mock(CustomizationHandler.class), bookingDetailDao, Executors.newSingleThreadExecutor(),
+                        migrationLogic, webHookService, integrationProfileFormatService, emailSenderConfig, partyNameAddressFormatter,
+                        testServiceHelper,watermillConfig,watermillService,outboundEmailService);
+
+        outboundService.reprocessOutbound(inttraReferenceNumber, sequenceNumber, subscriptionHashKey,inttraCompanyId, workflowId, workflowId, workflowId);
+
+        verify(bookingDetailDao).findByInttraReferenceNumber(inttraReferenceNumber);
+
+        verify(testParticipantAddOnService, times(1)).getParticipantAddOn(any(), any());
+
+    }
+
+    @Test
+    void testProcessAllSubscriptions_sendLegalTerms() {
+
+        String bookingId = TestSupport.genRandomString("BOOKING_");
+        String inttraReferenceNumber = TestSupport.genRandomString("INTTRA_");
+        String email = TestSupport.genRandomString("EMAIL_");
+        String workflowId = TestSupport.genRandomString("WORKFLOW_ID_");
+
+        BookingDetailDao bookingDetailDao = mock(BookingDetailDao.class);
+        ConfirmPendingMessage confirm = new ConfirmPendingMessage();
+        confirm.setBookingState(BookingState.CONFIRM);
+        confirm.addTransactionParty(TransactionParty.builder().partyRole(String.valueOf(PartyRole.Carrier)).partyINTTRACompanyId(carrierID).build());
+        confirm.addTransactionParty(TransactionParty.builder().partyRole(String.valueOf(PartyRole.Booker)).partyINTTRACompanyId(bookerID).build());
+        confirm.setInttraReference(inttraReferenceNumber);
+        BookingDetail detail1 = new BookingDetail(bookingId, inttraReferenceNumber, confirm, new java.util.Date());
+        detail1.setState(BookingState.CONFIRM);
+        detail1.setEnrichedAttributes(enrichedAttributes);
+        detail1.setChannel(Channel.EDI);
+
+        Booking booking = new Booking(CollectionSupport.list(detail1));
+
+        MetaData metaData = mock(MetaData.class);
+        when(metaData.getWorkflowId()).thenReturn(workflowId);
+
+        ParticipantAddOnService testParticipantAddOnService = mock(ParticipantAddOnService.class);
+        ParticipantAddOn inactiveAddOn = new ParticipantAddOn();
+        inactiveAddOn.setEffectiveStatus(true);
+        when(testParticipantAddOnService.getParticipantAddOn(any(Integer.class), anyString()))
+                .thenReturn(CollectionSupport.list(inactiveAddOn));
+
+        EventLogger eventLogger = mock(EventLogger.class);
+        when(subscriptionProvider.getSubscriptions(any())).thenReturn(subscriptionList);
+
+        Map<String, List<NotificationCollector>> notificationMap = new HashMap<>();
+        notificationMap.put(PartyRole.Booker.toString(),List.of(NotificationCollector.builder().partyRole("Booker")
+                .isCarrierStatus(false).inttraCompanyId(bookerID).pushNTEmails(List.of("test@email.com")).build()));
+        enrichedAttributes.getMultiVersionAttributes().setNotificationMap(notificationMap);
+
+        when(blacklistEmailService.validate(any())).thenReturn(CollectionSupport.list(email));
+        when(customizationHandler.applyCompanySpecificEDICustomizations(any(),any(),any(), any())).thenReturn(true);
+        ReferenceDataService testRef = mock(ReferenceDataService.class);
+        ServiceHelper testServiceHelper = new ServiceHelper(testRef, testParticipantAddOnService);
+
+        OutboundServiceImpl outboundService =
+                new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
+                        integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
+                        subscriptionConditionEvaluator, customizationHandler, bookingDetailDao, Executors.newSingleThreadExecutor(),
+                        migrationLogic, webHookService, integrationProfileFormatService, emailSenderConfig, partyNameAddressFormatter,
+                        testServiceHelper,watermillConfig,watermillService,outboundEmailService);
+        List<Action> actions = outboundService.processAllSubscriptions(booking, metaData, detail1,88888,Collections.emptyList());
+
+        // Assert
+        verify(transformerService).sendToTransformer(any(),
+                any(), any(), any(), any(),  any(), anyBoolean(), any());
+        
+        // Capture the EmailContext argument to verify sendLegalTerms is true
+        ArgumentCaptor<EmailContext> emailContextCaptor = ArgumentCaptor.forClass(EmailContext.class);
+        verify(outboundEmailService).processEmail(any(Booking.class),
+                any(MetaData.class), any(BookingDetail.class), any(Contract.class), 
+                any(Map.class), emailContextCaptor.capture());
+        
+        // Assert that sendLegalTerms is true in the captured EmailContext
+        EmailContext capturedEmailContext = emailContextCaptor.getValue();
+        assertTrue(capturedEmailContext.isSendLegalTerms(), "sendLegalTerms should be true");
+        
+        assertTrue(actions!=null && !actions.isEmpty());
+        assertTrue(actions.stream().anyMatch(action -> action.getActionType() == ActionType.EDI));
+        assertTrue(actions.stream().anyMatch(action -> action.getRefId().equals("10")));
+    }
     
 }
    
