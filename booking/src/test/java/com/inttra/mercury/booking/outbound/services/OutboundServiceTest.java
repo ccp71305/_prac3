@@ -70,6 +70,7 @@ import com.inttra.mercury.booking.networkservices.integrationprofileformat.Integ
 import com.inttra.mercury.booking.networkservices.integrationprofileformat.IntegrationProfileFormatService;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.booking.networkservices.participantaddon.ParticipantAddOnService;
+import com.inttra.mercury.booking.networkservices.participantaddon.model.ParticipantAddOn;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
 import com.inttra.mercury.booking.networkservices.referencedata.model.ContainerType;
 import com.inttra.mercury.booking.networkservices.subscription.SubscriptionServiceImpl;
@@ -2933,6 +2934,54 @@ public class OutboundServiceTest {
         assertTrue(actions!=null && !actions.isEmpty());
         assertTrue(actions.stream().anyMatch(action -> action.getActionType() == ActionType.EDI));
         assertTrue(actions.stream().anyMatch(action -> action.getRefId().equals("10")));
+    }
+
+    @Test
+    public void testReprocessEmail() {
+        String inttraReferenceNumber = TestSupport.genRandomString("INTTRA_");
+        String sequenceNumber = "SEQUENCE_NUMBER_123";
+        String email = TestSupport.genRandomString("EMAIL_");
+
+        EventLogger eventLogger = mock(EventLogger.class);
+
+        BookingDetailDao bookingDetailDao = mock(BookingDetailDao.class);
+
+        BookingRequestContract request = new BookingRequestContract();
+        request.setBookingState(BookingState.REQUEST);
+        BookingDetail detail0 = new BookingDetail(TestSupport.genRandomString("BOOKING_"), inttraReferenceNumber, request, new java.util.Date());
+        detail0.setSequenceNumber(sequenceNumber);
+        detail0.setBookerId(bookerID);
+        when(bookingDetailDao.findByInttraReferenceNumber(inttraReferenceNumber)).thenReturn(CollectionSupport.list(detail0));
+        
+        // Mock ParticipantAddOnService to return a participant addon with active status
+        ParticipantAddOnService testParticipantAddOnService = mock(ParticipantAddOnService.class);
+        ParticipantAddOn activeAddOn = 
+                new com.inttra.mercury.booking.networkservices.participantaddon.model.ParticipantAddOn();
+        activeAddOn.setEffectiveStatus(true);
+        when(testParticipantAddOnService.getParticipantAddOn(any(Integer.class), anyString()))
+                .thenReturn(CollectionSupport.list(activeAddOn));
+        
+        // Create a new ServiceHelper with the mocked ParticipantAddOnService
+        ReferenceDataService testRef = mock(ReferenceDataService.class);
+        ServiceHelper testServiceHelper = new ServiceHelper(testRef, testParticipantAddOnService);
+        
+        OutboundServiceImpl outboundService =
+                new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
+                        integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
+                        subscriptionConditionEvaluator, mock(CustomizationHandler.class), bookingDetailDao, Executors.newSingleThreadExecutor(),
+                        migrationLogic, webHookService, integrationProfileFormatService, emailSenderConfig, partyNameAddressFormatter,
+                        testServiceHelper,watermillConfig,watermillService,outboundEmailService);
+
+        outboundService.reprocessEmail(inttraReferenceNumber, sequenceNumber, Integer.parseInt(bookerID), email);
+
+        verify(outboundEmailService).processEmail(any(Booking.class),
+                any(MetaData.class), any(BookingDetail.class), any(Integer.class), any(String.class), eq(true));
+
+        Mockito.verifyNoMoreInteractions(subscriptionProvider, transformerService, networkParticipantService,
+                integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
+                subscriptionConditionEvaluator);
+
+
     }
     
 }
