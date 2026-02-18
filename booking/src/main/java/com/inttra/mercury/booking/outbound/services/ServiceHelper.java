@@ -516,5 +516,19 @@ public class ServiceHelper {
         }
         return sendLegalTerms;
     }
+
+    public boolean isVpActive(EnrichedAttributes enrichedAttributes, Integer inttraCompanyId) {
+        Optional<TransactionParty> booker = ServiceHelper.getResolvedPartyByRole(enrichedAttributes, PartyRole.Booker);
+        boolean vpActive = false;
+        String bookerId = null;
+        if (booker.isPresent()) {
+            bookerId = booker.get().getPartyId();
+            if(inttraCompanyId !=null && bookerId!=null && bookerId.equals(inttraCompanyId.toString())) {
+                vpActive = isValuePackActive(bookerId, "IONVB");
+                log.info("Value Pack IONVB is {} for booker {}. This will be considered during subscription processing.",vpActive, bookerId);
+            }
+        }
+        return vpActive;
+    }
 }
 

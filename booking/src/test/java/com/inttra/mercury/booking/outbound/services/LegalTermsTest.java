@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -13,17 +14,22 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
+import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 
 import com.inttra.mercury.booking.networkservices.participantaddon.ParticipantAddOnService;
 import com.inttra.mercury.booking.networkservices.participantaddon.model.ParticipantAddOn;
+import org.testng.Assert;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
@@ -453,5 +459,99 @@ public class LegalTermsTest {
 
         // Assert
         assertFalse(result);
+    }
+
+
+    @Test
+    public void testIsVpActive_ReturnsFalse_WhenNoBookerPartyPresent() {
+        EnrichedAttributes enrichedAttributes = Mockito.mock(EnrichedAttributes.class);
+        TransactionParty carrier = Mockito.mock(TransactionParty.class);
+        when(carrier.calcPartyRole()).thenReturn(PartyRole.Carrier);
+        when(enrichedAttributes.getTransactionPartyList()).thenReturn(Collections.singletonList(carrier));
+
+        boolean vpActive = serviceHelper.isVpActive(enrichedAttributes, 12345);
+
+        Assert.assertFalse(vpActive);
+        verify(participantAddOnService, times(0)).getParticipantAddOn(anyInt(), anyString());
+    }
+
+    @Test
+    public void testIsVpActive_ReturnsFalse_WhenInttraCompanyIdIsNull() {
+        EnrichedAttributes enrichedAttributes = Mockito.mock(EnrichedAttributes.class);
+        TransactionParty booker = Mockito.mock(TransactionParty.class);
+        when(booker.calcPartyRole()).thenReturn(PartyRole.Booker);
+        when(booker.getPartyId()).thenReturn("12345");
+        when(enrichedAttributes.getTransactionPartyList()).thenReturn(Collections.singletonList(booker));
+
+        boolean vpActive = serviceHelper.isVpActive(enrichedAttributes, null);
+
+        Assert.assertFalse(vpActive);
+        verify(participantAddOnService, times(0)).getParticipantAddOn(anyInt(), anyString());
+    }
+
+    @Test
+    public void testIsVpActive_ReturnsFalse_WhenBookerIdIsNull() {
+        EnrichedAttributes enrichedAttributes = Mockito.mock(EnrichedAttributes.class);
+        TransactionParty booker = Mockito.mock(TransactionParty.class);
+        when(booker.calcPartyRole()).thenReturn(PartyRole.Booker);
+        when(booker.getPartyId()).thenReturn(null);
+        when(enrichedAttributes.getTransactionPartyList()).thenReturn(Collections.singletonList(booker));
+
+        boolean vpActive = serviceHelper.isVpActive(enrichedAttributes, 12345);
+
+        Assert.assertFalse(vpActive);
+        verify(participantAddOnService, times(0)).getParticipantAddOn(anyInt(), anyString());
+    }
+
+    @Test
+    public void testIsVpActive_ReturnsFalse_WhenBookerIdDoesNotMatchCompanyId() {
+        EnrichedAttributes enrichedAttributes = Mockito.mock(EnrichedAttributes.class);
+        TransactionParty booker = Mockito.mock(TransactionParty.class);
+        when(booker.calcPartyRole()).thenReturn(PartyRole.Booker);
+        when(booker.getPartyId()).thenReturn("12345");
+        when(enrichedAttributes.getTransactionPartyList()).thenReturn(Collections.singletonList(booker));
+
+        boolean vpActive = serviceHelper.isVpActive(enrichedAttributes, 67890);
+
+        Assert.assertFalse(vpActive);
+        verify(participantAddOnService, times(0)).getParticipantAddOn(anyInt(), anyString());
+    }
+
+    @Test
+    public void testIsVpActive_ReturnsTrue_WhenBookerMatchesCompanyIdAndAddonEffective() {
+        EnrichedAttributes enrichedAttributes = Mockito.mock(EnrichedAttributes.class);
+        TransactionParty booker = Mockito.mock(TransactionParty.class);
+        when(booker.calcPartyRole()).thenReturn(PartyRole.Booker);
+        when(booker.getPartyId()).thenReturn("12345");
+        when(enrichedAttributes.getTransactionPartyList()).thenReturn(Collections.singletonList(booker));
+
+        ParticipantAddOn participantAddOn = new ParticipantAddOn();
+        participantAddOn.setEffectiveStatus(true);
+        when(participantAddOnService.getParticipantAddOn(eq(12345), eq("IONVB")))
+                .thenReturn(Collections.singletonList(participantAddOn));
+
+        boolean vpActive = serviceHelper.isVpActive(enrichedAttributes, 12345);
+
+        Assert.assertTrue(vpActive);
+        verify(participantAddOnService, times(1)).getParticipantAddOn(eq(12345), eq("IONVB"));
+    }
+
+    @Test
+    public void testIsVpActive_ReturnsFalse_WhenBookerMatchesCompanyIdButAddonNotEffective() {
+        EnrichedAttributes enrichedAttributes = Mockito.mock(EnrichedAttributes.class);
+        TransactionParty booker = Mockito.mock(TransactionParty.class);
+        when(booker.calcPartyRole()).thenReturn(PartyRole.Booker);
+        when(booker.getPartyId()).thenReturn("12345");
+        when(enrichedAttributes.getTransactionPartyList()).thenReturn(Collections.singletonList(booker));
+
+        ParticipantAddOn participantAddOn = new ParticipantAddOn();
+        participantAddOn.setEffectiveStatus(false);
+        when(participantAddOnService.getParticipantAddOn(eq(12345), eq("IONVB")))
+                .thenReturn(Collections.singletonList(participantAddOn));
+
+        boolean vpActive = serviceHelper.isVpActive(enrichedAttributes, 12345);
+
+        Assert.assertFalse(vpActive);
+        verify(participantAddOnService, times(1)).getParticipantAddOn(eq(12345), eq("IONVB"));
     }
 }
