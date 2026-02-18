@@ -372,9 +372,10 @@ public class OutboundServiceImpl implements OutboundService {
         Subscription subscription = subscriptionService.findByHashKey(subscriptionHashKey);
         if (subscription != null) {
             Event event = eventLogger.logStartRunEvent(metaData, COMPONENT_SUFFIX_OUTBOUND);
+            boolean vpActive = serviceHelper.isVpActive(bookingDetail.getEnrichedAttributes(), subscription.getInttraCompanyId());
             eventLogger.logCloseRunEvent(event, metaData, true, calcTokens(booking, bookingDetail.getSequenceNumber(),null));
             return processSubscriptions(CollectionSupport.list(subscription), booking, metaData, event, bookingDetail, bookingDetail.getPayload(),
-                    booking.getChannel(), bookingDetail.getEnrichedAttributes(), true, errors,false);
+                    booking.getChannel(), bookingDetail.getEnrichedAttributes(), true, errors,vpActive);
         } else {
             throw new IllegalArgumentException(String.format("No subscription %s", subscriptionHashKey));
         }
@@ -384,9 +385,10 @@ public class OutboundServiceImpl implements OutboundService {
         List<Subscription> subscriptionList = subscriptionService.getSubscriptions(inttraCompanyId);
         if (!subscriptionList.isEmpty()) {
             Event event = eventLogger.logStartRunEvent(metaData, COMPONENT_SUFFIX_OUTBOUND);
+            boolean vpActive = serviceHelper.isVpActive(bookingDetail.getEnrichedAttributes(), inttraCompanyId);
             eventLogger.logCloseRunEvent(event, metaData, true, calcTokens(booking, bookingDetail.getSequenceNumber(),null));
             return processSubscriptions(subscriptionList, booking, metaData, event, bookingDetail, bookingDetail.getPayload(),
-                    booking.getChannel(), bookingDetail.getEnrichedAttributes(), true, errors,false);
+                    booking.getChannel(), bookingDetail.getEnrichedAttributes(), true, errors,vpActive);
         } else {
             throw new IllegalArgumentException("No subscriptions found");
         }
