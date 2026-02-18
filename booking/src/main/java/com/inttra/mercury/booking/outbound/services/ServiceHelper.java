@@ -497,7 +497,7 @@ public class ServiceHelper {
                         participantAddOnService.getParticipantAddOn(Integer.parseInt(bookerId), addOnType);
                 if (participantAddOns != null && !participantAddOns.isEmpty()) {
                     ParticipantAddOn participantAddOn = participantAddOns.get(0);
-                    return participantAddOn.isEffectiveStatus();
+                    return participantAddOn!=null?participantAddOn.isEffectiveStatus():false;
                 }
             }
         

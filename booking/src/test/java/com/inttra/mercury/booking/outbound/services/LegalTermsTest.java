@@ -204,6 +204,29 @@ public class LegalTermsTest {
     }
 
     @Test
+    @DisplayName("isValuePackActive - when first participantAddOn is null - should return false and ignore later entries")
+    void isValuePackActive_whenFirstParticipantAddOnIsNull_shouldReturnFalse() {
+        String bookerId = "12345";
+        String addOnType = "VALUE_PACK";
+
+        ParticipantAddOn secondAddOn = ParticipantAddOn.builder()
+                .id(2)
+                .effectiveStatus(true)
+                .build();
+
+        List<ParticipantAddOn> addOns = new ArrayList<>();
+        addOns.add(null);
+        addOns.add(secondAddOn);
+
+        when(participantAddOnService.getParticipantAddOn(12345, addOnType)).thenReturn(addOns);
+
+        boolean result = serviceHelper.isValuePackActive(bookerId, addOnType);
+
+        assertFalse(result);
+        verify(participantAddOnService, times(1)).getParticipantAddOn(12345, addOnType);
+    }
+
+    @Test
     @DisplayName("isValuePackActive - with valid numeric bookerId and addOnType - should parse and call service")
     void isValuePackActive_withValidInputs_shouldParseAndCallService() {
         // Arrange
