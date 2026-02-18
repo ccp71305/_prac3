@@ -37,7 +37,7 @@ public class ParticipantAddOnServiceImpl implements ParticipantAddOnService {
 
     @ExternalCall
     public List<ParticipantAddOn> getParticipantAddOn(Integer inttraCompanyId,String addOnType) {
-        log.info("Actual - before calling the Participant Add-On API");
+        log.debug("Actual - before calling the Participant Add-On API");
 
         final MultivaluedHashMap<String, Object> params = new MultivaluedHashMap<>();
 

@@ -31,7 +31,7 @@ public class ParticipantAddOnServiceCacheImpl implements ParticipantAddOnService
     @Override
     public List<ParticipantAddOn> getParticipantAddOn(Integer inttraCompanyId, String addOnType) {
         ParticipantAddOnCacheKey key = ParticipantAddOnCacheKey.builder().inttraCompanyId(String.valueOf(inttraCompanyId)).addOnType(addOnType).build();
-        log.info("Cache - before calling the Participant Add-On API {}" , key);
+        log.debug("Cache - before calling the Participant Add-On API {}" , key);
         return companyIdToAddOnCache.getValue(key).orElse(Collections.emptyList());
     }
 }
