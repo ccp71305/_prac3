@@ -5,6 +5,7 @@ import com.inttra.mercury.participantaddon.model.ParticipantAddOnType;
 import com.inttra.mercury.participantaddon.model.ParticipantAddOnAttribute;
 
 import com.inttra.mercury.participantaddon.model.ParticipantAddOn;
+import com.inttra.mercury.participantaddon.model.ParticipantAddOnTypeAttribute;
 
 import java.util.List;
 
@@ -104,4 +105,22 @@ public interface ParticipantAddOnsMapper {
             @Result(property = "lastModifiedBy", column = "lastModifiedBy")
     })
     ParticipantAddOn findAddOnByAddOnId(@Param("addOnId") Integer addOnId);
+
+    // Methods for ParticipantAddOnTypeAttributes
+    @Select("SELECT id, addOnTypeId, addOnTypeAttribute, value, createdDate, createdBy, lastModifiedDate, lastModifiedBy " +
+            "FROM Network.ParticipantAddOnTypeAttributes " +
+            "WHERE addOnTypeId = (SELECT id FROM Network.ParticipantAddOnType WHERE addOnType = #{addOnType})")
+    List<ParticipantAddOnTypeAttribute> findAddOnTypeAttributesByAddOnType(@Param("addOnType") String addOnType);
+
+    @Insert("INSERT INTO Network.ParticipantAddOnTypeAttributes (id, addOnTypeId, addOnTypeAttribute, value, createdDate, createdBy, lastModifiedDate, lastModifiedBy) " +
+            "VALUES (null, #{addOnTypeId}, #{addOnTypeAttribute}, #{value}, #{createdDate}, #{createdBy}, #{lastModifiedDate}, #{lastModifiedBy})")
+    @Options(useGeneratedKeys = true, keyProperty = "id")
+    int insertParticipantAddOnTypeAttribute(ParticipantAddOnTypeAttribute attribute);
+
+    @Select("SELECT id, addOnTypeId, addOnTypeAttribute, value, createdDate, createdBy, lastModifiedDate, lastModifiedBy " +
+            "FROM Network.ParticipantAddOnTypeAttributes WHERE id = #{id}")
+    ParticipantAddOnTypeAttribute findParticipantAddOnTypeAttributeById(@Param("id") Integer id);
+
+    @Delete("DELETE FROM Network.ParticipantAddOnTypeAttributes WHERE id = #{id}")
+    void deleteParticipantAddOnTypeAttribute(@Param("id") Integer id);
 }

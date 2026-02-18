@@ -3,6 +3,7 @@ package com.inttra.mercury.participantaddon.persistence;
 import com.inttra.mercury.participantaddon.model.ParticipantAddOn;
 import com.inttra.mercury.participantaddon.model.ParticipantAddOnAttribute;
 import com.inttra.mercury.participantaddon.model.ParticipantAddOnType;
+import com.inttra.mercury.participantaddon.model.ParticipantAddOnTypeAttribute;
 import com.inttra.mercury.participantaddon.util.ParticipantAddOnUtils;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -267,5 +268,164 @@ class ParticipantAddOnsDaoTest {
         int result = dao.updateParticipantAddOn(addOn);
         assertEquals(0, result);
         verify(participantAddOnsMapper).updateParticipantAddOn(addOn);
+    }
+
+    // Tests for ParticipantAddOnTypeAttribute methods
+
+    @Test
+    void findAddOnTypeAttributesByAddOnType_delegatesToMapper() {
+        List<ParticipantAddOnTypeAttribute> attributes = List.of(
+            ParticipantAddOnTypeAttribute.builder()
+                .id(1)
+                .addOnTypeId(1)
+                .addOnTypeAttribute("StatusReason")
+                .value("Termination of Service")
+                .build(),
+            ParticipantAddOnTypeAttribute.builder()
+                .id(2)
+                .addOnTypeId(1)
+                .addOnTypeAttribute("StatusReason")
+                .value("Contract Terms Not Accepted")
+                .build()
+        );
+        
+        when(participantAddOnsMapper.findAddOnTypeAttributesByAddOnType("IONVB")).thenReturn(attributes);
+        
+        List<ParticipantAddOnTypeAttribute> result = dao.findAddOnTypeAttributesByAddOnType("IONVB");
+        
+        assertNotNull(result);
+        assertEquals(2, result.size());
+        assertEquals("Termination of Service", result.get(0).getValue());
+        assertEquals("Contract Terms Not Accepted", result.get(1).getValue());
+        verify(participantAddOnsMapper).findAddOnTypeAttributesByAddOnType("IONVB");
+    }
+
+    @Test
+    void findAddOnTypeAttributesByAddOnType_returnsEmptyListWhenNoAttributes() {
+        when(participantAddOnsMapper.findAddOnTypeAttributesByAddOnType("IONVB")).thenReturn(List.of());
+        
+        List<ParticipantAddOnTypeAttribute> result = dao.findAddOnTypeAttributesByAddOnType("IONVB");
+        
+        assertNotNull(result);
+        assertTrue(result.isEmpty());
+        verify(participantAddOnsMapper).findAddOnTypeAttributesByAddOnType("IONVB");
+    }
+
+    @Test
+    void findAddOnTypeAttributesByAddOnType_returnsNullWhenMapperReturnsNull() {
+        when(participantAddOnsMapper.findAddOnTypeAttributesByAddOnType("UNKNOWN")).thenReturn(null);
+        
+        List<ParticipantAddOnTypeAttribute> result = dao.findAddOnTypeAttributesByAddOnType("UNKNOWN");
+        
+        assertNull(result);
+        verify(participantAddOnsMapper).findAddOnTypeAttributesByAddOnType("UNKNOWN");
+    }
+
+    @Test
+    void insertParticipantAddOnTypeAttribute_delegatesToMapper() {
+        ParticipantAddOnTypeAttribute attribute = ParticipantAddOnTypeAttribute.builder()
+            .addOnTypeId(1)
+            .addOnTypeAttribute("StatusReason")
+            .value("New Reason")
+            .build();
+        
+        when(participantAddOnsMapper.insertParticipantAddOnTypeAttribute(attribute)).thenReturn(1);
+        
+        int result = dao.insertParticipantAddOnTypeAttribute(attribute);
+        
+        assertEquals(1, result);
+        verify(participantAddOnsMapper).insertParticipantAddOnTypeAttribute(attribute);
+    }
+
+    @Test
+    void insertParticipantAddOnTypeAttribute_returnsZeroWhenInsertFails() {
+        ParticipantAddOnTypeAttribute attribute = ParticipantAddOnTypeAttribute.builder()
+            .addOnTypeId(1)
+            .addOnTypeAttribute("StatusReason")
+            .value("New Reason")
+            .build();
+        
+        when(participantAddOnsMapper.insertParticipantAddOnTypeAttribute(attribute)).thenReturn(0);
+        
+        int result = dao.insertParticipantAddOnTypeAttribute(attribute);
+        
+        assertEquals(0, result);
+        verify(participantAddOnsMapper).insertParticipantAddOnTypeAttribute(attribute);
+    }
+
+    @Test
+    void insertParticipantAddOnTypeAttribute_handlesNullAttribute() {
+        when(participantAddOnsMapper.insertParticipantAddOnTypeAttribute(null)).thenReturn(0);
+        
+        int result = dao.insertParticipantAddOnTypeAttribute(null);
+        
+        assertEquals(0, result);
+        verify(participantAddOnsMapper).insertParticipantAddOnTypeAttribute(null);
+    }
+
+    @Test
+    void findParticipantAddOnTypeAttributeById_delegatesToMapper() {
+        ParticipantAddOnTypeAttribute attribute = ParticipantAddOnTypeAttribute.builder()
+            .id(100)
+            .addOnTypeId(1)
+            .addOnTypeAttribute("StatusReason")
+            .value("Termination of Service")
+            .build();
+        
+        when(participantAddOnsMapper.findParticipantAddOnTypeAttributeById(100)).thenReturn(attribute);
+        
+        ParticipantAddOnTypeAttribute result = dao.findParticipantAddOnTypeAttributeById(100);
+        
+        assertNotNull(result);
+        assertEquals(100, result.getId());
+        assertEquals("Termination of Service", result.getValue());
+        verify(participantAddOnsMapper).findParticipantAddOnTypeAttributeById(100);
+    }
+
+    @Test
+    void findParticipantAddOnTypeAttributeById_returnsNullWhenNotFound() {
+        when(participantAddOnsMapper.findParticipantAddOnTypeAttributeById(999)).thenReturn(null);
+        
+        ParticipantAddOnTypeAttribute result = dao.findParticipantAddOnTypeAttributeById(999);
+        
+        assertNull(result);
+        verify(participantAddOnsMapper).findParticipantAddOnTypeAttributeById(999);
+    }
+
+    @Test
+    void findParticipantAddOnTypeAttributeById_handlesNullId() {
+        when(participantAddOnsMapper.findParticipantAddOnTypeAttributeById(null)).thenReturn(null);
+        
+        ParticipantAddOnTypeAttribute result = dao.findParticipantAddOnTypeAttributeById(null);
+        
+        assertNull(result);
+        verify(participantAddOnsMapper).findParticipantAddOnTypeAttributeById(null);
+    }
+
+    @Test
+    void deleteParticipantAddOnTypeAttribute_delegatesToMapper() {
+        doNothing().when(participantAddOnsMapper).deleteParticipantAddOnTypeAttribute(100);
+        
+        dao.deleteParticipantAddOnTypeAttribute(100);
+        
+        verify(participantAddOnsMapper).deleteParticipantAddOnTypeAttribute(100);
+    }
+
+    @Test
+    void deleteParticipantAddOnTypeAttribute_handlesNullId() {
+        doNothing().when(participantAddOnsMapper).deleteParticipantAddOnTypeAttribute(null);
+        
+        dao.deleteParticipantAddOnTypeAttribute(null);
+        
+        verify(participantAddOnsMapper).deleteParticipantAddOnTypeAttribute(null);
+    }
+
+    @Test
+    void deleteParticipantAddOnTypeAttribute_handlesNonExistentId() {
+        doNothing().when(participantAddOnsMapper).deleteParticipantAddOnTypeAttribute(999);
+        
+        dao.deleteParticipantAddOnTypeAttribute(999);
+        
+        verify(participantAddOnsMapper).deleteParticipantAddOnTypeAttribute(999);
     }
 }

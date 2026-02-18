@@ -25,6 +25,7 @@ import com.inttra.mercury.participantaddon.model.ParticipantAddOnType;
 import com.inttra.mercury.participantaddon.model.ParticipantAddonStatusType;
 import com.inttra.mercury.participantaddon.model.ParticipantAddOnTypeAttributeType;
 import com.inttra.mercury.participantaddon.model.ParticipantAddOnAttribute;
+import com.inttra.mercury.participantaddon.model.ParticipantAddOnTypeAttribute;
 
 import jakarta.inject.Inject;
 import jakarta.ws.rs.WebApplicationException;
@@ -395,4 +396,70 @@ public class ParticipantAddOnsService {
         return returnAddon;
     }
 
+    // Methods for ParticipantAddOnTypeAttributes
+    public List<ParticipantAddOnTypeAttribute> getAddOnTypeAttributes(String addOnType) {
+        if (StringUtils.isBlank(addOnType)) {
+            throw new WebApplicationException("addOnType is required", Response.Status.BAD_REQUEST);
+        }
+        
+        ParticipantAddOnType participantAddOnType = participantAddOnsDao.getByAddOnType(addOnType.trim());
+        if (participantAddOnType == null) {
+            throw new WebApplicationException("Invalid addOnType", Response.Status.BAD_REQUEST);
+        }
+        
+        List<ParticipantAddOnTypeAttribute> attributes = participantAddOnsDao.findAddOnTypeAttributesByAddOnType(addOnType.trim());
+        return attributes != null ? attributes : List.of();
+    }
+
+    @Transactional
+    public ParticipantAddOnTypeAttribute addAddOnTypeAttribute(String addOnType, ParticipantAddOnTypeAttribute attribute, InttraPrincipal inttraPrincipal) {
+        
+        ParticipantAddOnType participantAddOnType = participantAddOnsDao.getByAddOnType(addOnType.trim());
+        if (participantAddOnType == null) {
+            throw new WebApplicationException("Invalid addOnType", Response.Status.BAD_REQUEST);
+        }
+               
+        // Check for duplicates
+        List<ParticipantAddOnTypeAttribute> existingAttributes = participantAddOnsDao.findAddOnTypeAttributesByAddOnType(addOnType.trim());
+        if (existingAttributes != null) {
+            boolean duplicate = existingAttributes.stream()
+                .anyMatch(attr -> attr.getAddOnTypeAttribute().equalsIgnoreCase(attribute.getAddOnTypeAttribute()) 
+                    && attr.getValue().equalsIgnoreCase(attribute.getValue()));
+            if (duplicate) {
+                throw new WebApplicationException("Duplicate attribute type and value combination", Response.Status.BAD_REQUEST);
+            }
+        }
+        
+        attribute.setAddOnTypeId(participantAddOnType.getId());
+        attribute.setCreatedBy(inttraPrincipal.calcFullName());
+        attribute.setCreatedDate(new Date());
+        attribute.setLastModifiedBy(inttraPrincipal.calcFullName());
+        attribute.setLastModifiedDate(new Date());
+        
+        participantAddOnsDao.insertParticipantAddOnTypeAttribute(attribute);
+        return attribute;
+    }
+
+    @Transactional
+    public void deleteAddOnTypeAttribute(String addOnType, Integer id, InttraPrincipal inttraPrincipal) {
+        if (StringUtils.isBlank(addOnType)) {
+            throw new WebApplicationException("addOnType is required", Response.Status.BAD_REQUEST);
+        }
+        
+        ParticipantAddOnType participantAddOnType = participantAddOnsDao.getByAddOnType(addOnType.trim());
+        if (participantAddOnType == null) {
+            throw new WebApplicationException("Invalid addOnType", Response.Status.BAD_REQUEST);
+        }
+        
+        ParticipantAddOnTypeAttribute attribute = participantAddOnsDao.findParticipantAddOnTypeAttributeById(id);
+        if (attribute == null) {
+            throw new WebApplicationException("addOnTypeAttribute not found", Response.Status.NOT_FOUND);
+        }
+        
+        if (!attribute.getAddOnTypeId().equals(participantAddOnType.getId())) {
+            throw new WebApplicationException("addOnTypeAttribute does not belong to the specified addOnType", Response.Status.BAD_REQUEST);
+        }
+        
+        participantAddOnsDao.deleteParticipantAddOnTypeAttribute(id);
+    }
 }

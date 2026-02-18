@@ -3,6 +3,7 @@ package com.inttra.mercury.participantaddon.persistence;
 import com.inttra.mercury.participantaddon.model.ParticipantAddOnType;
 import com.inttra.mercury.participantaddon.util.ParticipantAddOnUtils;
 import com.inttra.mercury.participantaddon.model.ParticipantAddOnAttribute;
+import com.inttra.mercury.participantaddon.model.ParticipantAddOnTypeAttribute;
 
 import java.util.List;
 
@@ -98,5 +99,22 @@ public class ParticipantAddOnsDao {
         participantAddOnsMapper.deleteByNetworkParticipantIdAndAddOnId(networkParticipantId, addOnId);
         log.info("Deleted ParticipantAddOn and ParticipantAddOnAttributes with id {} for networkParticipantId {}", addOnId, networkParticipantId);
 
+    }
+
+    // Methods for ParticipantAddOnTypeAttributes
+    public List<ParticipantAddOnTypeAttribute> findAddOnTypeAttributesByAddOnType(String addOnType) {
+        return participantAddOnsMapper.findAddOnTypeAttributesByAddOnType(addOnType);
+    }
+
+    public int insertParticipantAddOnTypeAttribute(ParticipantAddOnTypeAttribute attribute) {
+        return participantAddOnsMapper.insertParticipantAddOnTypeAttribute(attribute);
+    }
+
+    public ParticipantAddOnTypeAttribute findParticipantAddOnTypeAttributeById(Integer id) {
+        return participantAddOnsMapper.findParticipantAddOnTypeAttributeById(id);
+    }
+
+    public void deleteParticipantAddOnTypeAttribute(Integer id) {
+        participantAddOnsMapper.deleteParticipantAddOnTypeAttribute(id);
     }
 }

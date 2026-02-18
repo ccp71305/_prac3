@@ -7,6 +7,7 @@ import com.inttra.mercury.networkparticipant.service.provider.mercury.MercuryCom
 import com.inttra.mercury.participantaddon.model.ParticipantAddOn;
 import com.inttra.mercury.participantaddon.model.ParticipantAddOnAttribute;
 import com.inttra.mercury.participantaddon.model.ParticipantAddOnType;
+import com.inttra.mercury.participantaddon.model.ParticipantAddOnTypeAttribute;
 import com.inttra.mercury.participantaddon.model.ParticipantAddonStatusType;
 import com.inttra.mercury.participantaddon.persistence.ParticipantAddOnsDao;
 import jakarta.ws.rs.WebApplicationException;
@@ -1002,5 +1003,364 @@ class ParticipantAddOnsServiceTest {
         
         service.updateParticipantAddOn(10, updateInput, inttraPrincipal);
         verify(auditTrailService).addAuditTrail(any());
+    }
+
+    // Tests for getAddOnTypeAttributes
+
+    @Test
+    void getAddOnTypeAttributes_success() {
+        ParticipantAddOnType type = new ParticipantAddOnType(1, "IONVB", "Display", "desc", true, new Date(), "a", new Date(), "b");
+        List<ParticipantAddOnTypeAttribute> attributes = List.of(
+            ParticipantAddOnTypeAttribute.builder()
+                .id(1)
+                .addOnTypeId(1)
+                .addOnTypeAttribute("StatusReason")
+                .value("Termination of Service")
+                .build(),
+            ParticipantAddOnTypeAttribute.builder()
+                .id(2)
+                .addOnTypeId(1)
+                .addOnTypeAttribute("StatusReason")
+                .value("Contract Terms Not Accepted")
+                .build()
+        );
+        
+        when(participantAddOnsDao.getByAddOnType("IONVB")).thenReturn(type);
+        when(participantAddOnsDao.findAddOnTypeAttributesByAddOnType("IONVB")).thenReturn(attributes);
+        
+        List<ParticipantAddOnTypeAttribute> result = service.getAddOnTypeAttributes("IONVB");
+        
+        assertNotNull(result);
+        assertEquals(2, result.size());
+        assertEquals("Termination of Service", result.get(0).getValue());
+        verify(participantAddOnsDao).getByAddOnType("IONVB");
+        verify(participantAddOnsDao).findAddOnTypeAttributesByAddOnType("IONVB");
+    }
+
+    @Test
+    void getAddOnTypeAttributes_nullAddOnType() {
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+            () -> service.getAddOnTypeAttributes(null));
+        assertTrue(exception.getMessage().contains("addOnType is required"));
+    }
+
+    @Test
+    void getAddOnTypeAttributes_emptyAddOnType() {
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+            () -> service.getAddOnTypeAttributes(""));
+        assertTrue(exception.getMessage().contains("addOnType is required"));
+    }
+
+    @Test
+    void getAddOnTypeAttributes_whitespaceAddOnType() {
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+            () -> service.getAddOnTypeAttributes("   "));
+        assertTrue(exception.getMessage().contains("addOnType is required"));
+    }
+
+    @Test
+    void getAddOnTypeAttributes_invalidAddOnType() {
+        when(participantAddOnsDao.getByAddOnType("INVALID")).thenReturn(null);
+        
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+            () -> service.getAddOnTypeAttributes("INVALID"));
+        assertTrue(exception.getMessage().contains("Invalid addOnType"));
+    }
+
+    @Test
+    void getAddOnTypeAttributes_emptyList() {
+        ParticipantAddOnType type = new ParticipantAddOnType(1, "IONVB", "Display", "desc", true, new Date(), "a", new Date(), "b");
+        
+        when(participantAddOnsDao.getByAddOnType("IONVB")).thenReturn(type);
+        when(participantAddOnsDao.findAddOnTypeAttributesByAddOnType("IONVB")).thenReturn(Collections.emptyList());
+        
+        List<ParticipantAddOnTypeAttribute> result = service.getAddOnTypeAttributes("IONVB");
+        
+        assertNotNull(result);
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void getAddOnTypeAttributes_nullResult() {
+        ParticipantAddOnType type = new ParticipantAddOnType(1, "IONVB", "Display", "desc", true, new Date(), "a", new Date(), "b");
+        
+        when(participantAddOnsDao.getByAddOnType("IONVB")).thenReturn(type);
+        when(participantAddOnsDao.findAddOnTypeAttributesByAddOnType("IONVB")).thenReturn(null);
+        
+        List<ParticipantAddOnTypeAttribute> result = service.getAddOnTypeAttributes("IONVB");
+        
+        assertNotNull(result);
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void getAddOnTypeAttributes_trimsAddOnType() {
+        ParticipantAddOnType type = new ParticipantAddOnType(1, "IONVB", "Display", "desc", true, new Date(), "a", new Date(), "b");
+        
+        when(participantAddOnsDao.getByAddOnType("IONVB")).thenReturn(type);
+        when(participantAddOnsDao.findAddOnTypeAttributesByAddOnType("IONVB")).thenReturn(Collections.emptyList());
+        
+        service.getAddOnTypeAttributes("  IONVB  ");
+        
+        verify(participantAddOnsDao).getByAddOnType("IONVB");
+        verify(participantAddOnsDao).findAddOnTypeAttributesByAddOnType("IONVB");
+    }
+
+    // Tests for addAddOnTypeAttribute
+
+    @Test
+    void addAddOnTypeAttribute_success() {
+        ParticipantAddOnType type = new ParticipantAddOnType(1, "IONVB", "Display", "desc", true, new Date(), "a", new Date(), "b");
+        ParticipantAddOnTypeAttribute attribute = ParticipantAddOnTypeAttribute.builder()
+            .addOnTypeAttribute("StatusReason")
+            .value("New Reason")
+            .build();
+        
+        when(participantAddOnsDao.getByAddOnType("IONVB")).thenReturn(type);
+        when(participantAddOnsDao.findAddOnTypeAttributesByAddOnType("IONVB")).thenReturn(Collections.emptyList());
+        when(participantAddOnsDao.insertParticipantAddOnTypeAttribute(any())).thenReturn(1);
+        
+        ParticipantAddOnTypeAttribute result = service.addAddOnTypeAttribute("IONVB", attribute, inttraPrincipal);
+        
+        assertNotNull(result);
+        assertEquals(1, result.getAddOnTypeId());
+        assertEquals("StatusReason", result.getAddOnTypeAttribute());
+        assertEquals("New Reason", result.getValue());
+        assertEquals("Test User", result.getCreatedBy());
+        assertEquals("Test User", result.getLastModifiedBy());
+        assertNotNull(result.getCreatedDate());
+        assertNotNull(result.getLastModifiedDate());
+        verify(participantAddOnsDao).insertParticipantAddOnTypeAttribute(any());
+    }
+
+    @Test
+    void addAddOnTypeAttribute_invalidAddOnType() {
+        ParticipantAddOnTypeAttribute attribute = ParticipantAddOnTypeAttribute.builder()
+            .addOnTypeAttribute("StatusReason")
+            .value("New Reason")
+            .build();
+        
+        when(participantAddOnsDao.getByAddOnType("INVALID")).thenReturn(null);
+        
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+            () -> service.addAddOnTypeAttribute("INVALID", attribute, inttraPrincipal));
+        assertTrue(exception.getMessage().contains("Invalid addOnType"));
+        verify(participantAddOnsDao, never()).insertParticipantAddOnTypeAttribute(any());
+    }
+
+    @Test
+    void addAddOnTypeAttribute_duplicateAttribute() {
+        ParticipantAddOnType type = new ParticipantAddOnType(1, "IONVB", "Display", "desc", true, new Date(), "a", new Date(), "b");
+        ParticipantAddOnTypeAttribute existingAttribute = ParticipantAddOnTypeAttribute.builder()
+            .id(1)
+            .addOnTypeId(1)
+            .addOnTypeAttribute("StatusReason")
+            .value("Termination of Service")
+            .build();
+        
+        ParticipantAddOnTypeAttribute newAttribute = ParticipantAddOnTypeAttribute.builder()
+            .addOnTypeAttribute("StatusReason")
+            .value("Termination of Service")
+            .build();
+        
+        when(participantAddOnsDao.getByAddOnType("IONVB")).thenReturn(type);
+        when(participantAddOnsDao.findAddOnTypeAttributesByAddOnType("IONVB")).thenReturn(List.of(existingAttribute));
+        
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+            () -> service.addAddOnTypeAttribute("IONVB", newAttribute, inttraPrincipal));
+        assertTrue(exception.getMessage().contains("Duplicate attribute"));
+        verify(participantAddOnsDao, never()).insertParticipantAddOnTypeAttribute(any());
+    }
+
+    @Test
+    void addAddOnTypeAttribute_duplicateCaseInsensitive() {
+        ParticipantAddOnType type = new ParticipantAddOnType(1, "IONVB", "Display", "desc", true, new Date(), "a", new Date(), "b");
+        ParticipantAddOnTypeAttribute existingAttribute = ParticipantAddOnTypeAttribute.builder()
+            .id(1)
+            .addOnTypeId(1)
+            .addOnTypeAttribute("StatusReason")
+            .value("Termination of Service")
+            .build();
+        
+        ParticipantAddOnTypeAttribute newAttribute = ParticipantAddOnTypeAttribute.builder()
+            .addOnTypeAttribute("statusreason")
+            .value("termination of service")
+            .build();
+        
+        when(participantAddOnsDao.getByAddOnType("IONVB")).thenReturn(type);
+        when(participantAddOnsDao.findAddOnTypeAttributesByAddOnType("IONVB")).thenReturn(List.of(existingAttribute));
+        
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+            () -> service.addAddOnTypeAttribute("IONVB", newAttribute, inttraPrincipal));
+        assertTrue(exception.getMessage().contains("Duplicate attribute"));
+    }
+
+    @Test
+    void addAddOnTypeAttribute_differentValueAllowed() {
+        ParticipantAddOnType type = new ParticipantAddOnType(1, "IONVB", "Display", "desc", true, new Date(), "a", new Date(), "b");
+        ParticipantAddOnTypeAttribute existingAttribute = ParticipantAddOnTypeAttribute.builder()
+            .id(1)
+            .addOnTypeId(1)
+            .addOnTypeAttribute("StatusReason")
+            .value("Termination of Service")
+            .build();
+        
+        ParticipantAddOnTypeAttribute newAttribute = ParticipantAddOnTypeAttribute.builder()
+            .addOnTypeAttribute("StatusReason")
+            .value("Contract Terms Not Accepted")
+            .build();
+        
+        when(participantAddOnsDao.getByAddOnType("IONVB")).thenReturn(type);
+        when(participantAddOnsDao.findAddOnTypeAttributesByAddOnType("IONVB")).thenReturn(List.of(existingAttribute));
+        when(participantAddOnsDao.insertParticipantAddOnTypeAttribute(any())).thenReturn(1);
+        
+        ParticipantAddOnTypeAttribute result = service.addAddOnTypeAttribute("IONVB", newAttribute, inttraPrincipal);
+        
+        assertNotNull(result);
+        assertEquals("Contract Terms Not Accepted", result.getValue());
+        verify(participantAddOnsDao).insertParticipantAddOnTypeAttribute(any());
+    }
+
+    @Test
+    void addAddOnTypeAttribute_nullExistingAttributesList() {
+        ParticipantAddOnType type = new ParticipantAddOnType(1, "IONVB", "Display", "desc", true, new Date(), "a", new Date(), "b");
+        ParticipantAddOnTypeAttribute attribute = ParticipantAddOnTypeAttribute.builder()
+            .addOnTypeAttribute("StatusReason")
+            .value("New Reason")
+            .build();
+        
+        when(participantAddOnsDao.getByAddOnType("IONVB")).thenReturn(type);
+        when(participantAddOnsDao.findAddOnTypeAttributesByAddOnType("IONVB")).thenReturn(null);
+        when(participantAddOnsDao.insertParticipantAddOnTypeAttribute(any())).thenReturn(1);
+        
+        ParticipantAddOnTypeAttribute result = service.addAddOnTypeAttribute("IONVB", attribute, inttraPrincipal);
+        
+        assertNotNull(result);
+        verify(participantAddOnsDao).insertParticipantAddOnTypeAttribute(any());
+    }
+
+    @Test
+    void addAddOnTypeAttribute_trimsAddOnType() {
+        ParticipantAddOnType type = new ParticipantAddOnType(1, "IONVB", "Display", "desc", true, new Date(), "a", new Date(), "b");
+        ParticipantAddOnTypeAttribute attribute = ParticipantAddOnTypeAttribute.builder()
+            .addOnTypeAttribute("StatusReason")
+            .value("New Reason")
+            .build();
+        
+        when(participantAddOnsDao.getByAddOnType("IONVB")).thenReturn(type);
+        when(participantAddOnsDao.findAddOnTypeAttributesByAddOnType("IONVB")).thenReturn(Collections.emptyList());
+        when(participantAddOnsDao.insertParticipantAddOnTypeAttribute(any())).thenReturn(1);
+        
+        service.addAddOnTypeAttribute("  IONVB  ", attribute, inttraPrincipal);
+        
+        verify(participantAddOnsDao).getByAddOnType("IONVB");
+        verify(participantAddOnsDao).findAddOnTypeAttributesByAddOnType("IONVB");
+    }
+
+    // Tests for deleteAddOnTypeAttribute
+
+    @Test
+    void deleteAddOnTypeAttribute_success() {
+        ParticipantAddOnType type = new ParticipantAddOnType(1, "IONVB", "Display", "desc", true, new Date(), "a", new Date(), "b");
+        ParticipantAddOnTypeAttribute attribute = ParticipantAddOnTypeAttribute.builder()
+            .id(100)
+            .addOnTypeId(1)
+            .addOnTypeAttribute("StatusReason")
+            .value("Termination of Service")
+            .build();
+        
+        when(participantAddOnsDao.getByAddOnType("IONVB")).thenReturn(type);
+        when(participantAddOnsDao.findParticipantAddOnTypeAttributeById(100)).thenReturn(attribute);
+        doNothing().when(participantAddOnsDao).deleteParticipantAddOnTypeAttribute(100);
+        
+        service.deleteAddOnTypeAttribute("IONVB", 100, inttraPrincipal);
+        
+        verify(participantAddOnsDao).deleteParticipantAddOnTypeAttribute(100);
+    }
+
+    @Test
+    void deleteAddOnTypeAttribute_nullAddOnType() {
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+            () -> service.deleteAddOnTypeAttribute(null, 100, inttraPrincipal));
+        assertTrue(exception.getMessage().contains("addOnType is required"));
+        verify(participantAddOnsDao, never()).deleteParticipantAddOnTypeAttribute(anyInt());
+    }
+
+    @Test
+    void deleteAddOnTypeAttribute_emptyAddOnType() {
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+            () -> service.deleteAddOnTypeAttribute("", 100, inttraPrincipal));
+        assertTrue(exception.getMessage().contains("addOnType is required"));
+        verify(participantAddOnsDao, never()).deleteParticipantAddOnTypeAttribute(anyInt());
+    }
+
+    @Test
+    void deleteAddOnTypeAttribute_whitespaceAddOnType() {
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+            () -> service.deleteAddOnTypeAttribute("   ", 100, inttraPrincipal));
+        assertTrue(exception.getMessage().contains("addOnType is required"));
+        verify(participantAddOnsDao, never()).deleteParticipantAddOnTypeAttribute(anyInt());
+    }
+
+    @Test
+    void deleteAddOnTypeAttribute_invalidAddOnType() {
+        when(participantAddOnsDao.getByAddOnType("INVALID")).thenReturn(null);
+        
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+            () -> service.deleteAddOnTypeAttribute("INVALID", 100, inttraPrincipal));
+        assertTrue(exception.getMessage().contains("Invalid addOnType"));
+        verify(participantAddOnsDao, never()).deleteParticipantAddOnTypeAttribute(anyInt());
+    }
+
+    @Test
+    void deleteAddOnTypeAttribute_attributeNotFound() {
+        ParticipantAddOnType type = new ParticipantAddOnType(1, "IONVB", "Display", "desc", true, new Date(), "a", new Date(), "b");
+        
+        when(participantAddOnsDao.getByAddOnType("IONVB")).thenReturn(type);
+        when(participantAddOnsDao.findParticipantAddOnTypeAttributeById(999)).thenReturn(null);
+        
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+            () -> service.deleteAddOnTypeAttribute("IONVB", 999, inttraPrincipal));
+        assertTrue(exception.getMessage().contains("not found"));
+        verify(participantAddOnsDao, never()).deleteParticipantAddOnTypeAttribute(anyInt());
+    }
+
+    @Test
+    void deleteAddOnTypeAttribute_attributeDoesNotBelongToAddOnType() {
+        ParticipantAddOnType type = new ParticipantAddOnType(1, "IONVB", "Display", "desc", true, new Date(), "a", new Date(), "b");
+        ParticipantAddOnTypeAttribute attribute = ParticipantAddOnTypeAttribute.builder()
+            .id(100)
+            .addOnTypeId(999)  // Different addOnTypeId
+            .addOnTypeAttribute("StatusReason")
+            .value("Termination of Service")
+            .build();
+        
+        when(participantAddOnsDao.getByAddOnType("IONVB")).thenReturn(type);
+        when(participantAddOnsDao.findParticipantAddOnTypeAttributeById(100)).thenReturn(attribute);
+        
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+            () -> service.deleteAddOnTypeAttribute("IONVB", 100, inttraPrincipal));
+        assertTrue(exception.getMessage().contains("does not belong to"));
+        verify(participantAddOnsDao, never()).deleteParticipantAddOnTypeAttribute(anyInt());
+    }
+
+    @Test
+    void deleteAddOnTypeAttribute_trimsAddOnType() {
+        ParticipantAddOnType type = new ParticipantAddOnType(1, "IONVB", "Display", "desc", true, new Date(), "a", new Date(), "b");
+        ParticipantAddOnTypeAttribute attribute = ParticipantAddOnTypeAttribute.builder()
+            .id(100)
+            .addOnTypeId(1)
+            .addOnTypeAttribute("StatusReason")
+            .value("Termination of Service")
+            .build();
+        
+        when(participantAddOnsDao.getByAddOnType("IONVB")).thenReturn(type);
+        when(participantAddOnsDao.findParticipantAddOnTypeAttributeById(100)).thenReturn(attribute);
+        doNothing().when(participantAddOnsDao).deleteParticipantAddOnTypeAttribute(100);
+        
+        service.deleteAddOnTypeAttribute("  IONVB  ", 100, inttraPrincipal);
+        
+        verify(participantAddOnsDao).getByAddOnType("IONVB");
+        verify(participantAddOnsDao).deleteParticipantAddOnTypeAttribute(100);
     }
 }

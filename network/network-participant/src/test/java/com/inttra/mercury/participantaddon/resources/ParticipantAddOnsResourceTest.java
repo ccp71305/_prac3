@@ -483,7 +483,7 @@ class ParticipantAddOnsResourceTest {
         
         when(participantAddOnsService.getAddOnTypeAttributes("IONVB")).thenReturn(attributes);
 
-        List<ParticipantAddOnTypeAttribute> result = resource.getAddOnTypeAttributes("IONVB");
+        List<ParticipantAddOnTypeAttribute> result = resource.getAddOnTypeAttributes("IONVB", null);
 
         assertNotNull(result);
         assertEquals(2, result.size());
@@ -494,13 +494,13 @@ class ParticipantAddOnsResourceTest {
     @Test
     void getAddOnTypeAttributes_nullAddOnType() {
         assertThrows(WebApplicationException.class, 
-                () -> resource.getAddOnTypeAttributes(null));
+                () -> resource.getAddOnTypeAttributes(null, null));
     }
 
     @Test
     void getAddOnTypeAttributes_emptyAddOnType() {
         assertThrows(WebApplicationException.class, 
-                () -> resource.getAddOnTypeAttributes(""));
+                () -> resource.getAddOnTypeAttributes("", null));
     }
 
     @Test
@@ -509,14 +509,14 @@ class ParticipantAddOnsResourceTest {
                 .thenThrow(new WebApplicationException("AddOnType not found", Response.Status.NOT_FOUND));
 
         assertThrows(WebApplicationException.class, 
-                () -> resource.getAddOnTypeAttributes("INVALID"));
+                () -> resource.getAddOnTypeAttributes("INVALID", null));
     }
 
     @Test
     void getAddOnTypeAttributes_emptyList() {
         when(participantAddOnsService.getAddOnTypeAttributes("IONVB")).thenReturn(Collections.emptyList());
 
-        List<ParticipantAddOnTypeAttribute> result = resource.getAddOnTypeAttributes("IONVB");
+        List<ParticipantAddOnTypeAttribute> result = resource.getAddOnTypeAttributes("IONVB", null);
 
         assertNotNull(result);
         assertTrue(result.isEmpty());
@@ -526,7 +526,7 @@ class ParticipantAddOnsResourceTest {
     void getAddOnTypeAttributes_nullResult() {
         when(participantAddOnsService.getAddOnTypeAttributes("IONVB")).thenReturn(null);
 
-        List<ParticipantAddOnTypeAttribute> result = resource.getAddOnTypeAttributes("IONVB");
+        List<ParticipantAddOnTypeAttribute> result = resource.getAddOnTypeAttributes("IONVB", null);
 
         assertNull(result);
     }
@@ -534,7 +534,7 @@ class ParticipantAddOnsResourceTest {
     @Test
     void getAddOnTypeAttributes_withWhitespaceAddOnType() {
         assertThrows(WebApplicationException.class, 
-                () -> resource.getAddOnTypeAttributes("  "));
+                () -> resource.getAddOnTypeAttributes("  ", null));
     }
 
     @Test
@@ -543,7 +543,7 @@ class ParticipantAddOnsResourceTest {
                 .thenThrow(new RuntimeException("Database error"));
 
         assertThrows(RuntimeException.class, 
-                () -> resource.getAddOnTypeAttributes("IONVB"));
+                () -> resource.getAddOnTypeAttributes("IONVB", null));
     }
 
     // POST Tests - addAddOnTypeAttribute(addOnType, attribute)
