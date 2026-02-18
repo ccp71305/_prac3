@@ -9,6 +9,8 @@ import com.inttra.mercury.cargo.visibility.grpc.CargoVisibilitySubscriptionGrpcC
 import com.inttra.mercury.cargo.visibility.model.CargoVisibilitySubscription;
 import com.inttra.mercury.cargo.visibility.model.Location;
 import com.inttra.mercury.cargo.visibility.model.LocationType;
+import com.inttra.mercury.cargo.visibility.model.Reference;
+import com.inttra.mercury.cargo.visibility.model.ReferenceType;
 import com.inttra.mercury.cargo.visibility.model.SubscriptionSource;
 import com.inttra.mercury.cargo.visibility.model.SubscriptionState;
 import com.inttra.mercury.cargo.visibility.model.TransactionParty;
@@ -26,6 +28,7 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -34,18 +37,22 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Slf4j
 public class CargoVisibilitySubscriptionPublisherTask implements Task {
 
-    private static final String CARRIER_BOOKING_NUMBER = "\"carrierBookingNumber\"";
-    private static final String ENRICHED_ATTRIBUTES = "\"enrichedAttributes\"";
+    public static final String BOOKING_STATE_CONFIRM = "CONFIRM";
+    public static final String JSON_NODE_BILL_OF_LADING_NUMBER = "\"billOfLadingNumber\"";
+    public static final String BILL_OF_LADING_REFERENCE = "billOfLadingReference";
+    public static final String REASON = "reason";
+    private static final String JSON_NODE_CARRIER_BOOKING_NUMBER = "\"carrierBookingNumber\"";
+    private static final String JSON_NODE_ENRICHED_ATTRIBUTES = "\"enrichedAttributes\"";
     private static final String CARRIER_BOOKING_REFERENCE = "carrierBookingReference";
     private static final String RECIPIENTS = "recipients";
     private static final String CLIENT_REFERENCE = "clientReference";
     private static final String TOKENS_IGNORED = "Ignored";
     private static final String WATERMILL_CARGO_VISIBILITY_PUBLISHER = "watermill-cargo-visibility-publisher";
-    public static final String BOOKING_STATE_CONFIRM = "CONFIRM";
     private final WorkspaceService workspaceService;
     private final SQSClient sqsClient;
     private final CargoVisibilitySubscriptionGrpcClient grpcClient;
@@ -141,6 +148,7 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
      * Processes subscription request by attempting to parse the file content as either
      * a SubscriptionRequest (customer-initiated) or a BookingDetail (INTTRA-initiated).
      * Routes to the appropriate handler based on the parsed type.
+     * Supports both carrierBookingNumber and billOfLadingNumber based subscriptions.
      *
      * @param fileContent the JSON content retrieved from S3
      * @param metaData    the metadata associated with the message
@@ -151,11 +159,16 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
         try {
             // Try parsing as SubscriptionRequest first (customer-initiated)
             // Check if JSON has carrierBookingNumber field which is unique to CargoVisibilitySubscription
-            if (fileContent.contains(CARRIER_BOOKING_NUMBER)) {
+            if (fileContent.contains(JSON_NODE_CARRIER_BOOKING_NUMBER) || fileContent.contains(JSON_NODE_BILL_OF_LADING_NUMBER)) {
                 try {
                     CargoVisibilitySubscription subscriptionRequest = Json.fromJsonString(fileContent, CargoVisibilitySubscription.class);
-                    if (subscriptionRequest != null && subscriptionRequest.getCarrierBookingNumber() != null
-                            && subscriptionRequest.getRequestedRecipients() != null && !subscriptionRequest.getRequestedRecipients().isEmpty()) {
+                    // Allow either carrierBookingNumber OR billOfLadingNumber (at least one must be present)
+                    boolean hasBookingNumber = subscriptionRequest != null && subscriptionRequest.getCarrierBookingNumber() != null;
+                    boolean hasBillOfLading = subscriptionRequest != null && subscriptionRequest.getBillOfLadingNumber() != null;
+                    boolean hasRecipients = subscriptionRequest != null && subscriptionRequest.getRequestedRecipients() != null
+                            && !subscriptionRequest.getRequestedRecipients().isEmpty();
+
+                    if ((hasBookingNumber || hasBillOfLading) && hasRecipients) {
                         log.info("Parsed as SubscriptionRequest for workflowId: {}", metaData.getWorkflowId());
                         processCustomerInitiatedSubscriptionRequest(subscriptionRequest, message, metaData, tokens);
                         return;
@@ -167,7 +180,7 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
 
             // Try parsing as BookingDetail (INTTRA-initiated)
             // Check if JSON has enrichedAttributes field which is unique to WatermillBookingDetail
-            if (fileContent.contains(ENRICHED_ATTRIBUTES)) {
+            if (fileContent.contains(JSON_NODE_ENRICHED_ATTRIBUTES)) {
                 try {
                     WatermillBookingDetail bookingDetail = Json.fromJsonString(fileContent, WatermillBookingDetail.class);
                     if (bookingDetail != null) {
@@ -184,7 +197,7 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
                             );
                             tokens.put(CARRIER_BOOKING_REFERENCE, carrierBookingReference);
                             tokens.put(TOKENS_IGNORED, Boolean.TRUE.toString());
-                            tokens.put("reason", "Invalid BookingDetail state or missing fields");
+                            tokens.put(REASON, "Invalid BookingDetail state or missing fields");
                             handleSuccessfulProcessing(metaData, message, tokens);
                         }
                         return;
@@ -204,6 +217,7 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
     /**
      * Processes an INTTRA-initiated subscription request from booking details.
      * Filters eligible recipients and either updates an existing subscription or creates a new one.
+     * Extracts bill of lading numbers from references for dual-index subscription lookup.
      *
      * @param bookingDetail the booking detail containing booking information and parties
      * @param metaData      the metadata associated with the message
@@ -218,7 +232,7 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
                 log.warn("carrierScac is missing for bookingNumber: {}. Skipping subscription creation/update.", bookingNumber);
                 tokens.put(CARRIER_BOOKING_REFERENCE, bookingNumber);
                 tokens.put(TOKENS_IGNORED, Boolean.TRUE.toString());
-                tokens.put("reason", "Missing carrierScac");
+                tokens.put(REASON, "Missing carrierScac");
                 handleSuccessfulProcessing(metaData, message, tokens);
                 return;
             }
@@ -226,21 +240,37 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
             Set<String> eligibleRecipients = filterEligibleRecipients(bookingDetail.getBookingParties());
             tokens.put(CARRIER_BOOKING_REFERENCE, bookingNumber);
 
+            // Extract bill of lading numbers for tokens and subscription lookup
+            List<String> billOfLadingNumbers = Optional.ofNullable(bookingDetail.getPayload().getReferences())
+                    .orElse(Collections.emptyList())
+                    .stream()
+                    .filter(ref -> ref != null && ref.getReferenceType() == ReferenceType.BillOfLadingNumber)
+                    .map(Reference::getReferenceValue)
+                    .filter(value -> value != null && !value.trim().isEmpty())
+                    .collect(Collectors.toList());
+
+            if (!billOfLadingNumbers.isEmpty()) {
+                tokens.put(BILL_OF_LADING_REFERENCE, String.join(", ", billOfLadingNumbers));
+            }
+
+
             if (eligibleRecipients.isEmpty()) {
                 log.warn("No eligible recipients for bookingNumber: {}. Skipping subscription creation/update.", bookingNumber);
                 tokens.put(TOKENS_IGNORED, Boolean.TRUE.toString());
                 handleSuccessfulProcessing(metaData, message, tokens);
                 return;
             }
+            String billOfLadingNumber = !billOfLadingNumbers.isEmpty() ? billOfLadingNumbers.get(0) : null;
 
             Optional<CargoVisibilitySubscription> existingSubscription =
-                    subscriptionDao.findLatestSubscriptionByBookingNumber(bookingNumber, carrierScac);
+                    subscriptionDao.findLatestSubscription(bookingNumber, billOfLadingNumber, carrierScac);
 
             if (existingSubscription.isPresent()) {
                 updateExistingSubscription(existingSubscription.get(), eligibleRecipients, bookingNumber, tokens);
                 handleSuccessfulProcessing(metaData, message, tokens);
             } else {
-                CargoVisibilitySubscription subscription = createInttraSubscription(bookingNumber, eligibleRecipients, bookingDetail);
+                CargoVisibilitySubscription subscription = createInttraSubscription(bookingNumber, billOfLadingNumber,
+                        eligibleRecipients, bookingDetail);
                 tokens.put(CLIENT_REFERENCE, subscription.getHashKey());
                 tokens.put(RECIPIENTS, String.join(",", eligibleRecipients));
                 publishSubscriptionCreatedEvent(subscription, metaData, message.getReceiptHandle(), tokens);
@@ -251,45 +281,48 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
     /**
      * Processes a customer-initiated subscription request.
      * Filters eligible recipients and either updates an existing subscription or creates a new one.
+     * Supports subscriptions by carrierBookingNumber, billOfLadingNumber, or both.
      *
-     * @param subscriptionRequest the subscription request containing booking number and recipient information
+     * @param subscriptionRequest the subscription request containing booking/BOL number and recipient information
      * @param message             the original SQS message
      * @param metaData            the metadata associated with the message
      * @param tokens              the map for collecting processing tokens and metadata
      */
     private void processCustomerInitiatedSubscriptionRequest(CargoVisibilitySubscription subscriptionRequest, Message message,
                                                              MetaData metaData, Map<String, String> tokens) {
+        String billOfLadingNumber = subscriptionRequest.getBillOfLadingNumber();
         String bookingNumber = subscriptionRequest.getCarrierBookingNumber();
         String carrierScac = subscriptionRequest.getCarrierScac();
+        if (bookingNumber != null) {
+            tokens.put(CARRIER_BOOKING_REFERENCE, bookingNumber);
+        }
+        if (billOfLadingNumber != null) {
+            tokens.put(BILL_OF_LADING_REFERENCE, billOfLadingNumber);
+        }
 
         // Validate carrierScac is present (required for composite key query)
         if (carrierScac == null || carrierScac.trim().isEmpty()) {
-            log.warn("carrierScac is missing for bookingNumber: {}. Skipping subscription creation/update.", bookingNumber);
-            tokens.put(CARRIER_BOOKING_REFERENCE, bookingNumber);
+            log.warn("carrierScac is missing for bookingNumber: {}, billofLadinNumber: {}. Skipping subscription creation/update.", bookingNumber, billOfLadingNumber);
             tokens.put(TOKENS_IGNORED, Boolean.TRUE.toString());
-            tokens.put("reason", "Missing carrierScac");
+            tokens.put(REASON, "Missing carrierScac");
             handleSuccessfulProcessing(metaData, message, tokens);
             return;
         }
 
         Set<String> eligibleRecipients = filterEligibleRecipients(subscriptionRequest.getRequestedRecipients());
-        tokens.put(CARRIER_BOOKING_REFERENCE, bookingNumber);
-
         if (eligibleRecipients.isEmpty()) {
             log.warn("No eligible recipients for bookingNumber: {}. Skipping subscription creation/update.", bookingNumber);
             tokens.put(TOKENS_IGNORED, Boolean.TRUE.toString());
             handleSuccessfulProcessing(metaData, message, tokens);
             return;
         }
-
-        Optional<CargoVisibilitySubscription> existingSubscription =
-                subscriptionDao.findLatestSubscriptionByBookingNumber(bookingNumber, carrierScac);
+        Optional<CargoVisibilitySubscription> existingSubscription = subscriptionDao.findLatestSubscription(bookingNumber, billOfLadingNumber, carrierScac);
 
         if (existingSubscription.isPresent()) {
             updateExistingSubscription(existingSubscription.get(), eligibleRecipients, bookingNumber, tokens);
             handleSuccessfulProcessing(metaData, message, tokens);
         } else {
-            CargoVisibilitySubscription subscription = createCustomerSubscription(bookingNumber, eligibleRecipients, subscriptionRequest, tokens);
+            CargoVisibilitySubscription subscription = createCustomerSubscription(bookingNumber, billOfLadingNumber, eligibleRecipients, subscriptionRequest, tokens);
             publishSubscriptionCreatedEvent(subscription, metaData, message.getReceiptHandle(), tokens);
             // Note: Event will be logged by ResponseObserver after gRPC acknowledgment
         }
@@ -387,13 +420,16 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
      * Creates a new INTTRA-initiated cargo visibility subscription.
      * Builds the subscription entity, populates it with booking detail data, and persists it.
      *
-     * @param bookingNumber      the booking number for the subscription
-     * @param eligibleRecipients the set of eligible recipients
-     * @param bookingDetail      the booking detail containing carrier and transport information
+     * @param bookingNumber       the booking number for the subscription
+     * @param billOfLadingNumber  the bill of lading number for the subscription (optional, can be null)
+     * @param eligibleRecipients  the set of eligible recipients
+     * @param bookingDetail       the booking detail containing carrier and transport information
      * @return the created CargoVisibilitySubscription
      */
-    private CargoVisibilitySubscription createInttraSubscription(String bookingNumber, Set<String> eligibleRecipients, WatermillBookingDetail bookingDetail) {
-        CargoVisibilitySubscription subscription = buildNewSubscription(bookingNumber, eligibleRecipients);
+    private CargoVisibilitySubscription createInttraSubscription(String bookingNumber, String billOfLadingNumber,
+                                                                 Set<String> eligibleRecipients,
+                                                                 WatermillBookingDetail bookingDetail) {
+        CargoVisibilitySubscription subscription = buildNewSubscription(bookingNumber, billOfLadingNumber, eligibleRecipients);
         populateFromBookingDetail(subscription, bookingDetail);
         return subscriptionDao.save(subscription);
     }
@@ -402,15 +438,16 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
      * Creates a new customer-initiated cargo visibility subscription.
      * Builds the subscription entity, populates it with subscription request data, and persists it.
      *
-     * @param bookingNumber       the booking number for the subscription
+     * @param bookingNumber       the booking number for the subscription (optional, can be null)
+     * @param billOfLadingNumber  the bill of lading number for the subscription (optional, can be null)
      * @param eligibleRecipients  the set of eligible recipients
      * @param subscriptionRequest the subscription request containing carrier and transport information
      * @param tokens              the map for collecting processing tokens and metadata
      * @return the created CargoVisibilitySubscription
      */
-    private CargoVisibilitySubscription createCustomerSubscription(String bookingNumber, Set<String> eligibleRecipients,
+    private CargoVisibilitySubscription createCustomerSubscription(String bookingNumber, String billOfLadingNumber, Set<String> eligibleRecipients,
                                                                    CargoVisibilitySubscription subscriptionRequest, Map<String, String> tokens) {
-        CargoVisibilitySubscription subscription = buildNewSubscription(bookingNumber, eligibleRecipients);
+        CargoVisibilitySubscription subscription = buildNewSubscription(bookingNumber, billOfLadingNumber, eligibleRecipients);
         populateFromSubscriptionRequest(subscription, subscriptionRequest);
         tokens.put(CARRIER_BOOKING_REFERENCE, bookingNumber);
         tokens.put(CLIENT_REFERENCE, subscription.getHashKey());
@@ -440,18 +477,22 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
      * Builds a new cargo visibility subscription with core attributes.
      * Generates a unique ID, sets timestamps, calculates expiration date (400 days),
      * and initializes the subscription in SUBMITTED state.
+     * Supports dual-index lookup by both booking number and bill of lading number.
      *
-     * @param bookingNumber      the booking number for the subscription
-     * @param eligibleRecipients the set of eligible recipients for notifications
+     * @param bookingNumber       the booking number for the subscription (optional, can be null)
+     * @param billOfLadingNumber  the bill of lading number for the subscription (optional, can be null)
+     * @param eligibleRecipients  the set of eligible recipients for notifications
      * @return a new subscription instance with all core attributes initialized
      */
-    protected CargoVisibilitySubscription buildNewSubscription(String bookingNumber, Set<String> eligibleRecipients) {
+    protected CargoVisibilitySubscription buildNewSubscription(String bookingNumber, String billOfLadingNumber,
+                                                               Set<String> eligibleRecipients) {
         String id = UUID.randomUUID().toString();
         Date now = new Date();
 
         CargoVisibilitySubscription subscription = new CargoVisibilitySubscription();
         subscription.setHashKey(id);
         subscription.setCarrierBookingNumber(bookingNumber);
+        subscription.setBillOfLadingNumber(billOfLadingNumber);
         subscription.setModifiedOn(now);
         subscription.setCreatedOn(now);
         subscription.setExpiresOn(calculateExpirationDate(now));

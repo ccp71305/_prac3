@@ -27,6 +27,8 @@ public class CargoVisibilitySubscription {
 
     private String carrierBookingNumber;
 
+    private String billOfLadingNumber;
+
     private SubscriptionState state;
 
     private SubscriptionSource type;

@@ -14,6 +14,7 @@ import com.inttra.mercury.visibility.inbound.model.cargo.visibility.CargoVisibil
 import com.inttra.mercury.visibility.inbound.model.cargo.visibility.CargoVisibilityRequest;
 import com.inttra.mercury.visibility.inbound.model.cargo.visibility.CargoVisibilityResponse;
 import com.inttra.mercury.visibility.inbound.model.cargo.visibility.CargoVisibilitySubscription;
+import com.inttra.mercury.visibility.inbound.model.cargo.visibility.SubscriptionSource;
 import com.inttra.mercury.visibility.inbound.model.cargo.visibility.SubscriptionState;
 import com.inttra.mercury.visibility.inbound.util.CsvParserUtil;
 import com.inttra.mercury.visibility.inbound.validator.CargoVisibilityValidator;
@@ -216,6 +217,7 @@ public class CargoVisibilityService {
         subscription.setCarrierName(carrier.getName());
         subscription.setCarrierIntttraId(carrier.getInttraCompanyId());
         subscription.setCarrierScac(carrier.getScacCode());
+        subscription.setType(SubscriptionSource.CUSTOMER);
 
         // Build references
         List<CargoVisibilityReference> references = new ArrayList<>();
@@ -229,6 +231,7 @@ public class CargoVisibilityService {
         }
 
         if (request.getBillOfLadingNumber() != null && !request.getBillOfLadingNumber().trim().isEmpty()) {
+            subscription.setBillOfLadingNumber(request.getBillOfLadingNumber().trim());
             references.add(CargoVisibilityReference.builder()
                     .referenceType(CargoVisibilityReferenceType.BillOfLadingNumber)
                     .referenceValue(request.getBillOfLadingNumber().trim())
