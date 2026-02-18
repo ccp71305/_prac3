@@ -99,7 +99,7 @@ class CargoVisibilitySubscriptionPublisherTaskTest {
         String bookingDetailJson = createValidBookingDetailJson("BN123", "PARTY1", "Carrier", "CARR", "123");
         when(workspaceService.getContent(anyString(), anyString(), any())).thenReturn(bookingDetailJson);
         when(participantService.hasCargoVisibility(anyString())).thenReturn(true);
-        when(subscriptionDao.findLatestSubscriptionByBookingNumber(anyString(), anyString())).thenReturn(Optional.empty());
+        when(subscriptionDao.findLatestSubscription(anyString(), anyString(), anyString())).thenReturn(Optional.empty());
         when(subscriptionDao.save(any(CargoVisibilitySubscription.class))).thenAnswer(i -> i.getArgument(0));
 
         // Act
@@ -131,7 +131,7 @@ class CargoVisibilitySubscriptionPublisherTaskTest {
         when(workspaceService.getContent(anyString(), anyString(), any())).thenReturn(bookingDetailJson);
         when(participantService.hasCargoVisibility("PARTY1")).thenReturn(true);
         when(participantService.hasCargoVisibility("PARTY2")).thenReturn(false);
-        when(subscriptionDao.findLatestSubscriptionByBookingNumber("BN123", "CA20")).thenReturn(Optional.empty());
+        when(subscriptionDao.findLatestSubscription("BN123", null, "CA20")).thenReturn(Optional.empty());
         when(subscriptionDao.save(any(CargoVisibilitySubscription.class))).thenAnswer(i -> i.getArgument(0));
 
         // Act
@@ -154,7 +154,7 @@ class CargoVisibilitySubscriptionPublisherTaskTest {
 
         when(workspaceService.getContent(anyString(), anyString(), any())).thenReturn(subscriptionJson);
         when(participantService.hasCargoVisibility("PARTY3")).thenReturn(true);
-        when(subscriptionDao.findLatestSubscriptionByBookingNumber("BN456", "TEST")).thenReturn(Optional.empty());
+        when(subscriptionDao.findLatestSubscription("BN456", null, "TEST")).thenReturn(Optional.empty());
         when(subscriptionDao.save(any(CargoVisibilitySubscription.class))).thenAnswer(i -> i.getArgument(0));
 
         // Act
@@ -204,7 +204,7 @@ class CargoVisibilitySubscriptionPublisherTaskTest {
         when(workspaceService.getContent(anyString(), anyString(), any())).thenReturn(bookingDetailJson);
         when(participantService.hasCargoVisibility("PARTY1")).thenReturn(true);
         when(participantService.hasCargoVisibility("PARTY2")).thenReturn(true);
-        when(subscriptionDao.findLatestSubscriptionByBookingNumber("BN123", "CA20")).thenReturn(Optional.of(existingSubscription));
+        when(subscriptionDao.findLatestSubscription("BN123", null, "CA20")).thenReturn(Optional.of(existingSubscription));
         when(subscriptionDao.save(any(CargoVisibilitySubscription.class))).thenAnswer(i -> i.getArgument(0));
 
         // Act
@@ -314,14 +314,16 @@ class CargoVisibilitySubscriptionPublisherTaskTest {
     void buildNewSubscription_shouldCreateValidSubscription() {
         // Arrange
         String bookingNumber = "BN999";
+        String billOfLadingNumber = "BL888";
         Set<String> recipients = new HashSet<>(Arrays.asList("PARTY1", "PARTY2"));
 
         // Act
-        CargoVisibilitySubscription subscription = task.buildNewSubscription(bookingNumber, recipients);
+        CargoVisibilitySubscription subscription = task.buildNewSubscription(bookingNumber, billOfLadingNumber, recipients);
 
         // Assert
         assertThat(subscription.getHashKey()).isNotNull();
         assertThat(subscription.getCarrierBookingNumber()).isEqualTo("BN999");
+        assertThat(subscription.getBillOfLadingNumber()).isEqualTo("BL888");
         assertThat(subscription.getRequestedRecipients()).containsExactlyInAnyOrder("PARTY1", "PARTY2");
         assertThat(subscription.getState()).isEqualTo(SubscriptionState.SUBMITTED);
         assertThat(subscription.getCreatedOn()).isNotNull();
@@ -350,7 +352,7 @@ class CargoVisibilitySubscriptionPublisherTaskTest {
 
         when(workspaceService.getContent(anyString(), anyString(), any())).thenReturn(bookingDetailJson);
         when(participantService.hasCargoVisibility("PARTY1")).thenReturn(true);
-        when(subscriptionDao.findLatestSubscriptionByBookingNumber("BN123", "CA20")).thenReturn(Optional.empty());
+        when(subscriptionDao.findLatestSubscription("BN123", null, "CA20")).thenReturn(Optional.empty());
         // Save is not expected to be called if no eligible recipients
         // So, verify never
 
@@ -369,7 +371,7 @@ class CargoVisibilitySubscriptionPublisherTaskTest {
 
         when(workspaceService.getContent(anyString(), anyString(), any())).thenReturn(bookingDetailJson);
         when(participantService.hasCargoVisibility("PARTY1")).thenReturn(true);
-        when(subscriptionDao.findLatestSubscriptionByBookingNumber("BN123", "CA20")).thenReturn(Optional.empty());
+        when(subscriptionDao.findLatestSubscription("BN123", null, "CA20")).thenReturn(Optional.empty());
         when(subscriptionDao.save(any(CargoVisibilitySubscription.class))).thenAnswer(i -> i.getArgument(0));
         when(message.getReceiptHandle()).thenReturn("receipt-handle-123");
 
@@ -389,7 +391,7 @@ class CargoVisibilitySubscriptionPublisherTaskTest {
 
         when(workspaceService.getContent(anyString(), anyString(), any())).thenReturn(bookingDetailJson);
         when(participantService.hasCargoVisibility("PARTY1")).thenReturn(true);
-        when(subscriptionDao.findLatestSubscriptionByBookingNumber("BN123", "CA20")).thenReturn(Optional.empty());
+        when(subscriptionDao.findLatestSubscription("BN123", null, "CA20")).thenReturn(Optional.empty());
         when(subscriptionDao.save(any(CargoVisibilitySubscription.class))).thenAnswer(i -> i.getArgument(0));
         doThrow(new RuntimeException("gRPC error")).when(grpcClient).invoke(any(), any(), anyString(), any(Map.class));
 
@@ -462,7 +464,7 @@ class CargoVisibilitySubscriptionPublisherTaskTest {
         when(participantService.hasCargoVisibility("ELIGIBLE1")).thenReturn(true);
         when(participantService.hasCargoVisibility("NOT_ELIGIBLE")).thenReturn(false);
         when(participantService.hasCargoVisibility("ELIGIBLE2")).thenReturn(true);
-        when(subscriptionDao.findLatestSubscriptionByBookingNumber("BN123", "CA20")).thenReturn(Optional.empty());
+        when(subscriptionDao.findLatestSubscription("BN123", null, "CA20")).thenReturn(Optional.empty());
         when(subscriptionDao.save(any(CargoVisibilitySubscription.class))).thenAnswer(i -> i.getArgument(0));
 
         // Act
@@ -488,7 +490,7 @@ class CargoVisibilitySubscriptionPublisherTaskTest {
         // PARTY2 throws an exception - should be logged and skipped
         doThrow(new RuntimeException("Service unavailable")).when(participantService).hasCargoVisibility("PARTY2");
         when(participantService.hasCargoVisibility("PARTY3")).thenReturn(true);
-        when(subscriptionDao.findLatestSubscriptionByBookingNumber("BN123", "CA20")).thenReturn(Optional.empty());
+        when(subscriptionDao.findLatestSubscription("BN123", null, "CA20")).thenReturn(Optional.empty());
         when(subscriptionDao.save(any(CargoVisibilitySubscription.class))).thenAnswer(i -> i.getArgument(0));
 
         // Act
@@ -525,7 +527,7 @@ class CargoVisibilitySubscriptionPublisherTaskTest {
         when(workspaceService.getContent(anyString(), anyString(), any())).thenReturn(subscriptionJson);
         when(participantService.hasCargoVisibility("PARTY1")).thenReturn(true);
         when(participantService.hasCargoVisibility("PARTY2")).thenReturn(true);
-        when(subscriptionDao.findLatestSubscriptionByBookingNumber("BN456", "TEST")).thenReturn(Optional.of(existingSubscription));
+        when(subscriptionDao.findLatestSubscription("BN456", null, "TEST")).thenReturn(Optional.of(existingSubscription));
         when(subscriptionDao.save(any(CargoVisibilitySubscription.class))).thenAnswer(i -> i.getArgument(0));
 
         // Act
@@ -625,7 +627,7 @@ class CargoVisibilitySubscriptionPublisherTaskTest {
         assertThat(tokens).containsEntry("reason", "Invalid BookingDetail state or missing fields");
         assertThat(tokens).containsEntry("carrierBookingReference", "BN123");
 
-        verify(subscriptionDao, never()).findLatestSubscriptionByBookingNumber(anyString(), anyString());
+        verify(subscriptionDao, never()).findLatestSubscription(anyString(), anyString(), anyString());
         verify(grpcClient, never()).invoke(any(), any(), anyString(), any(Map.class));
     }
 
@@ -652,7 +654,7 @@ class CargoVisibilitySubscriptionPublisherTaskTest {
         assertThat(tokens).containsEntry("reason", "Invalid BookingDetail state or missing fields");
         assertThat(tokens).containsEntry("carrierBookingReference", "BN123");
 
-        verify(subscriptionDao, never()).findLatestSubscriptionByBookingNumber(anyString(), anyString());
+        verify(subscriptionDao, never()).findLatestSubscription(anyString(), anyString(), anyString());
     }
 
     @Test
@@ -678,7 +680,7 @@ class CargoVisibilitySubscriptionPublisherTaskTest {
         assertThat(tokens).containsEntry("reason", "Missing carrierScac");
         assertThat(tokens).containsEntry("carrierBookingReference", "BN123");
 
-        verify(subscriptionDao, never()).findLatestSubscriptionByBookingNumber(anyString(), anyString());
+        verify(subscriptionDao, never()).findLatestSubscription(anyString(), anyString(), anyString());
         verify(grpcClient, never()).invoke(any(), any(), anyString(), any(Map.class));
     }
 
@@ -704,7 +706,7 @@ class CargoVisibilitySubscriptionPublisherTaskTest {
         assertThat(tokens).containsEntry("Ignored", "true");
         assertThat(tokens).containsEntry("reason", "Missing carrierScac");
 
-        verify(subscriptionDao, never()).findLatestSubscriptionByBookingNumber(anyString(), anyString());
+        verify(subscriptionDao, never()).findLatestSubscription(anyString(), anyString(), anyString());
     }
 
     @Test
@@ -725,14 +727,14 @@ class CargoVisibilitySubscriptionPublisherTaskTest {
 
         when(workspaceService.getContent(anyString(), anyString(), any())).thenReturn(bookingDetailJson);
         when(participantService.hasCargoVisibility("PARTY1")).thenReturn(true);
-        when(subscriptionDao.findLatestSubscriptionByBookingNumber("BN123", "CA20")).thenReturn(Optional.empty());
+        when(subscriptionDao.findLatestSubscription("BN123", null, "CA20")).thenReturn(Optional.empty());
         when(subscriptionDao.save(any(CargoVisibilitySubscription.class))).thenAnswer(i -> i.getArgument(0));
 
         // Act
         task.execute(Collections.singletonList(message), "test-queue-url");
 
         // Assert
-        verify(subscriptionDao).findLatestSubscriptionByBookingNumber("BN123", "CA20");
+        verify(subscriptionDao).findLatestSubscription("BN123", null, "CA20");
         verify(grpcClient).invoke(any(), any(), anyString(), any(Map.class));
     }
 
@@ -760,7 +762,7 @@ class CargoVisibilitySubscriptionPublisherTaskTest {
         assertThat(tokens).containsKey("carrierBookingReference");
 
         // Verify that subscription processing methods were NOT called
-        verify(subscriptionDao, never()).findLatestSubscriptionByBookingNumber(anyString(), anyString());
+        verify(subscriptionDao, never()).findLatestSubscription(anyString(), anyString(), anyString());
         verify(grpcClient, never()).invoke(any(), any(), anyString(), any(Map.class));
     }
 
@@ -786,7 +788,7 @@ class CargoVisibilitySubscriptionPublisherTaskTest {
         assertThat(tokens).containsEntry("Ignored", "true");
         assertThat(tokens).containsEntry("reason", "Invalid BookingDetail state or missing fields");
 
-        verify(subscriptionDao, never()).findLatestSubscriptionByBookingNumber(anyString(), anyString());
+        verify(subscriptionDao, never()).findLatestSubscription(anyString(), anyString(), anyString());
         verify(grpcClient, never()).invoke(any(), any(), anyString(), any(Map.class));
     }
 
@@ -813,7 +815,7 @@ class CargoVisibilitySubscriptionPublisherTaskTest {
         assertThat(tokens).containsEntry("reason", "Invalid BookingDetail state or missing fields");
         assertThat(tokens).containsEntry("carrierBookingReference", "BN123");
 
-        verify(subscriptionDao, never()).findLatestSubscriptionByBookingNumber(anyString(), anyString());
+        verify(subscriptionDao, never()).findLatestSubscription(anyString(), anyString(), anyString());
         verify(grpcClient, never()).invoke(any(), any(), anyString(), any(Map.class));
     }
 
@@ -840,7 +842,7 @@ class CargoVisibilitySubscriptionPublisherTaskTest {
         assertThat(tokens).containsEntry("reason", "Invalid BookingDetail state or missing fields");
         assertThat(tokens).containsEntry("carrierBookingReference", "INTTRA456");
 
-        verify(subscriptionDao, never()).findLatestSubscriptionByBookingNumber(anyString(), anyString());
+        verify(subscriptionDao, never()).findLatestSubscription(anyString(), anyString(), anyString());
     }
 
     @Test

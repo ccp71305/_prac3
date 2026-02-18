@@ -4,8 +4,9 @@
   "createdOn": null,
   "modifiedOn": null,
   "carrierBookingNumber": null,
+  "billOfLadingNumber": "SC2dha01BL789-CW1",
   "state": "SUBMITTED",
-  "type": null,
+  "type": "CUSTOMER",
   "subscriptionReference": null,
   "carrierScac": "CA20",
   "carrierName": "TESTqaCARRIER EDIF",
@@ -20,7 +21,7 @@
       "referenceType": "BillOfLadingNumber"
     }
   ],
-  "transportLegs": null,
+  "transportLegs": [],
   "requestedRecipients": [
     "802442"
   ],

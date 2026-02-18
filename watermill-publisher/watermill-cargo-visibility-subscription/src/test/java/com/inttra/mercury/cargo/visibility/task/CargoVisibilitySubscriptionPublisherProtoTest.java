@@ -117,8 +117,9 @@ class CargoVisibilitySubscriptionPublisherProtoTest {
         when(participantService.hasCargoVisibility("802442")).thenReturn(true);
         when(participantService.hasCargoVisibility("802435")).thenReturn(false); // Carrier doesn't subscribe
 
-        // Mock DAO - no existing subscription
-        when(subscriptionDao.findLatestSubscriptionByBookingNumber("OCBN123456", "CA20")).thenReturn(Optional.empty());
+        // Mock DAO - no existing subscription (wrapper method that tries booking number, then bill of lading)
+        when(subscriptionDao.findLatestSubscription(eq("OCBN123456"), any(), eq("CA20")))
+                .thenReturn(Optional.empty());
 
         // Mock save to return the subscription
         when(subscriptionDao.save(any(CargoVisibilitySubscription.class)))
@@ -261,7 +262,8 @@ class CargoVisibilitySubscriptionPublisherProtoTest {
         existingSubscription.setRequestedRecipients(Collections.emptySet());
         existingSubscription.setState(SubscriptionState.SUBMITTED);
 
-        when(subscriptionDao.findLatestSubscriptionByBookingNumber("OCBN123456", "CA20"))
+        // Mock findLatestSubscription (wrapper method that tries booking number, then bill of lading)
+        when(subscriptionDao.findLatestSubscription(eq("OCBN123456"), any(), eq("CA20")))
                 .thenReturn(Optional.of(existingSubscription));
         when(subscriptionDao.save(any(CargoVisibilitySubscription.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
@@ -305,8 +307,6 @@ class CargoVisibilitySubscriptionPublisherProtoTest {
         // Mock participant service - Booker does NOT have cargo visibility
         when(participantService.hasCargoVisibility("802442")).thenReturn(false);
 
-        when(subscriptionDao.findLatestSubscriptionByBookingNumber("OCBN123456", "CA20"))
-                .thenReturn(Optional.empty());
 
         // Act
         task.execute(Collections.singletonList(message), "test-queue-url");
@@ -341,7 +341,9 @@ class CargoVisibilitySubscriptionPublisherProtoTest {
         when(workspaceService.getContent("test-bucket", "booking_details.json", StandardCharsets.ISO_8859_1))
                 .thenReturn(bookingDetailsJson);
         when(participantService.hasCargoVisibility("802442")).thenReturn(true);
-        when(subscriptionDao.findLatestSubscriptionByBookingNumber("OCBN123456", "CA20"))
+
+        // Mock findLatestSubscription (wrapper method that tries booking number, then bill of lading)
+        when(subscriptionDao.findLatestSubscription(eq("OCBN123456"), any(), eq("CA20")))
                 .thenReturn(Optional.empty());
         when(subscriptionDao.save(any(CargoVisibilitySubscription.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
@@ -409,26 +411,26 @@ class CargoVisibilitySubscriptionPublisherProtoTest {
     @Test
     void testCustomerInitiatedSubscriptionRequest() throws IOException {
 
-            // Arrange - Load the actual booking_details.json file
+            // Arrange - Load the actual customer_request.json file
             String bookingDetailsJson = loadBookingDetailsFromFile(Optional.of("src/test/resources/customer_request.json"));
 
             Message message = createMessage(
-                    "{\"workflowId\":\"test-workflow-123\"," +
+                    "{\"workflowId\":\"test-workflow-customer\"," +
                             "\"bucket\":\"test-bucket\"," +
                             "\"fileName\":\"customer_request.json\"}"
             );
-            when(message.getReceiptHandle()).thenReturn("receipt-handle-test");
+            when(message.getReceiptHandle()).thenReturn("receipt-handle-customer-test");
 
-            // Mock the S3 content retrieval to return our booking details
+            // Mock the S3 content retrieval to return our customer request
             when(workspaceService.getContent("test-bucket", "customer_request.json", StandardCharsets.ISO_8859_1))
                     .thenReturn(bookingDetailsJson);
 
-            // Mock participant service - Booker party (802442) has cargo visibility
+            // Mock participant service - Requested party (802442) has cargo visibility
             when(participantService.hasCargoVisibility("802442")).thenReturn(true);
-            when(participantService.hasCargoVisibility("802435")).thenReturn(false); // Carrier doesn't subscribe
 
-            // Mock DAO - no existing subscription
-            when(subscriptionDao.findLatestSubscriptionByBookingNumber("OCBN123456", "CA20")).thenReturn(Optional.empty());
+            // Mock DAO - no existing subscription (searching by bill of lading since carrierBookingNumber is null)
+            when(subscriptionDao.findLatestSubscription(null, "SC2dha01BL789-CW1", "CA20"))
+                    .thenReturn(Optional.empty());
 
             // Mock save to return the subscription
             when(subscriptionDao.save(any(CargoVisibilitySubscription.class)))
@@ -436,6 +438,24 @@ class CargoVisibilitySubscriptionPublisherProtoTest {
 
             // Act
             task.execute(Collections.singletonList(message), "test-queue-url");
+
+        // Assert - Capture the saved subscription
+        ArgumentCaptor<CargoVisibilitySubscription> subscriptionCaptor =
+                ArgumentCaptor.forClass(CargoVisibilitySubscription.class);
+        verify(subscriptionDao).save(subscriptionCaptor.capture());
+
+        CargoVisibilitySubscription savedSubscription = subscriptionCaptor.getValue();
+
+        // Validate subscription attributes
+        assertThat(savedSubscription).isNotNull();
+        assertThat(savedSubscription.getCarrierBookingNumber()).isNull(); // No booking number for this request
+        assertThat(savedSubscription.getBillOfLadingNumber()).isEqualTo("SC2dha01BL789-CW1");
+        assertThat(savedSubscription.getCarrierName()).isEqualTo("TESTqaCARRIER EDIF");
+        assertThat(savedSubscription.getCarrierScac()).isEqualTo("CA20");
+        assertThat(savedSubscription.getCarrierIntttraId()).isEqualTo("802435");
+        assertThat(savedSubscription.getRequestedRecipients()).containsExactly("802442");
+        assertThat(savedSubscription.getType()).isEqualTo(SubscriptionSource.CUSTOMER);
+        assertThat(savedSubscription.getState()).isEqualTo(SubscriptionState.SUBMITTED);
 
         // Assert - Capture proto and validate structure
         ArgumentCaptor<INTTRACWSubscriptionRequestChangeEvent> protoCaptor =
@@ -445,7 +465,7 @@ class CargoVisibilitySubscriptionPublisherProtoTest {
         verify(grpcClient).invoke(
                 protoCaptor.capture(),
                 any(MetaData.class),
-                eq("receipt-proto-test"),
+                eq("receipt-handle-customer-test"),
                 tokensCaptor.capture()
         );
 

@@ -28,6 +28,7 @@ import java.util.Set;
 public class CargoVisibilitySubscription implements DynamoHashKey<String> {
 
     public static final String BOOKING_NUMBER_CARRIER_SCAC_INDEX = "bookingNumber-carrierScac-index";
+    public static final String BILL_OF_LADING_CARRIER_SCAC_INDEX = "billOfLading-carrierScac-index";
     public static final String SUBSCRIPTION_REFERENCE_INDEX = "subscriptionReference-index";
 
     @DynamoDBHashKey(attributeName = "id")
@@ -46,6 +47,9 @@ public class CargoVisibilitySubscription implements DynamoHashKey<String> {
     @DynamoDBIndexHashKey(globalSecondaryIndexName = BOOKING_NUMBER_CARRIER_SCAC_INDEX)
     private String carrierBookingNumber;
 
+    @DynamoDBIndexHashKey(globalSecondaryIndexName = BILL_OF_LADING_CARRIER_SCAC_INDEX)
+    private String billOfLadingNumber;
+
     @DynamoDBTypeConvertedEnum
     private SubscriptionState state;
 
@@ -57,7 +61,7 @@ public class CargoVisibilitySubscription implements DynamoHashKey<String> {
     @DynamoDBIndexHashKey(globalSecondaryIndexName = SUBSCRIPTION_REFERENCE_INDEX)
     private String subscriptionReference;
 
-    @DynamoDBIndexRangeKey(globalSecondaryIndexName = BOOKING_NUMBER_CARRIER_SCAC_INDEX)
+    @DynamoDBIndexRangeKey(globalSecondaryIndexNames = {BOOKING_NUMBER_CARRIER_SCAC_INDEX, BILL_OF_LADING_CARRIER_SCAC_INDEX})
     private String carrierScac;
 
     private String carrierName;
