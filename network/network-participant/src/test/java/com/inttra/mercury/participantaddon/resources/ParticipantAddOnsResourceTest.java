@@ -3,6 +3,7 @@ package com.inttra.mercury.participantaddon.resources;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.participantaddon.model.ParticipantAddOn;
 import com.inttra.mercury.participantaddon.model.ParticipantAddOnType;
+import com.inttra.mercury.participantaddon.model.ParticipantAddOnTypeAttribute;
 import com.inttra.mercury.participantaddon.service.ParticipantAddOnsService;
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.Response;
@@ -457,5 +458,382 @@ class ParticipantAddOnsResourceTest {
         assertNotNull(result);
         assertEquals(123, result.getNetworkParticipantId());
         verify(participantAddOnsService).updateParticipantAddOn(eq(123), eq(input), eq(inttraPrincipal));
+    }
+
+    // ========== ParticipantAddOnTypeAttributes Tests ==========
+
+    // GET Tests - getAddOnTypeAttributes(addOnType)
+    
+    @Test
+    void getAddOnTypeAttributes_success() {
+        List<ParticipantAddOnTypeAttribute> attributes = List.of(
+                ParticipantAddOnTypeAttribute.builder()
+                        .id(1)
+                        .addOnTypeId(1)
+                        .addOnTypeAttribute("StatusReason")
+                        .value("Termination of Service")
+                        .build(),
+                ParticipantAddOnTypeAttribute.builder()
+                        .id(2)
+                        .addOnTypeId(1)
+                        .addOnTypeAttribute("StatusReason")
+                        .value("Contract Terms Not Accepted")
+                        .build()
+        );
+        
+        when(participantAddOnsService.getAddOnTypeAttributes("IONVB")).thenReturn(attributes);
+
+        List<ParticipantAddOnTypeAttribute> result = resource.getAddOnTypeAttributes("IONVB", null);
+
+        assertNotNull(result);
+        assertEquals(2, result.size());
+        assertEquals("Termination of Service", result.get(0).getValue());
+        verify(participantAddOnsService).getAddOnTypeAttributes("IONVB");
+    }
+
+    @Test
+    void getAddOnTypeAttributes_nullAddOnType() {
+        assertThrows(WebApplicationException.class, 
+                () -> resource.getAddOnTypeAttributes(null, null));
+    }
+
+    @Test
+    void getAddOnTypeAttributes_emptyAddOnType() {
+        assertThrows(WebApplicationException.class, 
+                () -> resource.getAddOnTypeAttributes("", null));
+    }
+
+    @Test
+    void getAddOnTypeAttributes_invalidAddOnType() {
+        when(participantAddOnsService.getAddOnTypeAttributes(anyString()))
+                .thenThrow(new WebApplicationException("AddOnType not found", Response.Status.NOT_FOUND));
+
+        assertThrows(WebApplicationException.class, 
+                () -> resource.getAddOnTypeAttributes("INVALID", null));
+    }
+
+    @Test
+    void getAddOnTypeAttributes_emptyList() {
+        when(participantAddOnsService.getAddOnTypeAttributes("IONVB")).thenReturn(Collections.emptyList());
+
+        List<ParticipantAddOnTypeAttribute> result = resource.getAddOnTypeAttributes("IONVB", null);
+
+        assertNotNull(result);
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void getAddOnTypeAttributes_nullResult() {
+        when(participantAddOnsService.getAddOnTypeAttributes("IONVB")).thenReturn(null);
+
+        List<ParticipantAddOnTypeAttribute> result = resource.getAddOnTypeAttributes("IONVB", null);
+
+        assertNull(result);
+    }
+
+    @Test
+    void getAddOnTypeAttributes_withWhitespaceAddOnType() {
+        assertThrows(WebApplicationException.class, 
+                () -> resource.getAddOnTypeAttributes("  ", null));
+    }
+
+    @Test
+    void getAddOnTypeAttributes_serviceException() {
+        when(participantAddOnsService.getAddOnTypeAttributes(anyString()))
+                .thenThrow(new RuntimeException("Database error"));
+
+        assertThrows(RuntimeException.class, 
+                () -> resource.getAddOnTypeAttributes("IONVB", null));
+    }
+
+    // POST Tests - addAddOnTypeAttribute(addOnType, attribute)
+
+    @Test
+    void addAddOnTypeAttribute_success() {
+        ParticipantAddOnTypeAttribute input = ParticipantAddOnTypeAttribute.builder()
+                .addOnTypeAttribute("StatusReason")
+                .value("New Reason")
+                .build();
+        ParticipantAddOnTypeAttribute created = ParticipantAddOnTypeAttribute.builder()
+                .id(1)
+                .addOnTypeId(1)
+                .addOnTypeAttribute("StatusReason")
+                .value("New Reason")
+                .build();
+        
+        when(participantAddOnsService.addAddOnTypeAttribute(eq("IONVB"), eq(input), eq(inttraPrincipal)))
+                .thenReturn(created);
+
+        ParticipantAddOnTypeAttribute result = resource.addAddOnTypeAttribute(
+                securityContext, "IONVB", input);
+
+        assertNotNull(result);
+        assertEquals(1, result.getId());
+        assertEquals("New Reason", result.getValue());
+        verify(participantAddOnsService).addAddOnTypeAttribute("IONVB", input, inttraPrincipal);
+    }
+
+    @Test
+    void addAddOnTypeAttribute_unauthorized() {
+        when(inttraPrincipal.getCompanyId()).thenReturn(2000); // Not INTTRA_COMPANY_ID
+        ParticipantAddOnTypeAttribute input = ParticipantAddOnTypeAttribute.builder()
+                .addOnTypeAttribute("StatusReason")
+                .value("New Reason")
+                .build();
+
+        assertThrows(WebApplicationException.class, 
+                () -> resource.addAddOnTypeAttribute(securityContext, "IONVB", input));
+    }
+
+    @Test
+    void addAddOnTypeAttribute_nullAddOnType() {
+        ParticipantAddOnTypeAttribute input = ParticipantAddOnTypeAttribute.builder()
+                .addOnTypeAttribute("StatusReason")
+                .value("New Reason")
+                .build();
+
+        assertThrows(WebApplicationException.class, 
+                () -> resource.addAddOnTypeAttribute(securityContext, null, input));
+    }
+
+    @Test
+    void addAddOnTypeAttribute_emptyAddOnType() {
+        ParticipantAddOnTypeAttribute input = ParticipantAddOnTypeAttribute.builder()
+                .addOnTypeAttribute("StatusReason")
+                .value("New Reason")
+                .build();
+
+        assertThrows(WebApplicationException.class, 
+                () -> resource.addAddOnTypeAttribute(securityContext, "", input));
+    }
+
+    @Test
+    void addAddOnTypeAttribute_nullAttribute() {
+        assertThrows(WebApplicationException.class, 
+                () -> resource.addAddOnTypeAttribute(securityContext, "IONVB", null));
+    }
+
+    @Test
+    void addAddOnTypeAttribute_nullAttributeType() {
+        ParticipantAddOnTypeAttribute input = ParticipantAddOnTypeAttribute.builder()
+                .addOnTypeAttribute(null)
+                .value("New Reason")
+                .build();
+
+        assertThrows(WebApplicationException.class, 
+                () -> resource.addAddOnTypeAttribute(securityContext, "IONVB", input));
+    }
+
+    @Test
+    void addAddOnTypeAttribute_emptyAttributeType() {
+        ParticipantAddOnTypeAttribute input = ParticipantAddOnTypeAttribute.builder()
+                .addOnTypeAttribute("")
+                .value("New Reason")
+                .build();
+
+        assertThrows(WebApplicationException.class, 
+                () -> resource.addAddOnTypeAttribute(securityContext, "IONVB", input));
+    }
+
+    @Test
+    void addAddOnTypeAttribute_nullValue() {
+        ParticipantAddOnTypeAttribute input = ParticipantAddOnTypeAttribute.builder()
+                .addOnTypeAttribute("StatusReason")
+                .value(null)
+                .build();
+
+        assertThrows(WebApplicationException.class, 
+                () -> resource.addAddOnTypeAttribute(securityContext, "IONVB", input));
+    }
+
+    @Test
+    void addAddOnTypeAttribute_emptyValue() {
+        ParticipantAddOnTypeAttribute input = ParticipantAddOnTypeAttribute.builder()
+                .addOnTypeAttribute("StatusReason")
+                .value("")
+                .build();
+
+        assertThrows(WebApplicationException.class, 
+                () -> resource.addAddOnTypeAttribute(securityContext, "IONVB", input));
+    }
+
+    @Test
+    void addAddOnTypeAttribute_invalidAddOnType() {
+        ParticipantAddOnTypeAttribute input = ParticipantAddOnTypeAttribute.builder()
+                .addOnTypeAttribute("StatusReason")
+                .value("New Reason")
+                .build();
+        
+        when(participantAddOnsService.addAddOnTypeAttribute(anyString(), any(), any()))
+                .thenThrow(new WebApplicationException("AddOnType not found", Response.Status.NOT_FOUND));
+
+        assertThrows(WebApplicationException.class, 
+                () -> resource.addAddOnTypeAttribute(securityContext, "INVALID", input));
+    }
+
+    @Test
+    void addAddOnTypeAttribute_duplicateAttribute() {
+        ParticipantAddOnTypeAttribute input = ParticipantAddOnTypeAttribute.builder()
+                .addOnTypeAttribute("StatusReason")
+                .value("Duplicate Value")
+                .build();
+        
+        when(participantAddOnsService.addAddOnTypeAttribute(anyString(), any(), any()))
+                .thenThrow(new WebApplicationException("Duplicate attribute value", Response.Status.CONFLICT));
+
+        assertThrows(WebApplicationException.class, 
+                () -> resource.addAddOnTypeAttribute(securityContext, "IONVB", input));
+    }
+
+    @Test
+    void addAddOnTypeAttribute_invalidAttributeType() {
+        ParticipantAddOnTypeAttribute input = ParticipantAddOnTypeAttribute.builder()
+                .addOnTypeAttribute("InvalidType")
+                .value("New Reason")
+                .build();
+        
+        when(participantAddOnsService.addAddOnTypeAttribute(anyString(), any(), any()))
+                .thenThrow(new WebApplicationException("Invalid attribute type", Response.Status.BAD_REQUEST));
+
+        assertThrows(WebApplicationException.class, 
+                () -> resource.addAddOnTypeAttribute(securityContext, "IONVB", input));
+    }
+
+    @Test
+    void addAddOnTypeAttribute_withWhitespaceAddOnType() {
+        ParticipantAddOnTypeAttribute input = ParticipantAddOnTypeAttribute.builder()
+                .addOnTypeAttribute("StatusReason")
+                .value("New Reason")
+                .build();
+
+        assertThrows(WebApplicationException.class, 
+                () -> resource.addAddOnTypeAttribute(securityContext, "  ", input));
+    }
+
+    @Test
+    void addAddOnTypeAttribute_withWhitespaceAttributeType() {
+        ParticipantAddOnTypeAttribute input = ParticipantAddOnTypeAttribute.builder()
+                .addOnTypeAttribute("   ")
+                .value("New Reason")
+                .build();
+
+        assertThrows(WebApplicationException.class, 
+                () -> resource.addAddOnTypeAttribute(securityContext, "IONVB", input));
+    }
+
+    @Test
+    void addAddOnTypeAttribute_withWhitespaceValue() {
+        ParticipantAddOnTypeAttribute input = ParticipantAddOnTypeAttribute.builder()
+                .addOnTypeAttribute("StatusReason")
+                .value("   ")
+                .build();
+
+        assertThrows(WebApplicationException.class, 
+                () -> resource.addAddOnTypeAttribute(securityContext, "IONVB", input));
+    }
+
+    @Test
+    void addAddOnTypeAttribute_serviceException() {
+        ParticipantAddOnTypeAttribute input = ParticipantAddOnTypeAttribute.builder()
+                .addOnTypeAttribute("StatusReason")
+                .value("New Reason")
+                .build();
+        
+        when(participantAddOnsService.addAddOnTypeAttribute(anyString(), any(), any()))
+                .thenThrow(new RuntimeException("Database error"));
+
+        assertThrows(RuntimeException.class, 
+                () -> resource.addAddOnTypeAttribute(securityContext, "IONVB", input));
+    }
+
+    // DELETE Tests - deleteAddOnTypeAttribute(addOnType, id)
+
+    @Test
+    void deleteAddOnTypeAttribute_success() {
+        doNothing().when(participantAddOnsService).deleteAddOnTypeAttribute("IONVB", 1, inttraPrincipal);
+
+        assertDoesNotThrow(() -> resource.deleteAddOnTypeAttribute(securityContext, "IONVB", 1));
+        
+        verify(participantAddOnsService).deleteAddOnTypeAttribute("IONVB", 1, inttraPrincipal);
+    }
+
+    @Test
+    void deleteAddOnTypeAttribute_unauthorized() {
+        when(inttraPrincipal.getCompanyId()).thenReturn(2000); // Not INTTRA_COMPANY_ID
+
+        assertThrows(WebApplicationException.class, 
+                () -> resource.deleteAddOnTypeAttribute(securityContext, "IONVB", 1));
+    }
+
+    @Test
+    void deleteAddOnTypeAttribute_nullAddOnType() {
+        assertThrows(WebApplicationException.class, 
+                () -> resource.deleteAddOnTypeAttribute(securityContext, null, 1));
+    }
+
+    @Test
+    void deleteAddOnTypeAttribute_emptyAddOnType() {
+        assertThrows(WebApplicationException.class, 
+                () -> resource.deleteAddOnTypeAttribute(securityContext, "", 1));
+    }
+
+    @Test
+    void deleteAddOnTypeAttribute_nullId() {
+        assertThrows(WebApplicationException.class, 
+                () -> resource.deleteAddOnTypeAttribute(securityContext, "IONVB", null));
+    }
+
+    @Test
+    void deleteAddOnTypeAttribute_zeroId() {
+        assertThrows(WebApplicationException.class, 
+                () -> resource.deleteAddOnTypeAttribute(securityContext, "IONVB", 0));
+    }
+
+    @Test
+    void deleteAddOnTypeAttribute_negativeId() {
+        assertThrows(WebApplicationException.class, 
+                () -> resource.deleteAddOnTypeAttribute(securityContext, "IONVB", -5));
+    }
+
+    @Test
+    void deleteAddOnTypeAttribute_notFound() {
+        doThrow(new WebApplicationException("Attribute not found", Response.Status.NOT_FOUND))
+                .when(participantAddOnsService).deleteAddOnTypeAttribute(anyString(), anyInt(), any());
+
+        assertThrows(WebApplicationException.class, 
+                () -> resource.deleteAddOnTypeAttribute(securityContext, "IONVB", 999));
+    }
+
+    @Test
+    void deleteAddOnTypeAttribute_invalidAddOnType() {
+        doThrow(new WebApplicationException("AddOnType not found", Response.Status.NOT_FOUND))
+                .when(participantAddOnsService).deleteAddOnTypeAttribute(anyString(), anyInt(), any());
+
+        assertThrows(WebApplicationException.class, 
+                () -> resource.deleteAddOnTypeAttribute(securityContext, "INVALID", 1));
+    }
+
+    @Test
+    void deleteAddOnTypeAttribute_attributeIdNotMatchingAddOnType() {
+        doThrow(new WebApplicationException("Attribute does not belong to specified AddOnType", Response.Status.BAD_REQUEST))
+                .when(participantAddOnsService).deleteAddOnTypeAttribute(anyString(), anyInt(), any());
+
+        assertThrows(WebApplicationException.class, 
+                () -> resource.deleteAddOnTypeAttribute(securityContext, "IONVB", 100));
+    }
+
+    @Test
+    void deleteAddOnTypeAttribute_withWhitespaceAddOnType() {
+        assertThrows(WebApplicationException.class, 
+                () -> resource.deleteAddOnTypeAttribute(securityContext, "  ", 1));
+    }
+
+    @Test
+    void deleteAddOnTypeAttribute_serviceException() {
+        doThrow(new RuntimeException("Database error"))
+                .when(participantAddOnsService).deleteAddOnTypeAttribute(anyString(), anyInt(), any());
+
+        assertThrows(RuntimeException.class, 
+                () -> resource.deleteAddOnTypeAttribute(securityContext, "IONVB", 1));
     }
 }

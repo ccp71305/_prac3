@@ -14,6 +14,7 @@ import jakarta.ws.rs.core.Context;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.participantaddon.model.ParticipantAddOn;
 import com.inttra.mercury.participantaddon.model.ParticipantAddOnType;
+import com.inttra.mercury.participantaddon.model.ParticipantAddOnTypeAttribute;
 import com.inttra.mercury.participantaddon.service.ParticipantAddOnsService;
 import com.inttra.mercury.participantaddon.util.ParticipantAddOnUtils;
 
@@ -22,6 +23,7 @@ import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.POST;
+import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
@@ -119,8 +121,8 @@ public class ParticipantAddOnsResource {
         return Response.noContent().build();
     }
 
-    @jakarta.ws.rs.PUT
-    @jakarta.ws.rs.Path("/{networkParticipantId}")
+    @PUT
+    @Path("/{networkParticipantId}")
     @RolesAllowed({"NETWORK_ADMIN"})
     public ParticipantAddOn updateParticipantAddOn(@Context SecurityContext securityContext,
             @PathParam("networkParticipantId") Integer networkParticipantId,
@@ -150,5 +152,67 @@ public class ParticipantAddOnsResource {
         ParticipantAddOn returnValue = participantAddOnsService.updateParticipantAddOn(networkParticipantId, participantAddOn, inttraPrincipal);
         ParticipantAddOnUtils.setEffectiveStatus(returnValue);
         return returnValue;
+    }
+
+    @GET
+    @Path("/{addOnType}/attributes")
+    public List<ParticipantAddOnTypeAttribute> getAddOnTypeAttributes(@PathParam("addOnType") String addOnType, @QueryParam("attributeType") String attributeType) {
+        if (StringUtils.isBlank(addOnType)) {
+            throw new WebApplicationException("addOnType is required", Response.Status.BAD_REQUEST);
+        }
+         List<ParticipantAddOnTypeAttribute> attributes = participantAddOnsService.getAddOnTypeAttributes(addOnType);
+        if (StringUtils.isNotBlank(attributeType)) {
+            attributes = attributes.stream()
+                    .filter(attr -> attributeType.equalsIgnoreCase(attr.getAddOnTypeAttribute()))
+                    .toList();
+        }
+        return attributes;
+    }
+
+    @POST
+    @RolesAllowed({"NETWORK_ADMIN"})
+    @Path("/{addOnType}/attributes")
+    public ParticipantAddOnTypeAttribute addAddOnTypeAttribute(
+            @Context SecurityContext securityContext,
+            @PathParam("addOnType") String addOnType,
+            ParticipantAddOnTypeAttribute attribute) {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        if (!INTTRA_COMPANY_ID.equalsIgnoreCase(inttraPrincipal.getCompanyId().toString())) {
+            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+        }
+        if (StringUtils.isBlank(addOnType)) {
+            throw new WebApplicationException("addOnType is required", Response.Status.BAD_REQUEST);
+        }
+        if (attribute == null) {
+            throw new WebApplicationException("attribute is required", Response.Status.BAD_REQUEST);
+        }
+        if (StringUtils.isBlank(attribute.getAddOnTypeAttribute())) {
+            throw new WebApplicationException("addOnTypeAttribute is required", Response.Status.BAD_REQUEST);
+        }
+        if (StringUtils.isBlank(attribute.getValue())) {
+            throw new WebApplicationException("value is required", Response.Status.BAD_REQUEST);
+        }
+        return participantAddOnsService.addAddOnTypeAttribute(addOnType, attribute, inttraPrincipal);
+    }
+
+    @DELETE
+    @RolesAllowed({"NETWORK_ADMIN"})
+    @Path("/{addOnType}/attributes/{id}")
+    public Response deleteAddOnTypeAttribute(
+            @Context SecurityContext securityContext,
+            @PathParam("addOnType") String addOnType,
+            @PathParam("id") Integer id) {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        if (!INTTRA_COMPANY_ID.equalsIgnoreCase(inttraPrincipal.getCompanyId().toString())) {
+            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+        }
+        if (StringUtils.isBlank(addOnType)) {
+            throw new WebApplicationException("addOnType is required", Response.Status.BAD_REQUEST);
+        }
+        if (id == null || id <= 0) {
+            throw new WebApplicationException("id is required", Response.Status.BAD_REQUEST);
+        }
+        participantAddOnsService.deleteAddOnTypeAttribute(addOnType, id, inttraPrincipal);
+        return Response.noContent().build();
     }
 }
