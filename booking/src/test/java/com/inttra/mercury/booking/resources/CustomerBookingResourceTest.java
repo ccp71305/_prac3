@@ -33,7 +33,7 @@ import com.inttra.mercury.booking.service.BookingResult;
 import com.inttra.mercury.booking.service.BookingService;
 import com.inttra.mercury.booking.service.PartyLocator;
 import com.inttra.mercury.booking.service.ValidationService;
-import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
+import com.inttra.mercury.booking.exceptions.DBRecordNotFoundException;
 
 import jakarta.ws.rs.NotFoundException;
 import jakarta.ws.rs.core.Response;

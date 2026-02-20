@@ -1,7 +1,5 @@
 package com.inttra.mercury.booking.outbound.resources;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationContext;
@@ -56,14 +54,15 @@ import com.inttra.mercury.booking.outbound.services.SubscriptionConditionEvaluat
 import com.inttra.mercury.booking.outbound.services.TransformerService;
 import com.inttra.mercury.booking.outbound.services.WatermillService;
 import com.inttra.mercury.booking.util.MetaData;
-import com.inttra.mercury.dynamo.respository.DYNAMO_READ_BEHAVIOUR;
-import com.inttra.mercury.email.module.EmailSenderConfig;
+import com.inttra.mercury.cloudsdk.database.api.DatabaseRepository;
+import com.inttra.mercury.cloudsdk.database.api.id.DefaultCompositeKey;
+import com.inttra.mercury.cloudsdk.database.impl.DefaultQuerySpec;
+import com.inttra.mercury.booking.config.BookingEmailConfig;
 import jakarta.ws.rs.core.SecurityContext;
 import lombok.SneakyThrows;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.InjectMocks;
 
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -112,7 +111,7 @@ public class OutboundResourceTest {
 
     CustomizationHandler customizationHandler;
 
-    @InjectMocks
+    @SuppressWarnings("unchecked")
     BookingDetailDao bookingDetailDao;
 
     ExecutorService executorService;
@@ -127,7 +126,7 @@ public class OutboundResourceTest {
 
     BookingConfig bookingConfig;
 
-    EmailSenderConfig emailSenderConfig;
+    BookingEmailConfig bookingEmailConfig;
 
     PartyNameAddressFormatter partyNameAddressFormatter;
 
@@ -157,22 +156,16 @@ public class OutboundResourceTest {
         });
         mapper.registerModule(simpleModule);
         networkParticipantService = mock(NetworkParticipantServiceImpl.class);
-        DynamoDBMapper dynamoDBMapper = mock(DynamoDBMapper.class);
-        DynamoDBMapperConfig dynamoDBMapperConfig = mock(DynamoDBMapperConfig.class);
+        DatabaseRepository<BookingDetail, DefaultCompositeKey<String, String>> repository = mock(DatabaseRepository.class);
 
-        bookingDetailDao = new BookingDetailDao(dynamoDBMapper,dynamoDBMapperConfig){
-            @SneakyThrows
-            @Override
-            protected List<BookingDetail> query(String hashKey, String queryExpression, DYNAMO_READ_BEHAVIOUR dynamo_read_behaviour) {
-                return Collections.singletonList(getBookingDetail("request_detail.json"));
-            }
-            @SneakyThrows
-            @Override
-            protected List<BookingDetail> query(String globalSecondaryIndexName, String hashKey, String sortKey, String queryExpression, DYNAMO_READ_BEHAVIOUR dynamo_read_behaviour) {
-                return Collections.singletonList(getBookingDetail("request_detail.json"));
-            }
+        when(repository.query(any(DefaultQuerySpec.class)))
+            .thenReturn(Collections.singletonList(getBookingDetail("request_detail.json")));
+        when(repository.findById(any(DefaultCompositeKey.class), any(Boolean.class)))
+            .thenReturn(Optional.of(getBookingDetail("request_detail.json")));
+        when(repository.findById(any(DefaultCompositeKey.class)))
+            .thenReturn(Optional.of(getBookingDetail("request_detail.json")));
 
-        };
+        bookingDetailDao = new BookingDetailDao(repository);
 
 
         partyNameAddressFormatter = mock(PartyNameAddressFormatter.class);
@@ -195,7 +188,7 @@ public class OutboundResourceTest {
                 formatService,outboundEmailSender,blacklistEmailService,eventLogger,
                 subscriptionConditionEvaluator,customizationHandler,bookingDetailDao,
                 executorService,migrationLogic,webHookService,
-                integrationProfileFormatService,emailSenderConfig,
+                integrationProfileFormatService,bookingEmailConfig,
                 partyNameAddressFormatter,serviceHelper,watermillConfig,watermillService,outboundEmailService );
 
         outboundResource = new OutboundResource(outboundService);

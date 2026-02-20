@@ -1,14 +1,10 @@
 package com.inttra.mercury.booking.util;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverted;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.inttra.mercury.booking.common.event.WorkflowAware;
-import com.inttra.mercury.booking.dynamodb.LocalDateTimeTypeConverter;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -22,7 +18,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-@DynamoDBDocument
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @Data
@@ -44,7 +39,6 @@ public class MetaData implements WorkflowAware {
     private String component;
     private String exitStatus;
     @JsonFormat(pattern = Json.DEFAULT_DATE_TIME_PATTERN)
-    @DynamoDBTypeConverted(converter = LocalDateTimeTypeConverter.class)
     private LocalDateTime timestamp;
     @Singular
     private Map<String, String> projections = new HashMap<>();
@@ -54,7 +48,7 @@ public class MetaData implements WorkflowAware {
     private List<TransactionParty> notificationParties = new ArrayList<>();
 
     @JsonIgnore
-    @DynamoDBIgnore
+
     public String getTimestampAsString() {
         return Json.DATE_FORMATTER.format(getTimestamp());
     }

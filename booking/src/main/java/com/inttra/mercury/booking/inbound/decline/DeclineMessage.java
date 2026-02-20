@@ -1,8 +1,5 @@
 package com.inttra.mercury.booking.inbound.decline;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -28,7 +25,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-@DynamoDBDocument
 @Data
 @NoArgsConstructor
 @JsonIgnoreProperties(ignoreUnknown = true)
@@ -36,7 +32,6 @@ public class DeclineMessage implements Contract {
     @JsonIgnore
     public static final String ERROR_999990 = "999990";
 
-    @DynamoDBTypeConvertedEnum
     @JsonProperty
     @Valid
     private BookingState bookingState;
@@ -48,7 +43,6 @@ public class DeclineMessage implements Contract {
     private String payloadID;
 
     @JsonProperty
-    @DynamoDBTypeConvertedEnum
     @ApiModelProperty(readOnly = true, value ="Submitted channel")
     private Channel channel;
 
@@ -90,7 +84,6 @@ public class DeclineMessage implements Contract {
     private String globalId;
 
   @JsonIgnore
-  @DynamoDBIgnore
   private TransactionParty getSingleParty(PartyRole partyRole) {
     return this.parties
         .stream()
@@ -99,7 +92,7 @@ public class DeclineMessage implements Contract {
         .orElse(null);
   }
 
-    @DynamoDBIgnore
+
     @JsonIgnore
     @Override
     public BookingState getBookingStateValue() {
@@ -112,7 +105,6 @@ public class DeclineMessage implements Contract {
 
   @Override
   @JsonIgnore
-  @DynamoDBIgnore
   public String getCarrierId() {
     TransactionParty party = getSingleParty(PartyRole.Carrier);
     if (party != null) {
@@ -123,56 +115,48 @@ public class DeclineMessage implements Contract {
 
   @Override
   @JsonIgnore
-  @DynamoDBIgnore
   public String getShipperId() {
     return null;
   }
 
   @Override
   @JsonIgnore
-  @DynamoDBIgnore
   public String getForwarderId() {
     return null;
   }
 
   @Override
   @JsonIgnore
-  @DynamoDBIgnore
   public String getBookerId() {
     return null;
   }
 
   @Override
   @JsonIgnore
-  @DynamoDBIgnore
   public Party getCarrier() {
     return getSingleParty(PartyRole.Carrier);
   }
 
   @Override
   @JsonIgnore
-  @DynamoDBIgnore
   public String getCarrierReferenceNumber() {
     return this.carrierReferenceNumber;
   }
 
   @Override
   @JsonIgnore
-  @DynamoDBIgnore
   public Party getBooker() {
     return null;
   }
 
   @Override
   @JsonIgnore
-  @DynamoDBIgnore
   public Party getParty(PartyRole partyRole) {
     return getSingleParty(partyRole);
   }
 
   @Override
   @JsonIgnore
-  @DynamoDBIgnore
   public List<TransactionParty> getTransactionParties() {
     return this.parties;
   }

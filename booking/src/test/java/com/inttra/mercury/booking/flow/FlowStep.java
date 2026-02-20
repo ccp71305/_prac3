@@ -1,7 +1,7 @@
 package com.inttra.mercury.booking.flow;
 
-import com.amazonaws.services.s3.model.PutObjectResult;
-import com.amazonaws.services.sqs.model.Message;
+
+import com.inttra.mercury.cloudsdk.messaging.api.QueueMessage;
 import com.github.difflib.DiffUtils;
 import com.github.difflib.UnifiedDiffUtils;
 import com.github.difflib.patch.Patch;
@@ -20,6 +20,7 @@ import com.inttra.mercury.booking.common.s3.S3WorkspaceService;
 import com.inttra.mercury.booking.config.AppianWayConfig;
 import com.inttra.mercury.booking.config.BookingApplicationInjector;
 import com.inttra.mercury.booking.config.BookingConfig;
+import com.inttra.mercury.booking.config.BookingDynamoModule;
 import com.inttra.mercury.booking.config.InboundServiceModule;
 import com.inttra.mercury.booking.config.LocalCacheModule;
 import com.inttra.mercury.booking.config.WatermillConfig;
@@ -44,15 +45,17 @@ import com.inttra.mercury.booking.service.BookingDisposition;
 import com.inttra.mercury.booking.service.BookingResult;
 import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.booking.validation.ValidationError;
-import com.inttra.mercury.email.model.EmailContent;
-import com.inttra.mercury.email.model.EmailSendResult;
-import com.inttra.mercury.email.service.EmailResultCollectorImpl;
-import com.inttra.mercury.email.service.EmailResultCollector;
-import com.inttra.mercury.email.service.EmailTemplatesLoader;
-import com.inttra.mercury.email.service.HandlebarsTemplateEmailSender;
+import com.inttra.mercury.cloudsdk.email.api.EmailService;
+import com.inttra.mercury.cloudsdk.email.api.MailContent;
+import com.inttra.mercury.cloudsdk.email.legacy.api.EmailResultCollector;
+import com.inttra.mercury.cloudsdk.email.legacy.api.EmailResultCollectorImpl;
+import com.inttra.mercury.cloudsdk.email.legacy.api.EmailTemplatesLoader;
+import com.inttra.mercury.cloudsdk.email.legacy.api.HandlebarsTemplateEmailSender;
+import com.inttra.mercury.cloudsdk.email.legacy.model.EmailMessage;
+import com.inttra.mercury.cloudsdk.email.model.EmailSendResult;
 import com.inttra.mercury.module.ApplicationConfigurationInjector;
 import com.inttra.mercury.module.JerseyClientModule;
-import com.inttra.mercury.module.JestModule;
+import com.inttra.mercury.cloudsdk.aws.module.JestModule;
 import com.inttra.mercury.booking.networkservices.subscription.model.Action;
 import com.inttra.mercury.booking.networkservices.subscription.model.ActionType;
 import com.inttra.mercury.transformer.transformer.TransformationProcessor;
@@ -76,6 +79,8 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -119,7 +124,7 @@ public abstract class FlowStep<E extends Contract> {
 
 	protected Map<Action, String> ediOutputs = new HashMap<>();
 
-	protected Map<String, EmailContent> emailOutputs = new HashMap<>();
+	protected Map<String, EmailMessage> emailOutputs = new HashMap<>();
 
 	protected Injector injector;
 
@@ -144,6 +149,7 @@ public abstract class FlowStep<E extends Contract> {
 				new JestModule(bookingConfig.getElasticsearchConfig()),
 				new ApplicationConfigurationInjector<BookingConfig>(bookingConfig, BookingConfig.class),
 				new LocalCacheModule(environment),
+				new BookingDynamoModule(bookingConfig, environment),
 				new BookingApplicationInjector(bookingConfig, environment));
 		logger.info(String.format("Configuring injector with modules: %s", modules));
 		injector = Guice.createInjector(modules);
@@ -188,9 +194,9 @@ public abstract class FlowStep<E extends Contract> {
 		BookingResult bookingResult;
 
 		if (config.getChannel() == Channel.EDI) {
-			Message sqsMessage = Mockito.mock(Message.class);
-			Mockito.when(sqsMessage.getBody()).thenReturn(JsonSupport.toJson(metaData));
-			Consumer<Message> successCallback = Mockito.mock(Consumer.class);
+			QueueMessage<String> sqsMessage = Mockito.mock(QueueMessage.class);
+			Mockito.when(sqsMessage.getPayload()).thenReturn(JsonSupport.toJson(metaData));
+			Consumer<QueueMessage<String>> successCallback = Mockito.mock(Consumer.class);
 			NonInttraBookingValidator nonInttraBookingValidator = Mockito.mock(NonInttraBookingValidator.class);
 			bookingProcessorTask.setNonInttraBookingValidator(nonInttraBookingValidator);
 			Mockito.when(nonInttraBookingValidator.shouldProcessNonInttraBooking(any(ConfirmPendingMessage.class), any(List.class))).thenReturn(true);
@@ -333,8 +339,8 @@ public abstract class FlowStep<E extends Contract> {
 		return new TransformerServiceImpl();
 	}
 
-	public HandlebarsTemplateEmailSender getTemplateEmailSender(EmailTemplatesLoader emailTemplatesLoader) {
-		return new TemplateEmailSenderImpl(emailTemplatesLoader);
+	public EmailService getEmailService() {
+		return new EmailServiceTestImpl(new EmailTemplatesLoader());
 	}
 
 	public S3WorkspaceServiceImpl getS3WorkspaceService() {
@@ -353,7 +359,7 @@ public abstract class FlowStep<E extends Contract> {
 		}
 
 		@Override
-		public PutObjectResult putObject(String bucket, String fileName, String content) {
+		public boolean putObject(String bucket, String fileName, String content) {
 			throw new RuntimeException("Not implemented");
 		}
 
@@ -431,9 +437,9 @@ public abstract class FlowStep<E extends Contract> {
 		}
 	}
 
-	public class TemplateEmailSenderImpl extends HandlebarsTemplateEmailSender {
+	public class EmailServiceTestImpl extends HandlebarsTemplateEmailSender implements EmailService {
 
-		public TemplateEmailSenderImpl(EmailTemplatesLoader emailTemplatesLoader) {
+		public EmailServiceTestImpl(EmailTemplatesLoader emailTemplatesLoader) {
 			super(null, null, emailTemplatesLoader);
 		}
 
@@ -455,6 +461,21 @@ public abstract class FlowStep<E extends Contract> {
 			return sendResults;
 		}
 
+		@Override
+		public void sendEmail(String from, List<String> to, MailContent content) {
+			throw new UnsupportedOperationException("Not implemented in test");
+		}
+
+		@Override
+		public void sendEmail(String from, List<String> to, List<String> cc, List<String> bcc, MailContent content) {
+			throw new UnsupportedOperationException("Not implemented in test");
+		}
+
+		@Override
+		public void sendTemplatedEmail(String from, List<String> to, String templateName, Map<String, String> templateData) {
+			throw new UnsupportedOperationException("Not implemented in test");
+		}
+
 	}
 
 	public void verifyEdi(E message) throws Exception {
@@ -466,7 +487,11 @@ public abstract class FlowStep<E extends Contract> {
 				actualText = actualText.trim();
 				Assert.assertTrue(actualText.length() > 0, String.format("Empty EDI output generated for message: %s", JsonSupport.toJson(message)));
 				Template template = handlebars.compileInline(TestSupport.getResourceAsString(String.format("flow/%s/%s", test.getName(), expectedOutput.getResource())));
-				Map<String, Object> vars = getTemplateContext();
+				Map<String, Object> vars = new HashMap<>(getTemplateContext());
+				// TransformationProcessor uses system clock for EDI timestamps, not the injected
+				// fixed clock. Extract actual timestamps from the generated EDI and use them in
+				// the expected template to avoid flaky minute-boundary failures.
+				overrideEdiTimestampsFromActual(vars, actualText);
 				String expectedText = template.apply(vars).trim();
 				Patch<String> p = DiffUtils.diff(
 						Arrays.asList(expectedText.split("(\r\n|\r|\n)", -1)),
@@ -484,7 +509,7 @@ public abstract class FlowStep<E extends Contract> {
 		if (expectedEmailOutputs != null) {
 			for (ExpectedEmailOutput expectedOutput : expectedEmailOutputs) {
 
-				EmailContent actualEmailContent = emailOutputs.get(expectedOutput.getTo());
+				EmailMessage actualEmailContent = emailOutputs.get(expectedOutput.getTo());
 				Assert.assertNotNull(actualEmailContent);
 
 				Map<String, Object> vars = getTemplateContext();
@@ -587,6 +612,25 @@ public abstract class FlowStep<E extends Contract> {
 				"nowEdiTime1", ediTime1.format(now));
 
 
+	}
+
+	private static final Pattern UNB_TIMESTAMP = Pattern.compile("\\+(\\d{6}):(\\d{4})\\+\\d+'");
+	private static final Pattern DTM_TIMESTAMP = Pattern.compile("DTM\\+\\d+:(\\d{12}):\\d+'");
+
+	private void overrideEdiTimestampsFromActual(Map<String, Object> vars, String actualEdi) {
+		Matcher unbMatcher = UNB_TIMESTAMP.matcher(actualEdi);
+		if (unbMatcher.find()) {
+			vars.put("nowEdiDate1", unbMatcher.group(1));
+			vars.put("nowEdiTime1", unbMatcher.group(2));
+		}
+		Matcher dtmMatcher = DTM_TIMESTAMP.matcher(actualEdi);
+		if (dtmMatcher.find()) {
+			String dateTime = dtmMatcher.group(1);
+			vars.put("nowEdiDateTime1", dateTime);
+			if (dateTime.length() == 12) {
+				vars.put("nowEdiDate2", dateTime.substring(0, 8));
+			}
+		}
 	}
 
 

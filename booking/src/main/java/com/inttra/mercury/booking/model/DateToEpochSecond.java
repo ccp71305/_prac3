@@ -1,16 +1,13 @@
 package com.inttra.mercury.booking.model;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverter;
 
 import java.util.Date;
 
-public class DateToEpochSecond implements DynamoDBTypeConverter<Long, Date> {
-    @Override
+public class DateToEpochSecond {
     public Long convert(final Date date) {
         return date.getTime()/1000;
     }
 
-    @Override
     public Date unconvert(final Long epochSeconds) {
         return new Date(epochSeconds * 1000);
     }

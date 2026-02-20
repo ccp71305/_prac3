@@ -1,6 +1,8 @@
 package com.inttra.mercury.booking.dao;
 
 import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.EnumMap;
@@ -43,12 +45,23 @@ public class BookingDetailDaoTest extends AbstractIntegrationTest {
         map.clear();
     }
 
+    /**
+     * After DynamoDB enhanced client save, version is auto-set to 1 but the local object is not mutated.
+     * Call this on the local object after save to align it with what DynamoDB returns.
+     */
+    private void normalizeAfterSave(BookingDetail detail) {
+        if (detail.getVersion() == null) {
+            detail.setVersion(1);
+        }
+    }
+
     private BookingDetail newBookingDetail(String bookingId, String inttraReferenceNumber, BookingState state, Contract contract, Date expiresOn) {
 
         BookingDetail detail = new BookingDetail(bookingId, inttraReferenceNumber, contract, expiresOn);
         detail.setChannel(Channel.WEB);
         detail.setState(state);
-        OffsetDateTime now = OffsetDateTime.now();
+        // Use UTC with millisecond precision to survive Jackson round-trip through DynamoDB
+        OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC).truncatedTo(ChronoUnit.MILLIS);
         Audit a = new Audit();
         a.setCreatedById("1234");
         a.setCreatedBy("stooge@test.com");
@@ -78,6 +91,7 @@ public class BookingDetailDaoTest extends AbstractIntegrationTest {
                Date.from(now.plusDays(400).toInstant()));
         detail0.setCarrierScac(carrierScac);
         bookingDetailDao.save(detail0);
+        normalizeAfterSave(detail0);
 
         List<BookingDetail> bds0 = bookingDetailDao.findByInttraReferenceNumber(inttraReference);
 
@@ -91,6 +105,7 @@ public class BookingDetailDaoTest extends AbstractIntegrationTest {
         BookingDetail detail1 = newBookingDetail(bookingId, inttraReference, BookingState.CONFIRM, confirmPendingMessage, detail0.getExpiresOn());
         detail1.setCarrierScac(carrierScac);
         bookingDetailDao.save(detail1);
+        normalizeAfterSave(detail1);
         List<BookingDetail> bds1 = bookingDetailDao.findByInttraReferenceNumber(inttraReference);
         Assert.assertEquals(bds1.size(), 2);
         Assert.assertEquals(bds1.get(0), detail0);
@@ -137,6 +152,13 @@ public class BookingDetailDaoTest extends AbstractIntegrationTest {
 
     }
 
+    private void saveAndNormalize(BookingDetailDao dao, List<BookingDetail> details) {
+        details.forEach(detail -> {
+            dao.save(detail);
+            normalizeAfterSave(detail);
+        });
+    }
+
     @Test(groups = {"integration"})
     public void testFindByCarrierIdAndCarrierReferenceNumber() throws Exception {
 
@@ -158,7 +180,7 @@ public class BookingDetailDaoTest extends AbstractIntegrationTest {
 
         List<BookingDetail> details = genRequestConfirm(bookingId, inttraReferenceNumber, bookerId,
                 shipmentId, carrierId, carrierReferenceNumber, carrierScac);
-        details.forEach(detail -> bookingDetailDao.save(detail));
+        saveAndNormalize(bookingDetailDao, details);
 
         List<BookingDetail> found = bookingDetailDao.findByCarrierIdAndCarrierReferenceNumber(carrierId, carrierReferenceNumber);
 
@@ -190,7 +212,7 @@ public class BookingDetailDaoTest extends AbstractIntegrationTest {
         for (String bookingId : bookingIds) {
             String inttraReferenceNumber = TestSupport.genRandomString("INTTRARef_");
             List<BookingDetail> details = genRequestConfirm(bookingId, inttraReferenceNumber, bookerId, shipmentId, carrierId, carrierReferenceNumber, carrierScac);
-            details.forEach(detail -> bookingDetailDao.save(detail));
+            saveAndNormalize(bookingDetailDao, details);
             all.addAll(details);
         }
 
@@ -222,7 +244,7 @@ public class BookingDetailDaoTest extends AbstractIntegrationTest {
         String carrierScac = TestSupport.genRandomString("SCAC_");
 
         List<BookingDetail> details = genRequestConfirm(bookingId, inttraReferenceNumber, bookerId, shipmentId, carrierId, carrierReferenceNumber, carrierScac);
-        details.forEach(detail -> bookingDetailDao.save(detail));
+        saveAndNormalize(bookingDetailDao, details);
 
         List<BookingDetail> found = bookingDetailDao.findBySubmitterIdAndShipmentId(bookerId, shipmentId);
 
@@ -253,7 +275,7 @@ public class BookingDetailDaoTest extends AbstractIntegrationTest {
         for (String bookingId : bookingIds) {
             String inttraReferenceNumber = TestSupport.genRandomString("INTTRARef_");
             List<BookingDetail> details = genRequestConfirm(bookingId, inttraReferenceNumber, bookerId, shipmentId, carrierId, carrierReferenceNumber, carrierScac);
-            details.forEach(detail -> bookingDetailDao.save(detail));
+            saveAndNormalize(bookingDetailDao, details);
             all.addAll(details);
         }
         List<BookingDetail> found = bookingDetailDao.findBySubmitterIdAndShipmentId(bookerId, shipmentId);
@@ -284,7 +306,7 @@ public class BookingDetailDaoTest extends AbstractIntegrationTest {
         for (String bookingId : bookingIds) {
             String inttraReferenceNumber = TestSupport.genRandomString("INTTRARef_");
             List<BookingDetail> details = genRequestConfirm(bookingId, inttraReferenceNumber, bookerId, shipmentId, carrierId, carrierReferenceNumber, carrierScac);
-            details.forEach(detail -> bookingDetailDao.save(detail));
+            saveAndNormalize(bookingDetailDao, details);
             all.addAll(details);
         }
 
@@ -317,7 +339,7 @@ public class BookingDetailDaoTest extends AbstractIntegrationTest {
         for (String bookingId : bookingIds) {
             String inttraReferenceNumber = TestSupport.genRandomString("INTTRARef_");
             List<BookingDetail> details = genRequestConfirm(bookingId, inttraReferenceNumber, bookerId, shipmentId, carrierId, carrierReferenceNumber, carrierScac);
-            details.forEach(detail -> bookingDetailDao.save(detail));
+            saveAndNormalize(bookingDetailDao, details);
             all.addAll(details);
         }
 
@@ -348,6 +370,7 @@ public class BookingDetailDaoTest extends AbstractIntegrationTest {
         String seqNoRequest = request.getSequenceNumber();
 
         dao.save(request);
+        normalizeAfterSave(request);
         
         BookingDetail confirm = getBookingDetail(
             getValue(() -> TestSupport.genRandomString(BOOKING_ID.toString()), true, BOOKING_ID), // use same booking id 
@@ -362,6 +385,7 @@ public class BookingDetailDaoTest extends AbstractIntegrationTest {
         
         String seqNoConfirm = confirm.getSequenceNumber();
         dao.save(confirm);
+        normalizeAfterSave(confirm);
         
         BookingDetail reqSearch = dao.findByBookingIdSequenceNumber(bookingId, seqNoRequest);
         assertThat(reqSearch).isNotNull();
@@ -405,7 +429,7 @@ public class BookingDetailDaoTest extends AbstractIntegrationTest {
                                            Optional<Supplier<BookingRequestContract>> reqAmend,
                                            Optional<Supplier<ConfirmPendingMessage>> confPending ) {
         
-        OffsetDateTime now = OffsetDateTime.now();
+        OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC).truncatedTo(ChronoUnit.MILLIS);
         BookingRequestContract requestContract = null;
         ConfirmPendingMessage confirmContract = null;
         BookingDetail detail0 = null;
@@ -458,6 +482,7 @@ public class BookingDetailDaoTest extends AbstractIntegrationTest {
         String cbn = confirm.getCarrierReferenceNumber();
         
         dao.save(confirm);
+        normalizeAfterSave(confirm);
         
         // search for the confirm
         List<BookingDetail> details = dao.findByCarrierIdAndCarrierReferenceNumber(carrierId, cbn);

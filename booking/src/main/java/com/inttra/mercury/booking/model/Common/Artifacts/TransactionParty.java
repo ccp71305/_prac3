@@ -1,7 +1,5 @@
 package com.inttra.mercury.booking.model.Common.Artifacts;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.google.common.base.Strings;
@@ -27,7 +25,6 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Data
-@DynamoDBDocument
 public class TransactionParty implements Party {
     public static final String ERROR_999990 = "999990";
     public static final String ERROR_555555 = "555555";
@@ -48,7 +45,7 @@ public class TransactionParty implements Party {
     private String partyAlias;
 
     @JsonProperty
-    @DynamoDBIgnore
+
     private String partyName;
 
     @Size(max = 35, message = ERROR_999990)
@@ -190,7 +187,7 @@ public class TransactionParty implements Party {
      * Used by email template
      */
     @JsonIgnore
-    @DynamoDBIgnore
+
     public List<Contact> getInformationContacts() {
         if (contacts != null) {
           return this.contacts.stream()
@@ -201,7 +198,7 @@ public class TransactionParty implements Party {
     }
 
     @JsonIgnore
-    @DynamoDBIgnore
+
     public List<String> getPushNotificationEmailAddresses() {
         if (contacts != null) {
             return this.contacts.stream().filter(contact -> ContactType.NotificationContact.equals(contact.getContactType()))
@@ -212,7 +209,7 @@ public class TransactionParty implements Party {
     }
 
     @JsonIgnore
-    @DynamoDBIgnore
+
     public List<Contact> getNotificationContacts() {
         if (contacts != null) {
             return this.contacts.stream()

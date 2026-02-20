@@ -1,37 +1,42 @@
 package com.inttra.mercury.booking.template.persistence;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.inttra.mercury.booking.template.model.Template;
-import com.inttra.mercury.dynamo.respository.DynamoDBCrudRepository;
-import com.inttra.mercury.dynamo.respository.DynamoRepositoryConfig;
-import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
-import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKey;
-import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKeyImpl;
+import com.inttra.mercury.cloudsdk.database.api.DatabaseRepository;
+import com.inttra.mercury.cloudsdk.database.api.id.DefaultCompositeKey;
 
 import java.util.Optional;
 
 import jakarta.inject.Inject;
 
-public class TemplateDao extends DynamoDBCrudRepository<Template, DynamoHashAndSortKey<String, String>> {
+/**
+ * Data Access Object for {@link Template} entities.
+ * Migrated to cloud-sdk's DatabaseRepository using AWS SDK 2.x.
+ */
+public class TemplateDao {
+
+	private final DatabaseRepository<Template, DefaultCompositeKey<String, String>> repository;
 
 	@Inject
-	public TemplateDao(DynamoDBMapper dynamoDBMapper, DynamoDBMapperConfig dynamoDBMapperConfig) {
-        super(dynamoDBMapper,
-                dynamoDBMapperConfig,
-                DynamoRepositoryConfig
-                    .builder()
-                    .domainType(Template.class)
-                    .build()
-            );
+	public TemplateDao(DatabaseRepository<Template, DefaultCompositeKey<String, String>> repository) {
+		this.repository = repository;
+	}
+
+	/**
+	 * Saves a Template entity to DynamoDB.
+	 *
+	 * @param template the entity to save
+	 * @return the saved entity
+	 */
+	public Template save(Template template) {
+		return repository.save(template);
 	}
 
 	public Optional<Template> findByCompanyIdAndName(Integer companyId, String name) {
-		return findOne(new DynamoHashAndSortKeyImpl<String, String>(String.valueOf(companyId), Template.calcSortKey(name)));
+		return repository.findById(new DefaultCompositeKey<>(String.valueOf(companyId), Template.calcSortKey(name)));
 	}
 	
-	public void delete(Integer companyId, String name) throws DBRecordNotFoundException {
-		deleteById(new DynamoHashAndSortKeyImpl<String, String>(String.valueOf(companyId), Template.calcSortKey(name)));
+	public void delete(Integer companyId, String name) {
+		repository.deleteById(new DefaultCompositeKey<>(String.valueOf(companyId), Template.calcSortKey(name)));
 	}
 
 }

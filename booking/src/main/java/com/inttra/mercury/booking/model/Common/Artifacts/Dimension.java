@@ -1,6 +1,5 @@
 package com.inttra.mercury.booking.model.Common.Artifacts;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.inttra.mercury.booking.model.Common.Types.DimensionType;
 import com.inttra.mercury.booking.util.DoubleLengthValidator;
 import io.swagger.annotations.ApiModelProperty;
@@ -17,7 +16,6 @@ import jakarta.validation.constraints.Size;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-@DynamoDBDocument
 @Builder
 public class Dimension {
     public static final String ERROR_999990 = "999990";

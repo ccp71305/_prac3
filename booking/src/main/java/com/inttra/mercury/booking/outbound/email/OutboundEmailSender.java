@@ -15,11 +15,11 @@ import com.inttra.mercury.booking.outbound.email.subject.SuccessSubjectGenerator
 import com.inttra.mercury.booking.outbound.model.ValidationMessage;
 import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.booking.validation.ValidationError;
-import com.inttra.mercury.email.model.EmailSendResult;
-import com.inttra.mercury.email.module.EmailSenderConfig;
-import com.inttra.mercury.email.service.EmailResultCollector;
-import com.inttra.mercury.email.service.TemplateEmailSender;
 import jakarta.ws.rs.core.MultivaluedHashMap;
+import com.inttra.mercury.booking.config.BookingEmailConfig;
+import com.inttra.mercury.cloudsdk.email.api.EmailService;
+import com.inttra.mercury.cloudsdk.email.legacy.api.EmailResultCollector;
+import com.inttra.mercury.cloudsdk.email.model.EmailSendResult;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 
@@ -29,14 +29,18 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-import static com.inttra.mercury.email.service.RawEmailSender.REMOVE_NESTED_EMAIL_TAG;
-
 
 @Singleton
 @Slf4j
 public class OutboundEmailSender {
 
-    private TemplateEmailSender templateEmailSender;
+    /**
+     * Template variable key controlling nested email tag removal.
+     * Previously imported from RawEmailSender in the legacy email-sender library.
+     */
+    public static final String REMOVE_NESTED_EMAIL_TAG = "removeNestedEmailTag";
+
+    private EmailService emailService;
     private RequestAmendEmailVariablesConverter requestAmendEmailVariablesConverter;
     private ConfirmPendingEmailVariablesConverter confirmPendingEmailVariablesConverter;
     private DeclineReplaceEmailVariablesConverter declineReplaceEmailVariablesConverter;
@@ -44,10 +48,10 @@ public class OutboundEmailSender {
     private SuccessSubjectGenerator successSubjectGenerator;
     private ErrorEmailSubjectGenerator errorEmailSubjectGenerator;
     private MetadataVariableConverter metadataVariableConverter;
-    private EmailSenderConfig emailSenderConfig;
+    private BookingEmailConfig bookingEmailConfig;
 
     @Inject
-    public OutboundEmailSender(TemplateEmailSender templateEmailSender,
+    public OutboundEmailSender(EmailService emailService,
                                RequestAmendEmailVariablesConverter requestAmendEmailVariablesConverter,
                                ConfirmPendingEmailVariablesConverter confirmPendingEmailVariablesConverter,
                                DeclineReplaceEmailVariablesConverter declineReplaceEmailVariablesConverter,
@@ -55,8 +59,8 @@ public class OutboundEmailSender {
                                SuccessSubjectGenerator successSubjectGenerator,
                                ErrorEmailSubjectGenerator errorEmailSubjectGenerator,
                                MetadataVariableConverter metadataVariableConverter,
-                               EmailSenderConfig emailSenderConfig) {
-        this.templateEmailSender = templateEmailSender;
+                               BookingEmailConfig bookingEmailConfig) {
+        this.emailService = emailService;
         this.requestAmendEmailVariablesConverter = requestAmendEmailVariablesConverter;
         this.confirmPendingEmailVariablesConverter = confirmPendingEmailVariablesConverter;
         this.declineReplaceEmailVariablesConverter = declineReplaceEmailVariablesConverter;
@@ -64,7 +68,7 @@ public class OutboundEmailSender {
         this.successSubjectGenerator = successSubjectGenerator;
         this.errorEmailSubjectGenerator = errorEmailSubjectGenerator;
         this.metadataVariableConverter = metadataVariableConverter;
-        this.emailSenderConfig = emailSenderConfig;
+        this.bookingEmailConfig = bookingEmailConfig;
     }
 
     public EmailResultCollector<EmailSendResult> sendSuccessEmail(Contract contract,
@@ -88,7 +92,7 @@ public class OutboundEmailSender {
                 vars.put(REMOVE_NESTED_EMAIL_TAG, emailContext.isRemoveNestedEmailFlag());
                 vars.put("sendLegalTerms", emailContext.isSendLegalTerms());
                 addWarningsToTemplateIfWarningsArePresent(emailContext.getErrors(), vars);
-                sendResults =  templateEmailSender.sendTemplateEmail("RequestAmendTemplate",recipients, vars);
+                sendResults =  emailService.sendTemplateEmail("RequestAmendTemplate",recipients, vars);
                 break;
 
             case PENDING: case CONFIRM:
@@ -99,7 +103,7 @@ public class OutboundEmailSender {
                 vars.put("InttraReference",pendingConfirm.getInttraReference());
                 vars.put(REMOVE_NESTED_EMAIL_TAG, emailContext.isRemoveNestedEmailFlag());
                 vars.put("sendLegalTerms", emailContext.isSendLegalTerms());
-                sendResults = templateEmailSender.sendTemplateEmail("PendingConfirmTemplate", recipients, vars);
+                sendResults = emailService.sendTemplateEmail("PendingConfirmTemplate", recipients, vars);
                 break;
                 
             case DECLINE: case REPLACE:
@@ -110,7 +114,7 @@ public class OutboundEmailSender {
                 vars.put("InttraReference",declineReplace.getInttraReference());
                 vars.put(REMOVE_NESTED_EMAIL_TAG, emailContext.isRemoveNestedEmailFlag());
                 vars.put("sendLegalTerms", emailContext.isSendLegalTerms());
-                sendResults = templateEmailSender.sendTemplateEmail("DeclineReplaceTemplate", recipients, vars);
+                sendResults = emailService.sendTemplateEmail("DeclineReplaceTemplate", recipients, vars);
                 break;
 
             case CANCEL:
@@ -121,7 +125,7 @@ public class OutboundEmailSender {
                 vars.put("InttraReference",cancel.getInttraReference());
                 vars.put(REMOVE_NESTED_EMAIL_TAG, emailContext.isRemoveNestedEmailFlag());
                 vars.put("sendLegalTerms", emailContext.isSendLegalTerms());
-                sendResults = templateEmailSender.sendTemplateEmail("CancelTemplate", recipients, vars);
+                sendResults = emailService.sendTemplateEmail("CancelTemplate", recipients, vars);
                 break;
 
             default:
@@ -168,7 +172,7 @@ public class OutboundEmailSender {
                 vars.put("Subject", successSubjectGenerator.generatePushNotificationSubject(vars));
                 vars.put("sendLegalTerms",emailContext.isSendLegalTerms());
                 addWarningsToTemplateIfWarningsArePresent(emailContext.getErrors(), vars);
-                sendResults =  templateEmailSender.sendTemplateEmail("RequestAmendTemplate", recipients, vars);
+                sendResults =  emailService.sendTemplateEmail("RequestAmendTemplate", recipients, vars);
                 break;
 
             case PENDING: case CONFIRM:
@@ -177,7 +181,7 @@ public class OutboundEmailSender {
                         , emailContext.getOriginalInttraReferenceNumber(), emailContext.getBookingVersionNumber(),false);
                 vars.put("Subject", successSubjectGenerator.generatePushNotificationSubject(vars));
                 vars.put("sendLegalTerms",emailContext.isSendLegalTerms());
-                sendResults = templateEmailSender.sendTemplateEmail("PendingConfirmTemplate", recipients, vars);
+                sendResults = emailService.sendTemplateEmail("PendingConfirmTemplate", recipients, vars);
                 break;
                 
             case REPLACE: case DECLINE:
@@ -188,7 +192,7 @@ public class OutboundEmailSender {
                 vars.put("sendLegalTerms",emailContext.isSendLegalTerms());
                 populateDataFromLastVersion(contract, latestCustomerContract, latestCarrierContract
                         , emailContext.getChannel(), emailContext.getBookingVersionNumber(), vars);
-                sendResults = templateEmailSender.sendTemplateEmail("DeclineReplaceTemplate", recipients, vars);
+                sendResults = emailService.sendTemplateEmail("DeclineReplaceTemplate", recipients, vars);
                 break;
                 
             case CANCEL:
@@ -199,7 +203,7 @@ public class OutboundEmailSender {
                 vars.put("sendLegalTerms",emailContext.isSendLegalTerms());
                 populateDataFromLastVersion(contract, latestCustomerContract, latestCarrierContract
                         , emailContext.getChannel(), emailContext.getBookingVersionNumber(), vars);
-                sendResults = templateEmailSender.sendTemplateEmail("CancelTemplate", recipients, vars);
+                sendResults = emailService.sendTemplateEmail("CancelTemplate", recipients, vars);
                 break;
                 
             default:
@@ -257,7 +261,7 @@ public class OutboundEmailSender {
                     break;
             }
         } else {
-            vars.put("sourceEmail", emailSenderConfig.getSourceEmail());
+            vars.put("sourceEmail", bookingEmailConfig.getSourceEmail());
             vars.putIfAbsent("subject", errorEmailSubjectGenerator.generateSubjectWithFileName(metaData));
         }
 
@@ -270,7 +274,7 @@ public class OutboundEmailSender {
             vars.put("ValidationWarnings", warningMap);
             vars.put("warningsExist", true);
         }
-        return templateEmailSender.sendTemplateEmail("ValidationErrorTemplate", recipients, vars);
+        return emailService.sendTemplateEmail("ValidationErrorTemplate", recipients, vars);
     }
 
     // TODO @ARK Notes : See comments for sendValidationErrorEmail
@@ -309,13 +313,13 @@ public class OutboundEmailSender {
 
         metadataVariableConverter.convert(metaData, format, integrationProfile, vars);
 
-        vars.put("sourceEmail", emailSenderConfig.getSourceEmail());
+        vars.put("sourceEmail", bookingEmailConfig.getSourceEmail());
         vars.put("message", exception.getMessage());
         vars.put("stacktrace", getStackTrace(exception));
         vars.put("notification", "N");
         vars.put("environment", "PROD");
 
-        return templateEmailSender.sendTemplateEmail("InternalErrorTemplate", internalRecipients, vars);
+        return emailService.sendTemplateEmail("InternalErrorTemplate", internalRecipients, vars);
     }
     
     // TODO @ARK Notes : See comments for sendValidationErrorEmail
@@ -331,12 +335,12 @@ public class OutboundEmailSender {
 
         metadataVariableConverter.convert(metaData, format, profile, vars);
 
-        vars.put("sourceEmail", emailSenderConfig.getSourceEmail());
+        vars.put("sourceEmail", bookingEmailConfig.getSourceEmail());
         vars.put("ValidationErrors", errors);
         vars.put("notification", "N");
         vars.put("environment", "PROD");
 
-        return templateEmailSender.sendTemplateEmail("InternalErrorTemplate", recipients, vars);
+        return emailService.sendTemplateEmail("InternalErrorTemplate", recipients, vars);
     }
 
     String getStackTrace(InternalException exception) {

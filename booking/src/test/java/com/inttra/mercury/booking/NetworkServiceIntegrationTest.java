@@ -1,11 +1,13 @@
 package com.inttra.mercury.booking;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import com.fasterxml.jackson.dataformat.yaml.YAMLGenerator;
 import com.google.common.base.Strings;
 import com.inttra.mercury.InttraServer;
 import com.inttra.mercury.booking.config.BookingConfig;
+import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.booking.networkservices.auth.Token;
 import com.inttra.mercury.booking.util.Json;
 import io.dropwizard.core.server.DefaultServerFactory;
@@ -83,6 +85,10 @@ public class NetworkServiceIntegrationTest {
 
         ObjectMapper om = io.dropwizard.jackson.Jackson.newObjectMapper(f);
 
+        // ServiceDefinition has a computed getPreppedUri() getter with no backing field.
+        // Jackson serializes it into the temp YAML, but Dropwizard rejects it on re-read.
+        om.addMixIn(ServiceDefinition.class, ServiceDefinitionMixIn.class);
+
         BookingConfig config = om.readValue(new File(filename), BookingConfig.class);
 
         DefaultServerFactory serverFactory = (DefaultServerFactory)config.getServerFactory();
@@ -108,6 +114,11 @@ public class NetworkServiceIntegrationTest {
         logger.info(String.format("Reading properties from %s", tmp.getAbsoluteFile()));
 
         return tmp;
+    }
+
+    abstract static class ServiceDefinitionMixIn {
+        @JsonIgnore
+        abstract String getPreppedUri();
     }
 
     public void resetWireMockStubs() {

@@ -1,6 +1,5 @@
 package com.inttra.mercury.booking.model.INTTRACommon.Artifacts;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.inttra.mercury.booking.model.Common.Artifacts.Address;
 import com.inttra.mercury.booking.model.Common.Artifacts.Charge;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
@@ -9,7 +8,6 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 
 import java.util.List;
 
-@DynamoDBDocument
 public class SimpleParty extends TransactionParty {
     public SimpleParty() {
     }

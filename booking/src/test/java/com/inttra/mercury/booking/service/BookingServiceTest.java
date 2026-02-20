@@ -1,6 +1,6 @@
 package com.inttra.mercury.booking.service;
 
-import com.amazonaws.services.dynamodbv2.model.AmazonDynamoDBException;
+import software.amazon.awssdk.services.dynamodb.model.DynamoDbException;
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationContext;
@@ -76,7 +76,6 @@ import com.inttra.mercury.booking.validation.RequestAmendDocumentValidations;
 import com.inttra.mercury.booking.validation.RequestLegValidations;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationPlanFactory;
-import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKey;
 import com.inttra.mercury.util.CollectionSupport;
 import org.junit.jupiter.api.Assertions;
 import org.mockito.Mock;
@@ -1304,11 +1303,9 @@ public class BookingServiceTest {
         Booking booking = result.getBooking();
         when(bookingLocator.findByInttraReferenceNumber(booking.getInttraReferenceNumber())).thenReturn(booking);
         BookingResult deleteResult = bookingService.delete(booking.getInttraReferenceNumber());
-        DynamoHashAndSortKey<String, String> id = BookingDetail.builder()
-                .bookingId(booking.getBookingId())
-                .sequenceNumber(booking.getLatestCarrierBookingDetail().getSequenceNumber())
-                .build();
-        Mockito.verify(bookingDetailDao).deleteById(Mockito.eq(id));
+        Mockito.verify(bookingDetailDao).delete(
+                Mockito.eq(booking.getBookingId()),
+                Mockito.eq(booking.getLatestCarrierBookingDetail().getSequenceNumber()));
         Assert.assertEquals(deleteResult.getDisposition(), BookingDisposition.DELETED);
     }
 
@@ -1530,7 +1527,7 @@ public class BookingServiceTest {
         }
     }
 
-    @Test(expectedExceptions = AmazonDynamoDBException.class,
+    @Test(expectedExceptions = DynamoDbException.class,
             expectedExceptionsMessageRegExp = "The supplied Item contains a null AttributeValue(?s).*")
     void testDynamoException(){
 
@@ -1575,7 +1572,7 @@ public class BookingServiceTest {
         // emulate the behavior of dynamo by generating an ID and a version number
 
         when(bookingDetailDao.save(Mockito.any(BookingDetail.class)))
-                .thenThrow(new AmazonDynamoDBException("The supplied Item contains a null AttributeValue"));
+                .thenThrow(DynamoDbException.builder().message("The supplied Item contains a null AttributeValue").build());
 
         when(config.getDynamoExceptionMaxRetryCount()).thenReturn(3);
 
@@ -1640,7 +1637,7 @@ public class BookingServiceTest {
         // emulate the behavior of dynamo by generating an ID and a version number
 
         when(bookingDetailDao.save(Mockito.any(BookingDetail.class)))
-                .thenThrow(new AmazonDynamoDBException("The supplied Item contains a null AttributeValue"))
+                .thenThrow(DynamoDbException.builder().message("The supplied Item contains a null AttributeValue").build())
                 .thenAnswer(
                         new Answer<BookingDetail>() {
                             @Override
@@ -1717,8 +1714,8 @@ public class BookingServiceTest {
         // emulate the behavior of dynamo by generating an ID and a version number
 
         when(bookingDetailDao.save(Mockito.any(BookingDetail.class)))
-                .thenThrow(new AmazonDynamoDBException("The supplied Item contains a null AttributeValue"))
-                .thenThrow(new AmazonDynamoDBException("The supplied Item contains a null AttributeValue"))
+                .thenThrow(DynamoDbException.builder().message("The supplied Item contains a null AttributeValue").build())
+                .thenThrow(DynamoDbException.builder().message("The supplied Item contains a null AttributeValue").build())
                 .thenAnswer(
                         new Answer<BookingDetail>() {
                             @Override

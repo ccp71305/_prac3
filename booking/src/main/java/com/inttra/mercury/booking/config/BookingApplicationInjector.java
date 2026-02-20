@@ -1,14 +1,5 @@
 package com.inttra.mercury.booking.config;
 
-import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
-import com.amazonaws.services.s3.AmazonS3;
-import com.amazonaws.services.s3.AmazonS3ClientBuilder;
-import com.amazonaws.services.sns.AmazonSNS;
-import com.amazonaws.services.sns.AmazonSNSClientBuilder;
-import com.amazonaws.services.sqs.AmazonSQS;
-import com.amazonaws.services.sqs.AmazonSQSClientBuilder;
 import com.google.inject.AbstractModule;
 import com.google.inject.Provides;
 import com.google.inject.Singleton;
@@ -21,7 +12,6 @@ import com.inttra.mercury.booking.common.messaging.SQSClient;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.dgs.service.DGSService;
 import com.inttra.mercury.booking.dgs.service.DGSServiceCacheImpl;
-import com.inttra.mercury.booking.dynamodb.DynamoSupport;
 import com.inttra.mercury.booking.inbound.BookingProcessorTask;
 import com.inttra.mercury.booking.lambda.S3ArchiveHandler;
 import com.inttra.mercury.booking.networkservices.alias.ParticipantsAliasService;
@@ -43,8 +33,8 @@ import com.inttra.mercury.booking.networkservices.subscription.SubscriptionServi
 import com.inttra.mercury.booking.networkservices.userservice.UserService;
 import com.inttra.mercury.booking.networkservices.userservice.UserServiceCacheImpl;
 import com.inttra.mercury.booking.outbound.custom.CustomizationConfig;
+import com.inttra.mercury.cloudsdk.storage.api.StorageClient;
 import com.inttra.mercury.config.ServiceDefinition;
-import com.inttra.mercury.email.module.EmailSenderConfig;
 import com.inttra.mercury.filters.JerseyClientRequestLoggingFilter;
 import io.dropwizard.client.JerseyClientBuilder;
 import io.dropwizard.core.setup.Environment;
@@ -52,6 +42,18 @@ import jakarta.inject.Named;
 import jakarta.ws.rs.client.Client;
 import org.glassfish.jersey.client.ClientProperties;
 
+/**
+ * Guice module for Booking service dependency injection.
+ * <p>
+ * Note: DynamoDB related bindings (BookingDetailDao, etc.) are now provided
+ * by {@link BookingDynamoModule} which uses AWS SDK 2.x Enhanced Client.
+ * </p>
+ * <p>
+ * Note: SQS, SNS, and S3 client bindings (MessagingClient, NotificationService,
+ * StorageClient) are now provided by {@link BookingMessagingModule} which uses
+ * cloud-sdk-aws (AWS SDK 2.x wrappers).
+ * </p>
+ */
 public class BookingApplicationInjector extends AbstractModule {
 
     private final BookingConfig bookingConfig;
@@ -82,16 +84,7 @@ public class BookingApplicationInjector extends AbstractModule {
 
     @Override
     public void configure() {
-
-        AmazonDynamoDB client = DynamoSupport.newClient(bookingConfig.getDynamoDbConfig());
-        bind(AmazonDynamoDB.class).toInstance(client);
-
-        DynamoDBMapperConfig dynamoDBMapperConfig = DynamoSupport.newDynamoDBMapperConfig(bookingConfig.getDynamoDbConfig());
-        bind(DynamoDBMapperConfig.class).toInstance(dynamoDBMapperConfig);
-
-        DynamoDBMapper mapper = DynamoSupport.newMapper(client, bookingConfig.getDynamoDbConfig(), dynamoDBMapperConfig);
-        bind(DynamoDBMapper.class).toInstance(mapper);
-
+        // Service definitions binding
         if (bookingConfig.getServiceDefinitions() != null) {
             bookingConfig.getServiceDefinitions()
                     .forEach(sd -> bind(ServiceDefinition.class)
@@ -99,15 +92,13 @@ public class BookingApplicationInjector extends AbstractModule {
                             .toInstance(sd));
         }
 
-        AmazonS3 s3 = AmazonS3ClientBuilder.defaultClient();
-        bind(AmazonS3.class).toInstance(s3);
-        bind(AmazonSQS.class).toInstance(AmazonSQSClientBuilder.defaultClient());
-        bind(AmazonSNS.class).toInstance(AmazonSNSClientBuilder.defaultClient());
+        // SQS, SNS, S3 clients are now provided by BookingMessagingModule
 
         bind(Listener.class).to(SQSListener.class);
 
+        // Config bindings
         bind(ElasticsearchConfig.class).toInstance(bookingConfig.getElasticsearchConfig());
-        bind(EmailSenderConfig.class).toInstance(bookingConfig.getEmailSenderConfig());
+        bind(BookingEmailConfig.class).toInstance(bookingConfig.getEmailSenderConfig());
 
         AppianWayConfig appianWayConfig = bookingConfig.getAppianWayConfig();
         bind(AppianWayConfig.class).toInstance(appianWayConfig);
@@ -115,12 +106,10 @@ public class BookingApplicationInjector extends AbstractModule {
         CustomizationConfig customizationConfig = bookingConfig.getCustomizationConfig();
         bind(CustomizationConfig.class).toInstance(customizationConfig);
 
-        BookingDetailDao bookingDetailDao = new BookingDetailDao(mapper, dynamoDBMapperConfig);
-        bind(S3ArchiveHandler.class).toInstance(new S3ArchiveHandler(bookingDetailDao, bookingConfig.getS3ArchiveBucket(), s3));
-
         WatermillConfig watermillConfig = bookingConfig.getWatermillConfig();
         bind(WatermillConfig.class).toInstance(watermillConfig);
 
+        // Service implementations
         bind(GeographyService.class).to(GeographyServiceCacheImpl.class);
         bind(NetworkParticipantService.class).to(NetworkParticipantServiceCacheImpl.class);
         bind(ReferenceDataService.class).to(ReferenceDataServiceCacheImpl.class);
@@ -132,6 +121,16 @@ public class BookingApplicationInjector extends AbstractModule {
         bind(PartnershipService.class).to(PartnershipServiceImpl.class);
         bind(DGSService.class).to(DGSServiceCacheImpl.class);
         bind(ParticipantAddOnService.class).to(ParticipantAddOnServiceCacheImpl.class);
+    }
+
+    /**
+     * Provides S3ArchiveHandler with BookingDetailDao from BookingDynamoModule
+     * and StorageClient from BookingMessagingModule.
+     */
+    @Provides
+    @Singleton
+    public S3ArchiveHandler provideS3ArchiveHandler(BookingDetailDao bookingDetailDao, StorageClient storageClient) {
+        return new S3ArchiveHandler(bookingDetailDao, bookingConfig.getS3ArchiveBucket(), storageClient);
     }
 
     @Provides

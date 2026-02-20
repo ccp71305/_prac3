@@ -1,9 +1,8 @@
 package com.inttra.mercury.booking.config;
 
 import com.inttra.mercury.booking.outbound.custom.CustomizationConfig;
+import com.inttra.mercury.cloudsdk.database.config.BaseDynamoDbConfig;
 import com.inttra.mercury.config.ApplicationConfiguration;
-import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
-import com.inttra.mercury.email.module.EmailSenderConfig;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -19,7 +18,7 @@ public class BookingConfig extends ApplicationConfiguration {
 
     @Valid
     @NotNull
-    private DynamoDbConfig dynamoDbConfig;
+    private BaseDynamoDbConfig dynamoDbConfig;
 
     @Valid
     @NotNull
@@ -36,7 +35,7 @@ public class BookingConfig extends ApplicationConfiguration {
     private AppianWayConfig appianWayConfig;
 
     @NotNull
-    private EmailSenderConfig emailSenderConfig;
+    private BookingEmailConfig emailSenderConfig;
 
     @NotNull
     private CustomizationConfig customizationConfig;

@@ -1,6 +1,5 @@
 package com.inttra.mercury.booking.model.Common.Artifacts;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.inttra.mercury.booking.model.Common.Types.RadioactivityType;
 
 import jakarta.validation.constraints.Size;
@@ -14,7 +13,6 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-@DynamoDBDocument
 @Builder
 public class RadioactivityMeasure {
     public static final String ERROR_999990 = "999990";

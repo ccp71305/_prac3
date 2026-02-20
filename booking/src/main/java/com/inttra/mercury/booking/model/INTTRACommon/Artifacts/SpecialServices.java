@@ -1,6 +1,5 @@
 package com.inttra.mercury.booking.model.INTTRACommon.Artifacts;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.StowageType;
 import lombok.Data;
@@ -10,7 +9,6 @@ import java.util.Arrays;
 
 @Data
 @NoArgsConstructor
-@DynamoDBDocument
 public class SpecialServices {
 
     private String stowage;

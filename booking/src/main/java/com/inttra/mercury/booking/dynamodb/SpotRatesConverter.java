@@ -1,6 +1,5 @@
 package com.inttra.mercury.booking.dynamodb;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverter;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.MapperFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -12,7 +11,7 @@ import com.inttra.mercury.booking.util.GZip;
 import java.nio.charset.Charset;
 import java.util.Base64;
 
-public class SpotRatesConverter implements DynamoDBTypeConverter<String, SpotRates> {
+public class SpotRatesConverter {
 
 	private static final ObjectMapper om = new ObjectMapper();
 	private static final long MAX_CONTRACT_SIZE = 1024 * 300; // Max Size dynamoDB can accept is 400KB.
@@ -25,7 +24,6 @@ public class SpotRatesConverter implements DynamoDBTypeConverter<String, SpotRat
 		om.registerModule(module);
 	}
 
-    @Override
     public SpotRates unconvert(String s) {
     	try {
     		String[] parts = s.split(":", 2);
@@ -43,7 +41,6 @@ public class SpotRatesConverter implements DynamoDBTypeConverter<String, SpotRat
     	}
     }
 
-    @Override
     public String convert(SpotRates spotRates) {
     	try {
     	    String offersStr = om.writeValueAsString(spotRates);
