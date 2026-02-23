@@ -182,15 +182,8 @@ public class EquipmentValidationsTest {
         Assertions.assertFalse(containerType.isDisplayFlag());
         Assertions.assertEquals("", containerType.getDisplayCategory());
         Assertions.assertEquals(Status.Active, containerType.getStatusCode());
-
-        /*
-         * Toggle reference-data behavior for 48KX:
-         * - Uncomment the next line to simulate a successful lookup using the populated containerType
-         *   (48KX → 48T9, Hybrid, Pressurized Gas tank Container, etc.).
-         * - Keep the following line to simulate missing reference data (current test uses Optional.empty()).
-         */
+        
         Mockito.when(referenceDataService.getContainerGroupType("48KX")).thenReturn(Optional.of(containerType));
-        // Mockito.when(referenceDataService.getContainerGroupType("48KX")).thenReturn(Optional.empty()); 
 
         List<ValidationError> errors = equipmentValidations.executeEquipmentValidations(bookingRequestContract, validationContext);
         errors = errors.stream().filter(e -> e.getCode().equals("215171")).collect(Collectors.toList());
@@ -209,7 +202,7 @@ public class EquipmentValidationsTest {
                                 .groupCode("42TD")
                                 .typeCategory(ContainerType.TYPE_CATEGORY_HYBRID)
                                 .description("Pressurised tank container (liquids and gases)")
-                                .shortDescription("Pressurised tank container (liquids and gases)")
+                                .shortDescription("Pressurised mixed tank container")
                                 .oogFlag(false)
                                 .listHeight("8ft 6in")
                                 .height(8.5)
@@ -228,7 +221,7 @@ public class EquipmentValidationsTest {
                 Assertions.assertEquals("42TD", containerType.getGroupCode());
                 Assertions.assertEquals(ContainerType.TYPE_CATEGORY_HYBRID, containerType.getTypeCategory());
                 Assertions.assertEquals("Pressurised tank container (liquids and gases)", containerType.getDescription());
-                Assertions.assertEquals("Pressurised tank container (liquids and gases)", containerType.getShortDescription());
+                Assertions.assertEquals("Pressurised mixed tank container", containerType.getShortDescription());
                 Assertions.assertFalse(containerType.isOogFlag());
                 Assertions.assertEquals("8ft 6in", containerType.getListHeight());
                 Assertions.assertEquals(8.5, containerType.getHeight());
@@ -243,7 +236,6 @@ public class EquipmentValidationsTest {
                 Assertions.assertEquals(Status.Active, containerType.getStatusCode());
 
                 Mockito.when(referenceDataService.getContainerGroupType("32KL")).thenReturn(Optional.of(containerType));
-                // Mockito.when(referenceDataService.getContainerGroupType("32KL")).thenReturn(Optional.empty());
 
                 List<ValidationError> errors = equipmentValidations.executeEquipmentValidations(bookingRequestContract, validationContext);
                 errors = errors.stream().filter(e -> e.getCode().equals("215171")).collect(Collectors.toList());
@@ -296,7 +288,6 @@ public class EquipmentValidationsTest {
                 Assertions.assertEquals(Status.Active, containerType.getStatusCode());
 
                 Mockito.when(referenceDataService.getContainerGroupType("3MT5")).thenReturn(Optional.of(containerType));
-                // Mockito.when(referenceDataService.getContainerGroupType("3MT5")).thenReturn(Optional.empty());
 
                 List<ValidationError> errors = equipmentValidations.executeEquipmentValidations(bookingRequestContract, validationContext);
                 errors = errors.stream().filter(e -> e.getCode().equals("215171")).collect(Collectors.toList());
