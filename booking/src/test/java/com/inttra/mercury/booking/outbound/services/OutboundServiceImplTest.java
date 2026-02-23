@@ -22,15 +22,18 @@ import com.inttra.mercury.booking.networkservices.webhook.WebHookService;
 import com.inttra.mercury.booking.outbound.custom.CustomizationHandler;
 import com.inttra.mercury.booking.outbound.email.OutboundEmailSender;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
+import com.inttra.mercury.booking.outbound.model.MultiVersionAttributes;
 import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.email.module.EmailSenderConfig;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ExecutorService;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -165,7 +168,6 @@ class OutboundServiceImplTest {
         details.add(bookingDetail);
         List<TransactionParty> enrichedParties = new ArrayList<>();
         TransactionParty enrichedBooker = mock(TransactionParty.class);
-        when(enrichedBooker.calcPartyRole()).thenReturn(PartyRole.Booker);
         when(enrichedBooker.getPartyId()).thenReturn("12345");
         enrichedParties.add(enrichedBooker);
         
@@ -183,7 +185,9 @@ class OutboundServiceImplTest {
         when(bookingDetail.getPayload()).thenReturn(contract);
         when(bookingDetail.getSequenceNumber()).thenReturn("1");
         when(contract.getInttraReference()).thenReturn("TEST123");
-        when(enrichedAttributes.getTransactionPartyList()).thenReturn(enrichedParties);
+        MultiVersionAttributes multiVersionAttributes = Mockito.mock(MultiVersionAttributes.class);
+        when(multiVersionAttributes.getPartyMap()).thenReturn(Map.of("Booker", Collections.singletonList(TransactionParty.builder().partyINTTRACompanyId("12345").build())));
+        when(enrichedAttributes.getMultiVersionAttributes()).thenReturn(multiVersionAttributes);
         when(serviceHelper.isValuePackActive("12345", "IONVB")).thenReturn(true);
         when(subscriptionService.getSubscriptions(any())).thenReturn(Collections.emptyList());
         when(eventLogger.logStartRunEvent(any(), anyString())).thenReturn(event);
@@ -253,7 +257,9 @@ class OutboundServiceImplTest {
         when(bookingDetail.getPayload()).thenReturn(contract);
         when(bookingDetail.getSequenceNumber()).thenReturn("1");
         when(contract.getInttraReference()).thenReturn("TEST123");
-        when(enrichedAttributes.getTransactionPartyList()).thenReturn(new ArrayList<>());
+        MultiVersionAttributes multiVersionAttributes = Mockito.mock(MultiVersionAttributes.class);
+        when(multiVersionAttributes.getPartyMap()).thenReturn(Map.of("Booker", Collections.singletonList(TransactionParty.builder().partyINTTRACompanyId("12345").build())));
+        when(enrichedAttributes.getMultiVersionAttributes()).thenReturn(multiVersionAttributes);
         when(serviceHelper.isValuePackActive(any(), eq("IONVB"))).thenReturn(false);
         when(serviceHelper.isSendLegalTerms(any(), eq(99999), eq(false))).thenReturn(false);
         when(subscriptionService.getSubscriptions(99999)).thenReturn(Collections.emptyList());

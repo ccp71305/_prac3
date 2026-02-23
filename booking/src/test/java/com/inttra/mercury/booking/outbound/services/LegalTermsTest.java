@@ -10,13 +10,12 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
+import java.util.*;
 
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
+import com.inttra.mercury.booking.outbound.model.MultiVersionAttributes;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -489,8 +488,9 @@ public class LegalTermsTest {
     public void testIsVpActive_ReturnsFalse_WhenNoBookerPartyPresent() {
         EnrichedAttributes enrichedAttributes = Mockito.mock(EnrichedAttributes.class);
         TransactionParty carrier = Mockito.mock(TransactionParty.class);
-        when(carrier.calcPartyRole()).thenReturn(PartyRole.Carrier);
-        when(enrichedAttributes.getTransactionPartyList()).thenReturn(Collections.singletonList(carrier));
+        MultiVersionAttributes multiVersionAttributes = Mockito.mock(MultiVersionAttributes.class);
+        when(multiVersionAttributes.getPartyMap()).thenReturn(Map.of("Carrier", Collections.singletonList(carrier)));
+        when(enrichedAttributes.getMultiVersionAttributes()).thenReturn(multiVersionAttributes);
 
         boolean vpActive = serviceHelper.isVpActive(enrichedAttributes, 12345);
 
@@ -502,9 +502,11 @@ public class LegalTermsTest {
     public void testIsVpActive_ReturnsFalse_WhenInttraCompanyIdIsNull() {
         EnrichedAttributes enrichedAttributes = Mockito.mock(EnrichedAttributes.class);
         TransactionParty booker = Mockito.mock(TransactionParty.class);
-        when(booker.calcPartyRole()).thenReturn(PartyRole.Booker);
         when(booker.getPartyId()).thenReturn("12345");
-        when(enrichedAttributes.getTransactionPartyList()).thenReturn(Collections.singletonList(booker));
+        MultiVersionAttributes multiVersionAttributes = Mockito.mock(MultiVersionAttributes.class);
+        when(multiVersionAttributes.getPartyMap()).thenReturn(Map.of("Booker", Collections.singletonList(booker)));
+        when(enrichedAttributes.getMultiVersionAttributes()).thenReturn(multiVersionAttributes);
+
 
         boolean vpActive = serviceHelper.isVpActive(enrichedAttributes, null);
 
@@ -516,9 +518,11 @@ public class LegalTermsTest {
     public void testIsVpActive_ReturnsFalse_WhenBookerIdIsNull() {
         EnrichedAttributes enrichedAttributes = Mockito.mock(EnrichedAttributes.class);
         TransactionParty booker = Mockito.mock(TransactionParty.class);
-        when(booker.calcPartyRole()).thenReturn(PartyRole.Booker);
         when(booker.getPartyId()).thenReturn(null);
-        when(enrichedAttributes.getTransactionPartyList()).thenReturn(Collections.singletonList(booker));
+        MultiVersionAttributes multiVersionAttributes = Mockito.mock(MultiVersionAttributes.class);
+        when(multiVersionAttributes.getPartyMap()).thenReturn(Map.of("Booker", Collections.singletonList(booker)));
+        when(enrichedAttributes.getMultiVersionAttributes()).thenReturn(multiVersionAttributes);
+
 
         boolean vpActive = serviceHelper.isVpActive(enrichedAttributes, 12345);
 
@@ -530,9 +534,10 @@ public class LegalTermsTest {
     public void testIsVpActive_ReturnsFalse_WhenBookerIdDoesNotMatchCompanyId() {
         EnrichedAttributes enrichedAttributes = Mockito.mock(EnrichedAttributes.class);
         TransactionParty booker = Mockito.mock(TransactionParty.class);
-        when(booker.calcPartyRole()).thenReturn(PartyRole.Booker);
         when(booker.getPartyId()).thenReturn("12345");
-        when(enrichedAttributes.getTransactionPartyList()).thenReturn(Collections.singletonList(booker));
+        MultiVersionAttributes multiVersionAttributes = Mockito.mock(MultiVersionAttributes.class);
+        when(multiVersionAttributes.getPartyMap()).thenReturn(Map.of("Booker", Collections.singletonList(booker)));
+        when(enrichedAttributes.getMultiVersionAttributes()).thenReturn(multiVersionAttributes);
 
         boolean vpActive = serviceHelper.isVpActive(enrichedAttributes, 67890);
 
@@ -544,9 +549,10 @@ public class LegalTermsTest {
     public void testIsVpActive_ReturnsTrue_WhenBookerMatchesCompanyIdAndAddonEffective() {
         EnrichedAttributes enrichedAttributes = Mockito.mock(EnrichedAttributes.class);
         TransactionParty booker = Mockito.mock(TransactionParty.class);
-        when(booker.calcPartyRole()).thenReturn(PartyRole.Booker);
         when(booker.getPartyId()).thenReturn("12345");
-        when(enrichedAttributes.getTransactionPartyList()).thenReturn(Collections.singletonList(booker));
+        MultiVersionAttributes multiVersionAttributes = Mockito.mock(MultiVersionAttributes.class);
+        when(multiVersionAttributes.getPartyMap()).thenReturn(Map.of("Booker", Collections.singletonList(booker)));
+        when(enrichedAttributes.getMultiVersionAttributes()).thenReturn(multiVersionAttributes);
 
         ParticipantAddOn participantAddOn = new ParticipantAddOn();
         participantAddOn.setEffectiveStatus(true);
@@ -563,9 +569,10 @@ public class LegalTermsTest {
     public void testIsVpActive_ReturnsFalse_WhenBookerMatchesCompanyIdButAddonNotEffective() {
         EnrichedAttributes enrichedAttributes = Mockito.mock(EnrichedAttributes.class);
         TransactionParty booker = Mockito.mock(TransactionParty.class);
-        when(booker.calcPartyRole()).thenReturn(PartyRole.Booker);
         when(booker.getPartyId()).thenReturn("12345");
-        when(enrichedAttributes.getTransactionPartyList()).thenReturn(Collections.singletonList(booker));
+        MultiVersionAttributes multiVersionAttributes = Mockito.mock(MultiVersionAttributes.class);
+        when(multiVersionAttributes.getPartyMap()).thenReturn(Map.of("Booker", Collections.singletonList(booker)));
+        when(enrichedAttributes.getMultiVersionAttributes()).thenReturn(multiVersionAttributes);
 
         ParticipantAddOn participantAddOn = new ParticipantAddOn();
         participantAddOn.setEffectiveStatus(false);
@@ -576,5 +583,282 @@ public class LegalTermsTest {
 
         Assert.assertFalse(vpActive);
         verify(participantAddOnService, times(1)).getParticipantAddOn(eq(12345), eq("IONVB"));
+    }
+
+    @Test
+    @DisplayName("isVpActive - when bookerParties list is empty - should return false")
+    public void testIsVpActive_ReturnsFalse_WhenBookerPartiesListIsEmpty() {
+        EnrichedAttributes enrichedAttributes = Mockito.mock(EnrichedAttributes.class);
+        MultiVersionAttributes multiVersionAttributes = Mockito.mock(MultiVersionAttributes.class);
+        when(multiVersionAttributes.getPartyMap()).thenReturn(Map.of("Booker", Collections.emptyList()));
+        when(enrichedAttributes.getMultiVersionAttributes()).thenReturn(multiVersionAttributes);
+
+        boolean vpActive = serviceHelper.isVpActive(enrichedAttributes, 12345);
+
+        assertFalse(vpActive);
+        verify(participantAddOnService, never()).getParticipantAddOn(anyInt(), anyString());
+    }
+
+    @Test
+    @DisplayName("isVpActive - when first booker in list is null - should return false")
+    public void testIsVpActive_ReturnsFalse_WhenFirstBookerIsNull() {
+        EnrichedAttributes enrichedAttributes = Mockito.mock(EnrichedAttributes.class);
+        MultiVersionAttributes multiVersionAttributes = Mockito.mock(MultiVersionAttributes.class);
+        List<TransactionParty> bookerList = new ArrayList<>();
+        bookerList.add(null);
+        when(multiVersionAttributes.getPartyMap()).thenReturn(Map.of("Booker", bookerList));
+        when(enrichedAttributes.getMultiVersionAttributes()).thenReturn(multiVersionAttributes);
+
+        boolean vpActive = serviceHelper.isVpActive(enrichedAttributes, 12345);
+
+        assertFalse(vpActive);
+        verify(participantAddOnService, never()).getParticipantAddOn(anyInt(), anyString());
+    }
+
+    @Test
+    @DisplayName("isVpActive - when booker partyId is empty string - should return false")
+    public void testIsVpActive_ReturnsFalse_WhenBookerPartyIdIsEmpty() {
+        EnrichedAttributes enrichedAttributes = Mockito.mock(EnrichedAttributes.class);
+        TransactionParty booker = Mockito.mock(TransactionParty.class);
+        when(booker.getPartyId()).thenReturn("");
+        MultiVersionAttributes multiVersionAttributes = Mockito.mock(MultiVersionAttributes.class);
+        when(multiVersionAttributes.getPartyMap()).thenReturn(Map.of("Booker", Collections.singletonList(booker)));
+        when(enrichedAttributes.getMultiVersionAttributes()).thenReturn(multiVersionAttributes);
+
+        boolean vpActive = serviceHelper.isVpActive(enrichedAttributes, 12345);
+
+        assertFalse(vpActive);
+        verify(participantAddOnService, never()).getParticipantAddOn(anyInt(), anyString());
+    }
+
+    @Test
+    @DisplayName("isVpActive - when booker partyId is blank (spaces) - should return false")
+    public void testIsVpActive_ReturnsFalse_WhenBookerPartyIdIsBlank() {
+        EnrichedAttributes enrichedAttributes = Mockito.mock(EnrichedAttributes.class);
+        TransactionParty booker = Mockito.mock(TransactionParty.class);
+        when(booker.getPartyId()).thenReturn("   ");
+        MultiVersionAttributes multiVersionAttributes = Mockito.mock(MultiVersionAttributes.class);
+        when(multiVersionAttributes.getPartyMap()).thenReturn(Map.of("Booker", Collections.singletonList(booker)));
+        when(enrichedAttributes.getMultiVersionAttributes()).thenReturn(multiVersionAttributes);
+
+        boolean vpActive = serviceHelper.isVpActive(enrichedAttributes, 12345);
+
+        assertFalse(vpActive);
+        verify(participantAddOnService, never()).getParticipantAddOn(anyInt(), anyString());
+    }
+
+    @Test
+    @DisplayName("isVpActive - when booker partyId is non-numeric - should return false")
+    public void testIsVpActive_ReturnsFalse_WhenBookerPartyIdIsNonNumeric() {
+        EnrichedAttributes enrichedAttributes = Mockito.mock(EnrichedAttributes.class);
+        TransactionParty booker = Mockito.mock(TransactionParty.class);
+        when(booker.getPartyId()).thenReturn("abc123");
+        MultiVersionAttributes multiVersionAttributes = Mockito.mock(MultiVersionAttributes.class);
+        when(multiVersionAttributes.getPartyMap()).thenReturn(Map.of("Booker", Collections.singletonList(booker)));
+        when(enrichedAttributes.getMultiVersionAttributes()).thenReturn(multiVersionAttributes);
+
+        boolean vpActive = serviceHelper.isVpActive(enrichedAttributes, 12345);
+
+        assertFalse(vpActive);
+        verify(participantAddOnService, never()).getParticipantAddOn(anyInt(), anyString());
+    }
+
+    @Test
+    @DisplayName("isVpActive - when booker partyId contains special characters - should return false")
+    public void testIsVpActive_ReturnsFalse_WhenBookerPartyIdHasSpecialChars() {
+        EnrichedAttributes enrichedAttributes = Mockito.mock(EnrichedAttributes.class);
+        TransactionParty booker = Mockito.mock(TransactionParty.class);
+        when(booker.getPartyId()).thenReturn("12-345");
+        MultiVersionAttributes multiVersionAttributes = Mockito.mock(MultiVersionAttributes.class);
+        when(multiVersionAttributes.getPartyMap()).thenReturn(Map.of("Booker", Collections.singletonList(booker)));
+        when(enrichedAttributes.getMultiVersionAttributes()).thenReturn(multiVersionAttributes);
+
+        boolean vpActive = serviceHelper.isVpActive(enrichedAttributes, 12345);
+
+        assertFalse(vpActive);
+        verify(participantAddOnService, never()).getParticipantAddOn(anyInt(), anyString());
+    }
+
+    @Test
+    @DisplayName("isVpActive - when partyMap is null - should return false")
+    public void testIsVpActive_ReturnsFalse_WhenPartyMapIsNull() {
+        EnrichedAttributes enrichedAttributes = Mockito.mock(EnrichedAttributes.class);
+        MultiVersionAttributes multiVersionAttributes = Mockito.mock(MultiVersionAttributes.class);
+        when(multiVersionAttributes.getPartyMap()).thenReturn(null);
+        when(enrichedAttributes.getMultiVersionAttributes()).thenReturn(multiVersionAttributes);
+
+        boolean vpActive = serviceHelper.isVpActive(enrichedAttributes, 12345);
+
+        assertFalse(vpActive);
+        verify(participantAddOnService, never()).getParticipantAddOn(anyInt(), anyString());
+    }
+
+    // ==================== Test Cases for getMultiversionPartyByPartyRole ====================
+
+    @Test
+    @DisplayName("getMultiversionPartyByPartyRole - when partyMap is null - should return null")
+    public void testGetMultiversionPartyByPartyRole_ReturnsNull_WhenPartyMapIsNull() {
+        EnrichedAttributes enrichedAttributes = Mockito.mock(EnrichedAttributes.class);
+        MultiVersionAttributes multiVersionAttributes = Mockito.mock(MultiVersionAttributes.class);
+        when(multiVersionAttributes.getPartyMap()).thenReturn(null);
+        when(enrichedAttributes.getMultiVersionAttributes()).thenReturn(multiVersionAttributes);
+
+        List<TransactionParty> result = ServiceHelper.getMultiversionPartyByPartyRole(enrichedAttributes, PartyRole.Booker);
+
+        Assert.assertNull(result);
+    }
+
+    @Test
+    @DisplayName("getMultiversionPartyByPartyRole - when partyMap does not contain role - should return null")
+    public void testGetMultiversionPartyByPartyRole_ReturnsNull_WhenRoleNotInMap() {
+        EnrichedAttributes enrichedAttributes = Mockito.mock(EnrichedAttributes.class);
+        MultiVersionAttributes multiVersionAttributes = Mockito.mock(MultiVersionAttributes.class);
+        TransactionParty carrier = Mockito.mock(TransactionParty.class);
+        when(multiVersionAttributes.getPartyMap()).thenReturn(Map.of("Carrier", Collections.singletonList(carrier)));
+        when(enrichedAttributes.getMultiVersionAttributes()).thenReturn(multiVersionAttributes);
+
+        List<TransactionParty> result = ServiceHelper.getMultiversionPartyByPartyRole(enrichedAttributes, PartyRole.Booker);
+
+        Assert.assertNull(result);
+    }
+
+    @Test
+    @DisplayName("getMultiversionPartyByPartyRole - when partyMap contains role with empty list - should return empty list")
+    public void testGetMultiversionPartyByPartyRole_ReturnsEmptyList_WhenListIsEmpty() {
+        EnrichedAttributes enrichedAttributes = Mockito.mock(EnrichedAttributes.class);
+        MultiVersionAttributes multiVersionAttributes = Mockito.mock(MultiVersionAttributes.class);
+        when(multiVersionAttributes.getPartyMap()).thenReturn(Map.of("Booker", Collections.emptyList()));
+        when(enrichedAttributes.getMultiVersionAttributes()).thenReturn(multiVersionAttributes);
+
+        List<TransactionParty> result = ServiceHelper.getMultiversionPartyByPartyRole(enrichedAttributes, PartyRole.Booker);
+
+        Assert.assertNotNull(result);
+        Assert.assertTrue(result.isEmpty());
+    }
+
+    @Test
+    @DisplayName("getMultiversionPartyByPartyRole - when partyMap contains role with single party - should return list with one party")
+    public void testGetMultiversionPartyByPartyRole_ReturnsSingleParty_WhenOnePartyExists() {
+        EnrichedAttributes enrichedAttributes = Mockito.mock(EnrichedAttributes.class);
+        MultiVersionAttributes multiVersionAttributes = Mockito.mock(MultiVersionAttributes.class);
+        TransactionParty booker = Mockito.mock(TransactionParty.class);
+        when(booker.getPartyId()).thenReturn("12345");
+        when(booker.getPartyName()).thenReturn("Test Booker");
+        when(multiVersionAttributes.getPartyMap()).thenReturn(Map.of("Booker", Collections.singletonList(booker)));
+        when(enrichedAttributes.getMultiVersionAttributes()).thenReturn(multiVersionAttributes);
+
+        List<TransactionParty> result = ServiceHelper.getMultiversionPartyByPartyRole(enrichedAttributes, PartyRole.Booker);
+
+        Assert.assertNotNull(result);
+        Assert.assertEquals(1, result.size());
+        Assert.assertEquals("12345", result.get(0).getPartyId());
+        Assert.assertEquals("Test Booker", result.get(0).getPartyName());
+    }
+
+    @Test
+    @DisplayName("getMultiversionPartyByPartyRole - when partyMap contains role with multiple parties - should return all parties")
+    public void testGetMultiversionPartyByPartyRole_ReturnsMultipleParties_WhenMultiplePartiesExist() {
+        EnrichedAttributes enrichedAttributes = Mockito.mock(EnrichedAttributes.class);
+        MultiVersionAttributes multiVersionAttributes = Mockito.mock(MultiVersionAttributes.class);
+
+        TransactionParty booker1 = Mockito.mock(TransactionParty.class);
+        when(booker1.getPartyId()).thenReturn("12345");
+        TransactionParty booker2 = Mockito.mock(TransactionParty.class);
+        when(booker2.getPartyId()).thenReturn("67890");
+
+        List<TransactionParty> bookerList = new ArrayList<>();
+        bookerList.add(booker1);
+        bookerList.add(booker2);
+
+        when(multiVersionAttributes.getPartyMap()).thenReturn(Map.of("Booker", bookerList));
+        when(enrichedAttributes.getMultiVersionAttributes()).thenReturn(multiVersionAttributes);
+
+        List<TransactionParty> result = ServiceHelper.getMultiversionPartyByPartyRole(enrichedAttributes, PartyRole.Booker);
+
+        Assert.assertNotNull(result);
+        Assert.assertEquals(2, result.size());
+        Assert.assertEquals("12345", result.get(0).getPartyId());
+        Assert.assertEquals("67890", result.get(1).getPartyId());
+    }
+
+    @Test
+    @DisplayName("getMultiversionPartyByPartyRole - with different PartyRole (Carrier) - should return carrier parties")
+    public void testGetMultiversionPartyByPartyRole_ReturnsCarrier_WhenCarrierRoleRequested() {
+        EnrichedAttributes enrichedAttributes = Mockito.mock(EnrichedAttributes.class);
+        MultiVersionAttributes multiVersionAttributes = Mockito.mock(MultiVersionAttributes.class);
+        TransactionParty carrier = Mockito.mock(TransactionParty.class);
+        when(carrier.getPartyId()).thenReturn("99999");
+        when(multiVersionAttributes.getPartyMap()).thenReturn(Map.of("Carrier", Collections.singletonList(carrier)));
+        when(enrichedAttributes.getMultiVersionAttributes()).thenReturn(multiVersionAttributes);
+
+        List<TransactionParty> result = ServiceHelper.getMultiversionPartyByPartyRole(enrichedAttributes, PartyRole.Carrier);
+
+        Assert.assertNotNull(result);
+        Assert.assertEquals(1, result.size());
+        Assert.assertEquals("99999", result.get(0).getPartyId());
+    }
+
+    @Test
+    @DisplayName("getMultiversionPartyByPartyRole - with different PartyRole (Shipper) - should return shipper parties")
+    public void testGetMultiversionPartyByPartyRole_ReturnsShipper_WhenShipperRoleRequested() {
+        EnrichedAttributes enrichedAttributes = Mockito.mock(EnrichedAttributes.class);
+        MultiVersionAttributes multiVersionAttributes = Mockito.mock(MultiVersionAttributes.class);
+        TransactionParty shipper = Mockito.mock(TransactionParty.class);
+        when(shipper.getPartyId()).thenReturn("11111");
+        when(multiVersionAttributes.getPartyMap()).thenReturn(Map.of("Shipper", Collections.singletonList(shipper)));
+        when(enrichedAttributes.getMultiVersionAttributes()).thenReturn(multiVersionAttributes);
+
+        List<TransactionParty> result = ServiceHelper.getMultiversionPartyByPartyRole(enrichedAttributes, PartyRole.Shipper);
+
+        Assert.assertNotNull(result);
+        Assert.assertEquals(1, result.size());
+        Assert.assertEquals("11111", result.get(0).getPartyId());
+    }
+
+    @Test
+    @DisplayName("getMultiversionPartyByPartyRole - when partyMap has multiple roles - should return only requested role")
+    public void testGetMultiversionPartyByPartyRole_ReturnsOnlyRequestedRole_WhenMultipleRolesExist() {
+        EnrichedAttributes enrichedAttributes = Mockito.mock(EnrichedAttributes.class);
+        MultiVersionAttributes multiVersionAttributes = Mockito.mock(MultiVersionAttributes.class);
+
+        TransactionParty booker = Mockito.mock(TransactionParty.class);
+        when(booker.getPartyId()).thenReturn("12345");
+        TransactionParty carrier = Mockito.mock(TransactionParty.class);
+        when(carrier.getPartyId()).thenReturn("99999");
+        TransactionParty shipper = Mockito.mock(TransactionParty.class);
+        when(shipper.getPartyId()).thenReturn("11111");
+
+        Map<String, List<TransactionParty>> partyMap = new HashMap<>();
+        partyMap.put("Booker", Collections.singletonList(booker));
+        partyMap.put("Carrier", Collections.singletonList(carrier));
+        partyMap.put("Shipper", Collections.singletonList(shipper));
+
+        when(multiVersionAttributes.getPartyMap()).thenReturn(partyMap);
+        when(enrichedAttributes.getMultiVersionAttributes()).thenReturn(multiVersionAttributes);
+
+        List<TransactionParty> result = ServiceHelper.getMultiversionPartyByPartyRole(enrichedAttributes, PartyRole.Booker);
+
+        Assert.assertNotNull(result);
+        Assert.assertEquals(1, result.size());
+        Assert.assertEquals("12345", result.get(0).getPartyId());
+    }
+
+    @Test
+    @DisplayName("getMultiversionPartyByPartyRole - when party in list is null - should return list with null element")
+    public void testGetMultiversionPartyByPartyRole_ReturnsListWithNull_WhenPartyIsNull() {
+        EnrichedAttributes enrichedAttributes = Mockito.mock(EnrichedAttributes.class);
+        MultiVersionAttributes multiVersionAttributes = Mockito.mock(MultiVersionAttributes.class);
+
+        List<TransactionParty> bookerList = new ArrayList<>();
+        bookerList.add(null);
+
+        when(multiVersionAttributes.getPartyMap()).thenReturn(Map.of("Booker", bookerList));
+        when(enrichedAttributes.getMultiVersionAttributes()).thenReturn(multiVersionAttributes);
+
+        List<TransactionParty> result = ServiceHelper.getMultiversionPartyByPartyRole(enrichedAttributes, PartyRole.Booker);
+
+        Assert.assertNotNull(result);
+        Assert.assertEquals(1, result.size());
+        Assert.assertNull(result.get(0));
     }
 }

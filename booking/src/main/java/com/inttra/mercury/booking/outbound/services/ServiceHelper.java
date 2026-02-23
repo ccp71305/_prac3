@@ -518,17 +518,37 @@ public class ServiceHelper {
     }
 
     public boolean isVpActive(EnrichedAttributes enrichedAttributes, Integer inttraCompanyId) {
-        Optional<TransactionParty> booker = ServiceHelper.getResolvedPartyByRole(enrichedAttributes, PartyRole.Booker);
-        boolean vpActive = false;
-        String bookerId = null;
-        if (booker.isPresent()) {
-            bookerId = booker.get().getPartyId();
-            if(inttraCompanyId !=null && bookerId!=null && bookerId.equals(inttraCompanyId.toString())) {
-                vpActive = isValuePackActive(bookerId, "IONVB");
-                log.info("Value Pack IONVB is {} for booker {}. This will be considered during subscription processing.",vpActive, bookerId);
-            }
+        List<TransactionParty> bookerParties = getMultiversionPartyByPartyRole(enrichedAttributes, PartyRole.Booker);
+
+        if (bookerParties == null || bookerParties.isEmpty()) {
+            return false;
         }
+
+        TransactionParty booker = bookerParties.get(0);
+        if (booker == null || StringUtils.isBlank(booker.getPartyId()) || !StringUtils.isNumeric(booker.getPartyId())) {
+            return false;
+        }
+
+        String bookerId = booker.getPartyId();
+        if (inttraCompanyId == null || !bookerId.equals(inttraCompanyId.toString())) {
+            return false;
+        }
+
+        boolean vpActive = isValuePackActive(bookerId, "IONVB");
+        log.info("Value Pack IONVB is {} for booker {}. This will be considered during subscription processing.", vpActive, bookerId);
         return vpActive;
+    }
+
+    public static List<TransactionParty> getMultiversionPartyByPartyRole(EnrichedAttributes resolvedAttributes, PartyRole partyRole) {
+        Map<String, List<TransactionParty>> partyMap = resolvedAttributes
+                .getMultiVersionAttributes()
+                .getPartyMap();
+
+        if (partyMap != null && partyMap.containsKey(partyRole.toString())) {
+            return partyMap.get(partyRole.toString());
+        }
+
+        return null;
     }
 }
 

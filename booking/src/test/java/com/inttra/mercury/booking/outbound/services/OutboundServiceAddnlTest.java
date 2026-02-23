@@ -21,6 +21,7 @@ import com.inttra.mercury.booking.networkservices.subscription.model.ActionType;
 import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.booking.outbound.custom.CustomizationHandler;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
+import com.inttra.mercury.booking.outbound.model.MultiVersionAttributes;
 import com.inttra.mercury.booking.outbound.model.NotificationCollector;
 import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.util.CollectionSupport;
@@ -340,7 +341,9 @@ public class OutboundServiceAddnlTest extends OutboundServiceTestBase {
         detail0.setState(BookingState.REQUEST);
         EnrichedAttributes enrichedAttributes = mock(EnrichedAttributes.class);
         detail0.setEnrichedAttributes(enrichedAttributes);
-        when(enrichedAttributes.getTransactionPartyList()).thenReturn(List.of(TransactionParty.builder().partyINTTRACompanyId(bookerID).partyRole("Booker").build()));
+        MultiVersionAttributes multiVersionAttributes = Mockito.mock(MultiVersionAttributes.class);
+        when(multiVersionAttributes.getPartyMap()).thenReturn(Map.of("Booker", Collections.singletonList(TransactionParty.builder().partyINTTRACompanyId(bookerID).build())));
+        when(enrichedAttributes.getMultiVersionAttributes()).thenReturn(multiVersionAttributes);
         when(bookingDetailDao.findByInttraReferenceNumber(inttraReferenceNumber)).thenReturn(CollectionSupport.list(detail0));
 
         ParticipantAddOnService testParticipantAddOnService = mock(ParticipantAddOnService.class);
