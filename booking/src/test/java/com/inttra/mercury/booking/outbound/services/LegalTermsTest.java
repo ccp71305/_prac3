@@ -13,10 +13,12 @@ import static org.mockito.Mockito.when;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
+import com.inttra.mercury.booking.outbound.model.MultiVersionAttributes;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -489,8 +491,9 @@ public class LegalTermsTest {
     public void testIsVpActive_ReturnsFalse_WhenNoBookerPartyPresent() {
         EnrichedAttributes enrichedAttributes = Mockito.mock(EnrichedAttributes.class);
         TransactionParty carrier = Mockito.mock(TransactionParty.class);
-        when(carrier.calcPartyRole()).thenReturn(PartyRole.Carrier);
-        when(enrichedAttributes.getTransactionPartyList()).thenReturn(Collections.singletonList(carrier));
+        MultiVersionAttributes multiVersionAttributes = Mockito.mock(MultiVersionAttributes.class);
+        when(multiVersionAttributes.getPartyMap()).thenReturn(Map.of("Carrier", Collections.singletonList(carrier)));
+        when(enrichedAttributes.getMultiVersionAttributes()).thenReturn(multiVersionAttributes);
 
         boolean vpActive = serviceHelper.isVpActive(enrichedAttributes, 12345);
 
@@ -502,9 +505,11 @@ public class LegalTermsTest {
     public void testIsVpActive_ReturnsFalse_WhenInttraCompanyIdIsNull() {
         EnrichedAttributes enrichedAttributes = Mockito.mock(EnrichedAttributes.class);
         TransactionParty booker = Mockito.mock(TransactionParty.class);
-        when(booker.calcPartyRole()).thenReturn(PartyRole.Booker);
         when(booker.getPartyId()).thenReturn("12345");
-        when(enrichedAttributes.getTransactionPartyList()).thenReturn(Collections.singletonList(booker));
+        MultiVersionAttributes multiVersionAttributes = Mockito.mock(MultiVersionAttributes.class);
+        when(multiVersionAttributes.getPartyMap()).thenReturn(Map.of("Booker", Collections.singletonList(booker)));
+        when(enrichedAttributes.getMultiVersionAttributes()).thenReturn(multiVersionAttributes);
+
 
         boolean vpActive = serviceHelper.isVpActive(enrichedAttributes, null);
 
@@ -516,9 +521,11 @@ public class LegalTermsTest {
     public void testIsVpActive_ReturnsFalse_WhenBookerIdIsNull() {
         EnrichedAttributes enrichedAttributes = Mockito.mock(EnrichedAttributes.class);
         TransactionParty booker = Mockito.mock(TransactionParty.class);
-        when(booker.calcPartyRole()).thenReturn(PartyRole.Booker);
         when(booker.getPartyId()).thenReturn(null);
-        when(enrichedAttributes.getTransactionPartyList()).thenReturn(Collections.singletonList(booker));
+        MultiVersionAttributes multiVersionAttributes = Mockito.mock(MultiVersionAttributes.class);
+        when(multiVersionAttributes.getPartyMap()).thenReturn(Map.of("Booker", Collections.singletonList(booker)));
+        when(enrichedAttributes.getMultiVersionAttributes()).thenReturn(multiVersionAttributes);
+
 
         boolean vpActive = serviceHelper.isVpActive(enrichedAttributes, 12345);
 
@@ -530,9 +537,10 @@ public class LegalTermsTest {
     public void testIsVpActive_ReturnsFalse_WhenBookerIdDoesNotMatchCompanyId() {
         EnrichedAttributes enrichedAttributes = Mockito.mock(EnrichedAttributes.class);
         TransactionParty booker = Mockito.mock(TransactionParty.class);
-        when(booker.calcPartyRole()).thenReturn(PartyRole.Booker);
         when(booker.getPartyId()).thenReturn("12345");
-        when(enrichedAttributes.getTransactionPartyList()).thenReturn(Collections.singletonList(booker));
+        MultiVersionAttributes multiVersionAttributes = Mockito.mock(MultiVersionAttributes.class);
+        when(multiVersionAttributes.getPartyMap()).thenReturn(Map.of("Booker", Collections.singletonList(booker)));
+        when(enrichedAttributes.getMultiVersionAttributes()).thenReturn(multiVersionAttributes);
 
         boolean vpActive = serviceHelper.isVpActive(enrichedAttributes, 67890);
 
@@ -544,9 +552,10 @@ public class LegalTermsTest {
     public void testIsVpActive_ReturnsTrue_WhenBookerMatchesCompanyIdAndAddonEffective() {
         EnrichedAttributes enrichedAttributes = Mockito.mock(EnrichedAttributes.class);
         TransactionParty booker = Mockito.mock(TransactionParty.class);
-        when(booker.calcPartyRole()).thenReturn(PartyRole.Booker);
         when(booker.getPartyId()).thenReturn("12345");
-        when(enrichedAttributes.getTransactionPartyList()).thenReturn(Collections.singletonList(booker));
+        MultiVersionAttributes multiVersionAttributes = Mockito.mock(MultiVersionAttributes.class);
+        when(multiVersionAttributes.getPartyMap()).thenReturn(Map.of("Booker", Collections.singletonList(booker)));
+        when(enrichedAttributes.getMultiVersionAttributes()).thenReturn(multiVersionAttributes);
 
         ParticipantAddOn participantAddOn = new ParticipantAddOn();
         participantAddOn.setEffectiveStatus(true);
@@ -563,9 +572,10 @@ public class LegalTermsTest {
     public void testIsVpActive_ReturnsFalse_WhenBookerMatchesCompanyIdButAddonNotEffective() {
         EnrichedAttributes enrichedAttributes = Mockito.mock(EnrichedAttributes.class);
         TransactionParty booker = Mockito.mock(TransactionParty.class);
-        when(booker.calcPartyRole()).thenReturn(PartyRole.Booker);
         when(booker.getPartyId()).thenReturn("12345");
-        when(enrichedAttributes.getTransactionPartyList()).thenReturn(Collections.singletonList(booker));
+        MultiVersionAttributes multiVersionAttributes = Mockito.mock(MultiVersionAttributes.class);
+        when(multiVersionAttributes.getPartyMap()).thenReturn(Map.of("Booker", Collections.singletonList(booker)));
+        when(enrichedAttributes.getMultiVersionAttributes()).thenReturn(multiVersionAttributes);
 
         ParticipantAddOn participantAddOn = new ParticipantAddOn();
         participantAddOn.setEffectiveStatus(false);
