@@ -45,7 +45,7 @@ public class ContainerTypeResourceTest extends ReferenceDataIntegrationTestBase 
 
     @Test
     public void GetContainerTypeByStatus() throws Exception {
-        assertEquals(3028, instance.getContainerTypes(null, null, null, null, false).size());
+        assertEquals(3031, instance.getContainerTypes(null, null, null, null, false).size());
     }
 
 }
