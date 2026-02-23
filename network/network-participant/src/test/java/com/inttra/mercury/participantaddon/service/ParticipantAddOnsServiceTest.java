@@ -545,6 +545,46 @@ class ParticipantAddOnsServiceTest {
     }
 
     @Test
+    void updateParticipantAddOn_declinedStatusReasonExceedsMaxLength() {
+        ParticipantAddOnType type = new ParticipantAddOnType(1, "TYPE", "Display", "desc", true, new Date(), "a", new Date(), "b");
+        NetworkParticipant np = new NetworkParticipant();
+        np.setId(10); np.setStatus("Active");
+        ParticipantAddOn existingAddOn = new ParticipantAddOn();
+        existingAddOn.setId(1);
+        existingAddOn.setAddOnType("TYPE");
+        existingAddOn.setAddOnTypeId(1);
+        existingAddOn.setNetworkParticipantId(10);
+        existingAddOn.setStatus(ParticipantAddonStatusType.ENROLLED.getValue());
+
+        ParticipantAddOn updateInput = new ParticipantAddOn();
+        updateInput.setAddOnType("TYPE");
+        updateInput.setStatus(ParticipantAddonStatusType.DECLINED.getValue());
+        List<ParticipantAddOnAttribute> attributes = new ArrayList<>();
+        ParticipantAddOnAttribute statusReasonAttr = new ParticipantAddOnAttribute();
+        statusReasonAttr.setAddOnAttributeType("StatusReason");
+        statusReasonAttr.setValue("a".repeat(101));
+        attributes.add(statusReasonAttr);
+        updateInput.setAttributes(attributes);
+        when(participantAddOnsDao.getByAddOnType(anyString())).thenReturn(type);
+        when(mercuryCompanyService.getNetworkParticipantById(anyInt())).thenReturn(np);
+        when(participantAddOnsDao.findByNetworkParticipantIdAndAddOnType(anyInt(), anyInt())).thenReturn(existingAddOn);
+        when(participantAddOnsDao.updateParticipantAddOn(any())).thenReturn(1);
+        doNothing().when(participantAddOnsDao).upsertParticipantAddOnAttributes(any());
+
+        ParticipantAddOn resultAddOn = new ParticipantAddOn();
+        resultAddOn.setId(1);
+        resultAddOn.setAddOnType("TYPE");
+        resultAddOn.setAddOnTypeId(1);
+        resultAddOn.setNetworkParticipantId(10);
+        resultAddOn.setStatus(ParticipantAddonStatusType.DECLINED.getValue());
+        resultAddOn.setAttributes(attributes);
+        when(participantAddOnsDao.findAddOnByAddOnId(anyInt())).thenReturn(resultAddOn);
+
+        assertThrows(WebApplicationException.class,
+            () -> service.updateParticipantAddOn(10, updateInput, inttraPrincipal));
+    }
+
+    @Test
     void saveParticipantAddOn_existingAddOn() {
         ParticipantAddOnType type = new ParticipantAddOnType(1, "TYPE", "Display", "desc", true, new Date(), "a", new Date(), "b");
         NetworkParticipant np = new NetworkParticipant();
@@ -676,6 +716,29 @@ class ParticipantAddOnsServiceTest {
         assertTrue(result.getAttributes().stream()
                 .anyMatch(a -> "StatusReason".equalsIgnoreCase(a.getAddOnAttributeType())));
         verify(participantAddOnsDao).insertParticipantAddOn(any());
+    }
+
+    @Test
+    void saveParticipantAddOn_declinedStatusReasonExceedsMaxLength() {
+        ParticipantAddOnType type = new ParticipantAddOnType(1, "TYPE", "Display", "desc", true, new Date(), "a", new Date(), "b");
+        NetworkParticipant np = new NetworkParticipant();
+        np.setId(10); np.setStatus("Active");
+        ParticipantAddOn addOn = new ParticipantAddOn();
+        addOn.setAddOnType("TYPE");
+        addOn.setNetworkParticipantId(10);
+        addOn.setStatus(ParticipantAddonStatusType.DECLINED.getValue());
+        List<ParticipantAddOnAttribute> attributes = new ArrayList<>();
+        ParticipantAddOnAttribute attr = new ParticipantAddOnAttribute();
+        attr.setAddOnAttributeType("StatusReason");
+        attr.setValue("a".repeat(101));
+        attributes.add(attr);
+        addOn.setAttributes(attributes);
+        when(participantAddOnsDao.getByAddOnType(anyString())).thenReturn(type);
+        when(mercuryCompanyService.getNetworkParticipantById(anyInt())).thenReturn(np);
+        when(participantAddOnsDao.insertParticipantAddOn(any())).thenReturn(1);
+
+        assertThrows(WebApplicationException.class,
+            () -> service.saveParticipantAddOn(addOn, inttraPrincipal));
     }
 
     @Test
@@ -1255,6 +1318,22 @@ class ParticipantAddOnsServiceTest {
         
         verify(participantAddOnsDao).getByAddOnType("IONVB");
         verify(participantAddOnsDao).findAddOnTypeAttributesByAddOnType("IONVB");
+    }
+
+    @Test
+    void addAddOnTypeAttribute_statusReasonExceedsMaxLength() {
+        ParticipantAddOnType type = new ParticipantAddOnType(1, "IONVB", "Display", "desc", true, new Date(), "a", new Date(), "b");
+        ParticipantAddOnTypeAttribute attribute = ParticipantAddOnTypeAttribute.builder()
+            .addOnTypeAttribute("StatusReason")
+            .value("a".repeat(101))
+            .build();
+
+        when(participantAddOnsDao.getByAddOnType("IONVB")).thenReturn(type);
+        when(participantAddOnsDao.findAddOnTypeAttributesByAddOnType("IONVB")).thenReturn(Collections.emptyList());
+        when(participantAddOnsDao.insertParticipantAddOnTypeAttribute(any())).thenReturn(1);
+
+        assertThrows(WebApplicationException.class,
+            () -> service.addAddOnTypeAttribute("IONVB", attribute, inttraPrincipal));
     }
 
     // Tests for deleteAddOnTypeAttribute
