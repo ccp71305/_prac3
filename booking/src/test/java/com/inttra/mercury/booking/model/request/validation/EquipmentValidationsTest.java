@@ -130,7 +130,7 @@ public class EquipmentValidationsTest {
         bookingRequestContract.setEquipments(Arrays.asList(equipment1));
         ContainerType containerType = ContainerType.builder().typeCode("48KX").groupCode("48T9").typeCategory(ContainerType.TYPE_CATEGORY_HYBRID)
                 .description("Pressurized Gas tank Container").displayFlag(false).build();
-        Mockito.when(referenceDataService.getContainerGroupType("48KX")).thenReturn(Optional.empty());
+        Mockito.when(referenceDataService.getContainerGroupType("48KX")).thenReturn(Optional.of(containerType));
 
         List<ValidationError> errors = equipmentValidations.executeEquipmentValidations(bookingRequestContract, validationContext);
         errors = errors.stream().filter(e -> e.getCode().equals("215171")).collect(Collectors.toList());
@@ -189,8 +189,8 @@ public class EquipmentValidationsTest {
          *   (48KX → 48T9, Hybrid, Pressurized Gas tank Container, etc.).
          * - Keep the following line to simulate missing reference data (current test uses Optional.empty()).
          */
-        // Mockito.when(referenceDataService.getContainerGroupType("48KX")).thenReturn(Optional.of(containerType));
-        Mockito.when(referenceDataService.getContainerGroupType("48KX")).thenReturn(Optional.empty()); 
+        Mockito.when(referenceDataService.getContainerGroupType("48KX")).thenReturn(Optional.of(containerType));
+        // Mockito.when(referenceDataService.getContainerGroupType("48KX")).thenReturn(Optional.empty()); 
 
         List<ValidationError> errors = equipmentValidations.executeEquipmentValidations(bookingRequestContract, validationContext);
         errors = errors.stream().filter(e -> e.getCode().equals("215171")).collect(Collectors.toList());
@@ -242,8 +242,8 @@ public class EquipmentValidationsTest {
                 Assertions.assertEquals("", containerType.getDisplayCategory());
                 Assertions.assertEquals(Status.Active, containerType.getStatusCode());
 
-                // Mockito.when(referenceDataService.getContainerGroupType("32KL")).thenReturn(Optional.of(containerType));
-                Mockito.when(referenceDataService.getContainerGroupType("32KL")).thenReturn(Optional.empty());
+                Mockito.when(referenceDataService.getContainerGroupType("32KL")).thenReturn(Optional.of(containerType));
+                // Mockito.when(referenceDataService.getContainerGroupType("32KL")).thenReturn(Optional.empty());
 
                 List<ValidationError> errors = equipmentValidations.executeEquipmentValidations(bookingRequestContract, validationContext);
                 errors = errors.stream().filter(e -> e.getCode().equals("215171")).collect(Collectors.toList());
@@ -270,7 +270,7 @@ public class EquipmentValidationsTest {
                                 .length(30.0)
                                 .listWidth("N/A")
                                 .width(null)
-                                .spareIndicator(true)
+                                .spareIndicator(false)
                                 .nonStandardType("9")
                                 .displayFlag(false)
                                 .displayCategory("")
@@ -289,14 +289,14 @@ public class EquipmentValidationsTest {
                 Assertions.assertEquals(30.0, containerType.getLength());
                 Assertions.assertEquals("N/A", containerType.getListWidth());
                 Assertions.assertNull(containerType.getWidth());
-                Assertions.assertTrue(containerType.isSpareIndicator());
+                Assertions.assertFalse(containerType.isSpareIndicator());
                 Assertions.assertEquals("9", containerType.getNonStandardType());
                 Assertions.assertFalse(containerType.isDisplayFlag());
                 Assertions.assertEquals("", containerType.getDisplayCategory());
                 Assertions.assertEquals(Status.Active, containerType.getStatusCode());
 
-                // Mockito.when(referenceDataService.getContainerGroupType("3MT5")).thenReturn(Optional.of(containerType));
-                Mockito.when(referenceDataService.getContainerGroupType("3MT5")).thenReturn(Optional.empty());
+                Mockito.when(referenceDataService.getContainerGroupType("3MT5")).thenReturn(Optional.of(containerType));
+                // Mockito.when(referenceDataService.getContainerGroupType("3MT5")).thenReturn(Optional.empty());
 
                 List<ValidationError> errors = equipmentValidations.executeEquipmentValidations(bookingRequestContract, validationContext);
                 errors = errors.stream().filter(e -> e.getCode().equals("215171")).collect(Collectors.toList());

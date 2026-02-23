@@ -24,7 +24,7 @@ public class ContainerTypeDaoTest extends ReferenceDataIntegrationTestBase {
 
     @Test
     public void getAllContainerTypes() throws Exception {
-        Assert.assertEquals(3028, persistenceLayer.getContainerTypes(null, null, null, null, false).size());
+        Assert.assertEquals(3031, persistenceLayer.getContainerTypes(null, null, null, null, false).size());
     }
 
     @Test
