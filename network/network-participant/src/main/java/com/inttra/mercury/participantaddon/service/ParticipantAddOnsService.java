@@ -145,7 +145,6 @@ public class ParticipantAddOnsService {
     /**
      * Validates the attributes of the ParticipantAddOn against the
      * ParticipantAddOnType.
-     * This is a placeholder; implement attribute validation logic as needed.
      */
     private void validateAddOnAttributes(ParticipantAddOn participantAddOn, ParticipantAddOnType participantAddOnType) {
 
@@ -155,6 +154,11 @@ public class ParticipantAddOnsService {
                 if (!ParticipantAddOnTypeAttributeType.isValid(attr.getAddOnAttributeType())) {
                     throw new WebApplicationException("Invalid attribute type: " + attr.getAddOnAttributeType(),
                             Response.Status.BAD_REQUEST);
+                }
+                // Normalize attribute type to proper enum case
+                ParticipantAddOnTypeAttributeType attributeType = ParticipantAddOnTypeAttributeType.fromString(attr.getAddOnAttributeType());
+                if (attributeType != null) {
+                    attr.setAddOnAttributeType(attributeType.getValue());
                 }
                 if (attr.getValue() == null || StringUtils.isBlank(attr.getValue().toString())) {
                     throw new WebApplicationException(
@@ -428,6 +432,14 @@ public class ParticipantAddOnsService {
         ParticipantAddOnType participantAddOnType = participantAddOnsDao.getByAddOnType(addOnType.trim());
         if (participantAddOnType == null) {
             throw new WebApplicationException("Invalid addOnType", Response.Status.BAD_REQUEST);
+        }
+        
+        // Normalize attribute type to proper enum case
+        if (ParticipantAddOnTypeAttributeType.isValid(attribute.getAddOnTypeAttribute())) {
+            ParticipantAddOnTypeAttributeType attributeType = ParticipantAddOnTypeAttributeType.fromString(attribute.getAddOnTypeAttribute());
+            if (attributeType != null) {
+                attribute.setAddOnTypeAttribute(attributeType.getValue());
+            }
         }
         
         // Trim StatusReason values
