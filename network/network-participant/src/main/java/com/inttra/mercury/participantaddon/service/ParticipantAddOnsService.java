@@ -161,6 +161,11 @@ public class ParticipantAddOnsService {
                             "Attribute value cannot be null or empty for type: " + attr.getAddOnAttributeType(),
                             Response.Status.BAD_REQUEST);
                 }
+                // Trim StatusReason values
+                if (ParticipantAddOnTypeAttributeType.STATUS_REASON.getValue()
+                        .equalsIgnoreCase(attr.getAddOnAttributeType())) {
+                    attr.setValue(attr.getValue().toString().trim());
+                }
                 if (ParticipantAddOnTypeAttributeType.STATUS_REASON.getValue()
                     .equalsIgnoreCase(attr.getAddOnAttributeType())
                     && attr.getValue().toString().length() > STATUS_REASON_MAX_LENGTH) {
@@ -423,6 +428,12 @@ public class ParticipantAddOnsService {
         ParticipantAddOnType participantAddOnType = participantAddOnsDao.getByAddOnType(addOnType.trim());
         if (participantAddOnType == null) {
             throw new WebApplicationException("Invalid addOnType", Response.Status.BAD_REQUEST);
+        }
+        
+        // Trim StatusReason values
+        if (ParticipantAddOnTypeAttributeType.STATUS_REASON.getValue().equalsIgnoreCase(attribute.getAddOnTypeAttribute())
+                && attribute.getValue() != null) {
+            attribute.setValue(attribute.getValue().trim());
         }
                
         // Check for duplicates

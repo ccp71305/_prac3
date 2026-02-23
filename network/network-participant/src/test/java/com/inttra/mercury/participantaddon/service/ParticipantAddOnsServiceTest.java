@@ -620,7 +620,7 @@ class ParticipantAddOnsServiceTest {
         List<ParticipantAddOnAttribute> resultAttrs = new ArrayList<>();
         ParticipantAddOnAttribute resultStatusReason = new ParticipantAddOnAttribute();
         resultStatusReason.setAddOnAttributeType("StatusReason");
-        resultStatusReason.setValue("   Contract terminated   ");
+        resultStatusReason.setValue("Contract terminated");
         resultAttrs.add(resultStatusReason);
         resultAddOn.setAttributes(resultAttrs);
         when(participantAddOnsDao.findAddOnByAddOnId(anyInt())).thenReturn(resultAddOn);
