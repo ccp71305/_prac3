@@ -6,10 +6,7 @@ import java.time.ZoneOffset;
 
 import java.util.Date;
 import java.util.List;
-import java.util.Map;
-
 import org.apache.commons.lang3.StringUtils;
-import org.apache.commons.lang3.time.DateFormatUtils;
 import org.mybatis.guice.transactional.Transactional;
 
 import com.inttra.mercury.audittrail.model.AuditTrail;
@@ -20,7 +17,6 @@ import com.inttra.mercury.networkparticipant.service.provider.mercury.MercuryCom
 import com.inttra.mercury.participantaddon.model.ParticipantAddOn;
 import com.inttra.mercury.participantaddon.persistence.ParticipantAddOnsDao;
 import com.inttra.mercury.participantaddon.util.ParticipantAddOnUtils;
-import com.inttra.mercury.paymentterms.model.PaymentTerms;
 import com.inttra.mercury.participantaddon.model.ParticipantAddOnType;
 import com.inttra.mercury.participantaddon.model.ParticipantAddonStatusType;
 import com.inttra.mercury.participantaddon.model.ParticipantAddOnTypeAttributeType;
@@ -35,6 +31,8 @@ import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class ParticipantAddOnsService {
+    private static final int STATUS_REASON_MAX_LENGTH = 100;
+
     private final ParticipantAddOnsDao participantAddOnsDao;
     private final MercuryCompanyService mercuryCompanyService;
     private final AuditTrailService auditTrailService;
@@ -147,7 +145,6 @@ public class ParticipantAddOnsService {
     /**
      * Validates the attributes of the ParticipantAddOn against the
      * ParticipantAddOnType.
-     * This is a placeholder; implement attribute validation logic as needed.
      */
     private void validateAddOnAttributes(ParticipantAddOn participantAddOn, ParticipantAddOnType participantAddOnType) {
 
@@ -158,10 +155,28 @@ public class ParticipantAddOnsService {
                     throw new WebApplicationException("Invalid attribute type: " + attr.getAddOnAttributeType(),
                             Response.Status.BAD_REQUEST);
                 }
+                // Normalize attribute type to proper enum case
+                ParticipantAddOnTypeAttributeType attributeType = ParticipantAddOnTypeAttributeType.fromString(attr.getAddOnAttributeType());
+                if (attributeType != null) {
+                    attr.setAddOnAttributeType(attributeType.getValue());
+                }
                 if (attr.getValue() == null || StringUtils.isBlank(attr.getValue().toString())) {
                     throw new WebApplicationException(
                             "Attribute value cannot be null or empty for type: " + attr.getAddOnAttributeType(),
                             Response.Status.BAD_REQUEST);
+                }
+                // Trim StatusReason values
+                if (ParticipantAddOnTypeAttributeType.STATUS_REASON.getValue()
+                        .equalsIgnoreCase(attr.getAddOnAttributeType())) {
+                    attr.setValue(attr.getValue().toString().trim());
+                }
+                if (ParticipantAddOnTypeAttributeType.STATUS_REASON.getValue()
+                    .equalsIgnoreCase(attr.getAddOnAttributeType())
+                    && attr.getValue().toString().length() > STATUS_REASON_MAX_LENGTH) {
+                    throw new WebApplicationException(
+                        ParticipantAddOnTypeAttributeType.STATUS_REASON.getValue() + " cannot exceed "
+                            + STATUS_REASON_MAX_LENGTH + " characters",
+                        Response.Status.BAD_REQUEST);
                 }
                 // Check if backend-populated date fields are provided in the payload
                 if (ParticipantAddOnTypeAttributeType.ENROLLED_DATE.getValue()
@@ -418,6 +433,20 @@ public class ParticipantAddOnsService {
         if (participantAddOnType == null) {
             throw new WebApplicationException("Invalid addOnType", Response.Status.BAD_REQUEST);
         }
+        
+        // Normalize attribute type to proper enum case
+        if (ParticipantAddOnTypeAttributeType.isValid(attribute.getAddOnTypeAttribute())) {
+            ParticipantAddOnTypeAttributeType attributeType = ParticipantAddOnTypeAttributeType.fromString(attribute.getAddOnTypeAttribute());
+            if (attributeType != null) {
+                attribute.setAddOnTypeAttribute(attributeType.getValue());
+            }
+        }
+        
+        // Trim StatusReason values
+        if (ParticipantAddOnTypeAttributeType.STATUS_REASON.getValue().equalsIgnoreCase(attribute.getAddOnTypeAttribute())
+                && attribute.getValue() != null) {
+            attribute.setValue(attribute.getValue().trim());
+        }
                
         // Check for duplicates
         List<ParticipantAddOnTypeAttribute> existingAttributes = participantAddOnsDao.findAddOnTypeAttributesByAddOnType(addOnType.trim());
@@ -428,6 +457,15 @@ public class ParticipantAddOnsService {
             if (duplicate) {
                 throw new WebApplicationException("Duplicate attribute type and value combination", Response.Status.BAD_REQUEST);
             }
+        }
+
+        if (ParticipantAddOnTypeAttributeType.STATUS_REASON.getValue().equalsIgnoreCase(attribute.getAddOnTypeAttribute())
+                && attribute.getValue() != null
+                && attribute.getValue().length() > STATUS_REASON_MAX_LENGTH) {
+            throw new WebApplicationException(
+                    ParticipantAddOnTypeAttributeType.STATUS_REASON.getValue() + " cannot exceed "
+                            + STATUS_REASON_MAX_LENGTH + " characters",
+                    Response.Status.BAD_REQUEST);
         }
         
         attribute.setAddOnTypeId(participantAddOnType.getId());
