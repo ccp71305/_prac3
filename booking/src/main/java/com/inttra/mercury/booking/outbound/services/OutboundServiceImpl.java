@@ -112,6 +112,7 @@ public class OutboundServiceImpl implements OutboundService {
     static final String CODE_999999 = "999999";
     private static final MessageSupport messages = new MessageSupport("BookingLocator");
     public static final String COMPONENT_SUFFIX_OUTBOUND = "-outbound";
+    public static final String ADD_ON_TYPE_IONVB = "IONVB";
     private final ExecutorService executorService;
     private final EnrichmentService enrichmentService;
     private final SubscriptionService subscriptionService;
@@ -228,12 +229,18 @@ public class OutboundServiceImpl implements OutboundService {
 
         // get subscriptions
         List<TransactionParty> transactionPartyList = booking.calcAllHeaderPartiesFromEnrichedAttributes();
-        Optional<TransactionParty> booker = ServiceHelper.getResolvedPartyByRole(enrichedAttributes, PartyRole.Booker);
-        boolean vpActive = false;
+
+        List<TransactionParty> bookerParties = ServiceHelper.getMultiversionPartyByPartyRole(enrichedAttributes, PartyRole.Booker);
         String bookerId = null;
-        if (booker.isPresent()) {
-            bookerId = booker.get().getPartyId();
-            vpActive = serviceHelper.isValuePackActive(bookerId, "IONVB");
+        boolean vpActive = false;
+        if (bookerParties != null && !bookerParties.isEmpty()) {
+            Optional<TransactionParty> booker = bookerParties.stream()
+                    .filter(p -> StringUtils.isNotBlank(p.getPartyId()))
+                    .findFirst();
+            if (booker.isPresent()) {
+                bookerId = booker.get().getPartyId();
+                vpActive = serviceHelper.isValuePackActive(bookerId, ADD_ON_TYPE_IONVB);
+            }
         }
 
         // Override Carrier from calcCarrier for Brand swap
