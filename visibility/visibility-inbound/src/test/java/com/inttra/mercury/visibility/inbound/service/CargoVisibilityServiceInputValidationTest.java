@@ -223,5 +223,46 @@ class CargoVisibilityServiceInputValidationTest {
         assertThat(thrown.getMessage()).contains("InputStream");
         assertThat(thrown.getMessage()).contains("null");
     }
+
+    @Test
+    @DisplayName("should_throwException_when_csvMissingRequiredHeader")
+    void shouldThrowExceptionWhenCsvMissingRequiredHeader() throws Exception {
+        // Given - CSV without header (data starts immediately)
+        String csvContent = "MSCU,BN123,BL456\n" +
+                "MAEU,BN789,BL012";
+        InputStream inputStream = new ByteArrayInputStream(csvContent.getBytes(StandardCharsets.UTF_8));
+
+        // Mock CSV parser to throw exception when header is missing
+        when(csvParserUtil.parse(inputStream))
+                .thenThrow(new IllegalArgumentException(
+                        "Invalid CSV format: Missing required header. Expected format: carrier_scac,booking_number,bill_of_lading_number. Found: MSCU,BN123,BL456"
+                ));
+
+        // When/Then
+        assertThatThrownBy(() -> service.processCsvSubmission(inputStream, actor))
+                .isInstanceOf(Exception.class)
+                .hasMessageContaining("Invalid CSV format")
+                .hasMessageContaining("Missing required header");
+    }
+
+    @Test
+    @DisplayName("should_throwException_when_csvHeaderIsMalformed")
+    void shouldThrowExceptionWhenCsvHeaderIsMalformed() throws Exception {
+        // Given - CSV with incorrect header
+        String csvContent = "scac,booking,bol\n" +
+                "MSCU,BN123,BL456";
+        InputStream inputStream = new ByteArrayInputStream(csvContent.getBytes(StandardCharsets.UTF_8));
+
+        // Mock CSV parser to throw exception when header format is wrong
+        when(csvParserUtil.parse(inputStream))
+                .thenThrow(new IllegalArgumentException(
+                        "Invalid CSV format: Missing required header. Expected format: carrier_scac,booking_number,bill_of_lading_number. Found: scac,booking,bol"
+                ));
+
+        // When/Then
+        assertThatThrownBy(() -> service.processCsvSubmission(inputStream, actor))
+                .isInstanceOf(Exception.class)
+                .hasMessageContaining("Invalid CSV format");
+    }
 }
 
