@@ -16,6 +16,9 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.time.Clock;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -231,11 +234,13 @@ class HapagLloydClientTest {
         String mockResponse = "{\"schedules\": []}";
 
         // Capture departure dates at the time of invocation
-        List<String> capturedDates = new ArrayList<>();
+        List<String> capturedStartDates = new ArrayList<>();
+        List<String> capturedEndDates = new ArrayList<>();
         when(apiClient.post(anyString(), isNull(), any(MultivaluedMap.class), isNull(), any(GenericType.class)))
                 .thenAnswer(invocation -> {
                     MultivaluedMap<String, Object> params = invocation.getArgument(2);
-                    capturedDates.add((String) params.getFirst("departureDateTime:gte"));
+                    capturedStartDates.add((String) params.getFirst("departureStartDate"));
+                    capturedEndDates.add((String) params.getFirst("departureEndDate"));
                     return Optional.of(mockResponse);
                 });
 
@@ -243,12 +248,26 @@ class HapagLloydClientTest {
         hapagLloydClient.invokeExternalApi(portPair);
 
         // Assert
-        assertEquals(2, capturedDates.size());
-        assertNotNull(capturedDates.get(0));
-        assertNotNull(capturedDates.get(1));
-        
-        // Verify the dates are different (pastDate vs currentDate)
-        assertNotEquals(capturedDates.get(0), capturedDates.get(1));
+        assertEquals(2, capturedStartDates.size());
+        assertEquals(2, capturedEndDates.size());
+
+        // Compute expected dates dynamically to avoid CI/CD failures
+        LocalDate today = LocalDate.now(Clock.systemUTC());
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        String expectedToday = today.format(formatter);
+        String expectedPast56 = today.minusDays(56).format(formatter);
+        String expectedFuture56 = today.plusDays(56).format(formatter);
+
+        // pastDate call: startDate = today - 56, endDate = today
+        assertEquals(expectedPast56, capturedStartDates.get(0));
+        assertEquals(expectedToday, capturedEndDates.get(0));
+
+        // currentDate call: startDate = today, endDate = today + 56
+        assertEquals(expectedToday, capturedStartDates.get(1));
+        assertEquals(expectedFuture56, capturedEndDates.get(1));
+
+        // pastDate endDate should equal currentDate startDate (both are today)
+        assertEquals(capturedEndDates.get(0), capturedStartDates.get(1));
     }
 
     @Test
