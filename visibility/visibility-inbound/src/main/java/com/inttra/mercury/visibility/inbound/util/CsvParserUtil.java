@@ -33,22 +33,26 @@ public class CsvParserUtil {
 
     /**
      * Parse CSV input stream into list of CargoVisibilityRequest objects
-     * Expected CSV format: carrier_scac,booking_number,bill_of_lading_number
+     * Expected CSV format with header: carrier_scac,booking_number,bill_of_lading_number
+     * <p>
+     * The CSV MUST include a header row. If the first line does not contain the expected header,
+     * an exception will be thrown.
      */
     public List<CargoVisibilityRequest> parse(InputStream inputStream) throws Exception {
         List<CargoVisibilityRequest> requests = new ArrayList<>();
 
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8))) {
             String line;
-            boolean isHeader = true;
+            boolean isFirstLine = true;
             int lineNumber = 0;
 
             while ((line = reader.readLine()) != null) {
                 lineNumber++;
 
-                // Skip header row
-                if (isHeader) {
-                    isHeader = false;
+                // Process header row
+                if (isFirstLine) {
+                    isFirstLine = false;
+                    validateHeaderRow(line);
                     log.debug("Skipping CSV header: {}", line);
                     continue;
                 }
@@ -83,6 +87,60 @@ public class CsvParserUtil {
         }
 
         return requests;
+    }
+
+    /**
+     * Validate that the first line of the CSV contains the required header.
+     * Expected header format: carrier_scac,booking_number,bill_of_lading_number
+     * <p>
+     * The header must have exactly 3 columns in the correct order:
+     * 1. carrier_scac (required)
+     * 2. booking_number (required)
+     * 3. bill_of_lading_number (required)
+     *
+     * @param headerLine The first line of the CSV file
+     * @throws IllegalArgumentException if the header is missing or malformed
+     */
+    private void validateHeaderRow(String headerLine) {
+        String trimmedHeader = headerLine.trim();
+
+        // Split the header to check column count and order
+        String[] columns = trimmedHeader.split(",", -1);
+
+        // Expected headers (case-insensitive)
+        String expectedFormat = "carrier_scac,booking_number,bill_of_lading_number";
+
+        // Check if we have exactly 3 columns
+        if (columns.length != 3) {
+            String errorMsg = String.format(
+                    "Invalid CSV format: Header must have exactly 3 columns. Expected format: %s. Found: %s",
+                    expectedFormat,
+                    trimmedHeader.length() > 100 ? trimmedHeader.substring(0, 100) + "..." : trimmedHeader
+            );
+            log.error(errorMsg);
+            throw new IllegalArgumentException(errorMsg);
+        }
+
+        // Validate each column matches expected header (case-insensitive, trim whitespace)
+        String col1 = columns[0].trim().toLowerCase();
+        String col2 = columns[1].trim().toLowerCase();
+        String col3 = columns[2].trim().toLowerCase();
+
+        boolean validColumn1 = "carrier_scac".equals(col1) || "carrierscac".equals(col1);
+        boolean validColumn2 = "booking_number".equals(col2) || "bookingnumber".equals(col2);
+        boolean validColumn3 = "bill_of_lading_number".equals(col3) || "billofladingnumber".equals(col3);
+
+        if (!validColumn1 || !validColumn2 || !validColumn3) {
+            String errorMsg = String.format(
+                    "Invalid CSV format: Header columns do not match expected format. Expected: %s. Found: %s",
+                    expectedFormat,
+                    trimmedHeader.length() > 100 ? trimmedHeader.substring(0, 100) + "..." : trimmedHeader
+            );
+            log.error(errorMsg);
+            throw new IllegalArgumentException(errorMsg);
+        }
+
+        log.debug("CSV header validation passed: {}", trimmedHeader);
     }
 }
 

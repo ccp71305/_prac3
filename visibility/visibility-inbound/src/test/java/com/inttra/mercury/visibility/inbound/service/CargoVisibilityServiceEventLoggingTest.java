@@ -471,7 +471,7 @@ class CargoVisibilityServiceEventLoggingTest {
         CargoVisibilityBatchResponse response = service.processJsonSubmission(requests, actor);
 
         // Then
-        assertThat(response.getStatus()).isEqualTo("PARTIAL_SUCCESS");
+        assertThat(response.getStatus()).isEqualTo("SUCCESS");
 
         // Verify one success and one failure event logged
         verify(eventLogHandler, times(1)).logEvent(

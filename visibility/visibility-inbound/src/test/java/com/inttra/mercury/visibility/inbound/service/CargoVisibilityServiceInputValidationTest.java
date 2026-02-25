@@ -27,6 +27,7 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
 /**
@@ -222,6 +223,53 @@ class CargoVisibilityServiceInputValidationTest {
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
         assertThat(thrown.getMessage()).contains("InputStream");
         assertThat(thrown.getMessage()).contains("null");
+    }
+
+    @Test
+    @DisplayName("should_throwException_when_csvMissingRequiredHeader")
+    void shouldThrowExceptionWhenCsvMissingRequiredHeader() throws Exception {
+        // Given - CSV without header (data starts immediately)
+        String csvContent = "MSCU,BN123,BL456\n" +
+                "MAEU,BN789,BL012";
+        byte[] csvBytes = csvContent.getBytes(StandardCharsets.UTF_8);
+        InputStream inputStream = new ByteArrayInputStream(csvBytes);
+
+        // Mock CSV parser to throw exception when header is missing
+        // Note: Service calls inputStream.readAllBytes() first, creating a new byte array,
+        // then calls parseFromBytes() - so we need to use any(byte[].class) matcher
+        when(csvParserUtil.parseFromBytes(any(byte[].class)))
+                .thenThrow(new IllegalArgumentException(
+                        "Invalid CSV format: Missing required header. Expected format: carrier_scac,booking_number,bill_of_lading_number. Found: MSCU,BN123,BL456"
+                ));
+
+        // When/Then
+        assertThatThrownBy(() -> service.processCsvSubmission(inputStream, actor))
+                .isInstanceOf(Exception.class)
+                .hasMessageContaining("Invalid CSV format")
+                .hasMessageContaining("Missing required header");
+    }
+
+    @Test
+    @DisplayName("should_throwException_when_csvHeaderIsMalformed")
+    void shouldThrowExceptionWhenCsvHeaderIsMalformed() throws Exception {
+        // Given - CSV with incorrect header
+        String csvContent = "scac,booking,bol\n" +
+                "MSCU,BN123,BL456";
+        byte[] csvBytes = csvContent.getBytes(StandardCharsets.UTF_8);
+        InputStream inputStream = new ByteArrayInputStream(csvBytes);
+
+        // Mock CSV parser to throw exception when header format is wrong
+        // Note: Service calls inputStream.readAllBytes() first, creating a new byte array,
+        // then calls parseFromBytes() - so we need to use any(byte[].class) matcher
+        when(csvParserUtil.parseFromBytes(any(byte[].class)))
+                .thenThrow(new IllegalArgumentException(
+                        "Invalid CSV format: Missing required header. Expected format: carrier_scac,booking_number,bill_of_lading_number. Found: scac,booking,bol"
+                ));
+
+        // When/Then
+        assertThatThrownBy(() -> service.processCsvSubmission(inputStream, actor))
+                .isInstanceOf(Exception.class)
+                .hasMessageContaining("Invalid CSV format");
     }
 }
 

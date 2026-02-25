@@ -42,8 +42,10 @@ public class CargoVisibilityService {
 
     public static final String COMPONENT_CARGO_VISIBILITY_API = "cargo-visibility-api";
     private static final String STATUS_SUCCESS = "SUCCESS";
+    private static final String STATUS_ACCEPTED = "ACCEPTED";
+    private static final String STATUS_REJECTED = "REJECTED";
     private static final String STATUS_PARTIAL_SUCCESS = "PARTIAL_SUCCESS";
-    private static final String STATUS_FAILED = "FAILED";
+    private static final String STATUS_ERROR = "ERROR";
     private final EventLogHandler eventLogHandler;
     private final S3WorkspaceService s3WorkspaceService;
     private final VisibilityInboundApplicationConfig config;
@@ -105,8 +107,8 @@ public class CargoVisibilityService {
 
         return CargoVisibilityBatchResponse.builder()
                 .items(responseList)
-                .status(successCount == requests.size() ? STATUS_SUCCESS : STATUS_PARTIAL_SUCCESS)
-                .message(String.format("Processed %d out of %d records", successCount, requests.size()))
+                .status(STATUS_SUCCESS)
+                .message(String.format("%d of %d were successfully processed.", successCount, requests.size()))
                 .build();
     }
 
@@ -197,8 +199,8 @@ public class CargoVisibilityService {
         logSuccessfulProcessing(request, actor, tokens, metaData);
 
         return CargoVisibilityResponse.builder()
-                .status(STATUS_SUCCESS)
-                .message("Cargo visibility data processed successfully")
+                .status(STATUS_ACCEPTED)
+                .message("Shipment was accepted for processing.")
                 .carrierScac(request.getCarrierScac())
                 .bookingNumber(request.getBookingNumber())
                 .billOfLadingNumber(request.getBillOfLadingNumber())
@@ -308,7 +310,7 @@ public class CargoVisibilityService {
                 .billOfLadingNumber(request.getBillOfLadingNumber())
                 .carrierScac(request.getCarrierScac())
                 .message(e.getMessage())
-                .status(STATUS_FAILED)
+                .status(STATUS_REJECTED)
                 .build();
     }
 }

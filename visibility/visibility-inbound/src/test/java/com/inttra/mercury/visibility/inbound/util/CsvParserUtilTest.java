@@ -230,6 +230,301 @@ class CsvParserUtilTest {
     }
 
     @Nested
+    @DisplayName("Header Validation Tests")
+    class HeaderValidationTests {
+
+        @Test
+        @DisplayName("should_acceptValidHeader_when_exactFormatUsed")
+        void shouldAcceptValidHeaderWhenExactFormatUsed() throws Exception {
+            // Given
+            String csvContent = "carrier_scac,booking_number,bill_of_lading_number\n" +
+                    "MSCU,BN123,BL456";
+            byte[] csvBytes = csvContent.getBytes(StandardCharsets.UTF_8);
+
+            // When
+            List<CargoVisibilityRequest> requests = csvParserUtil.parseFromBytes(csvBytes);
+
+            // Then
+            assertThat(requests).hasSize(1);
+            assertThat(requests.get(0).getCarrierScac()).isEqualTo("MSCU");
+        }
+
+        @Test
+        @DisplayName("should_acceptValidHeader_when_uppercaseUsed")
+        void shouldAcceptValidHeaderWhenUppercaseUsed() throws Exception {
+            // Given
+            String csvContent = "CARRIER_SCAC,BOOKING_NUMBER,BILL_OF_LADING_NUMBER\n" +
+                    "MSCU,BN123,BL456";
+            byte[] csvBytes = csvContent.getBytes(StandardCharsets.UTF_8);
+
+            // When
+            List<CargoVisibilityRequest> requests = csvParserUtil.parseFromBytes(csvBytes);
+
+            // Then
+            assertThat(requests).hasSize(1);
+            assertThat(requests.get(0).getCarrierScac()).isEqualTo("MSCU");
+        }
+
+        @Test
+        @DisplayName("should_acceptValidHeader_when_mixedCaseUsed")
+        void shouldAcceptValidHeaderWhenMixedCaseUsed() throws Exception {
+            // Given
+            String csvContent = "Carrier_Scac,Booking_Number,Bill_Of_Lading_Number\n" +
+                    "MSCU,BN123,BL456";
+            byte[] csvBytes = csvContent.getBytes(StandardCharsets.UTF_8);
+
+            // When
+            List<CargoVisibilityRequest> requests = csvParserUtil.parseFromBytes(csvBytes);
+
+            // Then
+            assertThat(requests).hasSize(1);
+            assertThat(requests.get(0).getCarrierScac()).isEqualTo("MSCU");
+        }
+
+        @Test
+        @DisplayName("should_acceptValidHeader_when_noUnderscoreVariantUsed")
+        void shouldAcceptValidHeaderWhenNoUnderscoreVariantUsed() throws Exception {
+            // Given
+            String csvContent = "carrierscac,bookingnumber,billofladingnumber\n" +
+                    "MSCU,BN123,BL456";
+            byte[] csvBytes = csvContent.getBytes(StandardCharsets.UTF_8);
+
+            // When
+            List<CargoVisibilityRequest> requests = csvParserUtil.parseFromBytes(csvBytes);
+
+            // Then
+            assertThat(requests).hasSize(1);
+            assertThat(requests.get(0).getCarrierScac()).isEqualTo("MSCU");
+        }
+
+        @Test
+        @DisplayName("should_acceptValidHeader_when_whitespaceInColumns")
+        void shouldAcceptValidHeaderWhenWhitespaceInColumns() throws Exception {
+            // Given
+            String csvContent = " carrier_scac , booking_number , bill_of_lading_number \n" +
+                    "MSCU,BN123,BL456";
+            byte[] csvBytes = csvContent.getBytes(StandardCharsets.UTF_8);
+
+            // When
+            List<CargoVisibilityRequest> requests = csvParserUtil.parseFromBytes(csvBytes);
+
+            // Then
+            assertThat(requests).hasSize(1);
+            assertThat(requests.get(0).getCarrierScac()).isEqualTo("MSCU");
+        }
+
+        @Test
+        @DisplayName("should_throwException_when_headerHasOnlyOneColumn")
+        void shouldThrowExceptionWhenHeaderHasOnlyOneColumn() {
+            // Given
+            String csvContent = "carrier_scac\n" +
+                    "MSCU,BN123,BL456";
+            byte[] csvBytes = csvContent.getBytes(StandardCharsets.UTF_8);
+
+            // When/Then
+            org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class, () -> {
+                csvParserUtil.parseFromBytes(csvBytes);
+            }, "Should throw IllegalArgumentException for header with only 1 column");
+        }
+
+        @Test
+        @DisplayName("should_throwException_when_headerHasTwoColumns")
+        void shouldThrowExceptionWhenHeaderHasTwoColumns() {
+            // Given
+            String csvContent = "carrier_scac,booking_number\n" +
+                    "MSCU,BN123";
+            byte[] csvBytes = csvContent.getBytes(StandardCharsets.UTF_8);
+
+            // When/Then
+            Exception exception = org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class, () -> {
+                csvParserUtil.parseFromBytes(csvBytes);
+            });
+            assertThat(exception.getMessage())
+                    .contains("Invalid CSV format")
+                    .contains("Header must have exactly 3 columns");
+        }
+
+        @Test
+        @DisplayName("should_throwException_when_headerHasFourColumns")
+        void shouldThrowExceptionWhenHeaderHasFourColumns() {
+            // Given
+            String csvContent = "carrier_scac,booking_number,bill_of_lading_number,extra\n" +
+                    "MSCU,BN123,BL456,X";
+            byte[] csvBytes = csvContent.getBytes(StandardCharsets.UTF_8);
+
+            // When/Then
+            Exception exception = org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class, () -> {
+                csvParserUtil.parseFromBytes(csvBytes);
+            });
+            assertThat(exception.getMessage())
+                    .contains("Invalid CSV format")
+                    .contains("Header must have exactly 3 columns");
+        }
+
+        @Test
+        @DisplayName("should_throwException_when_firstColumnNameIsWrong")
+        void shouldThrowExceptionWhenFirstColumnNameIsWrong() {
+            // Given
+            String csvContent = "scac,booking_number,bill_of_lading_number\n" +
+                    "MSCU,BN123,BL456";
+            byte[] csvBytes = csvContent.getBytes(StandardCharsets.UTF_8);
+
+            // When/Then
+            Exception exception = org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class, () -> {
+                csvParserUtil.parseFromBytes(csvBytes);
+            });
+            assertThat(exception.getMessage())
+                    .contains("Invalid CSV format")
+                    .contains("Header columns do not match expected format");
+        }
+
+        @Test
+        @DisplayName("should_throwException_when_secondColumnNameIsWrong")
+        void shouldThrowExceptionWhenSecondColumnNameIsWrong() {
+            // Given
+            String csvContent = "carrier_scac,booking,bill_of_lading_number\n" +
+                    "MSCU,BN123,BL456";
+            byte[] csvBytes = csvContent.getBytes(StandardCharsets.UTF_8);
+
+            // When/Then
+            Exception exception = org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class, () -> {
+                csvParserUtil.parseFromBytes(csvBytes);
+            });
+            assertThat(exception.getMessage())
+                    .contains("Invalid CSV format")
+                    .contains("Header columns do not match expected format");
+        }
+
+        @Test
+        @DisplayName("should_throwException_when_thirdColumnNameIsWrong")
+        void shouldThrowExceptionWhenThirdColumnNameIsWrong() {
+            // Given
+            String csvContent = "carrier_scac,booking_number,bol\n" +
+                    "MSCU,BN123,BL456";
+            byte[] csvBytes = csvContent.getBytes(StandardCharsets.UTF_8);
+
+            // When/Then
+            Exception exception = org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class, () -> {
+                csvParserUtil.parseFromBytes(csvBytes);
+            });
+            assertThat(exception.getMessage())
+                    .contains("Invalid CSV format")
+                    .contains("Header columns do not match expected format");
+        }
+
+        @Test
+        @DisplayName("should_throwException_when_columnsInWrongOrder")
+        void shouldThrowExceptionWhenColumnsInWrongOrder() {
+            // Given
+            String csvContent = "booking_number,carrier_scac,bill_of_lading_number\n" +
+                    "BN123,MSCU,BL456";
+            byte[] csvBytes = csvContent.getBytes(StandardCharsets.UTF_8);
+
+            // When/Then
+            Exception exception = org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class, () -> {
+                csvParserUtil.parseFromBytes(csvBytes);
+            });
+            assertThat(exception.getMessage())
+                    .contains("Invalid CSV format")
+                    .contains("Header columns do not match expected format");
+        }
+
+        @Test
+        @DisplayName("should_throwException_when_headerIsDataRow")
+        void shouldThrowExceptionWhenHeaderIsDataRow() {
+            // Given - First line looks like data, not a header
+            String csvContent = "MSCU,BN123,BL456\n" +
+                    "MAEU,BN789,BL012";
+            byte[] csvBytes = csvContent.getBytes(StandardCharsets.UTF_8);
+
+            // When/Then
+            Exception exception = org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class, () -> {
+                csvParserUtil.parseFromBytes(csvBytes);
+            });
+            assertThat(exception.getMessage())
+                    .contains("Invalid CSV format")
+                    .contains("Header columns do not match expected format");
+        }
+
+        @Test
+        @DisplayName("should_truncateLongHeader_when_errorMessageGenerated")
+        void shouldTruncateLongHeaderWhenErrorMessageGenerated() {
+            // Given - Create a very long invalid header (>100 characters)
+            StringBuilder longHeader = new StringBuilder("invalid_header");
+            for (int i = 0; i < 100; i++) {
+                longHeader.append("_").append(i);
+            }
+            String csvContent = longHeader + "\nMSCU,BN123,BL456";
+            byte[] csvBytes = csvContent.getBytes(StandardCharsets.UTF_8);
+
+            // When/Then
+            Exception exception = org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class, () -> {
+                csvParserUtil.parseFromBytes(csvBytes);
+            });
+
+            // Error message should contain truncated header with "..."
+            assertThat(exception.getMessage())
+                    .contains("Invalid CSV format")
+                    .contains("...");
+        }
+
+        @Test
+        @DisplayName("should_showFullHeader_when_errorMessageGeneratedForShortHeader")
+        void shouldShowFullHeaderWhenErrorMessageGeneratedForShortHeader() {
+            // Given - Short invalid header (<100 characters)
+            String csvContent = "scac,booking,bol\n" +
+                    "MSCU,BN123,BL456";
+            byte[] csvBytes = csvContent.getBytes(StandardCharsets.UTF_8);
+
+            // When/Then
+            Exception exception = org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class, () -> {
+                csvParserUtil.parseFromBytes(csvBytes);
+            });
+
+            // Error message should contain full header without truncation
+            assertThat(exception.getMessage())
+                    .contains("Invalid CSV format")
+                    .contains("scac,booking,bol")
+                    .doesNotContain("...");
+        }
+
+        @Test
+        @DisplayName("should_throwException_when_headerHasEmptyColumns")
+        void shouldThrowExceptionWhenHeaderHasEmptyColumns() {
+            // Given
+            String csvContent = "carrier_scac,,bill_of_lading_number\n" +
+                    "MSCU,BN123,BL456";
+            byte[] csvBytes = csvContent.getBytes(StandardCharsets.UTF_8);
+
+            // When/Then
+            Exception exception = org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class, () -> {
+                csvParserUtil.parseFromBytes(csvBytes);
+            });
+            assertThat(exception.getMessage())
+                    .contains("Invalid CSV format")
+                    .contains("Header columns do not match expected format");
+        }
+
+        @Test
+        @DisplayName("should_showExpectedFormat_when_validationFails")
+        void shouldShowExpectedFormatWhenValidationFails() {
+            // Given
+            String csvContent = "col1,col2,col3\n" +
+                    "MSCU,BN123,BL456";
+            byte[] csvBytes = csvContent.getBytes(StandardCharsets.UTF_8);
+
+            // When/Then
+            Exception exception = org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class, () -> {
+                csvParserUtil.parseFromBytes(csvBytes);
+            });
+
+            // Error message should include expected format
+            assertThat(exception.getMessage())
+                    .contains("carrier_scac,booking_number,bill_of_lading_number");
+        }
+    }
+
+    @Nested
     @DisplayName("Parse from InputStream Tests")
     class ParseFromInputStreamTests {
 

@@ -117,7 +117,7 @@ class CargoVisibilityServiceStatusConstantsTest {
         // Then
         assertThat(response.getStatus()).isEqualTo("SUCCESS");
         assertThat(response.getItems()).hasSize(1);
-        assertThat(response.getItems().get(0).getStatus()).isEqualTo("SUCCESS");
+        assertThat(response.getItems().get(0).getStatus()).isEqualTo("ACCEPTED");
     }
 
     @Test
@@ -147,10 +147,10 @@ class CargoVisibilityServiceStatusConstantsTest {
         CargoVisibilityBatchResponse response = service.processJsonSubmission(requests, actor);
 
         // Then
-        assertThat(response.getStatus()).isEqualTo("PARTIAL_SUCCESS");
+        assertThat(response.getStatus()).isEqualTo("SUCCESS");
         assertThat(response.getItems()).hasSize(2);
-        assertThat(response.getItems().get(0).getStatus()).isEqualTo("SUCCESS");
-        assertThat(response.getItems().get(1).getStatus()).isEqualTo("FAILED");
+        assertThat(response.getItems().get(0).getStatus()).isEqualTo("ACCEPTED");
+        assertThat(response.getItems().get(1).getStatus()).isEqualTo("REJECTED");
     }
 
     @Test
@@ -170,9 +170,9 @@ class CargoVisibilityServiceStatusConstantsTest {
         CargoVisibilityBatchResponse response = service.processJsonSubmission(requests, actor);
 
         // Then
-        assertThat(response.getStatus()).isEqualTo("PARTIAL_SUCCESS");
+        assertThat(response.getStatus()).isEqualTo("SUCCESS");
         assertThat(response.getItems()).hasSize(1);
-        assertThat(response.getItems().get(0).getStatus()).isEqualTo("FAILED");
+        assertThat(response.getItems().get(0).getStatus()).isEqualTo("REJECTED");
     }
 
     @Test
@@ -202,7 +202,7 @@ class CargoVisibilityServiceStatusConstantsTest {
         // Then
         assertThat(response.getStatus()).isEqualTo("SUCCESS");
         assertThat(response.getItems()).hasSize(1);
-        assertThat(response.getItems().get(0).getStatus()).isEqualTo("SUCCESS");
+        assertThat(response.getItems().get(0).getStatus()).isEqualTo("ACCEPTED");
     }
 
     @Test
@@ -237,8 +237,8 @@ class CargoVisibilityServiceStatusConstantsTest {
         // Then
         assertThat(response.getStatus()).isEqualTo("PARTIAL_SUCCESS");
         assertThat(response.getItems()).hasSize(2);
-        assertThat(response.getItems().get(0).getStatus()).isEqualTo("SUCCESS");
-        assertThat(response.getItems().get(1).getStatus()).isEqualTo("FAILED");
+        assertThat(response.getItems().get(0).getStatus()).isEqualTo("ACCEPTED");
+        assertThat(response.getItems().get(1).getStatus()).isEqualTo("REJECTED");
     }
 
     @Test
@@ -268,9 +268,9 @@ class CargoVisibilityServiceStatusConstantsTest {
         CargoVisibilityBatchResponse response = service.processJsonSubmission(requests, actor);
 
         // Then - All status values should be uppercase for consistency
-        assertThat(response.getStatus()).matches("SUCCESS|PARTIAL_SUCCESS");
+        assertThat(response.getStatus()).matches("SUCCESS");
         for (CargoVisibilityResponse item : response.getItems()) {
-            assertThat(item.getStatus()).matches("SUCCESS|FAILED");
+            assertThat(item.getStatus()).matches("ACCEPTED|REJECTED");
             assertThat(item.getStatus()).doesNotContain("Failed"); // Ensure old value not used
         }
     }
@@ -306,20 +306,20 @@ class CargoVisibilityServiceStatusConstantsTest {
         CargoVisibilityBatchResponse response = service.processJsonSubmission(requests, actor);
 
         // Then
-        assertThat(response.getStatus()).isEqualTo("PARTIAL_SUCCESS");
+        assertThat(response.getStatus()).isEqualTo("SUCCESS");
         assertThat(response.getItems()).hasSize(3);
 
         // Verify success count vs total
         long successCount = response.getItems().stream()
-                .filter(item -> "SUCCESS".equals(item.getStatus()))
+                .filter(item -> "ACCEPTED".equals(item.getStatus()))
                 .count();
         long failedCount = response.getItems().stream()
-                .filter(item -> "FAILED".equals(item.getStatus()))
+                .filter(item -> "REJECTED".equals(item.getStatus()))
                 .count();
 
         assertThat(successCount).isEqualTo(2);
         assertThat(failedCount).isEqualTo(1);
-        assertThat(response.getMessage()).contains("2 out of 3");
+        assertThat(response.getMessage()).contains("2 of 3");
     }
 
     @Test
@@ -347,7 +347,7 @@ class CargoVisibilityServiceStatusConstantsTest {
         CargoVisibilityBatchResponse response = service.processJsonSubmission(requests, actor);
 
         // Then
-        assertThat(response.getMessage()).isEqualTo("Processed 2 out of 2 records");
+        assertThat(response.getMessage()).isEqualTo("2 of 2 were successfully processed.");
         assertThat(response.getStatus()).isEqualTo("SUCCESS");
     }
 }
