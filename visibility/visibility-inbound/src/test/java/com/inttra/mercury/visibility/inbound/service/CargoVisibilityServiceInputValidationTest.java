@@ -27,6 +27,7 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
 /**
@@ -230,10 +231,13 @@ class CargoVisibilityServiceInputValidationTest {
         // Given - CSV without header (data starts immediately)
         String csvContent = "MSCU,BN123,BL456\n" +
                 "MAEU,BN789,BL012";
-        InputStream inputStream = new ByteArrayInputStream(csvContent.getBytes(StandardCharsets.UTF_8));
+        byte[] csvBytes = csvContent.getBytes(StandardCharsets.UTF_8);
+        InputStream inputStream = new ByteArrayInputStream(csvBytes);
 
         // Mock CSV parser to throw exception when header is missing
-        when(csvParserUtil.parse(inputStream))
+        // Note: Service calls inputStream.readAllBytes() first, creating a new byte array,
+        // then calls parseFromBytes() - so we need to use any(byte[].class) matcher
+        when(csvParserUtil.parseFromBytes(any(byte[].class)))
                 .thenThrow(new IllegalArgumentException(
                         "Invalid CSV format: Missing required header. Expected format: carrier_scac,booking_number,bill_of_lading_number. Found: MSCU,BN123,BL456"
                 ));
@@ -251,10 +255,13 @@ class CargoVisibilityServiceInputValidationTest {
         // Given - CSV with incorrect header
         String csvContent = "scac,booking,bol\n" +
                 "MSCU,BN123,BL456";
-        InputStream inputStream = new ByteArrayInputStream(csvContent.getBytes(StandardCharsets.UTF_8));
+        byte[] csvBytes = csvContent.getBytes(StandardCharsets.UTF_8);
+        InputStream inputStream = new ByteArrayInputStream(csvBytes);
 
         // Mock CSV parser to throw exception when header format is wrong
-        when(csvParserUtil.parse(inputStream))
+        // Note: Service calls inputStream.readAllBytes() first, creating a new byte array,
+        // then calls parseFromBytes() - so we need to use any(byte[].class) matcher
+        when(csvParserUtil.parseFromBytes(any(byte[].class)))
                 .thenThrow(new IllegalArgumentException(
                         "Invalid CSV format: Missing required header. Expected format: carrier_scac,booking_number,bill_of_lading_number. Found: scac,booking,bol"
                 ));

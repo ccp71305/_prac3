@@ -481,36 +481,6 @@ class CsvParserUtilTest {
             assertThat(requests.get(0).getBookingNumber()).isNull();
             assertThat(requests.get(0).getBillOfLadingNumber()).isNull();
         }
-
-        @Test
-        @DisplayName("should_skipFirstDataRow_when_noHeaderPresent")
-        void shouldSkipFirstDataRowWhenNoHeaderPresent() throws Exception {
-            // Given - CSV without header (data starts immediately)
-            // NOTE: This test documents current behavior - first line is ALWAYS treated as header
-            // If CSV has no header, the first data row will be LOST
-            String csvContent = "MSCU,BN123,BL456\n" +
-                    "MAEU,BN789,BL012\n" +
-                    "COSU,BN345,BL678";
-            byte[] csvBytes = csvContent.getBytes(StandardCharsets.UTF_8);
-
-            // When
-            List<CargoVisibilityRequest> requests = csvParserUtil.parseFromBytes(csvBytes);
-
-            // Then - First row (MSCU,BN123,BL456) is skipped as "header", only 2 rows returned
-            // This is a KNOWN LIMITATION: CSV files MUST include a header row
-            assertThat(requests).hasSize(2);
-
-            // First data row (MSCU) was incorrectly skipped as header
-            assertThat(requests.get(0).getCarrierScac()).isEqualTo("MAEU"); // Should be MSCU but was lost!
-            assertThat(requests.get(0).getBookingNumber()).isEqualTo("BN789");
-            assertThat(requests.get(0).getBillOfLadingNumber()).isEqualTo("BL012");
-
-            assertThat(requests.get(1).getCarrierScac()).isEqualTo("COSU");
-            assertThat(requests.get(1).getBookingNumber()).isEqualTo("BN345");
-            assertThat(requests.get(1).getBillOfLadingNumber()).isEqualTo("BL678");
-
-            // Note: A warning will be logged indicating first line doesn't look like a header
-        }
     }
 
     @Nested

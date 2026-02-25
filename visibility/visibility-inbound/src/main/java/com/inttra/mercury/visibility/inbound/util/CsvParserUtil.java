@@ -33,22 +33,38 @@ public class CsvParserUtil {
 
     /**
      * Parse CSV input stream into list of CargoVisibilityRequest objects
-     * Expected CSV format: carrier_scac,booking_number,bill_of_lading_number
+     * Expected CSV format with header: carrier_scac,booking_number,bill_of_lading_number
+     *
+     * The CSV MUST include a header row. If the first line does not contain the expected header,
+     * an exception will be thrown.
      */
     public List<CargoVisibilityRequest> parse(InputStream inputStream) throws Exception {
         List<CargoVisibilityRequest> requests = new ArrayList<>();
 
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8))) {
             String line;
-            boolean isHeader = true;
+            boolean isFirstLine = true;
             int lineNumber = 0;
 
             while ((line = reader.readLine()) != null) {
                 lineNumber++;
 
-                // Skip header row
-                if (isHeader) {
-                    isHeader = false;
+                // Process header row
+                if (isFirstLine) {
+                    isFirstLine = false;
+
+                    // Validate that first line is actually a header
+                    String lowerCaseLine = line.toLowerCase().trim();
+                    if (!lowerCaseLine.contains("carrier_scac") && !lowerCaseLine.contains("carrierscac")) {
+                        // First line doesn't look like a header - reject the file
+                        String errorMsg = String.format(
+                                "Invalid CSV format: Missing required header. Expected format: carrier_scac,booking_number,bill_of_lading_number. Found: %s",
+                                line.length() > 100 ? line.substring(0, 100) + "..." : line
+                        );
+                        log.error(errorMsg);
+                        throw new IllegalArgumentException(errorMsg);
+                    }
+
                     log.debug("Skipping CSV header: {}", line);
                     continue;
                 }
