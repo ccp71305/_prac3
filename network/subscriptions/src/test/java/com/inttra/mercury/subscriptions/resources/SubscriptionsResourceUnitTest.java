@@ -86,7 +86,7 @@ class SubscriptionsResourceUnitTest {
     
     @Test
     @DisplayName("createOrUpdate - with valid subscription - should create or update")
-    void createOrUpdate_withValidSubscription_shouldCreateOrUpdate() {
+    void createOrUpdate_withValidSubscription_shouldCreateOrUpdate() throws IllegalAccessException {
         Subscription inputSubscription = createTestSubscription("hash1", ModuleType.Booking, 100);
         when(subscriptionsService.createOrUpdate(any(InttraPrincipal.class), any(Subscription.class)))
                 .thenReturn(inputSubscription);
@@ -129,7 +129,7 @@ class SubscriptionsResourceUnitTest {
 
     @Test
     @DisplayName("createOrUpdate - with null companyId but valid ediId - should succeed")
-    void createOrUpdate_withNullCompanyIdButValidEdiId_shouldSucceed() {
+    void createOrUpdate_withNullCompanyIdButValidEdiId_shouldSucceed() throws IllegalAccessException {
         Subscription subscription = createTestSubscription("hash1", ModuleType.Booking, null);
         subscription.setEdiId("EDI123");
         subscription.setFtpId("");
@@ -144,7 +144,7 @@ class SubscriptionsResourceUnitTest {
 
     @Test
     @DisplayName("createOrUpdate - with null companyId but valid ftpId - should succeed")
-    void createOrUpdate_withNullCompanyIdButValidFtpId_shouldSucceed() {
+    void createOrUpdate_withNullCompanyIdButValidFtpId_shouldSucceed() throws IllegalAccessException {
         Subscription subscription = createTestSubscription("hash1", ModuleType.Booking, null);
         subscription.setEdiId("");
         subscription.setFtpId("FTP123");

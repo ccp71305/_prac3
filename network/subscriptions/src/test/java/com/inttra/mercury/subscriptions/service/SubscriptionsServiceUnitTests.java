@@ -3,6 +3,7 @@ package com.inttra.mercury.subscriptions.service;
 import com.google.common.collect.Lists;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.audittrail.service.AuditTrailService;
 import com.inttra.mercury.excel.impl.ResultSheet;
 import com.inttra.mercury.integrationprofileformat.model.SubscriptionIPF;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
@@ -54,6 +55,7 @@ import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -74,6 +76,9 @@ class SubscriptionsServiceUnitTests {
     @Mock
     private NetworkParticipantReadService networkParticipantService;
 
+    @Mock
+    private AuditTrailService auditTrailService;
+
     @InjectMocks
     private SubscriptionsService subscriptionsService;
 
@@ -90,8 +95,9 @@ class SubscriptionsServiceUnitTests {
 
     @Test
     @DisplayName("createOrUpdate - with null audit - should create new audit")
-    void createOrUpdate_withNullAudit_shouldCreateNewAudit() {
+    void createOrUpdate_withNullAudit_shouldCreateNewAudit() throws IllegalAccessException {
         testSubscription.setAudit(null);
+        doNothing().when(auditTrailService).addAuditTrails(anyList());
         when(subscriptionsDao.save(any(Subscription.class))).thenReturn(testSubscription);
 
         Subscription result = subscriptionsService.createOrUpdate(testActor, testSubscription);
@@ -103,7 +109,7 @@ class SubscriptionsServiceUnitTests {
 
     @Test
     @DisplayName("createOrUpdate - with existing audit - should update audit")
-    void createOrUpdate_withExistingAudit_shouldUpdateAudit() {
+    void createOrUpdate_withExistingAudit_shouldUpdateAudit() throws IllegalAccessException {
         Audit existingAudit = new Audit(testActor);
         testSubscription.setAudit(existingAudit);
         when(subscriptionsDao.save(any(Subscription.class))).thenReturn(testSubscription);
@@ -120,7 +126,7 @@ class SubscriptionsServiceUnitTests {
     void createOrUpdate_withInvalidCustomization_shouldThrowIllegalArgumentException() {
         Customization invalidCustomization = new Customization(true, "InvalidCustomization", Collections.emptyList());
         testSubscription.setCustomizations(Arrays.asList(invalidCustomization));
-        
+
         when(customizationConfigurationDao.findCustomizations(anyString(), anyString(), anyString()))
                 .thenReturn(Collections.emptyList());
 
@@ -133,8 +139,9 @@ class SubscriptionsServiceUnitTests {
 
     @Test
     @DisplayName("createOrUpdate - with null customization in list - should filter it out")
-    void createOrUpdate_withNullCustomizationInList_shouldFilterItOut() {
+    void createOrUpdate_withNullCustomizationInList_shouldFilterItOut() throws IllegalAccessException {
         testSubscription.setCustomizations(Arrays.asList((Customization) null));
+        doNothing().when(auditTrailService).addAuditTrails(anyList());
         when(subscriptionsDao.save(any(Subscription.class))).thenReturn(testSubscription);
 
         Subscription result = subscriptionsService.createOrUpdate(testActor, testSubscription);

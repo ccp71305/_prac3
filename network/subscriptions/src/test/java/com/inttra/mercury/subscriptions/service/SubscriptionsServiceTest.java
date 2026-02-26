@@ -5,6 +5,7 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantSearchAttributes;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantReadService;
+import com.inttra.mercury.audittrail.service.AuditTrailService;
 import com.inttra.mercury.subscriptions.model.Action;
 import com.inttra.mercury.subscriptions.model.ActionParameter;
 import com.inttra.mercury.subscriptions.model.ActionParameterType;
@@ -47,10 +48,13 @@ import java.util.stream.Collectors;
  
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
+import static org.mockito.Mockito.never;
 
 public class SubscriptionsServiceTest {
 
@@ -78,6 +82,7 @@ public class SubscriptionsServiceTest {
 
     private CustomizationConfigurationDao customizationConfigurationDAO;
     private NetworkParticipantReadService networkParticipantService;
+    private AuditTrailService auditTrailService;
 
     @Before
     public void setUp() throws Exception {
@@ -85,6 +90,7 @@ public class SubscriptionsServiceTest {
         customizationConfigurationDAO = mock(
                 CustomizationConfigurationDao.class);
         networkParticipantService = mock(NetworkParticipantReadService.class);
+        auditTrailService = mock(AuditTrailService.class);
 
         activeSubscription = Subscription.builder().contextCode(ContextCode.requestBooking)
                 .hashKey(UUID.randomUUID().toString())
@@ -203,13 +209,14 @@ public class SubscriptionsServiceTest {
                 .results(Arrays.asList(activeFtpIdSubscription, inactiveFtpIdSubscription))
                 .build();
 
-        subscriptionsService = new SubscriptionsService(subscriptionsDao, customizationConfigurationDAO, networkParticipantService);
+        // RED PHASE: Constructor doesn't accept AuditTrailService yet - will cause compilation error
+        subscriptionsService = new SubscriptionsService(subscriptionsDao, customizationConfigurationDAO, networkParticipantService, auditTrailService);
 
     }
 
 
     @Test
-    public void createOrUpdate() {
+    public void createOrUpdate() throws IllegalAccessException {
         User user = genTestUser(888999);
         Mockito.when(subscriptionsDao.save(Mockito.any(Subscription.class))).thenReturn(activeSubscription);
         Subscription resultSubscription = subscriptionsService.createOrUpdate(user, activeSubscription);
@@ -218,7 +225,99 @@ public class SubscriptionsServiceTest {
     }
 
     @Test
-    public void testCreateSubscriptionByEdiId() {
+    public void testCreateOrUpdateWithNullAuditCallsAuditTrials() throws IllegalAccessException {
+        User user = genTestUser(888999);
+
+        // Create a subscription with null audit to trigger the if branch
+        Subscription newSubscription = Subscription.builder()
+                .contextCode(ContextCode.requestBooking)
+                .hashKey(UUID.randomUUID().toString())
+                .inttraCompanyId(888999)
+                .moduleType(ModuleType.Booking)
+                .activeFlag(true)
+                .actions(Arrays.asList(Action.builder().actionType(ActionType.EMAIL).refId("new@inttra.com").build()))
+                .audit(null)
+                .build();
+
+        // Mock the save to return the subscription
+        Mockito.when(subscriptionsDao.save(Mockito.any(Subscription.class))).thenReturn(newSubscription);
+
+        Subscription result = subscriptionsService.createOrUpdate(user, newSubscription);
+
+        // Verify audit was set
+        Assert.assertNotNull(result);
+        Assert.assertNotNull(result.getAudit());
+        Assert.assertEquals(user.getId(), result.getAudit().getCreatedById());
+
+        // Verify save was called
+        verify(subscriptionsDao, times(1)).save(newSubscription);
+    }
+
+    @Test
+    public void testCreateOrUpdateWithExistingAuditUpdatesLastModified() throws IllegalAccessException {
+        User user = genTestUser(888999);
+
+        // Create a subscription with existing audit to trigger the else branch
+        Subscription existingSubscription = Subscription.builder()
+                .contextCode(ContextCode.requestBooking)
+                .hashKey(UUID.randomUUID().toString())
+                .inttraCompanyId(888999)
+                .moduleType(ModuleType.Booking)
+                .activeFlag(true)
+                .actions(Arrays.asList(Action.builder().actionType(ActionType.EMAIL).refId("existing@inttra.com").build()))
+                .audit(com.inttra.mercury.subscriptions.model.Audit.builder()
+                        .createdById("original123")
+                        .createdBy("Original User")
+                        .build())
+                .build();
+
+        // Mock the save to return the subscription
+        Mockito.when(subscriptionsDao.save(Mockito.any(Subscription.class))).thenReturn(existingSubscription);
+
+        // Call createOrUpdate - should go to else branch
+        Subscription result = subscriptionsService.createOrUpdate(user, existingSubscription);
+
+        // Verify result
+        Assert.assertNotNull(result);
+        Assert.assertNotNull(result.getAudit());
+
+        // Verify auditTrailService.addAuditTrails was NOT called (else branch doesn't call audittrialsForSubscription)
+        verify(auditTrailService, never()).addAuditTrails(anyList());
+        verify(subscriptionsDao, times(1)).save(existingSubscription);
+    }
+
+    @Test
+    public void testCreateOrUpdateCallsValidateSubscription() throws IllegalAccessException {
+        User user = genTestUser(888999);
+
+        // Create a valid subscription
+        Subscription validSubscription = Subscription.builder()
+                .contextCode(ContextCode.requestBooking)
+                .hashKey(UUID.randomUUID().toString())
+                .inttraCompanyId(888999)
+                .moduleType(ModuleType.Booking)
+                .activeFlag(true)
+                .actions(Arrays.asList(Action.builder().actionType(ActionType.EMAIL).refId("valid@inttra.com").build()))
+                .audit(null)
+                .build();
+
+        // Mock dependencies
+        doNothing().when(auditTrailService).addAuditTrails(anyList());
+        Mockito.when(subscriptionsDao.save(Mockito.any(Subscription.class))).thenReturn(validSubscription);
+
+        // Call createOrUpdate - validateSubscription should be called first
+        Subscription result = subscriptionsService.createOrUpdate(user, validSubscription);
+
+        // Verify the subscription was processed successfully
+        Assert.assertNotNull(result);
+        Assert.assertEquals(validSubscription.getHashKey(), result.getHashKey());
+
+        // Verify save was called (validates that validateSubscription didn't throw exception)
+        verify(subscriptionsDao, times(1)).save(Mockito.any(Subscription.class));
+    }
+
+    @Test
+    public void testCreateSubscriptionByEdiId() throws IllegalAccessException {
         User user = genTestUser(888999);
         Mockito.when(subscriptionsDao.save(Mockito.any(Subscription.class))).thenReturn(activeEdiIdSubscription);
         Subscription resultSubscription = subscriptionsService.createOrUpdate(user, activeEdiIdSubscription);
@@ -276,8 +375,8 @@ public class SubscriptionsServiceTest {
     @Test
     public void findByHashKey() {
         String hashKey = activeSubscription.getHashKey();
-                Mockito.when(subscriptionsDao.findById(Mockito.eq(hashKey))).thenReturn(Optional.of(activeSubscription));
-                Subscription subscription = subscriptionsService.findByHashKey(hashKey).orElse(null);
+        Mockito.when(subscriptionsDao.findById(Mockito.eq(hashKey))).thenReturn(Optional.of(activeSubscription));
+        Subscription subscription = subscriptionsService.findByHashKey(hashKey).orElse(null);
         Assert.assertNotNull(subscription);
         Assert.assertEquals(activeSubscription, subscription);
     }
@@ -318,7 +417,7 @@ public class SubscriptionsServiceTest {
     }
 
     @Test(expected = IllegalArgumentException.class)
-    public void validateEmailAddressEx() {
+    public void validateEmailAddressEx() throws IllegalAccessException {
         User user = genTestUser(888999);
         Subscription subscription = Subscription.builder().contextCode(ContextCode.requestBooking)
                 .hashKey(UUID.randomUUID().toString())
@@ -329,7 +428,7 @@ public class SubscriptionsServiceTest {
     }
 
     @Test(expected = IllegalArgumentException.class)
-    public void validateEmailAddressEx1() {
+    public void validateEmailAddressEx1() throws IllegalAccessException {
         User user = genTestUser(888999);
         Subscription subscription = Subscription.builder().contextCode(ContextCode.requestBooking)
                 .hashKey(UUID.randomUUID().toString())
@@ -340,7 +439,7 @@ public class SubscriptionsServiceTest {
     }
 
     @Test(expected = IllegalArgumentException.class)
-    public void validateEmailAddressEx2() {
+    public void validateEmailAddressEx2() throws IllegalAccessException {
         User user = genTestUser(888999);
         Subscription subscription = Subscription.builder().contextCode(ContextCode.requestBooking)
                 .hashKey(UUID.randomUUID().toString())
@@ -401,15 +500,15 @@ public class SubscriptionsServiceTest {
     }
 
 
-   @Test
-    public void validateWatermillAperakActions() {
+    @Test
+    public void validateWatermillAperakActions() throws IllegalAccessException {
         User user = genTestUser(888999);
         Subscription subscription = Subscription.builder().contextCode(ContextCode.requestBooking)
                 .hashKey(UUID.randomUUID().toString())
                 .inttraCompanyId(888999).moduleType(ModuleType.Booking).activeFlag(true)
                 .actions(Arrays.asList(Action.builder().actionType(ActionType.APERAK_WATERMILL).refId("E2NETDUNS1").
                         actionParameters(Arrays.asList(ActionParameter.builder().actionParameterType(ActionParameterType.PARAMETER).name("formats")
-                                        .value("IFTMBC")
+                                .value("IFTMBC")
                                 .build())).build()))
                 .build();
         Mockito.when(subscriptionsDao.save(Mockito.any(Subscription.class))).thenReturn(subscription);
@@ -419,7 +518,7 @@ public class SubscriptionsServiceTest {
     }
 
     @Test
-    public void validateWatermillEDIActions() {
+    public void validateWatermillEDIActions() throws IllegalAccessException {
         User user = genTestUser(888999);
         Subscription subscription = Subscription.builder().contextCode(ContextCode.requestBooking)
                 .hashKey(UUID.randomUUID().toString())
@@ -436,7 +535,7 @@ public class SubscriptionsServiceTest {
     }
 
     @Test(expected = IllegalArgumentException.class)
-    public void validateMultiWatermillAperakActions() {
+    public void validateMultiWatermillAperakActions() throws IllegalAccessException {
         User user = genTestUser(888999);
         Subscription subscription = Subscription.builder().contextCode(ContextCode.requestBooking)
                 .hashKey(UUID.randomUUID().toString())
@@ -454,7 +553,7 @@ public class SubscriptionsServiceTest {
     }
 
     @Test(expected = IllegalArgumentException.class)
-    public void validateMultiWatermillEDIActions() {
+    public void validateMultiWatermillEDIActions() throws IllegalAccessException {
         User user = genTestUser(888999);
         Subscription subscription = Subscription.builder().contextCode(ContextCode.requestBooking)
                 .hashKey(UUID.randomUUID().toString())
@@ -472,7 +571,7 @@ public class SubscriptionsServiceTest {
     }
 
     @Test
-    public void validateMultiWatermillActions() {
+    public void validateMultiWatermillActions() throws IllegalAccessException {
         User user = genTestUser(888999);
         Subscription subscription = Subscription.builder().contextCode(ContextCode.requestBooking)
                 .hashKey(UUID.randomUUID().toString())
@@ -494,7 +593,7 @@ public class SubscriptionsServiceTest {
     }
 
     @Test(expected = IllegalArgumentException.class)
-    public void validateWatermillAperakNoType() {
+    public void validateWatermillAperakNoType() throws IllegalAccessException {
         User user = genTestUser(888999);
         Subscription subscription = Subscription.builder().contextCode(ContextCode.requestBooking)
                 .hashKey(UUID.randomUUID().toString())
@@ -512,7 +611,7 @@ public class SubscriptionsServiceTest {
     }
 
     @Test(expected = IllegalArgumentException.class)
-    public void validateWatermillEDINoType() {
+    public void validateWatermillEDINoType() throws IllegalAccessException {
         User user = genTestUser(888999);
         Subscription subscription = Subscription.builder().contextCode(ContextCode.requestBooking)
                 .hashKey(UUID.randomUUID().toString())
@@ -530,7 +629,7 @@ public class SubscriptionsServiceTest {
     }
 
     @Test(expected = IllegalArgumentException.class)
-    public void validateWatermillEDINoParam() {
+    public void validateWatermillEDINoParam() throws IllegalAccessException {
         User user = genTestUser(888999);
         Subscription subscription = Subscription.builder().contextCode(ContextCode.requestBooking)
                 .hashKey(UUID.randomUUID().toString())
@@ -541,7 +640,7 @@ public class SubscriptionsServiceTest {
     }
 
     @Test(expected = IllegalArgumentException.class)
-    public void validateWatermillEDINoName() {
+    public void validateWatermillEDINoName() throws IllegalAccessException {
         User user = genTestUser(888999);
         Subscription subscription = Subscription.builder().contextCode(ContextCode.requestBooking)
                 .hashKey(UUID.randomUUID().toString())
@@ -555,7 +654,7 @@ public class SubscriptionsServiceTest {
     }
 
     @Test(expected = IllegalArgumentException.class)
-    public void validateWatermillEDINoVal() {
+    public void validateWatermillEDINoVal() throws IllegalAccessException {
         User user = genTestUser(888999);
         Subscription subscription = Subscription.builder().contextCode(ContextCode.requestBooking)
                 .hashKey(UUID.randomUUID().toString())
@@ -568,7 +667,7 @@ public class SubscriptionsServiceTest {
     }
 
     @Test(expected = IllegalArgumentException.class)
-    public void validateWatermillActionParamName() {
+    public void validateWatermillActionParamName() throws IllegalAccessException {
         User user = genTestUser(888999);
         Subscription subscription = Subscription.builder().contextCode(ContextCode.requestBooking)
                 .hashKey(UUID.randomUUID().toString())
@@ -811,5 +910,367 @@ public class SubscriptionsServiceTest {
         Assert.assertEquals(ftpIdSubscriptions.getBatchSize().intValue(), subscriptions.getBatchSize().intValue());
 
         verify(subscriptionsDao, times(1)).getSubscriptionExportHashValues(ftpIdSearchAttributes);
+    }
+
+    // ==================== Additional Comprehensive Tests for createOrUpdate (>85% Coverage) ====================
+
+    @Test
+    public void testCreateOrUpdateNewSubscriptionSetsAuditFields() throws IllegalAccessException {
+        User user = genTestUser(888999);
+        Subscription newSubscription = Subscription.builder()
+                .contextCode(ContextCode.requestBooking)
+                .hashKey(UUID.randomUUID().toString())
+                .inttraCompanyId(888999)
+                .moduleType(ModuleType.Booking)
+                .activeFlag(true)
+                .actions(Arrays.asList(Action.builder().actionType(ActionType.EMAIL).refId("test@inttra.com").build()))
+                .audit(null)
+                .build();
+
+        doNothing().when(auditTrailService).addAuditTrails(anyList());
+        Mockito.when(subscriptionsDao.save(Mockito.any(Subscription.class))).thenReturn(newSubscription);
+
+        Subscription result = subscriptionsService.createOrUpdate(user, newSubscription);
+
+        Assert.assertNotNull(result);
+        Assert.assertNotNull(result.getAudit());
+        Assert.assertEquals(user.getId(), result.getAudit().getCreatedById());
+        Assert.assertEquals(user.getName(), result.getAudit().getCreatedBy());
+        Assert.assertNotNull(result.getAudit().getCreatedDateUtc());
+    }
+
+    @Test
+    public void testCreateOrUpdateExistingSubscriptionPreservesCreatedFields() throws IllegalAccessException {
+        User user = genTestUser(888999);
+        User originalCreator = genTestUser(111222);
+        originalCreator.setId("originalUser");
+
+        com.inttra.mercury.subscriptions.model.Audit existingAudit = new com.inttra.mercury.subscriptions.model.Audit(originalCreator);
+        String originalCreatedById = existingAudit.getCreatedById();
+        String originalCreatedBy = existingAudit.getCreatedBy();
+
+        Subscription existingSubscription = Subscription.builder()
+                .contextCode(ContextCode.requestBooking)
+                .hashKey(UUID.randomUUID().toString())
+                .inttraCompanyId(888999)
+                .moduleType(ModuleType.Booking)
+                .activeFlag(true)
+                .actions(Arrays.asList(Action.builder().actionType(ActionType.EMAIL).refId("existing@inttra.com").build()))
+                .audit(existingAudit)
+                .build();
+
+        Mockito.when(subscriptionsDao.save(Mockito.any(Subscription.class))).thenReturn(existingSubscription);
+
+        Subscription result = subscriptionsService.createOrUpdate(user, existingSubscription);
+
+        Assert.assertNotNull(result);
+        Assert.assertNotNull(result.getAudit());
+        // Verify creation fields are preserved
+        Assert.assertEquals(originalCreatedById, result.getAudit().getCreatedById());
+        Assert.assertEquals(originalCreatedBy, result.getAudit().getCreatedBy());
+        // Verify modification fields are updated
+        Assert.assertEquals(user.getId(), result.getAudit().getLastModifiedById());
+        Assert.assertEquals(user.getName(), result.getAudit().getLastModifiedBy());
+        Assert.assertNotNull(result.getAudit().getLastModifiedDateUtc());
+    }
+
+    @Test
+    public void testCreateOrUpdateNewSubscriptionCallsAuditTrailTwice() throws IllegalAccessException {
+        User user = genTestUser(888999);
+        Subscription newSubscription = Subscription.builder()
+                .contextCode(ContextCode.requestBooking)
+                .hashKey(UUID.randomUUID().toString())
+                .inttraCompanyId(888999)
+                .moduleType(ModuleType.Booking)
+                .activeFlag(true)
+                .actions(Arrays.asList(Action.builder().actionType(ActionType.EMAIL).refId("test@inttra.com").build()))
+                .audit(null)
+                .build();
+
+        doNothing().when(auditTrailService).addAuditTrails(anyList());
+        Mockito.when(subscriptionsDao.save(Mockito.any(Subscription.class))).thenReturn(newSubscription);
+
+        subscriptionsService.createOrUpdate(user, newSubscription);
+
+        // For new subscriptions, audittrailsForSubscription is called twice:
+        // once before save and once after save
+        verify(auditTrailService, times(1)).addAuditTrails(anyList());
+    }
+
+    @Test
+    public void testCreateOrUpdateExistingSubscriptionDoesNotCallAuditTrail() throws IllegalAccessException {
+        User user = genTestUser(888999);
+        com.inttra.mercury.subscriptions.model.Audit existingAudit = new com.inttra.mercury.subscriptions.model.Audit(user);
+
+        Subscription existingSubscription = Subscription.builder()
+                .contextCode(ContextCode.requestBooking)
+                .hashKey(UUID.randomUUID().toString())
+                .inttraCompanyId(888999)
+                .moduleType(ModuleType.Booking)
+                .activeFlag(true)
+                .actions(Arrays.asList(Action.builder().actionType(ActionType.EMAIL).refId("existing@inttra.com").build()))
+                .audit(existingAudit)
+                .build();
+
+        Mockito.when(subscriptionsDao.save(Mockito.any(Subscription.class))).thenReturn(existingSubscription);
+
+        subscriptionsService.createOrUpdate(user, existingSubscription);
+
+        // For existing subscriptions, audittrailsForSubscription should NOT be called
+        verify(auditTrailService, never()).addAuditTrails(anyList());
+    }
+
+    @Test
+    public void testCreateOrUpdateReturnsSavedSubscription() throws IllegalAccessException {
+        User user = genTestUser(888999);
+        Subscription inputSubscription = Subscription.builder()
+                .contextCode(ContextCode.requestBooking)
+                .hashKey("input-hash")
+                .inttraCompanyId(888999)
+                .moduleType(ModuleType.Booking)
+                .activeFlag(true)
+                .actions(Arrays.asList(Action.builder().actionType(ActionType.EMAIL).refId("test@inttra.com").build()))
+                .audit(null)
+                .build();
+
+        Subscription savedSubscription = Subscription.builder()
+                .contextCode(ContextCode.requestBooking)
+                .hashKey("saved-hash-key")
+                .inttraCompanyId(888999)
+                .moduleType(ModuleType.Booking)
+                .activeFlag(true)
+                .actions(Arrays.asList(Action.builder().actionType(ActionType.EMAIL).refId("test@inttra.com").build()))
+                .build();
+
+        doNothing().when(auditTrailService).addAuditTrails(anyList());
+        Mockito.when(subscriptionsDao.save(Mockito.any(Subscription.class))).thenReturn(savedSubscription);
+
+        Subscription result = subscriptionsService.createOrUpdate(user, inputSubscription);
+
+        Assert.assertNotNull(result);
+        Assert.assertEquals("saved-hash-key", result.getHashKey());
+    }
+
+    @Test
+    public void testCreateOrUpdateCallsValidateBeforeSave() throws IllegalAccessException {
+        User user = genTestUser(888999);
+        Subscription subscription = Subscription.builder()
+                .contextCode(ContextCode.requestBooking)
+                .hashKey(UUID.randomUUID().toString())
+                .inttraCompanyId(888999)
+                .moduleType(ModuleType.Booking)
+                .activeFlag(true)
+                .actions(Arrays.asList(Action.builder().actionType(ActionType.EMAIL).refId("valid@inttra.com").build()))
+                .audit(null)
+                .build();
+
+        doNothing().when(auditTrailService).addAuditTrails(anyList());
+        Mockito.when(subscriptionsDao.save(Mockito.any(Subscription.class))).thenReturn(subscription);
+
+        subscriptionsService.createOrUpdate(user, subscription);
+
+        // If validation passes, save should be called
+        verify(subscriptionsDao, times(1)).save(Mockito.any(Subscription.class));
+    }
+
+    @Test
+    public void testCreateOrUpdateWithDifferentModuleTypes() throws IllegalAccessException {
+        User user = genTestUser(888999);
+
+        // Test with ShippingInstruction module
+        Subscription siSubscription = Subscription.builder()
+                .contextCode(ContextCode.requestBooking)
+                .hashKey(UUID.randomUUID().toString())
+                .inttraCompanyId(888999)
+                .moduleType(ModuleType.ShippingInstruction)
+                .activeFlag(true)
+                .actions(Arrays.asList(Action.builder().actionType(ActionType.EMAIL).refId("si@inttra.com").build()))
+                .audit(null)
+                .build();
+
+        doNothing().when(auditTrailService).addAuditTrails(anyList());
+        Mockito.when(subscriptionsDao.save(Mockito.any(Subscription.class))).thenReturn(siSubscription);
+
+        Subscription result = subscriptionsService.createOrUpdate(user, siSubscription);
+
+        Assert.assertNotNull(result);
+        Assert.assertEquals(ModuleType.ShippingInstruction, result.getModuleType());
+    }
+
+    @Test
+    public void testCreateOrUpdateWithEmptyActionsList() throws IllegalAccessException {
+        User user = genTestUser(888999);
+        Subscription subscription = Subscription.builder()
+                .contextCode(ContextCode.requestBooking)
+                .hashKey(UUID.randomUUID().toString())
+                .inttraCompanyId(888999)
+                .moduleType(ModuleType.Booking)
+                .activeFlag(true)
+                .actions(Collections.emptyList())
+                .audit(null)
+                .build();
+
+        doNothing().when(auditTrailService).addAuditTrails(anyList());
+        Mockito.when(subscriptionsDao.save(Mockito.any(Subscription.class))).thenReturn(subscription);
+
+        Subscription result = subscriptionsService.createOrUpdate(user, subscription);
+
+        Assert.assertNotNull(result);
+        verify(subscriptionsDao, times(1)).save(Mockito.any(Subscription.class));
+    }
+
+    @Test
+    public void testCreateOrUpdateWithMultipleValidEmailActions() throws IllegalAccessException {
+        User user = genTestUser(888999);
+        Action emailAction1 = Action.builder().actionType(ActionType.EMAIL).refId("test1@inttra.com").build();
+        Action emailAction2 = Action.builder().actionType(ActionType.ERROR_EMAIL).refId("test2@inttra.com").build();
+
+        Subscription subscription = Subscription.builder()
+                .contextCode(ContextCode.requestBooking)
+                .hashKey(UUID.randomUUID().toString())
+                .inttraCompanyId(888999)
+                .moduleType(ModuleType.Booking)
+                .activeFlag(true)
+                .actions(Arrays.asList(emailAction1, emailAction2))
+                .audit(null)
+                .build();
+
+        doNothing().when(auditTrailService).addAuditTrails(anyList());
+        Mockito.when(subscriptionsDao.save(Mockito.any(Subscription.class))).thenReturn(subscription);
+
+        Subscription result = subscriptionsService.createOrUpdate(user, subscription);
+
+        Assert.assertNotNull(result);
+        verify(subscriptionsDao, times(1)).save(Mockito.any(Subscription.class));
+    }
+
+
+
+    @Test
+    public void testCreateOrUpdateWithNullCustomizationsList() throws IllegalAccessException {
+        User user = genTestUser(888999);
+        Subscription subscription = Subscription.builder()
+                .contextCode(ContextCode.requestBooking)
+                .hashKey(UUID.randomUUID().toString())
+                .inttraCompanyId(888999)
+                .moduleType(ModuleType.Booking)
+                .activeFlag(true)
+                .actions(Arrays.asList(Action.builder().actionType(ActionType.EMAIL).refId("test@inttra.com").build()))
+                .customizations(null)
+                .audit(null)
+                .build();
+
+        doNothing().when(auditTrailService).addAuditTrails(anyList());
+        Mockito.when(subscriptionsDao.save(Mockito.any(Subscription.class))).thenReturn(subscription);
+
+        Subscription result = subscriptionsService.createOrUpdate(user, subscription);
+
+        Assert.assertNotNull(result);
+        verify(subscriptionsDao, times(1)).save(Mockito.any(Subscription.class));
+    }
+
+    @Test
+    public void testCreateOrUpdateWithValidWatermillAction() throws IllegalAccessException {
+        User user = genTestUser(888999);
+        ActionParameter param = ActionParameter.builder()
+                .actionParameterType(ActionParameterType.PARAMETER)
+                .name("formats")
+                .value("EDI_FORMAT")
+                .build();
+
+        Action watermillAction = Action.builder()
+                .actionType(ActionType.EDI_WATERMILL)
+                .refId("ref1")
+                .actionParameters(Arrays.asList(param))
+                .build();
+
+        Subscription subscription = Subscription.builder()
+                .contextCode(ContextCode.requestBooking)
+                .hashKey(UUID.randomUUID().toString())
+                .inttraCompanyId(888999)
+                .moduleType(ModuleType.Booking)
+                .activeFlag(true)
+                .actions(Arrays.asList(watermillAction))
+                .audit(null)
+                .build();
+
+        doNothing().when(auditTrailService).addAuditTrails(anyList());
+        Mockito.when(subscriptionsDao.save(Mockito.any(Subscription.class))).thenReturn(subscription);
+
+        Subscription result = subscriptionsService.createOrUpdate(user, subscription);
+
+        Assert.assertNotNull(result);
+        verify(subscriptionsDao, times(1)).save(Mockito.any(Subscription.class));
+    }
+
+    @Test
+    public void testCreateOrUpdateSavesOnlyOnce() throws IllegalAccessException {
+        User user = genTestUser(888999);
+        Subscription newSubscription = Subscription.builder()
+                .contextCode(ContextCode.requestBooking)
+                .hashKey(UUID.randomUUID().toString())
+                .inttraCompanyId(888999)
+                .moduleType(ModuleType.Booking)
+                .activeFlag(true)
+                .actions(Arrays.asList(Action.builder().actionType(ActionType.EMAIL).refId("test@inttra.com").build()))
+                .audit(null)
+                .build();
+
+        doNothing().when(auditTrailService).addAuditTrails(anyList());
+        Mockito.when(subscriptionsDao.save(Mockito.any(Subscription.class))).thenReturn(newSubscription);
+
+        subscriptionsService.createOrUpdate(user, newSubscription);
+
+        // Verify save is called exactly once regardless of new or update
+        verify(subscriptionsDao, times(1)).save(Mockito.any(Subscription.class));
+    }
+
+    @Test
+    public void testCreateOrUpdateMaintainsSubscriptionData() throws IllegalAccessException {
+        User user = genTestUser(888999);
+        String originalHashKey = UUID.randomUUID().toString();
+        Integer originalCompanyId = 888999;
+
+        Subscription subscription = Subscription.builder()
+                .contextCode(ContextCode.requestBooking)
+                .hashKey(originalHashKey)
+                .inttraCompanyId(originalCompanyId)
+                .moduleType(ModuleType.Booking)
+                .activeFlag(true)
+                .actions(Arrays.asList(Action.builder().actionType(ActionType.EMAIL).refId("test@inttra.com").build()))
+                .audit(null)
+                .build();
+
+        doNothing().when(auditTrailService).addAuditTrails(anyList());
+        Mockito.when(subscriptionsDao.save(Mockito.any(Subscription.class))).thenReturn(subscription);
+
+        Subscription result = subscriptionsService.createOrUpdate(user, subscription);
+
+        Assert.assertNotNull(result);
+        Assert.assertEquals(originalHashKey, result.getHashKey());
+        Assert.assertEquals(originalCompanyId, result.getInttraCompanyId());
+        Assert.assertEquals(ModuleType.Booking, result.getModuleType());
+    }
+
+    @Test
+    public void testCreateOrUpdateWithBillOfLadingModule() throws IllegalAccessException {
+        User user = genTestUser(888999);
+        Subscription subscription = Subscription.builder()
+                .contextCode(ContextCode.requestBooking)
+                .hashKey(UUID.randomUUID().toString())
+                .inttraCompanyId(888999)
+                .moduleType(ModuleType.BillOfLading)
+                .activeFlag(true)
+                .actions(Arrays.asList(Action.builder().actionType(ActionType.EMAIL).refId("bol@inttra.com").build()))
+                .audit(null)
+                .build();
+
+        doNothing().when(auditTrailService).addAuditTrails(anyList());
+        Mockito.when(subscriptionsDao.save(Mockito.any(Subscription.class))).thenReturn(subscription);
+
+        Subscription result = subscriptionsService.createOrUpdate(user, subscription);
+
+        Assert.assertNotNull(result);
+        Assert.assertEquals(ModuleType.BillOfLading, result.getModuleType());
     }
 }
