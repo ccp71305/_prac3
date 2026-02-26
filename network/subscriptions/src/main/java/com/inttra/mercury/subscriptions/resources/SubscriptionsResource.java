@@ -71,8 +71,7 @@ public class SubscriptionsResource {
 
     @PUT
     @Timed
-    public Subscription createOrUpdate(@Context SecurityContext secContxt, @Valid @NotNull Subscription subscription) {
-
+    public Subscription createOrUpdate(@Context SecurityContext secContxt, @Valid @NotNull Subscription subscription) throws IllegalAccessException {
         if ((subscription.getInttraCompanyId() == null
                 || subscription.getInttraCompanyId() == 0)
                 && ((StringUtils.isBlank(subscription.getEdiId()) && StringUtils.isBlank(subscription.getFtpId())))) {

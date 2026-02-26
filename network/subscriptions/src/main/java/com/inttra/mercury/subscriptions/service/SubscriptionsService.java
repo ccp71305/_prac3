@@ -24,6 +24,7 @@ import com.inttra.mercury.subscriptions.persistence.SubscriptionsDao;
 import com.inttra.mercury.util.JsonSupport;
 import org.apache.commons.lang3.StringUtils;
 
+import com.inttra.mercury.audittrail.service.AuditTrailService;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -42,27 +43,37 @@ public class SubscriptionsService implements SubscriptionReadOnlyService {
     private static final int BATCH_SIZE_FOR_SEARCH = 49;
 
     private SubscriptionsDao subscriptionsDao;
+    public Subscription subscription;
     private CustomizationConfigurationDao customizationConfigurationdao;
     private NetworkParticipantReadService networkParticipantService;
+    private AuditTrailService auditTrailService;
 
     @Inject
     public SubscriptionsService(SubscriptionsDao subscriptionsDao,
                                 CustomizationConfigurationDao customizationConfigurationDAO,
-                                NetworkParticipantReadService networkParticipantService) {
+                                NetworkParticipantReadService networkParticipantService,
+                                AuditTrailService auditTrailService) {
         this.subscriptionsDao = subscriptionsDao;
         this.customizationConfigurationdao = customizationConfigurationDAO;
         this.networkParticipantService = networkParticipantService;
+        this.auditTrailService = auditTrailService;
     }
 
-    public Subscription createOrUpdate(InttraPrincipal actor, Subscription subscription) {
+    public Subscription createOrUpdate(InttraPrincipal actor, Subscription subscription) throws IllegalAccessException {
         validateSubscription(subscription);
+        boolean isNewSubscription = false;
         if(subscription.getAudit() == null) {
+            isNewSubscription = true;
             subscription.setAudit(new Audit(actor));
         }
         else {
             subscription.getAudit().updateLastModified(actor);
         }
-        return subscriptionsDao.save(subscription);
+        Subscription subscriptionAfterInsertion = subscriptionsDao.save(subscription);
+        if(isNewSubscription) {
+            audittrailsForSubscription(null,subscriptionAfterInsertion,actor);
+        }
+        return subscriptionAfterInsertion;
     }
 
     public List<Subscription> findSubscription(Integer inttraCompanyId, ModuleType moduleType, boolean includeInActive) {
@@ -439,5 +450,54 @@ public class SubscriptionsService implements SubscriptionReadOnlyService {
             }
         }
         return result;
+    }
+
+    /**
+     * Converts AuditTrail from subscriptions.audit package to audittrail.model package
+     */
+    private com.inttra.mercury.audittrail.model.AuditTrail convertAuditTrail(com.inttra.mercury.subscriptions.audit.AuditTrail source) {
+
+        return com.inttra.mercury.audittrail.model.AuditTrail.builder()
+                .id(source.getId())
+                .type(source.getType())
+                .displayName(source.getDisplayName())
+                .entityId(source.getEntityId())
+                .additionalInfo(source.getAdditionalInfo())
+                .attributeName(source.getAttributeName())
+                .previousValue(source.getPreviousValue())
+                .newValue(source.getNewValue())
+                .createdById(source.getCreatedById())
+                .createdByName(source.getCreatedByName())
+                .createdDate(source.getCreatedDate())
+                .previousEntity(source.getPreviousEntity() == null ? new Subscription() : source.getPreviousEntity())
+                .build();
+    }
+
+    private void audittrailsForSubscription(Subscription before, Subscription after, InttraPrincipal actor) throws IllegalAccessException {
+        // This method should create audit trail entries for subscription changes
+        List<com.inttra.mercury.audittrail.model.AuditTrail> auditTrailList ;
+
+        if(before != null || after != null) {
+            List<com.inttra.mercury.subscriptions.audit.AuditTrail> sourceAuditTrails;
+            Map<String, Object> additionalInfo = new HashMap<>();
+            if(before == null) {
+                sourceAuditTrails = after.getAuditTrailsOnCreation(actor);
+                additionalInfo.put("Creation", after.getHashKey());
+                sourceAuditTrails.get(0).setAdditionalInfo(additionalInfo);
+            }
+            else if(after == null) {
+                sourceAuditTrails = before.getAuditTrailsOnDeletion(actor);
+            }
+            else {
+                sourceAuditTrails = before.getAuditTrailsOnUpdate(actor, after);
+            }
+
+            // Convert audit trails from subscriptions.audit to audittrail.model
+            auditTrailList = sourceAuditTrails.stream()
+                    .map(this::convertAuditTrail)
+                    .collect(Collectors.toList());
+
+            auditTrailService.addAuditTrails(auditTrailList);
+        }
     }
 }

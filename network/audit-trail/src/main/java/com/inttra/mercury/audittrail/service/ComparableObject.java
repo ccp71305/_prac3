@@ -6,6 +6,9 @@ import com.inttra.mercury.audittrail.model.Field;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.utils.NetworkObject;
 
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.Validation;
+import jakarta.validation.Validator;
 import java.beans.PropertyDescriptor;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -14,11 +17,21 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 public abstract class ComparableObject<T> extends NetworkObject<T> {
 
     private static final String NULL_STR = "EMPTY";
+
+    /**
+     * Validates this object using Jakarta Bean Validation.
+     * @return Set of constraint violations, if any.
+     */
+    public Set<ConstraintViolation<T>> validate() {
+        Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
+        return validator.validate((T) this);
+    }
 
     public abstract List<AuditTrail> getAuditTrailsOnUpdate(InttraPrincipal inttraPrincipal, T objectToCompare) throws IllegalAccessException;
 
