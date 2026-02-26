@@ -28,12 +28,16 @@ import java.util.Map;
 @Slf4j
 public class HapagLyodClient  extends ExternalClient {
     public static final String SERVICE_CONFIG_NAME = "hapaglloyd";
-    public static final List<String[]> HAPAG_DATE_TYPE_VALUES = List.of(new String[]{"56", "pastDate"}, new String[]{"0", "currentDate"});
+    public static final String PAST_DATE = "pastDate";
+    public static final String CURRENT_DATE = "currentDate";
+    public static final List<String[]> HAPAG_DATE_TYPE_VALUES = List.of(new String[]{"56", PAST_DATE}, new String[]{"56", CURRENT_DATE});
+    private static final DateTimeFormatter HAPAG_REQUEST_DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+    public static final String DEPARTURE_START_DATE = "departureStartDate";
+    public static final String DEPARTURE_END_DATE = "departureEndDate";
     protected final GenericType<String> RESPONSE_TYPE = new GenericType<>() {
     };
 
     private final PortPairDao portPairDao;
-    public static final String SEARCHBYDEPARTUREDATE = "departureDateTime:gte";
 
 
     @Inject
@@ -105,23 +109,32 @@ public class HapagLyodClient  extends ExternalClient {
         String responseHttpStatusCode = "200";
 
 
+        LocalDate currentDate = LocalDate.now(Clock.systemUTC());
+
         for (String[] dateTypeValue : HAPAG_DATE_TYPE_VALUES) {
             try {
-                LocalDate utcDate =  LocalDate.now(Clock.systemUTC()).minusDays(Long.valueOf(dateTypeValue[0]));
-                OffsetDateTime offsetDateTime = utcDate.atStartOfDay().atOffset(ZoneOffset.UTC);
-                String departureSearchDate = offsetDateTime.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME);
-                hapagRequestMap.putSingle(SEARCHBYDEPARTUREDATE, departureSearchDate);
+                String departureStartDate = null;
+                String departureEndDate = null;
+                if (dateTypeValue[1].equals(PAST_DATE)) {
+                    departureStartDate = currentDate.minusDays(Long.parseLong(dateTypeValue[0])).format(HAPAG_REQUEST_DATE_FORMATTER);
+                    departureEndDate = currentDate.format(HAPAG_REQUEST_DATE_FORMATTER);
+                } else if (dateTypeValue[1].equals(CURRENT_DATE)) {
+                    departureStartDate = currentDate.format(HAPAG_REQUEST_DATE_FORMATTER);
+                    departureEndDate = currentDate.plusDays(Long.parseLong(dateTypeValue[0])).format(HAPAG_REQUEST_DATE_FORMATTER);
+                }
+                hapagRequestMap.putSingle(DEPARTURE_START_DATE, departureStartDate);
+                hapagRequestMap.putSingle(DEPARTURE_END_DATE, departureEndDate);
                 String carrierPayload = ObjectMapperUtil.toJsonString(hapagRequestMap);
                 log.info("Carrier Payload {} ", carrierPayload);
                 ExternalAPIResponse externalAPIResponse = processRequest(0, hapagRequestMap, portPair.getScac(), portPair.getId(), dateTypeValue[1], portPair.getLoadPortUnCode(), portPair.getDestinationPortUnCode());
                 if (externalAPIResponse != null) {
                     carrierAPIResponses.add(externalAPIResponse);
                 }
-                errorMessage = " Carrier call for Date " + hapagRequestMap.get(SEARCHBYDEPARTUREDATE) + " is SUCCESS.";
+                errorMessage += " Carrier call for Date " + hapagRequestMap.get(DEPARTURE_START_DATE) + "-" + hapagRequestMap.get(DEPARTURE_END_DATE) + " is SUCCESS.";
             } catch (Exception e) {
                 status = "ERROR";
-                errorMessage += " Carrier call for Date " + hapagRequestMap.get(SEARCHBYDEPARTUREDATE) + " failed with error " + e.getMessage() + ".";
-                log.error("Port Pair processing failed for id {} , date {}, Exception {}", portPair.getId(), hapagRequestMap.get(SEARCHBYDEPARTUREDATE), e.getMessage());
+                errorMessage += " Carrier call for Date " + hapagRequestMap.get(DEPARTURE_START_DATE) + "-" + hapagRequestMap.get(DEPARTURE_END_DATE) + " failed with error " + e.getMessage() + ".";
+                log.error("Port Pair processing failed for id {} , date {}, Exception {}", portPair.getId(), hapagRequestMap.get(DEPARTURE_START_DATE) + "-" + hapagRequestMap.get(DEPARTURE_END_DATE), e.getMessage());
                 if (e instanceof ExternalAPIException) {
                     ExternalAPIException eae = (ExternalAPIException) e;
                     responseHttpStatusCode = String.valueOf(eae.getHttpStatusCode());

@@ -1,6 +1,6 @@
 externalServiceDefinition:
   name: hapaglloyd
-  uri: https://api.hlag.com/external/v0/point-to-point-routes
+  uri: https://api.hlag.com/hlag/external/v1/point-to-point-routes
   queryParams:
   method: GET
   headers:
