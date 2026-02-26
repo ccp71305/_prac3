@@ -8,9 +8,8 @@ import lombok.Data;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class Location {
     private String locationName;
-    private String locationType;
     @JsonProperty("UNLocationCode")
     private String UNLocationCode;
-    private String facilitySMDGCode;
+    private Facility facility;
     private Address address;
 }

@@ -15,6 +15,9 @@ import com.inttra.mercury.oceanschedules.process.common.model.InttraSchedule;
 import com.inttra.mercury.oceanschedules.process.common.model.external.hapaglloyd.CutOffTime;
 import com.inttra.mercury.oceanschedules.process.common.model.external.hapaglloyd.HapagLloydResponse;
 import com.inttra.mercury.oceanschedules.process.common.model.external.hapaglloyd.Leg;
+import com.inttra.mercury.oceanschedules.process.common.model.external.hapaglloyd.ServicePartner;
+import com.inttra.mercury.oceanschedules.process.common.model.external.hapaglloyd.Transport;
+import com.inttra.mercury.oceanschedules.process.common.model.external.hapaglloyd.Vessel;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
@@ -30,8 +33,10 @@ import java.util.stream.Collectors;
 public class HapagLloydScheduleMapper implements InttraSchedulesMapper {
     public static final String HL_SCAC = "HLCU";
     public static final String VESSEL = "VESSEL";
-    private static final Pattern ISO_UTC_DATE_TIME_PATTERN = Pattern.compile("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$");
-    private static final Pattern ISO_OFFSET_DATE_TIME_PATTERN = Pattern.compile("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\+|\\-)\\d{2}:\\d{2}$");
+    private static final Pattern ISO_UTC_DATE_TIME_PATTERN = Pattern
+            .compile("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$");
+    private static final Pattern ISO_OFFSET_DATE_TIME_PATTERN = Pattern
+            .compile("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\+|\\-)\\d{2}:\\d{2}$");
     private static final DateTimeFormatter ISO_OFFSET_DATE_TIME_FORMATTER = DateTimeFormatter.ISO_OFFSET_DATE_TIME;
     private static final String TERMINALCUTOFFDATETIMECODE = "FCO";
     private static final String SICUTOFFDATETIMECODE = "DCO";
@@ -39,6 +44,7 @@ public class HapagLloydScheduleMapper implements InttraSchedulesMapper {
     private static final String VGMCUTOFFDATETIMECODE = "VCO";
     private static final String REEFERCUTOFFDATETIMECODE = "RCO";
     private static final String DEFAULTVESSELIMO = "9999999";
+    private static final String NON_VESSEL_TRANSPORT_ID = "N/A";
     private static final String TBD = "TBD";
 
     private final CarrierConfig hapagCarrierConfig;
@@ -46,7 +52,7 @@ public class HapagLloydScheduleMapper implements InttraSchedulesMapper {
 
     @Inject
     public HapagLloydScheduleMapper(PortPairGeneratorConfig config, APIClient client,
-                                    @Named("hapaglloyd") CarrierConfig hapagCarrierConfig, EnrichmentService enrichmentService) {
+            @Named("hapaglloyd") CarrierConfig hapagCarrierConfig, EnrichmentService enrichmentService) {
 
         this.hapagCarrierConfig = hapagCarrierConfig;
         this.enrichmentService = enrichmentService;
@@ -60,8 +66,9 @@ public class HapagLloydScheduleMapper implements InttraSchedulesMapper {
     @Override
     public Set<InttraSchedule> createInttraSchedules(ExternalAPIResponse externalAPIResponse) {
 
-        List<HapagLloydResponse> hlSchedules = ObjectMapperUtil.fromJsonArrayString(externalAPIResponse.getCarrierAPIResponse(), new TypeReference<List<HapagLloydResponse>>() {
-        });
+        List<HapagLloydResponse> hlSchedules = ObjectMapperUtil.fromJsonArrayString(
+                externalAPIResponse.getCarrierAPIResponse(), new TypeReference<List<HapagLloydResponse>>() {
+                });
         if (hlSchedules != null && !hlSchedules.isEmpty()) {
             return hlSchedules
                     .parallelStream()
@@ -78,20 +85,28 @@ public class HapagLloydScheduleMapper implements InttraSchedulesMapper {
             List<Leg> HlLegs = hlSchedule.getLegs();
             if (isHlLegsValid(HlLegs)) {
                 List<InttraLeg> inttraLegs = createlegs(HlLegs);
-                int noOfLegs = inttraLegs.size();
-                Optional<InttraLeg> firstInttraLeg = Optional.ofNullable(inttraLegs.get(0));
                 Optional<InttraLeg> linerLeg = getFirstInttraLinerLeg(inttraLegs);
-                Optional<InttraLeg> lastInttraLeg = Optional.ofNullable(inttraLegs.get(noOfLegs - 1));
+
+                String originUnloc = hlSchedule.getPlaceOfReceipt() != null
+                        && hlSchedule.getPlaceOfReceipt().getLocation() != null
+                                ? hlSchedule.getPlaceOfReceipt().getLocation().getUNLocationCode()
+                                : null;
+
+                String destinationUnloc = hlSchedule.getPlaceOfDelivery() != null
+                        && hlSchedule.getPlaceOfDelivery().getLocation() != null
+                                ? hlSchedule.getPlaceOfDelivery().getLocation().getUNLocationCode()
+                                : null;
+
                 InttraSchedule inttraSchedule = InttraSchedule.builder()
                         .scac(HL_SCAC)
                         .serviceName(linerLeg.map(InttraLeg::getServiceName).orElse(null))
                         .vesselName(linerLeg.map(InttraLeg::getTransportName).orElse(null))
                         .voyageNumber(linerLeg.map(InttraLeg::getConveyanceNumber).orElse(null))
                         .imoNumber(linerLeg.map(InttraLeg::getTransportID).orElse(null))
-                        .originUnloc(firstInttraLeg.map(InttraLeg::getDepartureUnloc).orElse(null))
-                        .destinationUnloc(lastInttraLeg.map(InttraLeg::getArrivalUnloc).orElse(null))
-                        .originDepartureDate(firstInttraLeg.map(InttraLeg::getDepartureDepartureDate).orElse(null))
-                        .destinationArrivalDate(lastInttraLeg.map(InttraLeg::getArrivalArrivalDate).orElse(null))
+                        .originUnloc(originUnloc)
+                        .destinationUnloc(destinationUnloc)
+                        .originDepartureDate(getDateTime(originUnloc, hlSchedule.getPlaceOfReceipt().getDateTime()))
+                        .destinationArrivalDate(getDateTime(destinationUnloc, hlSchedule.getPlaceOfDelivery().getDateTime()))
                         .legs(inttraLegs)
                         .build();
 
@@ -159,27 +174,59 @@ public class HapagLloydScheduleMapper implements InttraSchedulesMapper {
                 .map(hlLeg -> {
                     sequence.getAndIncrement();
                     try {
-                        boolean isVesselMode = VESSEL.equalsIgnoreCase(hlLeg.getModeOfTransport());
-                        boolean vesselNameMissing = StringUtils.isBlank(hlLeg.getVesselName());
-                        boolean vesselIMOMissing = StringUtils.isBlank(hlLeg.getVesselIMONumber());
-                        boolean isVesselWithNoNameOrIMO = isVesselMode && vesselNameMissing && vesselIMOMissing;
-                        String transportName;
-                        if (isVesselMode && !vesselIMOMissing && vesselNameMissing) {
-                            transportName = TBD;
+                        Transport transport = hlLeg.getTransport();
+                        Vessel vessel = transport != null ? transport.getVessel() : null;
+                        ServicePartner servicePartner = transport != null && transport.getServicePartners() != null
+                                && !transport.getServicePartners().isEmpty() ? transport.getServicePartners().get(0)
+                                        : null;
+
+                        String modeOfTransport = transport != null ? transport.getModeOfTransport() : null;
+                        String vesselIMONumber = vessel != null ? vessel.getVesselIMONumber() : null;
+                        String vesselName = vessel != null ? vessel.getName() : null;
+                        String carrierExportVoyageNumber = servicePartner != null
+                                ? servicePartner.getCarrierExportVoyageNumber()
+                                : null;
+
+                        boolean isVesselMode = VESSEL.equalsIgnoreCase(modeOfTransport);
+                        boolean vesselNameMissing = StringUtils.isBlank(vesselName);
+                        boolean vesselIMOMissing = StringUtils.isBlank(vesselIMONumber);
+
+                        String transportID;
+                        if (isVesselMode) {
+                            transportID = !vesselIMOMissing ? vesselIMONumber : DEFAULTVESSELIMO;
                         } else {
-                            transportName = (!isVesselMode || isVesselWithNoNameOrIMO) ? hlLeg.getModeOfTransport() : hlLeg.getVesselName();
+                            transportID = NON_VESSEL_TRANSPORT_ID;
                         }
+
+                        boolean isVesselWithNoNameOrIMO = isVesselMode && vesselNameMissing && vesselIMOMissing;
+                        String transportType = (!isVesselMode || isVesselWithNoNameOrIMO) ? modeOfTransport
+                                : SharedUtil.LINER;
+
+                        String transportName;
+                        if (isVesselMode) {
+                            transportName = vesselNameMissing ? TBD : vesselName;
+                        } else {
+                            transportName = modeOfTransport;
+                        }
+
+                        String conveyanceNumber = StringUtils.isNotBlank(carrierExportVoyageNumber)
+                                ? carrierExportVoyageNumber
+                                : TBD;
+
                         return InttraLeg.builder()
                                 .sequence(sequence.get())
-                                .transportID(StringUtils.isNotBlank(hlLeg.getVesselIMONumber()) ? hlLeg.getVesselIMONumber() : DEFAULTVESSELIMO)
-                                .serviceName(hlLeg.getCarrierServiceCode())
-                                .transportType(!isVesselMode || isVesselWithNoNameOrIMO ? hlLeg.getModeOfTransport() : SharedUtil.LINER)
+                                .transportID(transportID)
+                                .serviceName(servicePartner != null ? servicePartner.getCarrierServiceCode() : null)
+                                .transportType(transportType)
                                 .transportName(transportName)
-                                .conveyanceNumber(StringUtils.isNotBlank(hlLeg.getUniversalExportVoyageReference()) ? hlLeg.getUniversalExportVoyageReference() : TBD)
+                                .conveyanceNumber(conveyanceNumber)
                                 .departureUnloc(hlLeg.getDeparture().getLocation().getUNLocationCode())
-                                .departureDepartureDate(getDateTime(hlLeg.getDeparture().getLocation().getUNLocationCode(), hlLeg.getDeparture().getDateTime()))
+                                .departureDepartureDate(
+                                        getDateTime(hlLeg.getDeparture().getLocation().getUNLocationCode(),
+                                                hlLeg.getDeparture().getDateTime()))
                                 .arrivalUnloc(hlLeg.getArrival().getLocation().getUNLocationCode())
-                                .arrivalArrivalDate(getDateTime(hlLeg.getArrival().getLocation().getUNLocationCode(), hlLeg.getArrival().getDateTime()))
+                                .arrivalArrivalDate(getDateTime(hlLeg.getArrival().getLocation().getUNLocationCode(),
+                                        hlLeg.getArrival().getDateTime()))
                                 .transshipmentIndicator(sequence.get() != 1)
                                 .build();
                     } catch (Exception e) {
@@ -191,6 +238,9 @@ public class HapagLloydScheduleMapper implements InttraSchedulesMapper {
     }
 
     public LocalDateTime getDateTime(String unLocationCode, String hlResponseDataTime) throws Exception {
+        if (StringUtils.isBlank(hlResponseDataTime)) {
+            return null;
+        }
         LocalDateTime localDateTime = null;
         try {
             if (ISO_OFFSET_DATE_TIME_PATTERN.matcher(hlResponseDataTime).matches()) {

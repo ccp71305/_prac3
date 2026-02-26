@@ -11,6 +11,9 @@ public class HapagLloydResponse {
     private PlaceOfReceipt placeOfReceipt;
     private PlaceOfDelivery placeOfDelivery;
     private Integer transitTime;
-    private List<CutOffTime> CutOffTimes;
+    private List<CutOffTime> cutOffTimes;
     private List<Leg> legs;
+    private String receiptTypeAtOrigin;
+    private String deliveryTypeAtDestination;
+    private Integer solutionNumber;
 }
