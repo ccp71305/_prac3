@@ -62,8 +62,8 @@ public class NetworkParticipantDetails {
     @Column(index = 11, header = "Entitlements", columnWidth = 60)
     private String companyEntitlements;
 
-    @Column(index = 12, header = "Additional Features", columnWidth = 30)
-    private String additionalFeatures;
+    @Column(index = 12, header = "Enabled Features", columnWidth = 30)
+    private String enabledFeatures = "None";
 
     @Column(index = 13, header = "Created Date", columnWidth = 40)
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
@@ -116,6 +116,6 @@ public class NetworkParticipantDetails {
     }
 
     public void setSubEntitlements(String subEntitlement) {
-        this.additionalFeatures = StringUtils.isNotEmpty(subEntitlement) ? subEntitlement : "None";
+        this.enabledFeatures = StringUtils.isNotEmpty(subEntitlement) ? subEntitlement : "None";
     }
 }
