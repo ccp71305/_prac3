@@ -71,7 +71,7 @@ public class CargoVisibilityService {
             r -> {
                 Thread thread = new Thread(r);
                 thread.setName("cargo-visibility-processor-" + thread.getId());
-                thread.setDaemon(false);
+                thread.setDaemon(true);
                 return thread;
             }
     );
@@ -159,6 +159,9 @@ public class CargoVisibilityService {
 
         // Parse CSV
         List<CargoVisibilityRequest> requests = csvParserUtil.parseFromBytes(csvContent);
+        if (requests == null) {
+            throw new IllegalArgumentException("Parsed CSV requests cannot be null");
+        }
         log.info("Parsed {} records from CSV", requests.size());
 
         // Batch validate carriers upfront (reduces HTTP calls from N to M unique carriers)

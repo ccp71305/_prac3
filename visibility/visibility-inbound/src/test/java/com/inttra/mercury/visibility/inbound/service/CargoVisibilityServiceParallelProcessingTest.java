@@ -291,13 +291,18 @@ class CargoVisibilityServiceParallelProcessingTest {
         // Given: 15 records where some will fail validation
         List<CargoVisibilityRequest> requests = new ArrayList<>();
         for (int i = 0; i < 15; i++) {
-            requests.add(createRequest("MSCU", "BKG" + i, i % 3 == 0 ? null : "BL" + i)); // Every 3rd has no BOL
+            // Every 3rd record (i = 0, 3, 6, 9, 12) has both booking and BOL null
+            if (i % 3 == 0) {
+                requests.add(createRequest("MSCU", null, null));
+            } else {
+                requests.add(createRequest("MSCU", "BKG" + i, "BL" + i));
+            }
         }
 
         when(validator.validateAndGetCarrier("MSCU")).thenReturn(networkParticipant);
         doNothing().when(validator).validatePermission(any(), any());
 
-        // Fail validation for records without BOL
+        // Fail validation for records without both references
         doAnswer(invocation -> {
             CargoVisibilityRequest req = invocation.getArgument(0);
             if (req.getBillOfLadingNumber() == null && req.getBookingNumber() == null) {
