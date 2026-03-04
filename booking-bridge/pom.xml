@@ -22,7 +22,6 @@
         <mockito-junit.version>2.17.0</mockito-junit.version>
         <assertj-core.version>3.25.3</assertj-core.version>
         <mockito-core.version>5.12.0</mockito-core.version>
-        <ibm.mq.version>8.0.0.4</ibm.mq.version>
         <maven.compiler.release>17</maven.compiler.release>
         <sonar.coverage.exclusions>**/model/**</sonar.coverage.exclusions>
     </properties>
@@ -89,63 +88,11 @@
                 </exclusion>
             </exclusions>
         </dependency>
-
         <dependency>
-            <groupId>com.ibm</groupId>
-            <artifactId>jms</artifactId>
-            <version>${ibm.mq.version}</version>
+            <groupId>com.ibm.mq</groupId>
+            <artifactId>com.ibm.mq.allclient</artifactId>
+            <version>9.4.4.1</version>
         </dependency>
-        <dependency>
-            <groupId>com.ibm</groupId>
-            <artifactId>jta</artifactId>
-            <version>${ibm.mq.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.ibm</groupId>
-            <artifactId>connector</artifactId>
-            <version>${ibm.mq.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.ibm</groupId>
-            <artifactId>dhbcore</artifactId>
-            <version>${ibm.mq.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.ibm</groupId>
-            <artifactId>nojndi</artifactId>
-            <version>${ibm.mq.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.ibm</groupId>
-            <artifactId>mqjms</artifactId>
-            <version>${ibm.mq.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.ibm</groupId>
-            <artifactId>commonsservices</artifactId>
-            <version>${ibm.mq.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.ibm</groupId>
-            <artifactId>headers</artifactId>
-            <version>${ibm.mq.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.ibm</groupId>
-            <artifactId>mq</artifactId>
-            <version>${ibm.mq.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.ibm</groupId>
-            <artifactId>jmqi</artifactId>
-            <version>${ibm.mq.version}</version>
-        </dependency>
-        <!--  <dependency>
-            <groupId>com.ibm</groupId>
-            <artifactId>pcf</artifactId>
-            <version>${ibm.mq.version}</version>
-        </dependency>
--->
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>

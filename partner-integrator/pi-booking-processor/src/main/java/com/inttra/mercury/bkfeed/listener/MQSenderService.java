@@ -6,7 +6,8 @@ import com.ibm.mq.MQMessage;
 import com.ibm.mq.MQPutMessageOptions;
 import com.ibm.mq.MQQueue;
 import com.ibm.mq.MQQueueManager;
-import com.ibm.msg.client.wmq.v6.base.internal.MQC;
+import com.ibm.mq.MQC;
+import com.ibm.mq.MQEnvironment;
 import com.inttra.mercury.bkfeed.config.BookingApplicationConfig;
 import com.inttra.mercury.common.listener.mq.MQConfig;
 import lombok.extern.slf4j.Slf4j;
@@ -20,38 +21,28 @@ public class MQSenderService {
 
     @Inject
     public MQSenderService(BookingApplicationConfig bkAppConfig) throws Exception {
-        MQConfig mqConfig = bkAppConfig.getMqPickupConfig();
-        mqMgr = getMQManager(
-                mqConfig.getHostName(),
-                mqConfig.getChannel(),
-                mqConfig.getPort(),
-                mqConfig.getUserId(),
-                mqConfig.getPassword(),
-                mqConfig.getQueueMgrName());
-        MQException.logExclude(MQException.MQRC_NO_MSG_AVAILABLE);
-        log.info("Queue Manager connection obtained - " + mqConfig.getQueueMgrName());
-        openQueueForPut(bkAppConfig.getMqSOConfig().getQueueName());
-        log.info("Queue opened for Put - " + bkAppConfig.getMqSOConfig().getQueueName());
-    }
 
-    private MQQueueManager getMQManager(String hostName, String channel, int port,
-                                        String userId, String password, String queueMgrName)
-            throws Exception {
-        com.ibm.mq.MQEnvironment.hostname = hostName;
-        com.ibm.mq.MQEnvironment.channel = channel;
-        com.ibm.mq.MQEnvironment.port = port;
-        com.ibm.mq.MQEnvironment.userID = userId;
-        com.ibm.mq.MQEnvironment.password = password;
-        return new MQQueueManager(queueMgrName);
+        MQConfig mqConf = bkAppConfig.getMqPickupConfig();
+        MQEnvironment.hostname = mqConf.getHostName();
+        MQEnvironment.channel = mqConf.getChannel();
+        MQEnvironment.port = mqConf.getPort();
+        MQEnvironment.userID = mqConf.getUserId();
+        MQEnvironment.password = mqConf.getPassword();
+        String qmgrName= mqConf.getQueueMgrName();
+        mqMgr= new MQQueueManager(qmgrName);
+
+        String qName= bkAppConfig.getMqSOConfig().getQueueName();
+        MQException.logExclude(MQException.MQRC_NO_MSG_AVAILABLE);
+
+        myPutQueue = mqMgr.accessQueue(qName, OPEN_OPTIONS_FOR_PUT, null, null, null);
+
+        System.out.println(new StringBuffer(256).append(MQEnvironment.hostname).append(':').
+                append(MQEnvironment.port).append('/').append(qmgrName).append('/').append(MQEnvironment.channel).
+                append('/').append(qName).append(" successfully opened to put")); // need regardless logging level
     }
 
     public void sendToQueue(MQMessage retrievedMessage) throws Exception {
         MQPutMessageOptions pmo = new MQPutMessageOptions();
         myPutQueue.put(retrievedMessage, pmo);
-    }
-
-    private void openQueueForPut(String queueName) throws Exception {
-        myPutQueue = mqMgr.accessQueue(queueName, OPEN_OPTIONS_FOR_PUT,
-                null, null, null);
     }
 }
