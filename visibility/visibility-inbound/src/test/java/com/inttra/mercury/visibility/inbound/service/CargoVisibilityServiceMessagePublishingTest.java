@@ -14,6 +14,7 @@ import com.inttra.mercury.visibility.inbound.model.cargo.visibility.CargoVisibil
 import com.inttra.mercury.visibility.inbound.model.cargo.visibility.CargoVisibilityRequest;
 import com.inttra.mercury.visibility.inbound.util.CsvParserUtil;
 import com.inttra.mercury.visibility.inbound.validator.CargoVisibilityValidator;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -98,6 +99,12 @@ class CargoVisibilityServiceMessagePublishingTest {
         when(s3WorkspaceConfig.getBucket()).thenReturn("test-bucket");
         when(config.getCargoVisibilityConfig()).thenReturn(cargoVisibilityConfig);
         when(actor.getCompanyId()).thenReturn(123456);
+    }
+
+    @AfterEach
+    void tearDown() {
+        // Cleanup executor service
+        service.shutdown();
     }
 
     @Test

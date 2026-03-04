@@ -13,6 +13,7 @@ import com.inttra.mercury.visibility.inbound.model.cargo.visibility.CargoVisibil
 import com.inttra.mercury.visibility.inbound.model.cargo.visibility.CargoVisibilityResponse;
 import com.inttra.mercury.visibility.inbound.util.CsvParserUtil;
 import com.inttra.mercury.visibility.inbound.validator.CargoVisibilityValidator;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -91,6 +92,12 @@ class CargoVisibilityServiceStatusConstantsTest {
         when(config.getCargoVisibilityConfig()).thenReturn(cargoVisibilityConfig);
         when(cargoVisibilityConfig.getCargoVisibilitySubscriptionQueue()).thenReturn("test-queue");
         when(actor.getCompanyId()).thenReturn(123456);
+    }
+
+    @AfterEach
+    void tearDown() {
+        // Cleanup executor service
+        service.shutdown();
     }
 
     @Test
