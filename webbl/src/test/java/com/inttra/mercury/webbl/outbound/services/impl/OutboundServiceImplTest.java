@@ -1,9 +1,10 @@
 package com.inttra.mercury.webbl.outbound.services.impl;
 
-import com.inttra.mercury.email.model.EmailSendResult;
-import com.inttra.mercury.email.service.EmailResultCollector;
-import com.inttra.mercury.messaging.logging.EventLogger;
-import com.inttra.mercury.messaging.model.MetaData;
+import com.inttra.mercury.cloudsdk.email.model.EmailSendResult;
+import com.inttra.mercury.cloudsdk.email.legacy.api.EmailResultCollector;
+import com.inttra.mercury.webbl.outbound.email.OutboundEmailSender;
+import com.inttra.mercury.cloudsdk.notification.workflow.EventLogger;
+import com.inttra.mercury.cloudsdk.notification.workflow.MetaData;
 import com.inttra.mercury.networkservices.subscription.model.Action;
 import com.inttra.mercury.networkservices.subscription.model.ActionType;
 import com.inttra.mercury.networkservices.subscription.model.Subscription;
@@ -20,7 +21,6 @@ import com.inttra.mercury.webbl.model.schema.BlCrossReferenceType;
 import com.inttra.mercury.webbl.networkservices.integrationprofileformat.CacheIntegrationProfileFormatService;
 import com.inttra.mercury.webbl.networkservices.networkparticipant.CacheNetworkParticipantService;
 import com.inttra.mercury.webbl.networkservices.subscription.CacheSubscriptionService;
-import com.inttra.mercury.webbl.outbound.email.OutboundEmailSender;
 import com.inttra.mercury.webbl.util.Json;
 import com.inttra.mercury.webbl.validation.ValidationError;
 import org.junit.jupiter.api.BeforeEach;

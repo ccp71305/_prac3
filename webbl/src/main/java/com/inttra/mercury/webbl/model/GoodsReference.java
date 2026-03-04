@@ -1,7 +1,6 @@
 package com.inttra.mercury.webbl.model;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
+import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbBean;
 import com.inttra.mercury.webbl.model.types.DateFormat;
 import com.inttra.mercury.webbl.model.types.GoodsReferenceType;
 import lombok.AllArgsConstructor;
@@ -11,15 +10,13 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-@DynamoDBDocument
+@DynamoDbBean
 public class GoodsReference {
 
-    @DynamoDBTypeConvertedEnum
     private GoodsReferenceType type;
 
     private String value;
 
-    @DynamoDBTypeConvertedEnum
     private DateFormat dateFormat;
 
     private String issueDate;

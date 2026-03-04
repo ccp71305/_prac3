@@ -2,11 +2,11 @@ package com.inttra.mercury.webbl.outbound.email;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.email.model.EmailSendResult;
-import com.inttra.mercury.email.module.EmailSenderConfig;
-import com.inttra.mercury.email.service.EmailResultCollector;
-import com.inttra.mercury.email.service.TemplateEmailSender;
-import com.inttra.mercury.messaging.model.MetaData;
+import com.google.inject.name.Named;
+import com.inttra.mercury.cloudsdk.email.api.EmailService;
+import com.inttra.mercury.cloudsdk.email.legacy.api.EmailResultCollector;
+import com.inttra.mercury.cloudsdk.email.model.EmailSendResult;
+import com.inttra.mercury.cloudsdk.notification.workflow.MetaData;
 import com.inttra.mercury.webbl.inbound.pdf.WebBLPDFInboundProcessorTask;
 import com.inttra.mercury.webbl.model.BLContract;
 import com.inttra.mercury.webbl.model.BLVersion;
@@ -28,17 +28,24 @@ import java.util.Map;
 import java.util.Optional;
 
 
+/**
+ * Sends outbound email notifications for WebBL processing results.
+ * <p>
+ * Migrated from the legacy email-sender library to cloud-sdk SES (AWS SDK 2.x).
+ * Uses {@link EmailService} from cloud-sdk-api for template-based email sending.
+ * </p>
+ */
 @Singleton
 @Slf4j
 public class OutboundEmailSender {
-    private final TemplateEmailSender templateEmailSender;
-    private final EmailSenderConfig emailSenderConfig;
+    private final EmailService emailService;
+    private final String sourceEmail;
 
     @Inject
-    public OutboundEmailSender(TemplateEmailSender templateEmailSender,
-                               EmailSenderConfig emailSenderConfig) {
-        this.templateEmailSender = templateEmailSender;
-        this.emailSenderConfig = emailSenderConfig;
+    public OutboundEmailSender(EmailService emailService,
+                               @Named("sourceEmail") String sourceEmail) {
+        this.emailService = emailService;
+        this.sourceEmail = sourceEmail;
     }
 
     public EmailResultCollector<EmailSendResult> sendSuccessEmail(List<String> recipients,
@@ -55,10 +62,10 @@ public class OutboundEmailSender {
         vars.put("Subject", String.format("%s Bill #%s (vessel: %s, voyage: %s) New Document Available", getCarrierName(contract), blVersion.getBlNumber(), contract.getTransports().get(0).getVesselName(), contract.getTransports().get(0).getConveyanceNumber()));
         vars.put("blNumber", blVersion.getBlNumber());
         vars.put("carrierName", getCarrierName(contract));
-        vars.put("sourceEmail", emailSenderConfig.getSourceEmail());
+        vars.put("sourceEmail", sourceEmail);
         vars.put("documentReceivedDate", getDocumentReceivedDate(metaData));
         vars.put("IsIncludeHTMLAttachment", isIncludeHTMLAttachment);
-        sendResults = templateEmailSender.sendTemplateEmail("SuccessTemplate", recipients, vars);
+        sendResults = emailService.sendTemplateEmail("SuccessTemplate", recipients, vars);
 
 
         return sendResults;
@@ -102,11 +109,11 @@ public class OutboundEmailSender {
         vars.put("Subject", "Error Detected - Invalid Web B/L File: " + originalFileName);
         vars.put("fileName", originalFileName);
         vars.put("IsIncludeHTMLAttachment", isIncludeHTMLAttachment);
-        vars.put("sourceEmail", emailSenderConfig.getSourceEmail());
+        vars.put("sourceEmail", sourceEmail);
         vars.put("validationErrors", errors);
         vars.put("workflowId", metaData.getWorkflowId());
         vars.put("scacCode", scacCode.isPresent() ? scacCode.get() : "");
-        sendResults = templateEmailSender.sendTemplateEmail("ErrorTemplate", recipients, vars);
+        sendResults = emailService.sendTemplateEmail("ErrorTemplate", recipients, vars);
 
         return sendResults;
     }

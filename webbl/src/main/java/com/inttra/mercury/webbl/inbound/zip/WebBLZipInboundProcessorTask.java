@@ -1,12 +1,12 @@
 package com.inttra.mercury.webbl.inbound.zip;
 
-import com.amazonaws.services.sqs.model.Message;
+import com.inttra.mercury.cloudsdk.messaging.api.QueueMessage;
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.google.inject.name.Named;
-import com.inttra.mercury.messaging.model.Event;
-import com.inttra.mercury.messaging.model.MetaData;
+import com.inttra.mercury.cloudsdk.notification.workflow.Event;
+import com.inttra.mercury.cloudsdk.notification.workflow.MetaData;
 import com.inttra.mercury.webbl.common.s3.S3WorkspaceService;
 import com.inttra.mercury.webbl.config.WebBLConfig;
 import com.inttra.mercury.webbl.model.WebBLResult;
@@ -48,24 +48,24 @@ public class WebBLZipInboundProcessorTask {
     }
 
     @Timed
-    public Future<?> process(List<Message> messages, Consumer<Message> successCallback) {
+    public Future<?> process(List<QueueMessage<String>> messages, Consumer<QueueMessage<String>> successCallback) {
         return executor.submit(() -> execute(messages, successCallback));
     }
 
     @Timed
-    public WebBLResult execute(Message message, Consumer<Message> successCallback) {
+    public WebBLResult execute(QueueMessage<String> message, Consumer<QueueMessage<String>> successCallback) {
         return execute(message, successCallback, new ArrayList<>());
     }
 
     @Timed
-    public WebBLResult execute(Message message, Consumer<Message> successCallback, List<ValidationError> errors) {
+    public WebBLResult execute(QueueMessage<String> message, Consumer<QueueMessage<String>> successCallback, List<ValidationError> errors) {
         MetaData metaData = null;
         Event inbound = null;
         boolean success = true;
         boolean reprocessInbFailure = false;
         Map<String, String> tokens = new HashMap<>();
         try {
-            metaData = Json.fromJsonString(message.getBody(), MetaData.class);
+            metaData = Json.fromJsonString(message.getPayload(), MetaData.class);
             String bucketName = metaData.getBucket();
             String fileName = metaData.getFileName();
             String responseString;
@@ -86,10 +86,10 @@ public class WebBLZipInboundProcessorTask {
     }
 
     @Timed
-    public void execute(List<Message> messages, Consumer<Message> successCallback) {
+    public void execute(List<QueueMessage<String>> messages, Consumer<QueueMessage<String>> successCallback) {
         log.debug("Processing Messages: ");
         if (messages != null && !messages.isEmpty()) {
-            for (Message message : messages) {
+            for (QueueMessage<String> message : messages) {
                 try {
                     execute(message, successCallback);
                 } catch (Exception e) {

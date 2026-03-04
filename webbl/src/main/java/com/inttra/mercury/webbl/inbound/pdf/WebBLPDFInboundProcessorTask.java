@@ -1,13 +1,13 @@
 package com.inttra.mercury.webbl.inbound.pdf;
 
-import com.amazonaws.services.sqs.model.Message;
+import com.inttra.mercury.cloudsdk.messaging.api.QueueMessage;
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.google.inject.name.Named;
-import com.inttra.mercury.messaging.logging.EventLogger;
-import com.inttra.mercury.messaging.model.Event;
-import com.inttra.mercury.messaging.model.MetaData;
+import com.inttra.mercury.cloudsdk.notification.workflow.EventLogger;
+import com.inttra.mercury.cloudsdk.notification.workflow.Event;
+import com.inttra.mercury.cloudsdk.notification.workflow.MetaData;
 import com.inttra.mercury.webbl.common.s3.S3WorkspaceService;
 import com.inttra.mercury.webbl.config.RetryConfig;
 import com.inttra.mercury.webbl.config.WebBLConfig;
@@ -107,15 +107,15 @@ public class WebBLPDFInboundProcessorTask {
     }
 
     @Timed
-    public Future<?> process(List<Message> messages, Consumer<Message> successCallback) {
+    public Future<?> process(List<QueueMessage<String>> messages, Consumer<QueueMessage<String>> successCallback) {
         return executor.submit(() -> execute(messages, successCallback));
     }
 
     @Timed
-    public void execute(List<Message> messages, Consumer<Message> successCallback) {
+    public void execute(List<QueueMessage<String>> messages, Consumer<QueueMessage<String>> successCallback) {
         log.debug("Processing Messages: ");
         if (messages != null && !messages.isEmpty()) {
-            for (Message message : messages) {
+            for (QueueMessage<String> message : messages) {
                 try {
                     execute(message, successCallback);
                 } catch (Exception e) {
@@ -126,12 +126,12 @@ public class WebBLPDFInboundProcessorTask {
     }
 
     @Timed
-    public WebBLResult execute(Message message, Consumer<Message> successCallback) {
+    public WebBLResult execute(QueueMessage<String> message, Consumer<QueueMessage<String>> successCallback) {
         return execute(message, successCallback, new ArrayList<>(), null);
     }
 
     @Timed
-    public WebBLResult execute(Message message, Consumer<Message> successCallback, List<ValidationError> errors, RetryRequest retryRequest) {
+    public WebBLResult execute(QueueMessage<String> message, Consumer<QueueMessage<String>> successCallback, List<ValidationError> errors, RetryRequest retryRequest) {
         MetaData metaData = null;
         Map<String, String> tokens = new HashMap<>();
         String workFlowId = null;
@@ -139,7 +139,7 @@ public class WebBLPDFInboundProcessorTask {
         int attemptCount = retryRequest != null ? retryRequest.getRetryCount() + 1 : 0;
         try {
             if (retryRequest == null) {
-                metaData = Json.fromJsonString(message.getBody(), MetaData.class);
+                metaData = Json.fromJsonString(message.getPayload(), MetaData.class);
             } else {
                 metaData = Json.fromJsonString(s3WorkspaceService.getContent(webBLConfig.getAppianWayConfig().getS3WorkSpaceLocation(), retryRequest.getWorkspaceFilePath()), MetaData.class);
             }
@@ -194,7 +194,7 @@ public class WebBLPDFInboundProcessorTask {
                 tokens.put("nextRetryDate", retryRequest.getNextRetryDate().toString());
             }
 
-            eventLogger.logCloseRunEvent(metaData, Event.SubType.CLOSE_WORKFLOW, workFlowId, message != null ? message.getBody() : Json.toJsonString(retryRequest), PDF_PROCESSOR, LocalDateTime.now(), isProcessingSuccess, tokens);
+            eventLogger.logCloseRunEvent(metaData, Event.SubType.CLOSE_WORKFLOW, workFlowId, message != null ? message.getPayload() : Json.toJsonString(retryRequest), PDF_PROCESSOR, LocalDateTime.now(), isProcessingSuccess, tokens);
             successCallback.accept(message);
         }
         return WebBLResult.builder().errors(errors).build();

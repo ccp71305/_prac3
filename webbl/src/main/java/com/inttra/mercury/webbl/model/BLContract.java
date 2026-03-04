@@ -1,7 +1,6 @@
 package com.inttra.mercury.webbl.model;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
+import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbBean;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.inttra.mercury.webbl.model.types.Channel;
 import com.inttra.mercury.webbl.model.types.DocumentType;
@@ -18,14 +17,13 @@ import java.util.List;
 
 @Data
 @NoArgsConstructor
-@DynamoDBDocument
+@DynamoDbBean
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class BLContract {
     private State state;
 
     private DocumentType documentType;
 
-    @DynamoDBTypeConvertedEnum
     private Channel channel;
 
     private Date messageDate;

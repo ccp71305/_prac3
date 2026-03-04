@@ -1,8 +1,8 @@
 package com.inttra.mercury.webbl.inbound.pdf;
 
-import com.amazonaws.services.sqs.model.Message;
-import com.inttra.mercury.messaging.logging.EventLogger;
-import com.inttra.mercury.messaging.model.MetaData;
+import com.inttra.mercury.cloudsdk.messaging.api.QueueMessage;
+import com.inttra.mercury.cloudsdk.notification.workflow.EventLogger;
+import com.inttra.mercury.cloudsdk.notification.workflow.MetaData;
 import com.inttra.mercury.webbl.common.s3.S3WorkspaceService;
 import com.inttra.mercury.webbl.config.AppianWayConfig;
 import com.inttra.mercury.webbl.config.RetryConfig;
@@ -84,11 +84,12 @@ public class WebBLPDFInboundProcessorTaskTest {
         task = new WebBLPDFInboundProcessorTask(Executors.newSingleThreadExecutor(), eventLogger, elasticSearchService, dao, outboundService, networkParticipantService, requestService, config, s3WorkspaceService);
     }
 
+    @SuppressWarnings("unchecked")
     @Test
     public void testParseBlNumber() throws Exception {
-        Consumer<Message> successCallback = mock(Consumer.class);
-        Message message = Mockito.mock(Message.class);
-        when(message.getBody()).thenReturn(TestUtil.loadResource("meta_data.json"));
+        Consumer<QueueMessage<String>> successCallback = mock(Consumer.class);
+        QueueMessage<String> message = Mockito.mock(QueueMessage.class);
+        when(message.getPayload()).thenReturn(TestUtil.loadResource("meta_data.json"));
         MetaData metaData = Json.fromJsonString(TestUtil.loadResource("meta_data.json"), MetaData.class);
         Future<?> f = task.process(List.of(message), successCallback);
 
