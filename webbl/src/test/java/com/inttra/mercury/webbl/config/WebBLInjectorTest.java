@@ -1,22 +1,17 @@
 package com.inttra.mercury.webbl.config;
 
-import com.amazonaws.services.s3.AmazonS3;
-import com.amazonaws.services.s3.AmazonS3ClientBuilder;
-import com.amazonaws.services.sns.AmazonSNS;
-import com.amazonaws.services.sns.AmazonSNSClientBuilder;
-import com.amazonaws.services.sqs.AmazonSQS;
-import com.amazonaws.services.sqs.AmazonSQSClientBuilder;
+import com.inttra.mercury.cloudsdk.messaging.api.MessagingClient;
+import com.inttra.mercury.cloudsdk.notification.api.NotificationService;
+import com.inttra.mercury.cloudsdk.storage.api.StorageClient;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.google.inject.util.Modules;
 import com.inttra.mercury.config.ServiceDefinition;
-import com.inttra.mercury.dynamo.respository.module.DynamoDBModule;
-import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
-import com.inttra.mercury.email.module.EmailSenderConfig;
-import com.inttra.mercury.email.module.EmailSenderModule;
-import com.inttra.mercury.email.service.EmailTemplatesLoader;
-import com.inttra.mercury.messaging.logging.EventPublisher;
-import com.inttra.mercury.messaging.sns.SNSClient;
+import com.inttra.mercury.cloudsdk.database.api.DatabaseRepository;
+import com.inttra.mercury.cloudsdk.database.api.id.DefaultCompositeKey;
+import com.inttra.mercury.webbl.dao.BLDao;
+import com.inttra.mercury.webbl.model.BLVersion;
+import com.inttra.mercury.cloudsdk.notification.workflow.EventPublisher;
 import com.inttra.mercury.webbl.common.listener.SQSListener;
 import com.inttra.mercury.webbl.common.messaging.SQSClient;
 import com.inttra.mercury.webbl.inbound.pdf.WebBLPDFInboundProcessorTask;
@@ -31,7 +26,6 @@ import io.dropwizard.util.Duration;
 import jakarta.ws.rs.client.Client;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
 import java.util.List;
@@ -45,7 +39,6 @@ import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.anyInt;
 import static org.mockito.Mockito.anyString;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
@@ -72,6 +65,7 @@ class WebBLInjectorTest {
         when(config.getBlElasticSearchConfig()).thenReturn(esConfig);
         when(config.getAppianWayConfig()).thenReturn(appianWayConfig);
         when(config.getEmailSenderConfig()).thenReturn(emailSenderConfig);
+        when(emailSenderConfig.getSourceEmail()).thenReturn("no-reply@test.inttra.com");
         when(config.getSnsEventTopicArn()).thenReturn("test-topic-arn");
         when(serviceDefinition.getName()).thenReturn("testService");
 
@@ -85,28 +79,16 @@ class WebBLInjectorTest {
     void testInjector() {
         WebBLConfig webBLConfig = getWebBLConfig();
 
-        try (MockedStatic<AmazonS3ClientBuilder> s3Builder = mockStatic(AmazonS3ClientBuilder.class);
-             MockedStatic<AmazonSQSClientBuilder> sqsBuilder = mockStatic(AmazonSQSClientBuilder.class);
-             MockedStatic<AmazonSNSClientBuilder> snsBuilder = mockStatic(AmazonSNSClientBuilder.class)) {
-
-            AmazonS3 mockS3 = mock(AmazonS3.class);
-            AmazonSQS mockSQS = mock(AmazonSQS.class);
-            AmazonSNS mockSNS = mock(AmazonSNS.class);
-
-            s3Builder.when(AmazonS3ClientBuilder::defaultClient).thenReturn(mockS3);
-            sqsBuilder.when(AmazonSQSClientBuilder::defaultClient).thenReturn(mockSQS);
-            snsBuilder.when(AmazonSNSClientBuilder::defaultClient).thenReturn(mockSNS);
             WebBLInjectorWrapper moduleInjector = new WebBLInjectorWrapper(webBLConfig, environment);
-            DynamoDBModule dynamoDBModule = new DynamoDBModule(mock(DynamoDbConfig.class), environment);
+            // Bind DynamoDB components directly (WebBLDynamoModule requires real AWS config)
+            
             InboundServiceModule inboundServiceModule = new InboundServiceModule(environment);
             OutboundServiceModule outboundServiceModule = new OutboundServiceModule(webBLConfig.getAppianWayConfig(), environment);
-            EmailSenderModule emailSenderModule = new EmailSenderModule(mock(EmailSenderConfig.class), environment);
             LifecycleEnvironment lifecycleEnvironment = mock(LifecycleEnvironment.class);
             ExecutorServiceBuilder executorServiceBuilder = mock(ExecutorServiceBuilder.class);
             setExpectations(lifecycleEnvironment, executorServiceBuilder);
-            Injector injector = Guice.createInjector(Modules.combine(inboundServiceModule, outboundServiceModule, emailSenderModule, moduleInjector, dynamoDBModule));
+            Injector injector = Guice.createInjector(Modules.combine(inboundServiceModule, outboundServiceModule, moduleInjector));
             injector.getInstance(WebBLConfig.class);
-        }
     }
 
     private void setExpectations(LifecycleEnvironment lifecycleEnvironment, ExecutorServiceBuilder executorServiceBuilder) {
@@ -144,6 +126,7 @@ class WebBLInjectorTest {
         appianWayConfig.setInPDFQueueUrl("pdf-queue-url");
         webBLConfig.setAppianWayConfig(appianWayConfig);
         EmailSenderConfig emailSenderConfig = new EmailSenderConfig();
+        emailSenderConfig.setSourceEmail("no-reply@test.inttra.com");
         webBLConfig.setEmailSenderConfig(emailSenderConfig);
 
         return webBLConfig;
@@ -168,24 +151,11 @@ class WebBLInjectorTest {
     void testConfigureWithNullServiceDefinitions() {
         when(config.getServiceDefinitions()).thenReturn(null);
 
-        try (MockedStatic<AmazonS3ClientBuilder> s3Builder = mockStatic(AmazonS3ClientBuilder.class);
-             MockedStatic<AmazonSQSClientBuilder> sqsBuilder = mockStatic(AmazonSQSClientBuilder.class);
-             MockedStatic<AmazonSNSClientBuilder> snsBuilder = mockStatic(AmazonSNSClientBuilder.class)) {
+        WebBLInjector moduleInjector = spy(new WebBLInjector(config, environment));
+        assertThrows(Exception.class, () -> Guice.createInjector(moduleInjector));
 
-            AmazonS3 mockS3 = mock(AmazonS3.class);
-            AmazonSQS mockSQS = mock(AmazonSQS.class);
-            AmazonSNS mockSNS = mock(AmazonSNS.class);
-
-            s3Builder.when(AmazonS3ClientBuilder::defaultClient).thenReturn(mockS3);
-            sqsBuilder.when(AmazonSQSClientBuilder::defaultClient).thenReturn(mockSQS);
-            snsBuilder.when(AmazonSNSClientBuilder::defaultClient).thenReturn(mockSNS);
-
-            WebBLInjector moduleInjector = spy(new WebBLInjector(config, environment));
-            assertThrows(Exception.class, () -> Guice.createInjector(moduleInjector));
-
-            verify(config).getServiceDefinitions();
-            verify(serviceDefinition, never()).getName();
-        }
+        verify(config).getServiceDefinitions();
+        verify(serviceDefinition, never()).getName();
     }
 
     @Test
@@ -216,25 +186,6 @@ class WebBLInjectorTest {
         verify(appianWayConfig).getInPDFQueueUrl();
     }
 
-    @Test
-    void testCreateEventPublisher() {
-        SNSClient snsClient = mock(SNSClient.class);
-
-        WebBLInjector moduleInjector = new WebBLInjector(config, environment);
-        EventPublisher publisher = moduleInjector.createEventPublisher(config, snsClient);
-
-        assertNotNull(publisher);
-        verify(config).getSnsEventTopicArn();
-    }
-
-    @Test
-    void testCreateEmailTemplateLoader() {
-        WebBLInjector moduleInjector = new WebBLInjector(config, environment);
-        EmailTemplatesLoader templateLoader = moduleInjector.createEmailTemplateLoader();
-
-        assertNotNull(templateLoader);
-    }
-
     private static class WebBLInjectorWrapper extends WebBLInjector {
         public WebBLInjectorWrapper(WebBLConfig applicationConfig, Environment environment) {
             super(applicationConfig, environment);
@@ -246,6 +197,11 @@ class WebBLInjectorTest {
             bind(Client.class).toInstance(Mockito.mock(Client.class));
             bind(RetryRequestMapper.class).toInstance(Mockito.mock(RetryRequestMapper.class));
             bind(WebBLMapper.class).toInstance(Mockito.mock(WebBLMapper.class));
+            bind(StorageClient.class).toInstance(Mockito.mock(StorageClient.class));
+            bind(NotificationService.class).toInstance(Mockito.mock(NotificationService.class));
+            bind(EventPublisher.class).toInstance(Mockito.mock(EventPublisher.class));
+            bind(new com.google.inject.TypeLiteral<MessagingClient<String>>(){}).toInstance(Mockito.mock(MessagingClient.class));
+            bind(BLDao.class).toInstance(Mockito.mock(BLDao.class));
         }
     }
 }

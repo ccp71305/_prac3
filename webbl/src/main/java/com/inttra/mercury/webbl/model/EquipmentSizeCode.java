@@ -1,6 +1,6 @@
 package com.inttra.mercury.webbl.model;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
+import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbBean;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-@DynamoDBDocument
+@DynamoDbBean
 @Builder
 public class EquipmentSizeCode {
     private String sizeCodeType;

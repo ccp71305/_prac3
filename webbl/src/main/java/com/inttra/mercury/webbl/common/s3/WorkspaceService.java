@@ -1,15 +1,17 @@
 package com.inttra.mercury.webbl.common.s3;
 
-import com.amazonaws.services.s3.model.PutObjectResult;
-
 import java.io.IOException;
 import java.nio.charset.Charset;
 
+/**
+ * Interface for workspace storage operations.
+ * Migrated from AWS SDK 1.x to cloud-sdk-api abstraction.
+ */
 public interface WorkspaceService {
     void copyObject(String sourceBucket, String sourceFileName,
                     String targetBucket, String targetFileName);
 
-    PutObjectResult putObject(String bucket, String fileName, String content);
+    void putObject(String bucket, String fileName, String content);
 
     String getContent(String bucket, String fileName) throws IOException;
 

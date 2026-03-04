@@ -2,8 +2,7 @@ package com.inttra.mercury.webbl.config;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.inttra.mercury.config.ApplicationConfiguration;
-import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
-import com.inttra.mercury.email.module.EmailSenderConfig;
+import com.inttra.mercury.cloudsdk.database.config.BaseDynamoDbConfig;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
@@ -13,7 +12,7 @@ import lombok.EqualsAndHashCode;
 @Data
 public class WebBLConfig extends ApplicationConfiguration {
 
-    private DynamoDbConfig dynamoDbConfig;
+    private BaseDynamoDbConfig dynamoDbConfig;
 
     @Valid
     @NotNull
@@ -23,9 +22,6 @@ public class WebBLConfig extends ApplicationConfiguration {
     @NotNull
     private ESConfiguration blElasticSearchConfig;
 
-    @JsonProperty
-    @NotNull
-    private EmailSenderConfig emailSenderConfig;
 
     @JsonProperty
     @NotNull
@@ -38,4 +34,8 @@ public class WebBLConfig extends ApplicationConfiguration {
     @JsonProperty
     @NotNull
     private String s3ArchiveBucket;
+
+    @JsonProperty
+    @NotNull
+    private EmailSenderConfig emailSenderConfig;
 }

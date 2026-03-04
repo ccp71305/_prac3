@@ -1,6 +1,6 @@
 package com.inttra.mercury.webbl.model.geography;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
+import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbBean;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
@@ -15,7 +15,7 @@ import java.util.Comparator;
 @NoArgsConstructor
 @Builder
 @JsonIgnoreProperties(ignoreUnknown = true)
-@DynamoDBDocument
+@DynamoDbBean
 public class Geography implements Comparable<Geography> {
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private Integer locationId;

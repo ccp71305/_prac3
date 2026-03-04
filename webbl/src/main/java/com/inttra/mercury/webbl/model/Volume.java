@@ -1,6 +1,6 @@
 package com.inttra.mercury.webbl.model;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
+import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbBean;
 import com.inttra.mercury.webbl.model.types.VolumeType;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -11,7 +11,7 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-@DynamoDBDocument
+@DynamoDbBean
 @Builder
 public class Volume {
     private VolumeType volumeType;

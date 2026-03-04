@@ -1,7 +1,6 @@
 package com.inttra.mercury.webbl.inbound.xml;
 
-import com.amazonaws.services.s3.model.PutObjectResult;
-import com.inttra.mercury.messaging.logging.EventLogger;
+import com.inttra.mercury.cloudsdk.notification.workflow.EventLogger;
 import com.inttra.mercury.webbl.common.s3.S3WorkspaceService;
 import com.inttra.mercury.webbl.config.WebBLConfig;
 import com.inttra.mercury.webbl.inbound.service.WebBLService;
@@ -113,7 +112,7 @@ class WebBLArchiveTaskTest {
         BlCrossReferenceType blCrossReferenceType = initializeMocks();
         WebBLProcessRequest webBLProcessRequest = WebBLProcessRequest.builder().webBLFeedId(123).blId(456).build();
         archiveTask.mapToBillOfLading(webBLProcessRequest, successList, failedList, Optional.of(blCrossReferenceType));
-        doReturn(mock(PutObjectResult.class)).when(s3WorkspaceService).putObject(anyString(), anyString(), anyString());
+        doNothing().when(s3WorkspaceService).putObject(anyString(), anyString(), anyString());
         doReturn("bucket").when(config).getS3ArchiveBucket();
 
         String dateString = MappingUtils.CCYYMMDDHHMMSS_FORMAT.format(new Date()).substring(0,12);

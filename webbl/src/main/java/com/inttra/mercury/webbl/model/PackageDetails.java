@@ -1,6 +1,6 @@
 package com.inttra.mercury.webbl.model;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
+import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbBean;
 import com.inttra.mercury.webbl.model.types.PackageType;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -13,7 +13,7 @@ import java.util.List;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-@DynamoDBDocument
+@DynamoDbBean
 @Builder
 public class PackageDetails {
     private PackageType packageType;

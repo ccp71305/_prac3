@@ -1,9 +1,7 @@
 package com.inttra.mercury.webbl.common.listener;
 
 
-import com.amazonaws.services.sqs.model.Message;
-import com.amazonaws.services.sqs.model.ReceiveMessageRequest;
-import com.amazonaws.services.sqs.model.ReceiveMessageResult;
+import com.inttra.mercury.cloudsdk.messaging.api.QueueMessage;
 import com.inttra.mercury.webbl.common.messaging.SQSClient;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -16,7 +14,9 @@ import java.util.function.Consumer;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -27,9 +27,10 @@ import static org.mockito.Mockito.when;
 class SQSListenerTest {
 
     private SQSClient sqsClient;
-    private BiConsumer<List<Message>, Consumer<Message>> taskProcessor;
+    private BiConsumer<List<QueueMessage<String>>, Consumer<QueueMessage<String>>> taskProcessor;
     private SQSListener listener;
 
+    @SuppressWarnings("unchecked")
     @BeforeEach
     void setUp() {
         sqsClient = mock(SQSClient.class);
@@ -45,46 +46,42 @@ class SQSListenerTest {
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
+    @SuppressWarnings("unchecked")
     @Test
     void pollAndExecute_shouldProcessMessages() throws Exception {
-        Message message = new Message().withReceiptHandle("handle");
-        ReceiveMessageResult result = new ReceiveMessageResult().withMessages(message);
-        ReceiveMessageRequest request = new ReceiveMessageRequest("queueUrl");
+        QueueMessage<String> message = mock(QueueMessage.class);
+        when(message.getReceiptHandle()).thenReturn("handle");
+        when(sqsClient.receiveMessage("queueUrl", 10, 5)).thenReturn(List.of(message));
 
-        when(sqsClient.receiveMessage(request)).thenReturn(result);
-
-        listener.pollAndExecute(request);
+        listener.pollAndExecute();
 
         verify(taskProcessor).accept(eq(List.of(message)), any());
     }
 
     @Test
     void pollAndExecute_shouldNotProcess_whenNoMessages() throws Exception {
-        ReceiveMessageResult result = new ReceiveMessageResult().withMessages(List.of());
-        ReceiveMessageRequest request = new ReceiveMessageRequest("queueUrl");
+        when(sqsClient.receiveMessage("queueUrl", 10, 5)).thenReturn(List.of());
 
-        when(sqsClient.receiveMessage(request)).thenReturn(result);
-
-        listener.pollAndExecute(request);
+        listener.pollAndExecute();
 
         verify(taskProcessor, never()).accept(anyList(), any());
     }
 
+    @SuppressWarnings("unchecked")
     @Test
     void submitMessage_shouldDeleteMessage_whenProcessed() throws Exception {
-        Message message = new Message().withReceiptHandle("handle");
+        QueueMessage<String> message = mock(QueueMessage.class);
+        when(message.getReceiptHandle()).thenReturn("handle");
         AtomicBoolean deleted = new AtomicBoolean(false);
 
-        BiConsumer<List<Message>, Consumer<Message>> processor = (msgs, deleter) -> {
+        BiConsumer<List<QueueMessage<String>>, Consumer<QueueMessage<String>>> processor = (msgs, deleter) -> {
             msgs.forEach(deleter);
             deleted.set(true);
         };
 
         SQSListener testListener = new SQSListener(sqsClient, 1, 1, "queueUrl", processor);
-        testListener.getClass().getDeclaredMethods(); // just to avoid unused warning
-        ReceiveMessageRequest receiveMessageRequest = mock(ReceiveMessageRequest.class);
-        when(sqsClient.receiveMessage(receiveMessageRequest)).thenReturn(new ReceiveMessageResult().withMessages(message));
-        testListener.pollAndExecute(receiveMessageRequest);
+        when(sqsClient.receiveMessage("queueUrl", 1, 1)).thenReturn(List.of(message));
+        testListener.pollAndExecute();
 
         verify(sqsClient).deleteMessage("queueUrl", "handle");
         assertThat(deleted).isTrue();

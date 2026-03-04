@@ -1,6 +1,6 @@
 package com.inttra.mercury.webbl.model;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
+import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbBean;
 import com.inttra.mercury.webbl.model.types.AirFlowType;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -10,7 +10,7 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-@DynamoDBDocument
+@DynamoDbBean
 public class AirFlow {
     private AirFlowType type;
 

@@ -1,6 +1,6 @@
 package com.inttra.mercury.webbl.util;
 
-import com.inttra.mercury.messaging.model.MetaData;
+import com.inttra.mercury.cloudsdk.notification.workflow.MetaData;
 import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.webbl.model.BLVersion;
 import com.inttra.mercury.webbl.model.NetworkParticipant;

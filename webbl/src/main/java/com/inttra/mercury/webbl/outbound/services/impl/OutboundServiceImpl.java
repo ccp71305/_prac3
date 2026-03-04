@@ -4,12 +4,12 @@ import com.google.common.collect.Lists;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.google.inject.name.Named;
-import com.inttra.mercury.email.model.EmailSendResult;
-import com.inttra.mercury.email.service.EmailResultCollector;
-import com.inttra.mercury.messaging.logging.EventGenerator;
-import com.inttra.mercury.messaging.logging.EventLogger;
-import com.inttra.mercury.messaging.model.Event;
-import com.inttra.mercury.messaging.model.MetaData;
+import com.inttra.mercury.cloudsdk.email.model.EmailSendResult;
+import com.inttra.mercury.cloudsdk.email.legacy.api.EmailResultCollector;
+import com.inttra.mercury.cloudsdk.notification.workflow.EventGenerator;
+import com.inttra.mercury.cloudsdk.notification.workflow.EventLogger;
+import com.inttra.mercury.cloudsdk.notification.workflow.Event;
+import com.inttra.mercury.cloudsdk.notification.workflow.MetaData;
 import com.inttra.mercury.networkservices.subscription.model.Action;
 import com.inttra.mercury.networkservices.subscription.model.ActionType;
 import com.inttra.mercury.networkservices.subscription.model.Subscription;
@@ -215,7 +215,6 @@ public class OutboundServiceImpl implements OutboundService {
                 }
             }
         }
-
     }
 
     private void processSubscription(MetaData metaData, Subscription subscription, Map<String, String> tokens,

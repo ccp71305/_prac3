@@ -1,6 +1,6 @@
 package com.inttra.mercury.webbl.config;
 
-import com.inttra.mercury.config.ElasticSearchServiceConfig;
+import com.inttra.mercury.cloudsdk.config.ElasticSearchServiceConfig;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 import org.hibernate.validator.constraints.NotEmpty;

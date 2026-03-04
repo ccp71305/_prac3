@@ -1,7 +1,6 @@
 package com.inttra.mercury.webbl.model;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
+import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbBean;
 import com.inttra.mercury.webbl.model.types.DateFormat;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -14,13 +13,12 @@ import java.time.LocalDateTime;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-@DynamoDBDocument
+@DynamoDbBean
 @Builder
 @Slf4j
 public class Date {
     private String dateValue;
 
-    @DynamoDBTypeConvertedEnum
     private DateFormat dateFormat;
 
     public Date(LocalDateTime localDateTime) {

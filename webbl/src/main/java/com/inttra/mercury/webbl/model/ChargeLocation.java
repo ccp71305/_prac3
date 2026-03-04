@@ -1,12 +1,12 @@
 package com.inttra.mercury.webbl.model;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
+import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbBean;
 import com.inttra.mercury.webbl.model.types.LocationIdentifierType;
 import lombok.Data;
 
 
 @Data
-@DynamoDBDocument
+@DynamoDbBean
 public class ChargeLocation {
 
     private LocationIdentifierType identifierType;

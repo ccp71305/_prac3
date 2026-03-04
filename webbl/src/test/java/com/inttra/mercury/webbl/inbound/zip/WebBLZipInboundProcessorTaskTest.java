@@ -1,7 +1,7 @@
 package com.inttra.mercury.webbl.inbound.zip;
 
-import com.amazonaws.services.sqs.model.Message;
-import com.inttra.mercury.messaging.model.MetaData;
+import com.inttra.mercury.cloudsdk.messaging.api.QueueMessage;
+import com.inttra.mercury.cloudsdk.notification.workflow.MetaData;
 import com.inttra.mercury.webbl.common.s3.S3WorkspaceService;
 import com.inttra.mercury.webbl.config.WebBLConfig;
 import com.inttra.mercury.webbl.model.WebBLResult;
@@ -22,6 +22,7 @@ import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 class WebBLZipInboundProcessorTaskTest {
 
@@ -40,11 +41,12 @@ class WebBLZipInboundProcessorTaskTest {
         task = new WebBLZipInboundProcessorTask(s3WorkspaceService, outboundService, executorService, webBLConfig);
     }
 
+    @SuppressWarnings("unchecked")
     @Test
     void execute_withValidMessage_returnsWebBLResult() {
-        Message message = new Message();
+        QueueMessage<String> message = mock(QueueMessage.class);
         MetaData metaData = MetaData.parseJson("{\"bucket\":\"bucket\",\"fileName\":\"file.txt\",\"messageId\":\"msgid\",\"workflowId\":\"workflowid\"}");
-        message.setBody(Json.toJsonString(metaData));
+        when(message.getPayload()).thenReturn(Json.toJsonString(metaData));
 
         WebBLResult result = task.execute(message, m -> {
         });
@@ -52,10 +54,11 @@ class WebBLZipInboundProcessorTaskTest {
         assertThat(result).isNotNull();
     }
 
+    @SuppressWarnings("unchecked")
     @Test
     void execute_withInvalidJson_returnsWebBLResult() {
-        Message message = new Message();
-        message.setBody("not a json");
+        QueueMessage<String> message = mock(QueueMessage.class);
+        when(message.getPayload()).thenReturn("not a json");
 
         WebBLResult result = task.execute(message, m -> {
         });
@@ -63,14 +66,15 @@ class WebBLZipInboundProcessorTaskTest {
         assertThat(result).isNotNull();
     }
 
+    @SuppressWarnings("unchecked")
     @Test
     void process_submitsTaskToExecutor() throws Exception {
-        @SuppressWarnings("unchecked")
         Future<?> ft = mock(Future.class);
         doReturn(ft).when(executorService).submit(any(Runnable.class));
 
-        List<Message> messages = List.of(new Message());
-        Consumer<Message> callback = m -> {
+        QueueMessage<String> message = mock(QueueMessage.class);
+        List<QueueMessage<String>> messages = List.of(message);
+        Consumer<QueueMessage<String>> callback = m -> {
         };
 
         Future<?> result = task.process(messages, callback);
@@ -79,25 +83,27 @@ class WebBLZipInboundProcessorTaskTest {
         verify(executorService).submit(any(Runnable.class));
     }
 
+    @SuppressWarnings("unchecked")
     @Test
     void executeList_withNullOrEmpty_doesNothing() {
         // Should not throw
-        task.execute((List<Message>) null, m -> {
+        task.execute((List<QueueMessage<String>>) null, m -> {
         });
         task.execute(List.of(), m -> {
         });
     }
 
+    @SuppressWarnings("unchecked")
     @Test
     void executeList_withMessages_callsExecutePerMessage() {
-        Message msg = new Message();
+        QueueMessage<String> msg = mock(QueueMessage.class);
         WebBLZipInboundProcessorTask spyTask = spy(task);
-        doReturn(WebBLResult.builder().build()).when(spyTask).execute(any(Message.class), any());
+        doReturn(WebBLResult.builder().build()).when(spyTask).execute(any(QueueMessage.class), any());
 
         spyTask.execute(List.of(msg), m -> {
         });
 
-        verify(spyTask).execute(any(Message.class), any());
+        verify(spyTask).execute(any(QueueMessage.class), any());
     }
 
     public Future<String> dummyFutureMethod() {

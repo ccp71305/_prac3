@@ -8,8 +8,7 @@ import com.google.inject.name.Names;
 import com.inttra.mercury.InttraServer;
 import com.inttra.mercury.condition.Condition;
 import com.inttra.mercury.database.MyCustomBatisModule;
-import com.inttra.mercury.dynamo.respository.module.DynamoDBModule;
-import com.inttra.mercury.email.module.EmailSenderModule;
+import com.inttra.mercury.webbl.config.WebBLDynamoModule;
 import com.inttra.mercury.util.CollectionSupport;
 import com.inttra.mercury.webbl.common.listener.InttraDBListener;
 import com.inttra.mercury.webbl.common.listener.NetworkDBListener;
@@ -21,6 +20,8 @@ import com.inttra.mercury.webbl.config.OutboundServiceModule;
 import com.inttra.mercury.webbl.config.WebBLConfig;
 import com.inttra.mercury.webbl.config.WebBLInjector;
 import com.inttra.mercury.webbl.config.WebBLLifecycleListener;
+import com.inttra.mercury.webbl.config.WebBLMessagingModule;
+import com.inttra.mercury.webbl.config.WebBLStorageModule;
 import com.inttra.mercury.webbl.model.subscription.ConditionDeserializer;
 import com.inttra.mercury.webbl.persistence.RetryRequestMapper;
 import com.inttra.mercury.webbl.persistence.WebBLMapper;
@@ -43,10 +44,11 @@ public class WebBLApplication {
         List<Class<?>> oracleDbMappers = new ArrayList<>(List.of(WebBLMapper.class));
         InttraServer<WebBLConfig> server = InttraServer.<WebBLConfig>builder()
                 .moduleGenerator(WebBLInjector::generator)
+                .moduleGenerator((c, e) -> new WebBLStorageModule(c))
+                .moduleGenerator((c, e) -> new WebBLMessagingModule(c))
                 .moduleGenerator((c, e) -> new InboundServiceModule(e))
                 .moduleGenerator((c, e) -> new OutboundServiceModule(c.getAppianWayConfig(), e))
-                .moduleGenerator((c, e) -> new DynamoDBModule(c.getDynamoDbConfig(), e))
-                .moduleGenerator((c, e) -> new EmailSenderModule(c.getEmailSenderConfig(), e))
+                .moduleGenerator((c, e) -> new WebBLDynamoModule(c, e))
                 .moduleGenerator((c, e) -> MyCustomBatisModule.builder()
                         .name("mySql-webbl")
                         .jdbcHelper(JdbcHelper.MySQL)
