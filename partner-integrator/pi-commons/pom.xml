@@ -16,7 +16,6 @@
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <ibm.mq.version>8.0.0.4</ibm.mq.version>
         <oracle.ojdbc10.version>19.14.0.0</oracle.ojdbc10.version>
         <aws.java.sdk.version>1.12.715</aws.java.sdk.version>
         <maven.compiler.version>3.13.0</maven.compiler.version>
@@ -73,54 +72,9 @@
             <version>1.1</version>
         </dependency>
         <dependency>
-            <groupId>com.ibm</groupId>
-            <artifactId>jms</artifactId>
-            <version>${ibm.mq.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.ibm</groupId>
-            <artifactId>jta</artifactId>
-            <version>${ibm.mq.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.ibm</groupId>
-            <artifactId>connector</artifactId>
-            <version>${ibm.mq.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.ibm</groupId>
-            <artifactId>dhbcore</artifactId>
-            <version>${ibm.mq.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.ibm</groupId>
-            <artifactId>nojndi</artifactId>
-            <version>${ibm.mq.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.ibm</groupId>
-            <artifactId>mqjms</artifactId>
-            <version>${ibm.mq.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.ibm</groupId>
-            <artifactId>commonsservices</artifactId>
-            <version>${ibm.mq.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.ibm</groupId>
-            <artifactId>headers</artifactId>
-            <version>${ibm.mq.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.ibm</groupId>
-            <artifactId>mq</artifactId>
-            <version>${ibm.mq.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.ibm</groupId>
-            <artifactId>jmqi</artifactId>
-            <version>${ibm.mq.version}</version>
+            <groupId>com.ibm.mq</groupId>
+            <artifactId>com.ibm.mq.allclient</artifactId>
+            <version>9.4.4.1</version>
         </dependency>
         <dependency>
             <groupId>com.oracle.database.jdbc</groupId>

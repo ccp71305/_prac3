@@ -7,7 +7,8 @@ import com.ibm.mq.MQMessage;
 import com.ibm.mq.MQPutMessageOptions;
 import com.ibm.mq.MQQueue;
 import com.ibm.mq.MQQueueManager;
-import com.ibm.msg.client.wmq.v6.base.internal.MQC;
+import com.ibm.mq.MQC;
+import com.ibm.mq.MQEnvironment;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -21,33 +22,27 @@ public class MQService {
     protected MQQueueManager mqMgr = null;
 
     @Inject
-    public MQService(MQConfig configuration) throws Exception {
-        mqMgr = getMQManager(
-                configuration.getHostName(),
-                configuration.getChannel(),
-                configuration.getPort(),
-                configuration.getUserId(),
-                configuration.getPassword(),
-                configuration.getQueueMgrName());
+    public MQService(MQConfig mqConf) throws Exception {
+
+        MQEnvironment.hostname = mqConf.getHostName();
+        MQEnvironment.channel = mqConf.getChannel();
+        MQEnvironment.port = mqConf.getPort();
+        MQEnvironment.userID = mqConf.getUserId();
+        MQEnvironment.password = mqConf.getPassword();
+        String qmgrName= mqConf.getQueueMgrName();
+        mqMgr= new MQQueueManager(qmgrName);
+
+        String qName= mqConf.getQueueName();
         MQException.logExclude(MQException.MQRC_NO_MSG_AVAILABLE);
-        log.info("Queue Manager connection obtained - " + configuration.getQueueMgrName());
-        openQueueForPut(configuration.getQueueName());
-        log.info("Queue opened for Put - " + configuration.getQueueName());
+        queue = mqMgr.accessQueue(qName, OPEN_OPTIONS_FOR_PUT,null, null, null);
+
+        System.out.println(new StringBuffer(256).append(MQEnvironment.hostname).append(':').
+                append(MQEnvironment.port).append('/').append(qmgrName).append('/').append(MQEnvironment.channel).
+                append('/').append(qName).append(" successfully opened to put")); // need regardless logging level
     }
 
     protected MQService(MQConfig configuration, boolean skipInit) {
         // Do nothing, for test subclass only
-    }
-
-    private MQQueueManager getMQManager(String hostName, String channel, int port,
-                                        String userId, String password, String queueMgrName)
-            throws Exception {
-        com.ibm.mq.MQEnvironment.hostname = hostName;
-        com.ibm.mq.MQEnvironment.channel = channel;
-        com.ibm.mq.MQEnvironment.port = port;
-        com.ibm.mq.MQEnvironment.userID = userId;
-        com.ibm.mq.MQEnvironment.password = password;
-        return new MQQueueManager(queueMgrName);
     }
 
     public void sendToQueue(MQMessage retrievedMessage) throws Exception {
@@ -83,9 +78,5 @@ public class MQService {
         log.info("MQ queue manager closed");
     }
 
-    private void openQueueForPut(String queueName) throws Exception {
-        queue = mqMgr.accessQueue(queueName, OPEN_OPTIONS_FOR_PUT,
-                null, null, null);
-    }
 }
 
