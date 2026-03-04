@@ -30,7 +30,7 @@ public class SQSClient {
             messagingClient.sendMessage(target, content);
             log.debug("SQS message sent successfully to queue: {}", target);
         } catch (Exception e) {
-            log.error("Exception while sending to queue: {}", target, e);
+            log.error("Exception while sending to queue: {}, content: {}", target, content, e);
             throw new RuntimeException(String.format("Sending failed to %s: %s", target, e.getMessage()), e);
         }
     }

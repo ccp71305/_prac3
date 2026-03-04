@@ -118,6 +118,10 @@ public class S3WorkspaceService implements WorkspaceService {
     public byte[] getContentAsBytes(String bucket, String fileName) throws IOException {
         try {
             StorageObject storageObject = storageClient.getObject(bucket, fileName);
+            if (storageObject == null || storageObject.getContent() == null) {
+                throw new IOException(
+                        String.format("Unable read object: %s/%s (object or content is null)", bucket, fileName));
+            }
             try (InputStream inputStream = storageObject.getContent()) {
                 return inputStream.readAllBytes();
             }

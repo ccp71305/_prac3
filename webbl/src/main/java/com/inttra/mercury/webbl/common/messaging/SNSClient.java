@@ -25,6 +25,7 @@ public class SNSClient {
         try {
             notificationService.publish(target, content);
         } catch (Exception e) {
+            log.error("Failed to publish SNS notification. target: {}, content: {}", target, content, e);
             throw new UnrecoverableAWSException(
                     String.format("Sending failed to %s: %s", target, e.getMessage()), e);
         }
