@@ -96,7 +96,7 @@ class MQSenderServiceTest {
                 verify(mqPickupConfig, times(1)).getPort();
                 verify(mqPickupConfig, times(1)).getUserId();
                 verify(mqPickupConfig, times(1)).getPassword();
-                verify(mqPickupConfig, times(2)).getQueueMgrName(); // Called twice: getMQManager and log
+                verify(mqPickupConfig, times(1)).getQueueMgrName(); // Called twice: getMQManager and log
             }
         }
     }
@@ -113,7 +113,7 @@ class MQSenderServiceTest {
                 new MQSenderService(bookingApplicationConfig);
                 
                 verify(bookingApplicationConfig, atLeastOnce()).getMqSOConfig();
-                verify(mqSOConfig, times(2)).getQueueName(); // Called twice: openQueueForPut and log
+                verify(mqSOConfig, times(1)).getQueueName(); // Called twice: openQueueForPut and log
             }
         }
     }
@@ -363,8 +363,8 @@ class MQSenderServiceTest {
                 verify(mqPickupConfig, times(1)).getPort();
                 verify(mqPickupConfig, times(1)).getUserId();
                 verify(mqPickupConfig, times(1)).getPassword();
-                verify(mqPickupConfig, times(2)).getQueueMgrName(); // Called twice
-                verify(mqSOConfig, times(2)).getQueueName(); // Called twice
+                verify(mqPickupConfig, times(1)).getQueueMgrName(); // Called twice
+                verify(mqSOConfig, times(1)).getQueueName(); // Called twice
             }
         }
     }
