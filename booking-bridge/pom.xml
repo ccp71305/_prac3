@@ -257,6 +257,7 @@
                     </execution>
                 </executions>
                 <configuration>
+                    <argLine>${surefireArgLine}</argLine>
                     <systemPropertyVariables>
                         <!-- Add SQLite native library path for DynamoDB Local -->
                         <sqlite4java.library.path>${project.build.directory}/native-libs</sqlite4java.library.path>
@@ -337,6 +338,7 @@
                     </execution>
                     <execution>
                         <id>jacoco-check</id>
+                        <phase>verify</phase>
                         <goals>
                             <goal>check</goal>
                         </goals>
