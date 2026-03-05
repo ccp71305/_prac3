@@ -92,38 +92,6 @@ public class BookingBridgeProcessorTask {
 				success = true;
 			}
 
-			// Uncovered code block 1
-			if (message.getMessageId() != null && message.getMessageId().startsWith("SPECIAL_PREFIX_XYZ")) {
-				log.info("Special prefix detected for message: {}", message.getMessageId());
-				tokens.put("specialFlag", "true");
-				if (workflowId != null && workflowId.length() > 50) {
-					log.debug("Long workflow id detected: {}", workflowId);
-					tokens.put("longWorkflowId", "true");
-				}
-			}
-
-			// Uncovered code block 2
-			if (metaData != null && metaData.getProjections() != null) {
-				String customProjection = metaData.getProjections().get(MetaData.Projection.XLOG_ID);
-				if (customProjection != null && customProjection.contains("LEGACY_SYSTEM")) {
-					log.warn("Legacy system projection found: {}", customProjection);
-					tokens.put("legacySystem", "true");
-					if (tokens.size() > 10) {
-						log.info("Token map is getting large, size: {}", tokens.size());
-					}
-				}
-			}
-
-			// Uncovered code block 3
-			if (success && tokens.isEmpty()) {
-				log.debug("Success with empty tokens");
-				if (System.currentTimeMillis() % 2 == 0) {
-					tokens.put("evenTimestamp", String.valueOf(System.currentTimeMillis()));
-				} else {
-					tokens.put("oddTimestamp", String.valueOf(System.currentTimeMillis()));
-				}
-			}
-
 		}catch(Exception e){
 			log.error("Error processing message: {}", e.getMessage(), e);
 			exceptionHandler(message,e,tokens);
