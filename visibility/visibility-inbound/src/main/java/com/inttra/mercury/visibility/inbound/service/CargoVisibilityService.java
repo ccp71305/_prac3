@@ -31,6 +31,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
+
+import jakarta.annotation.PreDestroy;
 
 /**
  * Service for handling cargo visibility business logic
@@ -46,6 +53,11 @@ public class CargoVisibilityService {
     private static final String STATUS_REJECTED = "REJECTED";
     private static final String STATUS_PARTIAL_SUCCESS = "PARTIAL_SUCCESS";
     private static final String STATUS_ERROR = "ERROR";
+
+    // Parallel processing configuration
+    private static final int PARALLEL_PROCESSING_THRESHOLD = 10; // Process in parallel if more than 10 records
+    private static final int THREAD_POOL_SIZE = 20; // Configurable thread pool size
+
     private final EventLogHandler eventLogHandler;
     private final S3WorkspaceService s3WorkspaceService;
     private final VisibilityInboundApplicationConfig config;
@@ -53,9 +65,20 @@ public class CargoVisibilityService {
     private final CargoVisibilityValidator validator;
     private final CsvParserUtil csvParserUtil;
 
+    // ExecutorService for parallel processing
+    private final ExecutorService executorService = Executors.newFixedThreadPool(
+            THREAD_POOL_SIZE,
+            r -> {
+                Thread thread = new Thread(r);
+                thread.setName("cargo-visibility-processor-" + thread.getId());
+                thread.setDaemon(true);
+                return thread;
+            }
+    );
+
 
     /**
-     * Process JSON bulk submission
+     * Process JSON bulk submission with parallel processing optimization
      */
     public CargoVisibilityBatchResponse processJsonSubmission(List<CargoVisibilityRequest> requests,
                                                               InttraPrincipal actor) {
@@ -79,29 +102,25 @@ public class CargoVisibilityService {
         // Validate permission
         validator.validatePermission(actor, rootMetaData);
 
-        // Process each request
-        int successCount = 0;
-        List<CargoVisibilityResponse> responseList = new ArrayList<>();
+        // Batch validate carriers upfront (reduces HTTP calls from N to M unique carriers)
+        Map<String, NetworkParticipant> carrierCache = preloadCarriers(requests);
 
-        for (CargoVisibilityRequest request : requests) {
-            String workflowId = UUID.randomUUID().toString();
-            Map<String, String> tokens = createTokens(request);
-            MetaData metaData = new MetaData.Builder(rootMetaData)
-                    .setWorkflowId(workflowId)
-                    .setFileName(rootWorkflowId+"/"+workflowId)
-                    .build();
-            try {
-                CargoVisibilityResponse response = processRequest(request, actor, tokens, metaData);
-                responseList.add(response);
-                successCount++;
-            } catch (Exception e) {
-                CargoVisibilityResponse errorResponse = createErrorResponse(request, e);
-                responseList.add(errorResponse);
-                log.warn("Failed to process record for carrier_scac: {}, booking_number: {}",
-                        request.getCarrierScac(), request.getBookingNumber(), e);
-                eventLogHandler.logEvent(metaData, null, COMPONENT_CARGO_VISIBILITY_API, false, tokens, e);
-            }
+        // Process records: parallel if above threshold, sequential otherwise
+        List<CargoVisibilityResponse> responseList;
+        int successCount;
+
+        if (requests.size() >= PARALLEL_PROCESSING_THRESHOLD) {
+            log.info("Processing {} JSON records in parallel with {} threads", requests.size(), THREAD_POOL_SIZE);
+            responseList = processRequestsInParallel(requests, actor, rootMetaData, rootWorkflowId, carrierCache);
+        } else {
+            log.info("Processing {} JSON records sequentially (below threshold)", requests.size());
+            responseList = processRequestsSequentially(requests, actor, rootMetaData, rootWorkflowId, carrierCache);
         }
+
+        // Count successes
+        successCount = (int) responseList.stream()
+                .filter(r -> STATUS_ACCEPTED.equals(r.getStatus()))
+                .count();
 
         log.info("Successfully processed {} out of {} JSON records", successCount, requests.size());
 
@@ -113,7 +132,7 @@ public class CargoVisibilityService {
     }
 
     /**
-     * Process CSV submission
+     * Process CSV submission with parallel processing optimization
      */
     public CargoVisibilityBatchResponse processCsvSubmission(InputStream inputStream,
                                                              InttraPrincipal actor) throws Exception {
@@ -138,33 +157,32 @@ public class CargoVisibilityService {
         // Validate permission
         validator.validatePermission(actor, rootMetaData);
 
-        List<CargoVisibilityResponse> responseList = new ArrayList<>();
-
         // Parse CSV
         List<CargoVisibilityRequest> requests = csvParserUtil.parseFromBytes(csvContent);
+        if (requests == null) {
+            throw new IllegalArgumentException("Parsed CSV requests cannot be null");
+        }
         log.info("Parsed {} records from CSV", requests.size());
 
-        // Process each request
-        int successCount = 0;
-        for (CargoVisibilityRequest request : requests) {
-            String workflowId = UUID.randomUUID().toString();
-            Map<String, String> tokens = createTokens(request);
-            MetaData metaData = new MetaData.Builder(rootMetaData)
-                    .setWorkflowId(workflowId)
-                    .setFileName(rootWorkflowId+"/"+workflowId)
-                    .build();
-            try {
-                CargoVisibilityResponse response = processRequest(request, actor, tokens, metaData);
-                responseList.add(response);
-                successCount++;
-            } catch (Exception e) {
-                log.warn("Failed to process record for carrier_scac: {}, booking_number: {}",
-                        request.getCarrierScac(), request.getBookingNumber(), e);
-                CargoVisibilityResponse errorResponse = createErrorResponse(request, e);
-                responseList.add(errorResponse);
-                eventLogHandler.logEvent(metaData, null, COMPONENT_CARGO_VISIBILITY_API, false, tokens, e);
-            }
+        // Batch validate carriers upfront (reduces HTTP calls from N to M unique carriers)
+        Map<String, NetworkParticipant> carrierCache = preloadCarriers(requests);
+
+        // Process records: parallel if above threshold, sequential otherwise
+        List<CargoVisibilityResponse> responseList;
+        int successCount;
+
+        if (requests.size() >= PARALLEL_PROCESSING_THRESHOLD) {
+            log.info("Processing {} CSV records in parallel with {} threads", requests.size(), THREAD_POOL_SIZE);
+            responseList = processRequestsInParallel(requests, actor, rootMetaData, rootWorkflowId, carrierCache);
+        } else {
+            log.info("Processing {} CSV records sequentially (below threshold)", requests.size());
+            responseList = processRequestsSequentially(requests, actor, rootMetaData, rootWorkflowId, carrierCache);
         }
+
+        // Count successes
+        successCount = (int) responseList.stream()
+                .filter(r -> STATUS_ACCEPTED.equals(r.getStatus()))
+                .count();
 
         log.info("Successfully processed {} out of {} CSV records", successCount, requests.size());
         return CargoVisibilityBatchResponse.builder()
@@ -187,6 +205,17 @@ public class CargoVisibilityService {
         // Get carrier info
         NetworkParticipant carrier = validator.validateAndGetCarrier(request.getCarrierScac());
 
+        return processRequestWithCarrier(request, carrier, actor, tokens, metaData);
+    }
+
+    /**
+     * Process a single cargo visibility request with pre-loaded carrier (optimized for batch processing)
+     */
+    private CargoVisibilityResponse processRequestWithCarrier(CargoVisibilityRequest request,
+                                                              NetworkParticipant carrier,
+                                                              InttraPrincipal actor,
+                                                              Map<String, String> tokens,
+                                                              MetaData metaData) {
         // Create subscription
         CargoVisibilitySubscription subscription = buildSubscription(request, carrier, actor);
 
@@ -205,6 +234,117 @@ public class CargoVisibilityService {
                 .bookingNumber(request.getBookingNumber())
                 .billOfLadingNumber(request.getBillOfLadingNumber())
                 .build();
+    }
+
+    /**
+     * Preload all unique carriers to reduce HTTP calls from N records to M unique carriers
+     */
+    private Map<String, NetworkParticipant> preloadCarriers(List<CargoVisibilityRequest> requests) {
+        Set<String> uniqueCarriers = requests.stream()
+                .map(CargoVisibilityRequest::getCarrierScac)
+                .filter(scac -> scac != null && !scac.trim().isEmpty())
+                .collect(Collectors.toSet());
+
+        log.info("Preloading {} unique carriers for batch validation", uniqueCarriers.size());
+
+        Map<String, NetworkParticipant> carrierCache = new HashMap<>();
+        for (String scac : uniqueCarriers) {
+            try {
+                NetworkParticipant carrier = validator.validateAndGetCarrier(scac);
+                carrierCache.put(scac, carrier);
+            } catch (Exception e) {
+                log.warn("Failed to validate carrier SCAC: {}", scac, e);
+                // Don't add to cache - will fail during individual processing
+            }
+        }
+
+        log.info("Successfully preloaded {} out of {} carriers", carrierCache.size(), uniqueCarriers.size());
+        return carrierCache;
+    }
+
+    /**
+     * Process requests in parallel using CompletableFuture
+     */
+    private List<CargoVisibilityResponse> processRequestsInParallel(List<CargoVisibilityRequest> requests,
+                                                                     InttraPrincipal actor,
+                                                                     MetaData rootMetaData,
+                                                                     String rootWorkflowId,
+                                                                     Map<String, NetworkParticipant> carrierCache) {
+        List<CompletableFuture<CargoVisibilityResponse>> futures = requests.stream()
+                .map(request -> CompletableFuture.supplyAsync(() -> {
+                    String workflowId = UUID.randomUUID().toString();
+                    Map<String, String> tokens = createTokens(request);
+                    MetaData metaData = new MetaData.Builder(rootMetaData)
+                            .setWorkflowId(workflowId)
+                            .setFileName(rootWorkflowId + "/" + workflowId)
+                            .build();
+
+                    try {
+                        // Validate request first
+                        validator.validateRequest(request);
+
+                        // Get carrier from cache or validate if not in cache
+                        NetworkParticipant carrier = carrierCache.get(request.getCarrierScac());
+                        if (carrier == null) {
+                            carrier = validator.validateAndGetCarrier(request.getCarrierScac());
+                        }
+
+                        return processRequestWithCarrier(request, carrier, actor, tokens, metaData);
+                    } catch (Exception e) {
+                        log.warn("Failed to process record for carrier_scac: {}, booking_number: {}",
+                                request.getCarrierScac(), request.getBookingNumber(), e);
+                        eventLogHandler.logEvent(metaData, null, COMPONENT_CARGO_VISIBILITY_API, false, tokens, e);
+                        return createErrorResponse(request, e);
+                    }
+                }, executorService))
+                .toList();
+
+        // Wait for all futures to complete and collect results
+        return futures.stream()
+                .map(CompletableFuture::join)
+                .toList();
+    }
+
+    /**
+     * Process requests sequentially (fallback for small batches)
+     */
+    private List<CargoVisibilityResponse> processRequestsSequentially(List<CargoVisibilityRequest> requests,
+                                                                       InttraPrincipal actor,
+                                                                       MetaData rootMetaData,
+                                                                       String rootWorkflowId,
+                                                                       Map<String, NetworkParticipant> carrierCache) {
+        List<CargoVisibilityResponse> responseList = new ArrayList<>();
+
+        for (CargoVisibilityRequest request : requests) {
+            String workflowId = UUID.randomUUID().toString();
+            Map<String, String> tokens = createTokens(request);
+            MetaData metaData = new MetaData.Builder(rootMetaData)
+                    .setWorkflowId(workflowId)
+                    .setFileName(rootWorkflowId + "/" + workflowId)
+                    .build();
+
+            try {
+                // Validate request first
+                validator.validateRequest(request);
+
+                // Get carrier from cache or validate if not in cache
+                NetworkParticipant carrier = carrierCache.get(request.getCarrierScac());
+                if (carrier == null) {
+                    carrier = validator.validateAndGetCarrier(request.getCarrierScac());
+                }
+
+                CargoVisibilityResponse response = processRequestWithCarrier(request, carrier, actor, tokens, metaData);
+                responseList.add(response);
+            } catch (Exception e) {
+                log.warn("Failed to process record for carrier_scac: {}, booking_number: {}",
+                        request.getCarrierScac(), request.getBookingNumber(), e);
+                CargoVisibilityResponse errorResponse = createErrorResponse(request, e);
+                responseList.add(errorResponse);
+                eventLogHandler.logEvent(metaData, null, COMPONENT_CARGO_VISIBILITY_API, false, tokens, e);
+            }
+        }
+
+        return responseList;
     }
 
     /**
@@ -312,5 +452,28 @@ public class CargoVisibilityService {
                 .message(e.getMessage())
                 .status(STATUS_REJECTED)
                 .build();
+    }
+
+    /**
+     * Cleanup method to shut down executor service gracefully
+     */
+    @PreDestroy
+    public void shutdown() {
+        log.info("Shutting down cargo visibility executor service...");
+        executorService.shutdown();
+        try {
+            if (!executorService.awaitTermination(60, TimeUnit.SECONDS)) {
+                log.warn("Executor service did not terminate gracefully, forcing shutdown");
+                executorService.shutdownNow();
+                if (!executorService.awaitTermination(10, TimeUnit.SECONDS)) {
+                    log.error("Executor service did not terminate after forced shutdown");
+                }
+            }
+            log.info("Cargo visibility executor service shutdown complete");
+        } catch (InterruptedException e) {
+            log.error("Interrupted while waiting for executor service shutdown", e);
+            executorService.shutdownNow();
+            Thread.currentThread().interrupt();
+        }
     }
 }
