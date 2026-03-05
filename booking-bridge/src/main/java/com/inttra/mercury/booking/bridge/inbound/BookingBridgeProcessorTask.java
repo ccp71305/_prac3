@@ -91,7 +91,6 @@ public class BookingBridgeProcessorTask {
 				bookingBridgeService.routeToDestination(xlogId,tokens);
 				success = true;
 			}
-
 		}catch(Exception e){
 			log.error("Error processing message: {}", e.getMessage(), e);
 			exceptionHandler(message,e,tokens);
