@@ -347,7 +347,7 @@ public class Subscription extends ComparableObject<Subscription> {
 
     @Override
     public List<AuditTrail> getAuditTrailsOnUpdate(InttraPrincipal inttraPrincipal, Subscription objectToCompare) throws IllegalAccessException {
-        return List.of();
+        return getAuditTrails(inttraPrincipal, this, objectToCompare);
     }
 
     @Override

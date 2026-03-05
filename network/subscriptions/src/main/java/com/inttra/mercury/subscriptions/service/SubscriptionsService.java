@@ -62,15 +62,23 @@ public class SubscriptionsService implements SubscriptionReadOnlyService {
     public Subscription createOrUpdate(InttraPrincipal actor, Subscription subscription) throws IllegalAccessException {
         validateSubscription(subscription);
         boolean isNewSubscription = false;
+        Subscription subscriptionAfterInsertion ;
+        Subscription subscriptionBeforeUpdate = null;
         if(subscription.getAudit() == null) {
             isNewSubscription = true;
             subscription.setAudit(new Audit(actor));
         }
         else {
+            subscriptionBeforeUpdate = subscriptionsDao.findById(subscription.getHashKey()).orElse(null);
             subscription.getAudit().updateLastModified(actor);
         }
-        Subscription subscriptionAfterInsertion = subscriptionsDao.save(subscription);
-        if(isNewSubscription) {
+
+        if(!isNewSubscription && subscriptionBeforeUpdate != null) {
+            subscriptionAfterInsertion = subscriptionsDao.save(subscription);
+            audittrailsForSubscription(subscriptionBeforeUpdate,subscriptionAfterInsertion,actor);
+        }
+        else{
+            subscriptionAfterInsertion = subscriptionsDao.save(subscription);
             audittrailsForSubscription(null,subscriptionAfterInsertion,actor);
         }
         return subscriptionAfterInsertion;
