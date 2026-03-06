@@ -212,6 +212,7 @@ class SubscriptionsServiceIT extends BaseDynamoDbIT {
                     .actions(new ArrayList<>())
                     .build();
                 service.createOrUpdate(testActor, distractor);
+
             }
             List<Subscription> found = service.findSubscription(1001, ModuleType.Booking, true);
             List<String> expectedKeys = entries.stream().map(Subscription::getHashKey).toList();

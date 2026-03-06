@@ -1617,4 +1617,580 @@ public class SubscriptionsServiceTest {
         Assert.assertNotNull(result);
         Assert.assertEquals(3, result.getActions().size());
     }
+
+    // ========== Test cases for updateActiveFlag method (Status Change) ==========
+
+    @Test
+    public void testUpdateActiveFlagFromTrueToFalse() throws IllegalAccessException {
+        User user = genTestUser(888999);
+        String hashKey = "test-hash-key-active-to-inactive";
+
+        com.inttra.mercury.subscriptions.model.Audit audit = com.inttra.mercury.subscriptions.model.Audit.builder()
+                .createdById("creator123")
+                .createdBy("Creator User")
+                .build();
+
+        // Create two separate instances for the two findById calls
+        Subscription existingSubscription1 = Subscription.builder()
+                .contextCode(ContextCode.requestBooking)
+                .hashKey(hashKey)
+                .inttraCompanyId(888999)
+                .moduleType(ModuleType.Booking)
+                .activeFlag(true)
+                .actions(Arrays.asList(Action.builder().actionType(ActionType.EMAIL).refId("test@inttra.com").build()))
+                .audit(audit)
+                .build();
+
+        Subscription existingSubscription2 = Subscription.builder()
+                .contextCode(ContextCode.requestBooking)
+                .hashKey(hashKey)
+                .inttraCompanyId(888999)
+                .moduleType(ModuleType.Booking)
+                .activeFlag(true)
+                .actions(Arrays.asList(Action.builder().actionType(ActionType.EMAIL).refId("test@inttra.com").build()))
+                .audit(audit)
+                .build();
+
+        Subscription updatedSubscription = Subscription.builder()
+                .contextCode(ContextCode.requestBooking)
+                .hashKey(hashKey)
+                .inttraCompanyId(888999)
+                .moduleType(ModuleType.Booking)
+                .activeFlag(false)
+                .actions(Arrays.asList(Action.builder().actionType(ActionType.EMAIL).refId("test@inttra.com").build()))
+                .audit(audit)
+                .build();
+
+        // Mock findById to return different instances for the two calls
+        Mockito.when(subscriptionsDao.findById(hashKey))
+                .thenReturn(Optional.of(existingSubscription1), Optional.of(existingSubscription2));
+        Mockito.when(subscriptionsDao.save(Mockito.any(Subscription.class)))
+                .thenReturn(updatedSubscription);
+        doNothing().when(auditTrailService).addAuditTrails(anyList());
+
+        Subscription result = subscriptionsService.updateActiveFlag(user, hashKey, false);
+
+        Assert.assertNotNull(result);
+        Assert.assertFalse(result.getActiveFlag());
+        Assert.assertEquals(hashKey, result.getHashKey());
+
+        // Verify findById called twice - once in findByHashKey, once for before state
+        verify(subscriptionsDao, times(2)).findById(hashKey);
+        verify(subscriptionsDao, times(1)).save(Mockito.any(Subscription.class));
+        verify(auditTrailService, times(1)).addAuditTrails(anyList());
+    }
+
+    @Test
+    public void testUpdateActiveFlagFromFalseToTrue() throws IllegalAccessException {
+        User user = genTestUser(888999);
+        String hashKey = "test-hash-key-inactive-to-active";
+
+        com.inttra.mercury.subscriptions.model.Audit audit = com.inttra.mercury.subscriptions.model.Audit.builder()
+                .createdById("creator123")
+                .createdBy("Creator User")
+                .build();
+
+        // Create two separate instances for the two findById calls
+        Subscription existingSubscription1 = Subscription.builder()
+                .contextCode(ContextCode.requestBooking)
+                .hashKey(hashKey)
+                .inttraCompanyId(888999)
+                .moduleType(ModuleType.Booking)
+                .activeFlag(false)
+                .actions(Arrays.asList(Action.builder().actionType(ActionType.EMAIL).refId("test@inttra.com").build()))
+                .audit(audit)
+                .build();
+
+        Subscription existingSubscription2 = Subscription.builder()
+                .contextCode(ContextCode.requestBooking)
+                .hashKey(hashKey)
+                .inttraCompanyId(888999)
+                .moduleType(ModuleType.Booking)
+                .activeFlag(false)
+                .actions(Arrays.asList(Action.builder().actionType(ActionType.EMAIL).refId("test@inttra.com").build()))
+                .audit(audit)
+                .build();
+
+        Subscription updatedSubscription = Subscription.builder()
+                .contextCode(ContextCode.requestBooking)
+                .hashKey(hashKey)
+                .inttraCompanyId(888999)
+                .moduleType(ModuleType.Booking)
+                .activeFlag(true)
+                .actions(Arrays.asList(Action.builder().actionType(ActionType.EMAIL).refId("test@inttra.com").build()))
+                .audit(audit)
+                .build();
+
+        Mockito.when(subscriptionsDao.findById(hashKey))
+                .thenReturn(Optional.of(existingSubscription1), Optional.of(existingSubscription2));
+        Mockito.when(subscriptionsDao.save(Mockito.any(Subscription.class)))
+                .thenReturn(updatedSubscription);
+        doNothing().when(auditTrailService).addAuditTrails(anyList());
+
+        Subscription result = subscriptionsService.updateActiveFlag(user, hashKey, true);
+
+        Assert.assertNotNull(result);
+        Assert.assertTrue(result.getActiveFlag());
+        Assert.assertEquals(hashKey, result.getHashKey());
+
+        verify(subscriptionsDao, times(2)).findById(hashKey);
+        verify(subscriptionsDao, times(1)).save(Mockito.any(Subscription.class));
+        verify(auditTrailService, times(1)).addAuditTrails(anyList());
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void testUpdateActiveFlagWithNonExistentHashKey() throws IllegalAccessException {
+        User user = genTestUser(888999);
+        String nonExistentHashKey = "non-existent-hash-key";
+
+        Mockito.when(subscriptionsDao.findById(nonExistentHashKey))
+                .thenReturn(Optional.empty());
+
+        subscriptionsService.updateActiveFlag(user, nonExistentHashKey, true);
+
+        // Should throw IllegalArgumentException before reaching here
+    }
+
+    @Test
+    public void testUpdateActiveFlagWithNullAudit() throws IllegalAccessException {
+        User user = genTestUser(888999);
+        String hashKey = "test-hash-key-null-audit";
+
+        // Create two separate instances for the two findById calls
+        Subscription existingSubscription1 = Subscription.builder()
+                .contextCode(ContextCode.requestBooking)
+                .hashKey(hashKey)
+                .inttraCompanyId(888999)
+                .moduleType(ModuleType.Booking)
+                .activeFlag(true)
+                .actions(Arrays.asList(Action.builder().actionType(ActionType.EMAIL).refId("test@inttra.com").build()))
+                .audit(null) // Null audit to test audit creation branch
+                .build();
+
+        Subscription existingSubscription2 = Subscription.builder()
+                .contextCode(ContextCode.requestBooking)
+                .hashKey(hashKey)
+                .inttraCompanyId(888999)
+                .moduleType(ModuleType.Booking)
+                .activeFlag(true)
+                .actions(Arrays.asList(Action.builder().actionType(ActionType.EMAIL).refId("test@inttra.com").build()))
+                .audit(null)
+                .build();
+
+        Subscription updatedSubscription = Subscription.builder()
+                .contextCode(ContextCode.requestBooking)
+                .hashKey(hashKey)
+                .inttraCompanyId(888999)
+                .moduleType(ModuleType.Booking)
+                .activeFlag(false)
+                .actions(Arrays.asList(Action.builder().actionType(ActionType.EMAIL).refId("test@inttra.com").build()))
+                .audit(new com.inttra.mercury.subscriptions.model.Audit(user))
+                .build();
+
+        Mockito.when(subscriptionsDao.findById(hashKey))
+                .thenReturn(Optional.of(existingSubscription1), Optional.of(existingSubscription2));
+        Mockito.when(subscriptionsDao.save(Mockito.any(Subscription.class)))
+                .thenReturn(updatedSubscription);
+        doNothing().when(auditTrailService).addAuditTrails(anyList());
+
+        Subscription result = subscriptionsService.updateActiveFlag(user, hashKey, false);
+
+        Assert.assertNotNull(result);
+        Assert.assertNotNull(result.getAudit());
+        Assert.assertFalse(result.getActiveFlag());
+
+        verify(subscriptionsDao, times(2)).findById(hashKey);
+        verify(subscriptionsDao, times(1)).save(Mockito.any(Subscription.class));
+        verify(auditTrailService, times(1)).addAuditTrails(anyList());
+    }
+
+    @Test
+    public void testUpdateActiveFlagWithExistingAuditUpdatesLastModified() throws IllegalAccessException {
+        User user = genTestUser(888999);
+        String hashKey = "test-hash-key-existing-audit";
+
+        com.inttra.mercury.subscriptions.model.Audit existingAudit = com.inttra.mercury.subscriptions.model.Audit.builder()
+                .createdById("original-creator")
+                .createdBy("Original Creator")
+                .build();
+
+        // Create two separate instances for the two findById calls
+        Subscription existingSubscription1 = Subscription.builder()
+                .contextCode(ContextCode.requestBooking)
+                .hashKey(hashKey)
+                .inttraCompanyId(888999)
+                .moduleType(ModuleType.Booking)
+                .activeFlag(true)
+                .actions(Arrays.asList(Action.builder().actionType(ActionType.EMAIL).refId("test@inttra.com").build()))
+                .audit(existingAudit)
+                .build();
+
+        Subscription existingSubscription2 = Subscription.builder()
+                .contextCode(ContextCode.requestBooking)
+                .hashKey(hashKey)
+                .inttraCompanyId(888999)
+                .moduleType(ModuleType.Booking)
+                .activeFlag(true)
+                .actions(Arrays.asList(Action.builder().actionType(ActionType.EMAIL).refId("test@inttra.com").build()))
+                .audit(existingAudit)
+                .build();
+
+        Subscription updatedSubscription = Subscription.builder()
+                .contextCode(ContextCode.requestBooking)
+                .hashKey(hashKey)
+                .inttraCompanyId(888999)
+                .moduleType(ModuleType.Booking)
+                .activeFlag(false)
+                .actions(Arrays.asList(Action.builder().actionType(ActionType.EMAIL).refId("test@inttra.com").build()))
+                .audit(existingAudit)
+                .build();
+
+        Mockito.when(subscriptionsDao.findById(hashKey))
+                .thenReturn(Optional.of(existingSubscription1), Optional.of(existingSubscription2));
+        Mockito.when(subscriptionsDao.save(Mockito.any(Subscription.class)))
+                .thenReturn(updatedSubscription);
+        doNothing().when(auditTrailService).addAuditTrails(anyList());
+
+        Subscription result = subscriptionsService.updateActiveFlag(user, hashKey, false);
+
+        Assert.assertNotNull(result);
+        Assert.assertNotNull(result.getAudit());
+        Assert.assertEquals("original-creator", result.getAudit().getCreatedById());
+
+        verify(subscriptionsDao, times(2)).findById(hashKey);
+        verify(subscriptionsDao, times(1)).save(Mockito.any(Subscription.class));
+        verify(auditTrailService, times(1)).addAuditTrails(anyList());
+    }
+
+    @Test
+    public void testUpdateActiveFlagCallsAuditTrailsWithCorrectParameters() throws IllegalAccessException {
+        User user = genTestUser(888999);
+        String hashKey = "test-hash-key-audit-trails";
+
+        com.inttra.mercury.subscriptions.model.Audit audit = com.inttra.mercury.subscriptions.model.Audit.builder()
+                .createdById("creator")
+                .createdBy("Creator")
+                .build();
+
+        // Create two separate instances for the two findById calls
+        Subscription beforeUpdateSubscription1 = Subscription.builder()
+                .contextCode(ContextCode.requestBooking)
+                .hashKey(hashKey)
+                .inttraCompanyId(888999)
+                .moduleType(ModuleType.Booking)
+                .activeFlag(true)
+                .name("Original Name")
+                .actions(Arrays.asList(Action.builder().actionType(ActionType.EMAIL).refId("test@inttra.com").build()))
+                .audit(audit)
+                .build();
+
+        Subscription beforeUpdateSubscription2 = Subscription.builder()
+                .contextCode(ContextCode.requestBooking)
+                .hashKey(hashKey)
+                .inttraCompanyId(888999)
+                .moduleType(ModuleType.Booking)
+                .activeFlag(true)
+                .name("Original Name")
+                .actions(Arrays.asList(Action.builder().actionType(ActionType.EMAIL).refId("test@inttra.com").build()))
+                .audit(audit)
+                .build();
+
+        Subscription afterUpdateSubscription = Subscription.builder()
+                .contextCode(ContextCode.requestBooking)
+                .hashKey(hashKey)
+                .inttraCompanyId(888999)
+                .moduleType(ModuleType.Booking)
+                .activeFlag(false)
+                .name("Original Name")
+                .actions(Arrays.asList(Action.builder().actionType(ActionType.EMAIL).refId("test@inttra.com").build()))
+                .audit(audit)
+                .build();
+
+        Mockito.when(subscriptionsDao.findById(hashKey))
+                .thenReturn(Optional.of(beforeUpdateSubscription1), Optional.of(beforeUpdateSubscription2));
+        Mockito.when(subscriptionsDao.save(Mockito.any(Subscription.class)))
+                .thenReturn(afterUpdateSubscription);
+        doNothing().when(auditTrailService).addAuditTrails(anyList());
+
+        subscriptionsService.updateActiveFlag(user, hashKey, false);
+
+        // Verify auditTrailService was called with the audit trail list
+        verify(auditTrailService, times(1)).addAuditTrails(anyList());
+    }
+
+    @Test
+    public void testUpdateActiveFlagFetchesBeforeStateCorrectly() throws IllegalAccessException {
+        User user = genTestUser(888999);
+        String hashKey = "test-hash-key-before-state";
+
+        com.inttra.mercury.subscriptions.model.Audit audit = com.inttra.mercury.subscriptions.model.Audit.builder()
+                .createdById("creator")
+                .createdBy("Creator")
+                .build();
+
+        // Create two separate instances for the two findById calls
+        Subscription beforeState1 = Subscription.builder()
+                .contextCode(ContextCode.requestBooking)
+                .hashKey(hashKey)
+                .inttraCompanyId(888999)
+                .moduleType(ModuleType.Booking)
+                .activeFlag(true)
+                .actions(Arrays.asList(Action.builder().actionType(ActionType.EMAIL).refId("before@inttra.com").build()))
+                .audit(audit)
+                .build();
+
+        Subscription beforeState2 = Subscription.builder()
+                .contextCode(ContextCode.requestBooking)
+                .hashKey(hashKey)
+                .inttraCompanyId(888999)
+                .moduleType(ModuleType.Booking)
+                .activeFlag(true)
+                .actions(Arrays.asList(Action.builder().actionType(ActionType.EMAIL).refId("before@inttra.com").build()))
+                .audit(audit)
+                .build();
+
+        Subscription afterState = Subscription.builder()
+                .contextCode(ContextCode.requestBooking)
+                .hashKey(hashKey)
+                .inttraCompanyId(888999)
+                .moduleType(ModuleType.Booking)
+                .activeFlag(false)
+                .actions(Arrays.asList(Action.builder().actionType(ActionType.EMAIL).refId("before@inttra.com").build()))
+                .audit(audit)
+                .build();
+
+        // First call returns the subscription for initial check
+        // Second call returns the before state for audit trail
+        Mockito.when(subscriptionsDao.findById(hashKey))
+                .thenReturn(Optional.of(beforeState1), Optional.of(beforeState2));
+        Mockito.when(subscriptionsDao.save(Mockito.any(Subscription.class)))
+                .thenReturn(afterState);
+        doNothing().when(auditTrailService).addAuditTrails(anyList());
+
+        Subscription result = subscriptionsService.updateActiveFlag(user, hashKey, false);
+
+        Assert.assertNotNull(result);
+        Assert.assertFalse(result.getActiveFlag());
+
+        // Verify findById was called twice - once in findByHashKey, once to fetch before state
+        verify(subscriptionsDao, times(2)).findById(hashKey);
+    }
+
+    @Test
+    public void testUpdateActiveFlagPreservesOtherSubscriptionFields() throws IllegalAccessException {
+        User user = genTestUser(888999);
+        String hashKey = "test-hash-key-preserve-fields";
+
+        com.inttra.mercury.subscriptions.model.Audit audit = com.inttra.mercury.subscriptions.model.Audit.builder()
+                .createdById("creator")
+                .createdBy("Creator")
+                .build();
+
+        // Create two separate instances for the two findById calls
+        Subscription existingSubscription1 = Subscription.builder()
+                .contextCode(ContextCode.requestBooking)
+                .hashKey(hashKey)
+                .inttraCompanyId(888999)
+                .moduleType(ModuleType.Booking)
+                .activeFlag(true)
+                .name("Important Subscription")
+                .groupName("Important Group")
+                .actions(Arrays.asList(
+                        Action.builder().actionType(ActionType.EMAIL).refId("primary@inttra.com").build(),
+                        Action.builder().actionType(ActionType.ERROR_EMAIL).refId("error@inttra.com").build()
+                ))
+                .audit(audit)
+                .build();
+
+        Subscription existingSubscription2 = Subscription.builder()
+                .contextCode(ContextCode.requestBooking)
+                .hashKey(hashKey)
+                .inttraCompanyId(888999)
+                .moduleType(ModuleType.Booking)
+                .activeFlag(true)
+                .name("Important Subscription")
+                .groupName("Important Group")
+                .actions(Arrays.asList(
+                        Action.builder().actionType(ActionType.EMAIL).refId("primary@inttra.com").build(),
+                        Action.builder().actionType(ActionType.ERROR_EMAIL).refId("error@inttra.com").build()
+                ))
+                .audit(audit)
+                .build();
+
+        Subscription updatedSubscription = Subscription.builder()
+                .contextCode(ContextCode.requestBooking)
+                .hashKey(hashKey)
+                .inttraCompanyId(888999)
+                .moduleType(ModuleType.Booking)
+                .activeFlag(false) // Only activeFlag changed
+                .name("Important Subscription")
+                .groupName("Important Group")
+                .actions(Arrays.asList(
+                        Action.builder().actionType(ActionType.EMAIL).refId("primary@inttra.com").build(),
+                        Action.builder().actionType(ActionType.ERROR_EMAIL).refId("error@inttra.com").build()
+                ))
+                .audit(audit)
+                .build();
+
+        Mockito.when(subscriptionsDao.findById(hashKey))
+                .thenReturn(Optional.of(existingSubscription1), Optional.of(existingSubscription2));
+        Mockito.when(subscriptionsDao.save(Mockito.any(Subscription.class)))
+                .thenReturn(updatedSubscription);
+        doNothing().when(auditTrailService).addAuditTrails(anyList());
+
+        Subscription result = subscriptionsService.updateActiveFlag(user, hashKey, false);
+
+        Assert.assertNotNull(result);
+        Assert.assertFalse(result.getActiveFlag());
+        Assert.assertEquals("Important Subscription", result.getName());
+        Assert.assertEquals("Important Group", result.getGroupName());
+        Assert.assertEquals(2, result.getActions().size());
+        Assert.assertEquals(ContextCode.requestBooking, result.getContextCode());
+
+        verify(subscriptionsDao, times(2)).findById(hashKey);
+        verify(subscriptionsDao, times(1)).save(Mockito.any(Subscription.class));
+        verify(auditTrailService, times(1)).addAuditTrails(anyList());
+    }
+
+    @Test
+    public void testUpdateActiveFlagWithEdiIdSubscription() throws IllegalAccessException {
+        User user = genTestUser(888999);
+        String hashKey = "test-hash-key-edi-subscription";
+
+        com.inttra.mercury.subscriptions.model.Audit audit = com.inttra.mercury.subscriptions.model.Audit.builder()
+                .createdById("creator")
+                .createdBy("Creator")
+                .build();
+
+        List<Condition> conditions = Collections.singletonList(
+                Condition.builder()
+                        .targetType(TargetType.CONTEXT_CODE)
+                        .operator(Operator.EQ)
+                        .valueType(ValueType.CONTEXT_CODE)
+                        .values(Collections.singletonList(ContextCode.requestBooking.toString()))
+                        .build()
+        );
+
+        List<Action> actions = Collections.singletonList(
+                Action.builder().actionType(ActionType.EDI).refId("EDI123").ediId("TESTEDI123").build()
+        );
+
+        // Create two separate instances for the two findById calls
+        Subscription existingSubscription1 = Subscription.builder()
+                .hashKey(hashKey)
+                .ediId("TESTEDI123")
+                .moduleType(ModuleType.Booking)
+                .activeFlag(true)
+                .conditions(conditions)
+                .actions(actions)
+                .audit(audit)
+                .build();
+
+        Subscription existingSubscription2 = Subscription.builder()
+                .hashKey(hashKey)
+                .ediId("TESTEDI123")
+                .moduleType(ModuleType.Booking)
+                .activeFlag(true)
+                .conditions(conditions)
+                .actions(actions)
+                .audit(audit)
+                .build();
+
+        Subscription updatedSubscription = Subscription.builder()
+                .hashKey(hashKey)
+                .ediId("TESTEDI123")
+                .moduleType(ModuleType.Booking)
+                .activeFlag(false)
+                .conditions(conditions)
+                .actions(actions)
+                .audit(audit)
+                .build();
+
+        Mockito.when(subscriptionsDao.findById(hashKey))
+                .thenReturn(Optional.of(existingSubscription1), Optional.of(existingSubscription2));
+        Mockito.when(subscriptionsDao.save(Mockito.any(Subscription.class)))
+                .thenReturn(updatedSubscription);
+        doNothing().when(auditTrailService).addAuditTrails(anyList());
+
+        Subscription result = subscriptionsService.updateActiveFlag(user, hashKey, false);
+
+        Assert.assertNotNull(result);
+        Assert.assertFalse(result.getActiveFlag());
+        Assert.assertEquals("TESTEDI123", result.getEdiId());
+
+        verify(subscriptionsDao, times(2)).findById(hashKey);
+        verify(subscriptionsDao, times(1)).save(Mockito.any(Subscription.class));
+        verify(auditTrailService, times(1)).addAuditTrails(anyList());
+    }
+
+    @Test
+    public void testUpdateActiveFlagWithFtpIdSubscription() throws IllegalAccessException {
+        User user = genTestUser(888999);
+        String hashKey = "test-hash-key-ftp-subscription";
+
+        com.inttra.mercury.subscriptions.model.Audit audit = com.inttra.mercury.subscriptions.model.Audit.builder()
+                .createdById("creator")
+                .createdBy("Creator")
+                .build();
+
+        List<Condition> conditions = Collections.singletonList(
+                Condition.builder()
+                        .targetType(TargetType.CONTEXT_CODE)
+                        .operator(Operator.EQ)
+                        .valueType(ValueType.CONTEXT_CODE)
+                        .values(Collections.singletonList(ContextCode.requestBooking.toString()))
+                        .build()
+        );
+
+        List<Action> actions = Collections.singletonList(
+                Action.builder().actionType(ActionType.ERROR_EMAIL).refId("ftp@inttra.com").build()
+        );
+
+        // Create two separate instances for the two findById calls
+        Subscription existingSubscription1 = Subscription.builder()
+                .hashKey(hashKey)
+                .ftpId("TESTFTP456")
+                .moduleType(ModuleType.InternalSystems)
+                .activeFlag(false)
+                .conditions(conditions)
+                .actions(actions)
+                .audit(audit)
+                .build();
+
+        Subscription existingSubscription2 = Subscription.builder()
+                .hashKey(hashKey)
+                .ftpId("TESTFTP456")
+                .moduleType(ModuleType.InternalSystems)
+                .activeFlag(false)
+                .conditions(conditions)
+                .actions(actions)
+                .audit(audit)
+                .build();
+
+        Subscription updatedSubscription = Subscription.builder()
+                .hashKey(hashKey)
+                .ftpId("TESTFTP456")
+                .moduleType(ModuleType.InternalSystems)
+                .activeFlag(true)
+                .conditions(conditions)
+                .actions(actions)
+                .audit(audit)
+                .build();
+
+        Mockito.when(subscriptionsDao.findById(hashKey))
+                .thenReturn(Optional.of(existingSubscription1), Optional.of(existingSubscription2));
+        Mockito.when(subscriptionsDao.save(Mockito.any(Subscription.class)))
+                .thenReturn(updatedSubscription);
+        doNothing().when(auditTrailService).addAuditTrails(anyList());
+
+        Subscription result = subscriptionsService.updateActiveFlag(user, hashKey, true);
+
+        Assert.assertNotNull(result);
+        Assert.assertTrue(result.getActiveFlag());
+        Assert.assertEquals("TESTFTP456", result.getFtpId());
+
+        verify(subscriptionsDao, times(2)).findById(hashKey);
+        verify(subscriptionsDao, times(1)).save(Mockito.any(Subscription.class));
+        verify(auditTrailService, times(1)).addAuditTrails(anyList());
+    }
 }

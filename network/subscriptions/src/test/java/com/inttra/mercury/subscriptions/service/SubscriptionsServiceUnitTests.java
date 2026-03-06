@@ -434,7 +434,7 @@ class SubscriptionsServiceUnitTests {
 
     @Test
     @DisplayName("updateActiveFlag - with existing subscription and null audit - should create audit and update")
-    void updateActiveFlag_withExistingSubscriptionAndNullAudit_shouldCreateAuditAndUpdate() {
+    void updateActiveFlag_withExistingSubscriptionAndNullAudit_shouldCreateAuditAndUpdate() throws IllegalAccessException {
         String hashKey = "existingHashKey";
         testSubscription.setHashKey(hashKey);
         testSubscription.setAudit(null);
@@ -452,7 +452,7 @@ class SubscriptionsServiceUnitTests {
 
     @Test
     @DisplayName("updateActiveFlag - with existing subscription and existing audit - should update audit")
-    void updateActiveFlag_withExistingSubscriptionAndExistingAudit_shouldUpdateAudit() {
+    void updateActiveFlag_withExistingSubscriptionAndExistingAudit_shouldUpdateAudit() throws IllegalAccessException {
         String hashKey = "existingHashKey";
         testSubscription.setHashKey(hashKey);
         Audit existingAudit = new Audit(testActor);

@@ -161,7 +161,7 @@ class SubscriptionsResourceUnitTest {
     
     @Test
     @DisplayName("updateStatus - with valid hashKey and true flag - should update status")
-    void updateStatus_withValidHashKeyAndTrueFlag_shouldUpdateStatus() {
+    void updateStatus_withValidHashKeyAndTrueFlag_shouldUpdateStatus() throws IllegalAccessException {
         when(subscriptionsService.updateActiveFlag(any(InttraPrincipal.class), anyString(), anyBoolean()))
                 .thenReturn(testSubscription);
         
@@ -173,7 +173,7 @@ class SubscriptionsResourceUnitTest {
 
     @Test
     @DisplayName("updateStatus - with valid hashKey and false flag - should update status")
-    void updateStatus_withValidHashKeyAndFalseFlag_shouldUpdateStatus() {
+    void updateStatus_withValidHashKeyAndFalseFlag_shouldUpdateStatus() throws IllegalAccessException {
         when(subscriptionsService.updateActiveFlag(any(InttraPrincipal.class), anyString(), anyBoolean()))
                 .thenReturn(testSubscription);
         
@@ -185,7 +185,7 @@ class SubscriptionsResourceUnitTest {
 
     @Test
     @DisplayName("updateStatus - when service throws IllegalArgumentException - should throw NotFoundException")
-    void updateStatus_whenServiceThrowsIllegalArgumentException_shouldThrowNotFoundException() {
+    void updateStatus_whenServiceThrowsIllegalArgumentException_shouldThrowNotFoundException() throws IllegalAccessException {
         when(subscriptionsService.updateActiveFlag(any(InttraPrincipal.class), anyString(), anyBoolean()))
                 .thenThrow(new IllegalArgumentException("Subscription not found"));
         
