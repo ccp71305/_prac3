@@ -330,7 +330,7 @@ class SubscriptionsServiceUnitTests {
     @DisplayName("deleteSubscriptionById - with null hashKey - should throw IllegalArgumentException")
     void deleteSubscriptionById_withNullHashKey_shouldThrowIllegalArgumentException() {
         assertThrows(IllegalArgumentException.class, () ->
-                subscriptionsService.deleteSubscriptionById(null)
+                subscriptionsService.deleteSubscriptionById(testActor, null)
         );
     }
 
@@ -341,7 +341,7 @@ class SubscriptionsServiceUnitTests {
         when(subscriptionsDao.findById(hashKey)).thenReturn(Optional.empty());
 
         IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () ->
-                subscriptionsService.deleteSubscriptionById(hashKey)
+                subscriptionsService.deleteSubscriptionById(testActor, hashKey)
         );
 
         assertTrue(exception.getMessage().contains("No subscription found"));
@@ -349,13 +349,15 @@ class SubscriptionsServiceUnitTests {
 
     @Test
     @DisplayName("deleteSubscriptionById - with existing hashKey - should delete subscription")
-    void deleteSubscriptionById_withExistingHashKey_shouldDeleteSubscription() {
+    void deleteSubscriptionById_withExistingHashKey_shouldDeleteSubscription() throws IllegalAccessException {
         String hashKey = "existingHashKey";
         when(subscriptionsDao.findById(hashKey)).thenReturn(Optional.of(testSubscription));
+        doNothing().when(auditTrailService).addAuditTrails(anyList());
 
-        subscriptionsService.deleteSubscriptionById(hashKey);
+        subscriptionsService.deleteSubscriptionById(testActor, hashKey);
 
         verify(subscriptionsDao, times(1)).deleteByHashKey(hashKey);
+        verify(auditTrailService, times(1)).addAuditTrails(anyList());
     }
 
     // ==================== findAllSubscriptions with filters Tests ====================

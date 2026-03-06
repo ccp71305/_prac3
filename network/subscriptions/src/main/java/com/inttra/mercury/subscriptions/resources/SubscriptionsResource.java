@@ -92,6 +92,8 @@ public class SubscriptionsResource {
             return subscriptionsService.updateActiveFlag(actor, hashKey, Boolean.valueOf(activeFlag));
         } catch (IllegalArgumentException ex) {
             throw new NotFoundException(ex);
+        } catch (IllegalAccessException e) {
+            throw new RuntimeException(e);
         }
     }
 
@@ -150,13 +152,15 @@ public class SubscriptionsResource {
     @Timed
     @Path("/{hashKey}")
     @RolesAllowed({"SUPER_ADMIN"})
-    public void deleteSubscription(
+    public void deleteSubscription(@Context SecurityContext securityContext,
             @PathParam("hashKey") @NotNull String hashKey) {
-
+        InttraPrincipal actor = (InttraPrincipal) securityContext.getUserPrincipal();
         try {
-            subscriptionsService.deleteSubscriptionById(hashKey);
+            subscriptionsService.deleteSubscriptionById(actor,hashKey);
         } catch (IllegalArgumentException e) {
             throw new NotFoundException(e);
+        } catch (IllegalAccessException e) {
+            throw new RuntimeException(e);
         }
     }
 

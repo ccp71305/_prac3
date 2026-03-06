@@ -3,11 +3,11 @@ package com.inttra.mercury.subscriptions.model;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.google.common.base.Strings;
-import com.inttra.mercury.subscriptions.audit.AuditTrail;
-import com.inttra.mercury.subscriptions.audit.Field;
-import com.inttra.mercury.subscriptions.audit.ComparableObject;
+import com.inttra.mercury.audittrail.model.AuditTrail;
+import com.inttra.mercury.audittrail.model.Field;
+import com.inttra.mercury.audittrail.service.ComparableObject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.subscriptions.audit.CompareField;
+import com.inttra.mercury.audittrail.model.CompareField;
 import com.inttra.mercury.cloudsdk.database.annotation.GsiConfig;
 import com.inttra.mercury.cloudsdk.database.annotation.Table;
 import lombok.AllArgsConstructor;
@@ -101,6 +101,7 @@ public class Subscription extends ComparableObject<Subscription> {
     private String groupName;
 
     @Valid
+    @CompareField(displayName = "Priority")
     private Integer priority;
 
     @CompareField(displayName = "Context Code")
@@ -123,6 +124,7 @@ public class Subscription extends ComparableObject<Subscription> {
     @CompareField(displayName = "Preferences")
     private Map<String, String> preferences;
 
+    @CompareField(displayName = "Audit")
     private Audit audit;
 
     @Valid
@@ -133,10 +135,13 @@ public class Subscription extends ComparableObject<Subscription> {
     @CompareField(displayName = "Customizations")
     private List<Customization> customizations;
 
+    @CompareField(displayName = "Additional Read-Only Configurations")
     private Map<String, String> readOnlyConfigurations;
 
+    @CompareField(displayName = "EDI ID Description")
     private List<String> ediIdDescription;
 
+    @CompareField(displayName = "APERAK EDI ID Description")
     private List<String> aperakEdiIdDescription;
 
     /**
@@ -357,13 +362,13 @@ public class Subscription extends ComparableObject<Subscription> {
 
     @Override
     public List<AuditTrail> getAuditTrailsOnDeletion(InttraPrincipal inttraPrincipal) throws IllegalAccessException {
-        return List.of();
+        return getAuditTrails(inttraPrincipal, this, null);
     }
 
     @Override
     @JsonIgnore
     public String toString() {
-        return String.format("HashKey: %s, INTTRA Company ID: %s, EDI ID: %s, FTP ID: %s, Module Type: %s, Name: %s, Group Name: %s, Context Code: %s, Conditions: %s, Condition Operator: %s, Actions: %s, Preferences: %s, Active: %s, Customizations: %s",
+        return String.format("HashKey: %s, INTTRA Company ID: %s, EDI ID: %s, FTP ID: %s, Module Type: %s, Name: %s, Group Name: %s, Priority: %s, Context Code: %s, Conditions: %s, Condition Operator: %s, Actions: %s, Preferences: %s, Audit: %s, Active: %s, Customizations: %s, Additional Read-Only Configurations: %s, EDI ID Description: %s, APERAK EDI ID Description: %s",
                 Strings.nullToEmpty(this.hashKey),
                 this.inttraCompanyId,
                 Strings.nullToEmpty(this.ediId),
@@ -371,34 +376,48 @@ public class Subscription extends ComparableObject<Subscription> {
                 this.moduleType,
                 Strings.nullToEmpty(this.name),
                 Strings.nullToEmpty(this.groupName),
+                this.priority,
                 this.contextCode,
                 this.conditions,
                 this.conditionOperator,
                 this.actions,
                 this.preferences,
+                this.audit,
                 this.activeFlag,
-                this.customizations);
+                this.customizations,
+                this.readOnlyConfigurations,
+                this.ediIdDescription,
+                this.aperakEdiIdDescription);
     }
 
     private List<AuditTrail> getAuditTrails(InttraPrincipal inttraPrincipal, Subscription previousObject, Subscription newObject) {
         List<Field> diffList = compare(previousObject, newObject, Subscription.class);
-        String entityId = String.valueOf(previousObject != null ? previousObject.getInttraCompanyId() : newObject.getInttraCompanyId());
-        if(!diffList.isEmpty()) {
-            return Collections.singletonList(AuditTrail.builder()
-                    .type(Subscription.class)
-                    .displayName("Subscription")
-                    .entityId(entityId)
-                    .attributeName("Subscription")
-                    .previousValue(previousObject == null ? "" : previousObject.toString())
-                    .newValue(newObject == null ? "" : newObject.toString())
-                    .createdById(String.valueOf(inttraPrincipal.getId()))
-                    .createdByName(inttraPrincipal.getName())
-                    .createdDate(new Date())
-                    .previousEntity(previousObject == null ? new Subscription() : previousObject)
-                    .build());
-        }
-        else {
+        String entityId = previousObject != null ? previousObject.getHashKey() : newObject.getHashKey();
+
+        // Do not insert into audit trail if the only change is the 'Audit' object itself
+        boolean onlyAuditChanged = diffList.size() == 1 && diffList.stream()
+                .anyMatch(field -> "Audit".equalsIgnoreCase(field.getDisplayName()));
+
+        if (onlyAuditChanged) {
             return Collections.emptyList();
         }
+
+        return diffList.stream()
+                .map(field -> {
+                    AuditTrail auditTrail = AuditTrail.builder()
+                            .type(Subscription.class)
+                            .displayName("Subscription")
+                            .entityId(entityId)
+                            .attributeName(field.getDisplayName())
+                            .previousValue("EMPTY".equals(field.getPreviousValue()) ? "" : field.getPreviousValue())
+                            .newValue("EMPTY".equals(field.getNewValue()) ? "" : field.getNewValue())
+                            .createdById(String.valueOf(inttraPrincipal.getId()))
+                            .createdByName(inttraPrincipal.getName())
+                            .createdDate(new Date())
+                            .previousEntity(previousObject == null ? new Subscription() : previousObject)
+                            .build();
+                    return auditTrail;
+                })
+                .collect(Collectors.toList());
     }
 }

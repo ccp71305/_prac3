@@ -382,22 +382,22 @@ class SubscriptionsResourceUnitTest {
     
     @Test
     @DisplayName("deleteSubscription - with valid hashKey - should delete")
-    void deleteSubscription_withValidHashKey_shouldDelete() {
+    void deleteSubscription_withValidHashKey_shouldDelete() throws IllegalAccessException {
         assertDoesNotThrow(() -> 
-            subscriptionsResource.deleteSubscription("hash1")
+            subscriptionsResource.deleteSubscription(securityContext, "hash1")
         );
         
-        verify(subscriptionsService, times(1)).deleteSubscriptionById(eq("hash1"));
+        verify(subscriptionsService, times(1)).deleteSubscriptionById(eq(principal), eq("hash1"));
     }
 
     @Test
     @DisplayName("deleteSubscription - when service throws IllegalArgumentException - should throw NotFoundException")
-    void deleteSubscription_whenServiceThrowsIllegalArgumentException_shouldThrowNotFoundException() {
+    void deleteSubscription_whenServiceThrowsIllegalArgumentException_shouldThrowNotFoundException() throws IllegalAccessException {
         doThrow(new IllegalArgumentException("Subscription not found"))
-                .when(subscriptionsService).deleteSubscriptionById(anyString());
+                .when(subscriptionsService).deleteSubscriptionById(any(InttraPrincipal.class), anyString());
         
         assertThrows(NotFoundException.class, () -> 
-            subscriptionsResource.deleteSubscription("invalid-hash")
+            subscriptionsResource.deleteSubscription(securityContext, "invalid-hash")
         );
     }
 

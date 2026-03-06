@@ -177,7 +177,7 @@ class SubscriptionsServiceIT extends BaseDynamoDbIT {
                 .build();
             service.createOrUpdate(testActor, sub);
             assertThat(service.findByHashKey("sub-del")).isPresent();
-            service.deleteSubscriptionById("sub-del");
+            service.deleteSubscriptionById(testActor, "sub-del");
             assertThat(service.findByHashKey("sub-del")).isNotPresent();
         }
     }

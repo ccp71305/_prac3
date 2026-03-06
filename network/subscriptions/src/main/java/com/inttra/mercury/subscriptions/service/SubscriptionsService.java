@@ -3,6 +3,7 @@ package com.inttra.mercury.subscriptions.service;
 import com.google.common.base.Strings;
 import com.google.common.collect.Lists;
 import com.google.inject.Inject;
+import com.inttra.mercury.audittrail.model.AuditTrail;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.excel.impl.ResultSheet;
 import com.inttra.mercury.integrationprofileformat.model.SubscriptionIPF;
@@ -102,13 +103,20 @@ public class SubscriptionsService implements SubscriptionReadOnlyService {
     public List<Subscription> findSubscriptionbyFtpId(String ftpId, ModuleType moduleType, boolean includeInActive) {
         return subscriptionsDao.findByFtpId(moduleType, ftpId, includeInActive);
     }
-    public void deleteSubscriptionById(String hashKey) {
+    public void deleteSubscriptionById(InttraPrincipal actor, String hashKey) throws IllegalAccessException {
         if (hashKey == null) {
             throw new IllegalArgumentException("hashKey must not be null");
         }
-        // Ensure the subscription exists, then delete; mirror updateActiveFlag behaviour for error handling
-        subscriptionsDao.findById(hashKey).ifPresentOrElse(subscription -> subscriptionsDao.deleteByHashKey(hashKey),
-                () -> { throw new IllegalArgumentException(String.format("No subscription found for hashkey %s:", hashKey)); });
+        // Fetch subscription before deletion for audit trail
+        Optional<Subscription> subscriptionOptional = subscriptionsDao.findById(hashKey);
+        if (!subscriptionOptional.isPresent()) {
+            throw new IllegalArgumentException(String.format("No subscription found for hashkey %s:", hashKey));
+        }
+        Subscription subscriptionBeforeDeletion = subscriptionOptional.get();
+        // Create audit trail for deletion
+        audittrailsForSubscription(subscriptionBeforeDeletion, null, actor);
+        // Delete the subscription
+        subscriptionsDao.deleteByHashKey(hashKey);
     }
 
     public List<Subscription> findAllSubscriptions(ModuleType moduleType) {
@@ -129,20 +137,26 @@ public class SubscriptionsService implements SubscriptionReadOnlyService {
         return subscriptionsDao.findById(hashKey);
     }
 
-    public Subscription updateActiveFlag(InttraPrincipal actor, String hashKey, boolean activeFlag) {
+    public Subscription updateActiveFlag(InttraPrincipal actor, String hashKey, boolean activeFlag) throws IllegalAccessException {
         Optional<Subscription> subscription = findByHashKey(hashKey);
         if (!subscription.isPresent()) {
             throw new IllegalArgumentException(String.format("No subscription found for hashkey %s:", hashKey));
-        } else {
-            Subscription subscriptionToUpdate = subscription.get();
-            if (subscriptionToUpdate.getAudit() == null) {
-                subscriptionToUpdate.setAudit(new Audit(actor));
-            } else {
-                subscriptionToUpdate.getAudit().updateLastModified(actor);
-            }
-            subscriptionToUpdate.setActiveFlag(activeFlag);
-            return subscriptionsDao.save(subscriptionToUpdate);
         }
+        
+        // Fetch before state from database to avoid shallow copy issue
+        Subscription beforeUpdateSubscription = subscriptionsDao.findById(hashKey).orElse(null);
+        Subscription subscriptionToUpdate = subscription.get();
+        
+        if (subscriptionToUpdate.getAudit() == null) {
+            subscriptionToUpdate.setAudit(new Audit(actor));
+        } else {
+            subscriptionToUpdate.getAudit().updateLastModified(actor);
+        }
+        subscriptionToUpdate.setActiveFlag(activeFlag);
+        Subscription afterUpdate = subscriptionsDao.save(subscriptionToUpdate);
+
+        audittrailsForSubscription(beforeUpdateSubscription, afterUpdate, actor);
+        return afterUpdate;
     }
 
     private void validateSubscription(Subscription subscription) {
@@ -460,52 +474,31 @@ public class SubscriptionsService implements SubscriptionReadOnlyService {
         return result;
     }
 
-    /**
-     * Converts AuditTrail from subscriptions.audit package to audittrail.model package
-     */
-    private com.inttra.mercury.audittrail.model.AuditTrail convertAuditTrail(com.inttra.mercury.subscriptions.audit.AuditTrail source) {
-
-        return com.inttra.mercury.audittrail.model.AuditTrail.builder()
-                .id(source.getId())
-                .type(source.getType())
-                .displayName(source.getDisplayName())
-                .entityId(source.getEntityId())
-                .additionalInfo(source.getAdditionalInfo())
-                .attributeName(source.getAttributeName())
-                .previousValue(source.getPreviousValue())
-                .newValue(source.getNewValue())
-                .createdById(source.getCreatedById())
-                .createdByName(source.getCreatedByName())
-                .createdDate(source.getCreatedDate())
-                .previousEntity(source.getPreviousEntity() == null ? new Subscription() : source.getPreviousEntity())
-                .build();
-    }
-
     private void audittrailsForSubscription(Subscription before, Subscription after, InttraPrincipal actor) throws IllegalAccessException {
         // This method should create audit trail entries for subscription changes
-        List<com.inttra.mercury.audittrail.model.AuditTrail> auditTrailList ;
-
         if(before != null || after != null) {
-            List<com.inttra.mercury.subscriptions.audit.AuditTrail> sourceAuditTrails;
+            List<AuditTrail> sourceAuditTrails;
             Map<String, Object> additionalInfo = new HashMap<>();
             if(before == null) {
                 sourceAuditTrails = after.getAuditTrailsOnCreation(actor);
                 additionalInfo.put("Creation", after.getHashKey());
-                sourceAuditTrails.get(0).setAdditionalInfo(additionalInfo);
+                // Set additionalInfo on ALL audit trail records
+                sourceAuditTrails.forEach(audit -> audit.setAdditionalInfo(additionalInfo));
             }
             else if(after == null) {
                 sourceAuditTrails = before.getAuditTrailsOnDeletion(actor);
+                additionalInfo.put("Deletion", before.getHashKey());
+                sourceAuditTrails.forEach(audit -> audit.setAdditionalInfo(additionalInfo));
             }
             else {
                 sourceAuditTrails = before.getAuditTrailsOnUpdate(actor, after);
+                additionalInfo.put("Update", after.getHashKey());
+                // Set additionalInfo on ALL audit trail records
+                sourceAuditTrails.forEach(audit -> audit.setAdditionalInfo(additionalInfo));
             }
 
-            // Convert audit trails from subscriptions.audit to audittrail.model
-            auditTrailList = sourceAuditTrails.stream()
-                    .map(this::convertAuditTrail)
-                    .collect(Collectors.toList());
-
-            auditTrailService.addAuditTrails(auditTrailList);
+            // Audit trails are already in the correct format from model-interfaces
+            auditTrailService.addAuditTrails(sourceAuditTrails);
         }
     }
 }

@@ -37,8 +37,7 @@ public class AuditTrailResource {
     @Path("/")
     @RolesAllowed({NETWORK_ADMIN_ROLE, COMPANY_USER_ADMIN_ROLE})
     public AuditTrails findAuditTrails(@Valid @NotNull(message = "EntityType can not be null") @QueryParam("entityType") String entityType,
-                                       @Valid @NotEmpty(message = "EntityId can not be empty")
-                                       @Positive(message = "EntityId has to be greater than 0") @QueryParam("entityId") String entityId,
+                                       @Valid @NotEmpty(message = "EntityId can not be empty") @QueryParam("entityId") String entityId,
                                        @QueryParam("batchsize") int batchSize,
                                        @QueryParam("offset") int offset) {
         return auditTrailService.findAuditTrails(EntityType.fromTypeCode(entityType), entityId, batchSize, offset);
