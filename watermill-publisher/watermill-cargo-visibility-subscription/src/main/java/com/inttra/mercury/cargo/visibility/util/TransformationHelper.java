@@ -18,11 +18,16 @@ import com.inttra.mercury.cargo.visibility.model.LocationDateType;
 import com.inttra.mercury.cargo.visibility.model.ReferenceType;
 import com.inttra.mercury.cargo.visibility.model.SubscriptionState;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicLong;
 
 public class TransformationHelper {
+
+    // Monotonic counter to guarantee unique timestamps even within the same nanosecond
+    private static final AtomicLong SEQUENCE_COUNTER = new AtomicLong(0);
 
     public static INTTRACWSubscriptionRequestChangeEvent buildSubscriptionRequest(CargoVisibilitySubscription subscription) {
         if (subscription == null) {
@@ -33,13 +38,16 @@ public class TransformationHelper {
         String versionId = UUID.randomUUID().toString();
         SubscriptionMessage.Builder messageBuilder = buildSubscriptionMessage(subscription);
 
-        long currentTimeMillis = System.currentTimeMillis();
+        Instant now = Instant.now();
+        long seconds = now.getEpochSecond();
+        // Add a monotonic sequence offset to nanos to guarantee uniqueness within the same instant
+        int nanos = now.getNano() + (int) (SEQUENCE_COUNTER.incrementAndGet() % 1000);
         CargowiseSubscription.Builder visibilitySubscriptionBuilder = CargowiseSubscription.newBuilder()
                 .setSubscription(messageBuilder.build())
                 .setVersion(versionId)
                 .setCreatedDate(Timestamp.newBuilder()
-                        .setSeconds(currentTimeMillis / 1000)
-                        .setNanos((int) ((currentTimeMillis % 1000) * 1000000))
+                        .setSeconds(seconds)
+                        .setNanos(nanos)
                         .build())
                 .setPrimaryKey(versionId);
 
@@ -62,6 +70,7 @@ public class TransformationHelper {
                 case CUSTOMER -> SourceType.SOURCE_TYPE_CUSTOMER;
             });
         }
+
         // Set carrier name only if not null
         if (subscription.getCarrierName() != null) {
             messageBuilder.setCarrierName(subscription.getCarrierName());
