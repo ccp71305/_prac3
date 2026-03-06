@@ -31,6 +31,7 @@ message SubscriptionMessage {
   repeated TransportLeg transport_legs = 12;
   bool enable_location_tracking = 13;
   repeated string response_reasons = 14;
+  SourceType source_type = 15;
 }
 
 message TransportLeg {
@@ -93,4 +94,10 @@ enum ContainerModeType {
   CONTAINER_MODE_TYPE_UNSPECIFIED = 0;
   CONTAINER_MODE_TYPE_FCL = 1;
   CONTAINER_MODE_TYPE_LCL = 2;
+}
+
+enum SourceType {
+  SOURCE_TYPE_UNSPECIFIED = 0;
+  SOURCE_TYPE_INTTRA = 1;
+  SOURCE_TYPE_CUSTOMER = 2;
 }

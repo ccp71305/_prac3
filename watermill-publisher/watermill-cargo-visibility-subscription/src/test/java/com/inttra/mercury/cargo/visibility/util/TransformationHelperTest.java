@@ -20,7 +20,9 @@ import org.junit.jupiter.api.Test;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -803,6 +805,319 @@ class TransformationHelperTest {
         SubscriptionMessage message = visibilitySubscription.getSubscription();
         assertEquals(expectedContainerMode, message.getContainerMode(),
                 String.format("ServiceType '%s' should map to %s", serviceType, expectedContainerMode));
+    }
+
+    @Test
+    @DisplayName("Should produce unique createdDate timestamps for rapid successive calls")
+    void shouldProduceUniqueCreatedDateTimestampsForRapidSuccessiveCalls() {
+        // Given
+        CargoVisibilitySubscription subscription = CargoVisibilitySubscription.builder()
+                .carrierName("TEST_CARRIER")
+                .carrierScac("SCAC")
+                .hashKey("hash-key-123")
+                .carrierBookingNumber("BKG12345")
+                .build();
+
+        int batchSize = 50;
+        Set<String> uniqueTimestamps = new HashSet<>();
+
+        // When - simulate rapid batch processing
+        for (int i = 0; i < batchSize; i++) {
+            INTTRACWSubscriptionRequestChangeEvent request = TransformationHelper.buildSubscriptionRequest(subscription);
+            com.google.protobuf.Timestamp createdDate = request.getUpserts(0).getCreatedDate();
+            String timestampKey = createdDate.getSeconds() + ":" + createdDate.getNanos();
+            uniqueTimestamps.add(timestampKey);
+        }
+
+        // Then - all timestamps must be unique (no duplicate offsets)
+        assertEquals(batchSize, uniqueTimestamps.size(),
+                "All " + batchSize + " messages should have unique createdDate timestamps, but found only " + uniqueTimestamps.size() + " unique values");
+    }
+
+    @Test
+    @DisplayName("Should produce monotonically increasing createdDate nanos for same-second calls")
+    void shouldProduceMonotonicallyIncreasingNanos() {
+        // Given
+        CargoVisibilitySubscription subscription = CargoVisibilitySubscription.builder()
+                .carrierName("TEST_CARRIER")
+                .carrierScac("SCAC")
+                .hashKey("hash-key-123")
+                .carrierBookingNumber("BKG12345")
+                .build();
+
+        // When - two rapid successive calls
+        INTTRACWSubscriptionRequestChangeEvent request1 = TransformationHelper.buildSubscriptionRequest(subscription);
+        INTTRACWSubscriptionRequestChangeEvent request2 = TransformationHelper.buildSubscriptionRequest(subscription);
+
+        com.google.protobuf.Timestamp ts1 = request1.getUpserts(0).getCreatedDate();
+        com.google.protobuf.Timestamp ts2 = request2.getUpserts(0).getCreatedDate();
+
+        // Then - second timestamp should not be less than first
+        long totalNanos1 = ts1.getSeconds() * 1_000_000_000L + ts1.getNanos();
+        long totalNanos2 = ts2.getSeconds() * 1_000_000_000L + ts2.getNanos();
+        assertTrue(totalNanos2 > totalNanos1,
+                "Second call's timestamp (" + totalNanos2 + ") should be greater than first (" + totalNanos1 + ")");
+    }
+
+    @Test
+    @DisplayName("Should map sourceType to SOURCE_TYPE_INTTRA when type is INTTRA")
+    void shouldMapSourceTypeToINTTRAWhenTypeIsINTTRA() {
+        // Given
+        CargoVisibilitySubscription subscription = CargoVisibilitySubscription.builder()
+                .carrierName("TEST_CARRIER")
+                .carrierScac("SCAC")
+                .hashKey("hash-key-123")
+                .carrierBookingNumber("BKG12345")
+                .type(com.inttra.mercury.cargo.visibility.model.SubscriptionSource.INTTRA)
+                .build();
+
+        // When
+        INTTRACWSubscriptionRequestChangeEvent request = TransformationHelper.buildSubscriptionRequest(subscription);
+
+        // Then
+        assertNotNull(request);
+        assertEquals(1, request.getUpsertsCount());
+        CargowiseSubscription visibilitySubscription = request.getUpserts(0);
+        SubscriptionMessage message = visibilitySubscription.getSubscription();
+        assertEquals(com.e2open.watermill.proto.logistics.SourceType.SOURCE_TYPE_INTTRA,
+                message.getSourceType(),
+                "SubscriptionSource.INTTRA should map to SOURCE_TYPE_INTTRA");
+    }
+
+    @Test
+    @DisplayName("Should map sourceType to SOURCE_TYPE_CUSTOMER when type is CUSTOMER")
+    void shouldMapSourceTypeToCustomerWhenTypeIsCustomer() {
+        // Given
+        CargoVisibilitySubscription subscription = CargoVisibilitySubscription.builder()
+                .carrierName("TEST_CARRIER")
+                .carrierScac("SCAC")
+                .hashKey("hash-key-123")
+                .carrierBookingNumber("BKG12345")
+                .type(com.inttra.mercury.cargo.visibility.model.SubscriptionSource.CUSTOMER)
+                .build();
+
+        // When
+        INTTRACWSubscriptionRequestChangeEvent request = TransformationHelper.buildSubscriptionRequest(subscription);
+
+        // Then
+        assertNotNull(request);
+        assertEquals(1, request.getUpsertsCount());
+        CargowiseSubscription visibilitySubscription = request.getUpserts(0);
+        SubscriptionMessage message = visibilitySubscription.getSubscription();
+        assertEquals(com.e2open.watermill.proto.logistics.SourceType.SOURCE_TYPE_CUSTOMER,
+                message.getSourceType(),
+                "SubscriptionSource.CUSTOMER should map to SOURCE_TYPE_CUSTOMER");
+    }
+
+    @Test
+    @DisplayName("Should map sourceType to SOURCE_TYPE_UNSPECIFIED when type is null")
+    void shouldMapSourceTypeToUnspecifiedWhenTypeIsNull() {
+        // Given
+        CargoVisibilitySubscription subscription = CargoVisibilitySubscription.builder()
+                .carrierName("TEST_CARRIER")
+                .carrierScac("SCAC")
+                .hashKey("hash-key-123")
+                .carrierBookingNumber("BKG12345")
+                .type(null)
+                .build();
+
+        // When
+        INTTRACWSubscriptionRequestChangeEvent request = TransformationHelper.buildSubscriptionRequest(subscription);
+
+        // Then
+        assertNotNull(request);
+        assertEquals(1, request.getUpsertsCount());
+        CargowiseSubscription visibilitySubscription = request.getUpserts(0);
+        SubscriptionMessage message = visibilitySubscription.getSubscription();
+        assertEquals(com.e2open.watermill.proto.logistics.SourceType.SOURCE_TYPE_UNSPECIFIED,
+                message.getSourceType(),
+                "Null type should map to SOURCE_TYPE_UNSPECIFIED");
+    }
+
+    @Test
+    @DisplayName("Should populate sourceType with INTTRA along with all other fields")
+    void shouldPopulateSourceTypeINTTRAWithAllOtherFields() {
+        // Given
+        List<com.inttra.mercury.cargo.visibility.model.TransportLeg> transportLegs = new ArrayList<>();
+        transportLegs.add(createTransportLeg("1", "VESSEL_ONE", "IMO123", "USNYC", "GBLON",
+                LocalDateTime.of(2025, 12, 10, 10, 0),
+                LocalDateTime.of(2025, 12, 20, 15, 0)));
+
+        Reference blReference = Reference.builder()
+                .referenceType(ReferenceType.BillOfLadingNumber)
+                .referenceValue("BL123456")
+                .build();
+
+        CargoVisibilitySubscription subscription = CargoVisibilitySubscription.builder()
+                .carrierName("TEST_CARRIER")
+                .carrierScac("SCAC")
+                .hashKey("hash-key-123")
+                .carrierBookingNumber("BKG12345")
+                .type(com.inttra.mercury.cargo.visibility.model.SubscriptionSource.INTTRA)
+                .serviceType("FCL")
+                .references(List.of(blReference))
+                .transportLegs(transportLegs)
+                .build();
+
+        // When
+        INTTRACWSubscriptionRequestChangeEvent request = TransformationHelper.buildSubscriptionRequest(subscription);
+
+        // Then
+        assertNotNull(request);
+        CargowiseSubscription visibilitySubscription = request.getUpserts(0);
+        SubscriptionMessage message = visibilitySubscription.getSubscription();
+
+        // Verify sourceType is populated correctly
+        assertEquals(com.e2open.watermill.proto.logistics.SourceType.SOURCE_TYPE_INTTRA,
+                message.getSourceType());
+
+        // Verify other fields are also present
+        assertEquals("TEST_CARRIER", message.getCarrierName());
+        assertEquals("SCAC", message.getCarrierCode());
+        assertEquals("hash-key-123", message.getClientReference());
+        assertEquals(TransportType.TRANSPORT_TYPE_SEA, message.getTransportType());
+        assertEquals(2, message.getReferencesCount()); // 1 booking + 1 BL
+        assertEquals(1, message.getTransportLegsCount());
+        assertEquals(com.e2open.watermill.proto.logistics.ContainerModeType.CONTAINER_MODE_TYPE_FCL,
+                message.getContainerMode());
+    }
+
+    @Test
+    @DisplayName("Should populate sourceType with CUSTOMER along with all other fields")
+    void shouldPopulateSourceTypeCustomerWithAllOtherFields() {
+        // Given
+        List<com.inttra.mercury.cargo.visibility.model.TransportLeg> transportLegs = new ArrayList<>();
+        transportLegs.add(createTransportLeg("1", "VESSEL_ONE", "IMO123", "USNYC", "GBLON",
+                LocalDateTime.of(2025, 12, 10, 10, 0),
+                LocalDateTime.of(2025, 12, 20, 15, 0)));
+
+        Reference blReference = Reference.builder()
+                .referenceType(ReferenceType.BillOfLadingNumber)
+                .referenceValue("BL789012")
+                .build();
+
+        CargoVisibilitySubscription subscription = CargoVisibilitySubscription.builder()
+                .carrierName("CUSTOMER_CARRIER")
+                .carrierScac("CUST")
+                .hashKey("customer-hash-456")
+                .carrierBookingNumber("CUST-BKG-678")
+                .type(com.inttra.mercury.cargo.visibility.model.SubscriptionSource.CUSTOMER)
+                .serviceType("LCL")
+                .references(List.of(blReference))
+                .transportLegs(transportLegs)
+                .build();
+
+        // When
+        INTTRACWSubscriptionRequestChangeEvent request = TransformationHelper.buildSubscriptionRequest(subscription);
+
+        // Then
+        assertNotNull(request);
+        CargowiseSubscription visibilitySubscription = request.getUpserts(0);
+        SubscriptionMessage message = visibilitySubscription.getSubscription();
+
+        // Verify sourceType is populated correctly
+        assertEquals(com.e2open.watermill.proto.logistics.SourceType.SOURCE_TYPE_CUSTOMER,
+                message.getSourceType());
+
+        // Verify other fields are also present
+        assertEquals("CUSTOMER_CARRIER", message.getCarrierName());
+        assertEquals("CUST", message.getCarrierCode());
+        assertEquals("customer-hash-456", message.getClientReference());
+        assertEquals(TransportType.TRANSPORT_TYPE_SEA, message.getTransportType());
+        assertEquals(2, message.getReferencesCount()); // 1 booking + 1 BL
+        assertEquals(1, message.getTransportLegsCount());
+        assertEquals(com.e2open.watermill.proto.logistics.ContainerModeType.CONTAINER_MODE_TYPE_LCL,
+                message.getContainerMode());
+    }
+
+    @Test
+    @DisplayName("Should always populate sourceType in minimal subscription with INTTRA")
+    void shouldAlwaysPopulateSourceTypeInMinimalSubscriptionWithINTTRA() {
+        // Given - minimal subscription with only type field
+        CargoVisibilitySubscription subscription = CargoVisibilitySubscription.builder()
+                .type(com.inttra.mercury.cargo.visibility.model.SubscriptionSource.INTTRA)
+                .build();
+
+        // When
+        INTTRACWSubscriptionRequestChangeEvent request = TransformationHelper.buildSubscriptionRequest(subscription);
+
+        // Then
+        assertNotNull(request);
+        CargowiseSubscription visibilitySubscription = request.getUpserts(0);
+        SubscriptionMessage message = visibilitySubscription.getSubscription();
+        assertEquals(com.e2open.watermill.proto.logistics.SourceType.SOURCE_TYPE_INTTRA,
+                message.getSourceType(),
+                "sourceType should be populated even when other fields are null");
+    }
+
+    @Test
+    @DisplayName("Should always populate sourceType in minimal subscription with CUSTOMER")
+    void shouldAlwaysPopulateSourceTypeInMinimalSubscriptionWithCustomer() {
+        // Given - minimal subscription with only type field
+        CargoVisibilitySubscription subscription = CargoVisibilitySubscription.builder()
+                .type(com.inttra.mercury.cargo.visibility.model.SubscriptionSource.CUSTOMER)
+                .build();
+
+        // When
+        INTTRACWSubscriptionRequestChangeEvent request = TransformationHelper.buildSubscriptionRequest(subscription);
+
+        // Then
+        assertNotNull(request);
+        CargowiseSubscription visibilitySubscription = request.getUpserts(0);
+        SubscriptionMessage message = visibilitySubscription.getSubscription();
+        assertEquals(com.e2open.watermill.proto.logistics.SourceType.SOURCE_TYPE_CUSTOMER,
+                message.getSourceType(),
+                "sourceType should be populated even when other fields are null");
+    }
+
+    @Test
+    @DisplayName("Should always populate sourceType in minimal subscription with null type")
+    void shouldAlwaysPopulateSourceTypeInMinimalSubscriptionWithNullType() {
+        // Given - minimal subscription without type field
+        CargoVisibilitySubscription subscription = CargoVisibilitySubscription.builder()
+                .build();
+
+        // When
+        INTTRACWSubscriptionRequestChangeEvent request = TransformationHelper.buildSubscriptionRequest(subscription);
+
+        // Then
+        assertNotNull(request);
+        CargowiseSubscription visibilitySubscription = request.getUpserts(0);
+        SubscriptionMessage message = visibilitySubscription.getSubscription();
+        assertEquals(com.e2open.watermill.proto.logistics.SourceType.SOURCE_TYPE_UNSPECIFIED,
+                message.getSourceType(),
+                "sourceType should be populated as UNSPECIFIED when type is null");
+    }
+
+    @Test
+    @DisplayName("Should map all SubscriptionSource enum values to correct SourceType")
+    void shouldMapAllSubscriptionSourceEnumValuesToCorrectSourceType() {
+        // Test INTTRA
+        CargoVisibilitySubscription inttraSubscription = CargoVisibilitySubscription.builder()
+                .type(com.inttra.mercury.cargo.visibility.model.SubscriptionSource.INTTRA)
+                .build();
+        INTTRACWSubscriptionRequestChangeEvent inttraRequest = TransformationHelper.buildSubscriptionRequest(inttraSubscription);
+        assertEquals(com.e2open.watermill.proto.logistics.SourceType.SOURCE_TYPE_INTTRA,
+                inttraRequest.getUpserts(0).getSubscription().getSourceType(),
+                "INTTRA should map to SOURCE_TYPE_INTTRA");
+
+        // Test CUSTOMER
+        CargoVisibilitySubscription customerSubscription = CargoVisibilitySubscription.builder()
+                .type(com.inttra.mercury.cargo.visibility.model.SubscriptionSource.CUSTOMER)
+                .build();
+        INTTRACWSubscriptionRequestChangeEvent customerRequest = TransformationHelper.buildSubscriptionRequest(customerSubscription);
+        assertEquals(com.e2open.watermill.proto.logistics.SourceType.SOURCE_TYPE_CUSTOMER,
+                customerRequest.getUpserts(0).getSubscription().getSourceType(),
+                "CUSTOMER should map to SOURCE_TYPE_CUSTOMER");
+
+        // Test null
+        CargoVisibilitySubscription nullSubscription = CargoVisibilitySubscription.builder()
+                .type(null)
+                .build();
+        INTTRACWSubscriptionRequestChangeEvent nullRequest = TransformationHelper.buildSubscriptionRequest(nullSubscription);
+        assertEquals(com.e2open.watermill.proto.logistics.SourceType.SOURCE_TYPE_UNSPECIFIED,
+                nullRequest.getUpserts(0).getSubscription().getSourceType(),
+                "null should map to SOURCE_TYPE_UNSPECIFIED");
     }
 }
 
