@@ -7,6 +7,7 @@ import com.e2open.watermill.proto.logistics.CargowiseSubscription;
 import com.e2open.watermill.proto.logistics.ContainerModeType;
 import com.e2open.watermill.proto.logistics.INTTRACWSubscriptionRequestChangeEvent;
 import com.e2open.watermill.proto.logistics.MessageType;
+import com.e2open.watermill.proto.logistics.SourceType;
 import com.e2open.watermill.proto.logistics.SubscriptionMessage;
 import com.e2open.watermill.proto.logistics.TransportLeg;
 import com.e2open.watermill.proto.logistics.TransportType;
@@ -53,7 +54,14 @@ public class TransformationHelper {
 
         // Set message type
         messageBuilder.setMessageType(getMessageType(subscription.getState()));
-
+        if (subscription.getType() == null) {
+            messageBuilder.setSourceType(SourceType.SOURCE_TYPE_UNSPECIFIED);
+        } else {
+            messageBuilder.setSourceType(switch (subscription.getType()) {
+                case INTTRA -> SourceType.SOURCE_TYPE_INTTRA;
+                case CUSTOMER -> SourceType.SOURCE_TYPE_CUSTOMER;
+            });
+        }
         // Set carrier name only if not null
         if (subscription.getCarrierName() != null) {
             messageBuilder.setCarrierName(subscription.getCarrierName());
