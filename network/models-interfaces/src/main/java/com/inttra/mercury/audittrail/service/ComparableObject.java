@@ -24,15 +24,6 @@ public abstract class ComparableObject<T> extends NetworkObject<T> {
 
     private static final String NULL_STR = "EMPTY";
 
-    /**
-     * Validates this object using Jakarta Bean Validation.
-     * @return Set of constraint violations, if any.
-     */
-    public Set<ConstraintViolation<T>> validate() {
-        Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
-        return validator.validate((T) this);
-    }
-
     public abstract List<AuditTrail> getAuditTrailsOnUpdate(InttraPrincipal inttraPrincipal, T objectToCompare) throws IllegalAccessException;
 
     public abstract List<AuditTrail> getAuditTrailsOnCreation(InttraPrincipal inttraPrincipal) throws IllegalAccessException;
@@ -62,13 +53,13 @@ public abstract class ComparableObject<T> extends NetworkObject<T> {
         return Optional.empty();
     }
 
-    protected boolean compareField(Object valueOne, Object valueTwo) {
+    public boolean compareField(Object valueOne, Object valueTwo) {
         String valueOneStr = getStrValue(valueOne);
         String valueTwoStr = getStrValue(valueTwo);
         return valueOneStr.equals(valueTwoStr);
     }
 
-    protected String getStrValue(Object value) {
+    public String getStrValue(Object value) {
         if (value == null) {
             return NULL_STR;
         }
