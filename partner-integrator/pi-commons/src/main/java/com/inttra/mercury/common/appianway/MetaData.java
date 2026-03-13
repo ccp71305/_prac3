@@ -83,6 +83,7 @@ public class MetaData implements WorkflowAware {
         public static final String DISTRIBUTOR_REST = "distributorRest";
         public static final String SUBSCRIPTION_ID = "subscriptionId";
         public static final String DX_ROUTES = "dxRoutes";
+        public static final String EVENT_PROVIDER = "eventProvider";
     }
 }
 

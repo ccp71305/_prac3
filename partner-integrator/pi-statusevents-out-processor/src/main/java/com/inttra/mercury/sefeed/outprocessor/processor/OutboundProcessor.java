@@ -120,7 +120,7 @@ public class OutboundProcessor extends AbstractTask {
                     }
 
                     if (!GPS_EVENT_CODE.equalsIgnoreCase(containerEvent.getContainerEventSubmission().getEventTypeCode())) {
-                        appianwayIntegrator.outbound(payload, subscriptionList, keyId, metaData, tokens, processRequest);
+                        appianwayIntegrator.outbound(payload, subscriptionList, keyId, metaData, tokens, processRequest, containerEvent);
                         log.info("Successfully Processed Visibility Container Event message with id :{}", keyId);
                         processingStatus = true;
                     } else {

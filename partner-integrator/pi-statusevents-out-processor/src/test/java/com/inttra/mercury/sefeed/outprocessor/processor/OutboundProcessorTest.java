@@ -102,7 +102,7 @@ public class OutboundProcessorTest {
         outboundProcessor.process(message, "queuename");
         verify(dao,never()).load(any());
         verify(bookingDao,never()).findBookingByInttraReference(any());
-        verify(appianwayIntegrator,never()).outbound(anyString(),anyList(),anyString(),any(MetaData.class),any(), any());
+        verify(appianwayIntegrator,never()).outbound(anyString(),anyList(),anyString(),any(MetaData.class),any(), any(), any(ContainerEvent.class));
     }
 
     @Test
@@ -111,7 +111,7 @@ public class OutboundProcessorTest {
         when(dao.load(anyString())).thenReturn(containerEvent);
         when(bookingDao.findBookingByInttraReference(anyString())).thenReturn(Optional.of(loadBooking()));
         doNothing().when(appianwayIntegrator).outbound(xmlCaptor.capture(), anyList(), anyString(),
-                any(MetaData.class), any(HashMap.class), any());
+                any(MetaData.class), any(HashMap.class), any(), any(ContainerEvent.class));
         Message message = mock(Message.class);
         when(message.getBody()).thenReturn(TestUtil.loadResource("dynamo_lambda.json"));
         outboundProcessor.process(message, "queuename");
@@ -150,7 +150,7 @@ public class OutboundProcessorTest {
         when(dao.load(anyString())).thenReturn(containerEvent);
         when(bookingDao.findBookingByInttraReference(anyString())).thenReturn(Optional.of(loadBooking()));
         doNothing().when(appianwayIntegrator).outbound(xmlCaptor.capture(), anyList(), anyString(),
-                any(MetaData.class), any(HashMap.class), any());
+                any(MetaData.class), any(HashMap.class), any(), any(ContainerEvent.class));
         Message message = mock(Message.class);
         when(message.getBody()).thenReturn(TestUtil.loadResource("dynamo_lambda.json"));
         outboundProcessor.process(message, "queuename");
@@ -170,7 +170,7 @@ public class OutboundProcessorTest {
         when(dao.load(anyString())).thenReturn(containerEvent);
         when(bookingDao.findBookingByInttraReference(anyString())).thenReturn(Optional.of(loadBooking()));
         doNothing().when(appianwayIntegrator).outbound(xmlCaptor.capture(), anyList(), anyString(),
-                any(MetaData.class), any(HashMap.class), any());
+                any(MetaData.class), any(HashMap.class), any(), any(ContainerEvent.class));
         Message message = mock(Message.class);
         when(message.getBody()).thenReturn(TestUtil.loadResource("dynamo_lambda.json"));
         outboundProcessor.process(message, "queuename");
@@ -186,7 +186,7 @@ public class OutboundProcessorTest {
         when(message.getBody()).thenReturn(TestUtil.loadResource("dynamo_lambda.json"));
         outboundProcessor.process(message, "queuename");
         verify(appianwayIntegrator, never()).outbound(any(), anyList(), anyString(),
-                any(MetaData.class), any(HashMap.class), any());
+                any(MetaData.class), any(HashMap.class), any(), any(ContainerEvent.class));
     }
 
     @Test
@@ -206,12 +206,12 @@ public class OutboundProcessorTest {
         containerEvent.getEnrichedProperties().getMatchedBookings().clear();
         when(dao.load(anyString())).thenReturn(containerEvent);
         doNothing().when(appianwayIntegrator).outbound(xmlCaptor.capture(), anyList(), anyString(),
-                any(MetaData.class), any(HashMap.class), any());
+                any(MetaData.class), any(HashMap.class), any(), any(ContainerEvent.class));
         Message message = mock(Message.class);
         when(message.getBody()).thenReturn(TestUtil.loadResource("dynamo_lambda.json"));
         outboundProcessor.process(message, "queuename");
         verify(appianwayIntegrator, only()).outbound(xmlCaptor.capture(), anyList(), anyString(),
-                any(MetaData.class), any(HashMap.class), any());
+                any(MetaData.class), any(HashMap.class), any(), any(ContainerEvent.class));
         String xmlPayload = xmlCaptor.getValue();
         assertThat(StringUtils.countMatches(xmlPayload, "<Type>Booking</Type>")).isZero();
         assertThat(StringUtils.countMatches(xmlPayload, "TransactionType=\"Booking\">")).isZero();
@@ -222,12 +222,12 @@ public class OutboundProcessorTest {
         ContainerEvent containerEvent = TestUtil.loadContainerEventFromFile("container_event.json");
         when(dao.load(anyString())).thenReturn(containerEvent);
         doNothing().when(appianwayIntegrator).outbound(xmlCaptor.capture(), anyList(), anyString(),
-                any(MetaData.class), any(HashMap.class), any());
+                any(MetaData.class), any(HashMap.class), any(), any(ContainerEvent.class));
         Message message = mock(Message.class);
         when(message.getBody()).thenReturn(TestUtil.loadResource("dynamo_lambda.json"));
         outboundProcessor.process(message, "queuename");
         verify(appianwayIntegrator, only()).outbound(xmlCaptor.capture(), anyList(), anyString(),
-                any(MetaData.class), any(HashMap.class), any());
+                any(MetaData.class), any(HashMap.class), any(), any(ContainerEvent.class));
         String xmlPayload = xmlCaptor.getValue();
         assertThat(xmlPayload).contains(" <Code Type=\"ISO\">42GP</Code>");
 
@@ -243,12 +243,12 @@ public class OutboundProcessorTest {
         ContainerEvent containerEvent = TestUtil.loadContainerEventFromFile("container_event.json");
         when(dao.load(anyString())).thenReturn(containerEvent);
         doNothing().when(appianwayIntegrator).outbound(xmlCaptor.capture(), anyList(), anyString(),
-                any(MetaData.class), any(HashMap.class), any());
+                any(MetaData.class), any(HashMap.class), any(), any(ContainerEvent.class));
         Message message = mock(Message.class);
         when(message.getBody()).thenReturn("{\"containerEventIds\":[\"ce:3cffa946-e434-41dd-a34a-3669fe0db1cf\"]}");
         outboundProcessor.process(message, "queuename");
         verify(appianwayIntegrator, only()).outbound(xmlCaptor.capture(), anyList(), anyString(),
-                any(MetaData.class), any(HashMap.class), any());
+                any(MetaData.class), any(HashMap.class), any(), any(ContainerEvent.class));
         String xmlPayload = xmlCaptor.getValue();
         verify(subscriptionService,never() ).getSubscriptionsByHashKeys(any());
         verify(cacheSubscriptionService, times(1)).getSubscriptions(containerEvent);
@@ -261,12 +261,12 @@ public class OutboundProcessorTest {
         ContainerEvent containerEvent = TestUtil.loadContainerEventFromFile("container_event.json");
         when(dao.load(anyString())).thenReturn(containerEvent);
         doNothing().when(appianwayIntegrator).outbound(xmlCaptor.capture(), anyList(), anyString(),
-                any(MetaData.class), any(HashMap.class), any());
+                any(MetaData.class), any(HashMap.class), any(), any(ContainerEvent.class));
         Message message = mock(Message.class);
         when(message.getBody()).thenReturn("{\"containerEventIds\":[\"ce:3cffa946-e434-41dd-a34a-3669fe0db1cf\"],\"subscriptionIds\":[\"ffee635c-e9e8-49b6-ad19-ba97449c262a\"]}");
         outboundProcessor.process(message, "queuename");
         verify(appianwayIntegrator, only()).outbound(xmlCaptor.capture(), anyList(), anyString(),
-                any(MetaData.class), any(HashMap.class), any());
+                any(MetaData.class), any(HashMap.class), any(), any(ContainerEvent.class));
         String xmlPayload = xmlCaptor.getValue();
         verify(subscriptionService,times(1) ).getSubscriptionsByHashKeys(any());
         verify(cacheSubscriptionService, never()).getSubscriptions(containerEvent);
@@ -292,12 +292,12 @@ public class OutboundProcessorTest {
 
         when(dao.load(anyString())).thenReturn(containerEvent);
         doNothing().when(appianwayIntegrator).outbound(xmlCaptor.capture(), anyList(), anyString(),
-                any(MetaData.class), any(HashMap.class), any());
+                any(MetaData.class), any(HashMap.class), any(), any(ContainerEvent.class));
         Message message = mock(Message.class);
         when(message.getBody()).thenReturn("{\"containerEventIds\":[\"ce:3cffa946-e434-41dd-a34a-3669fe0db1cf\"],\"subscriptionIds\":[\"ffee635c-e9e8-49b6-ad19-ba97449c262a\"]}");
         outboundProcessor.process(message, "queuename");
         verify(appianwayIntegrator, only()).outbound(xmlCaptor.capture(), anyList(), anyString(),
-                any(MetaData.class), any(HashMap.class), any());
+                any(MetaData.class), any(HashMap.class), any(), any(ContainerEvent.class));
         String xmlPayload = xmlCaptor.getValue();
         verify(subscriptionService,times(1) ).getSubscriptionsByHashKeys(any());
         verify(cacheSubscriptionService, never()).getSubscriptions(containerEvent);
