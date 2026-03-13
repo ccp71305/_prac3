@@ -168,8 +168,13 @@ public class AppianwayIntegrator {
         map.put(MetaData.Projection.CONTAINER_EVENT_ID, ceId);
         if(!Strings.isNullOrEmpty(dxRoutesStr))
             map.put(MetaData.Projection.DX_ROUTES, dxRoutesStr);
-        map.put(MetaData.Projection.EVENT_PROVIDER, containerEvent.getContainerEventSubmission().getProvider());
 
+        if (containerEvent != null && containerEvent.getContainerEventSubmission() != null) {
+               String eventProvider = containerEvent.getContainerEventSubmission().getProvider();
+               if (eventProvider != null) {
+                   map.put(MetaData.Projection.EVENT_PROVIDER, eventProvider);
+               }
+        }
         MetaData metaData = new MetaData();
         metaData.setRootWorkflowId(rootWorkflow);
         metaData.setWorkflowId(workflowId);
