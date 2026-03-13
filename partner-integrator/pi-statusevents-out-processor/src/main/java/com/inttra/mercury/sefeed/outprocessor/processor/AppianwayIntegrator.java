@@ -13,6 +13,7 @@ import com.inttra.mercury.sefeed.outprocessor.config.SEFeedApplicationConfig;
 import com.inttra.mercury.common.Subscription.Action;
 import com.inttra.mercury.common.Subscription.ActionType;
 import com.inttra.mercury.common.Subscription.Subscription;
+import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
@@ -49,7 +50,9 @@ public class AppianwayIntegrator {
     }
 
     public void outbound(String outContent, List<Subscription> subscriptionList, String keyId,
-                         com.inttra.mercury.messaging.model.MetaData metaData, Map<String, String> tokens, ProcessRequest processRequest) {
+                         com.inttra.mercury.messaging.model.MetaData metaData, Map<String, String> tokens,
+                         ProcessRequest processRequest,
+                         ContainerEvent containerEvent) {
         List<Integer> ipfs = new ArrayList<>();
         String rootWorkflow = metaData.getRootWorkflowId();
         String fileName = rootWorkflow + "/" + UUID.randomUUID();
@@ -67,7 +70,7 @@ public class AppianwayIntegrator {
         tokens.put(TOKEN_SUBSCRIPTIONS,subscriptionIds.toString());
         tokens.put(TOKEN_SUBSCRIPTION_TARGETS,subscriptionTargets.toString());
         if (processRequest == null || !processRequest.isDisableWatermillProcessing()) {
-            sendToWatermillPublisher(rootWorkflow, metaData.getWorkflowId(), fileName, keyId, ipfs);
+            sendToWatermillPublisher(rootWorkflow, metaData.getWorkflowId(), fileName, keyId, ipfs, containerEvent);
         }
     }
     private void processSubscriptions(List<Subscription> subscriptionList, String keyId, List<Integer> ipfs, String rootWorkflow, String workflowId, String fileName, List<String> subscriptionIds, List<String> subscriptionTargets) {
@@ -149,12 +152,13 @@ public class AppianwayIntegrator {
     }
 
     public void sendToWatermillPublisher(String rootWorkflow, String workflowId, String fileName, String ceId,
-                                         List<Integer> ipfs) {
+                                         List<Integer> ipfs, ContainerEvent containerEvent) {
         List<String> dxRoutes = dxRouteService.findDXRoutes(ipfs);
-        sendtoSQS(rootWorkflow, workflowId, fileName, ceId, dxRoutes);
+        sendtoSQS(rootWorkflow, workflowId, fileName, ceId, dxRoutes, containerEvent);
     }
 
-    private void sendtoSQS(String rootWorkflow, String workflowId, String fileName, String ceId, List<String> dxRoutes) {
+    private void sendtoSQS(String rootWorkflow, String workflowId, String fileName, String ceId,
+                           List<String> dxRoutes, ContainerEvent containerEvent) {
         log.info("Message with rootWorkflow:{} sent to {}", rootWorkflow, "watermill");
         String dxRoutesStr = String.join(",", dxRoutes);
         HashMap<String, String> map = new HashMap<>();
@@ -164,6 +168,7 @@ public class AppianwayIntegrator {
         map.put(MetaData.Projection.CONTAINER_EVENT_ID, ceId);
         if(!Strings.isNullOrEmpty(dxRoutesStr))
             map.put(MetaData.Projection.DX_ROUTES, dxRoutesStr);
+        map.put(MetaData.Projection.EVENT_PROVIDER, containerEvent.getContainerEventSubmission().getProvider());
 
         MetaData metaData = new MetaData();
         metaData.setRootWorkflowId(rootWorkflow);
