@@ -234,10 +234,10 @@ class SubscriptionsDaoIT extends BaseDynamoDbIT {
 
             final Subscriptions exportHashes = subscriptionsDao.searchSubscriptions(search);
             assertThat(exportHashes).isNotNull();
-            assertThat(exportHashes.getResults()).size().isGreaterThanOrEqualTo(2);
+            assertThat(exportHashes.getResults().size()).isGreaterThanOrEqualTo(2);
 
             final Subscriptions details = subscriptionsDao.getSubscriptionDetailsForExport(exportHashes.getResults(), search);
-            assertThat(details.getResults()).size().isGreaterThanOrEqualTo(2);
+            assertThat(details.getResults().size()).isGreaterThanOrEqualTo(2);
         }
 
         @Test

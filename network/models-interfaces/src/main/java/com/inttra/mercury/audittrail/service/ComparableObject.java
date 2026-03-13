@@ -6,6 +6,9 @@ import com.inttra.mercury.audittrail.model.Field;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.utils.NetworkObject;
 
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.Validation;
+import jakarta.validation.Validator;
 import java.beans.PropertyDescriptor;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -14,6 +17,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 public abstract class ComparableObject<T> extends NetworkObject<T> {
@@ -49,13 +53,13 @@ public abstract class ComparableObject<T> extends NetworkObject<T> {
         return Optional.empty();
     }
 
-    protected boolean compareField(Object valueOne, Object valueTwo) {
+    public boolean compareField(Object valueOne, Object valueTwo) {
         String valueOneStr = getStrValue(valueOne);
         String valueTwoStr = getStrValue(valueTwo);
         return valueOneStr.equals(valueTwoStr);
     }
 
-    protected String getStrValue(Object value) {
+    public String getStrValue(Object value) {
         if (value == null) {
             return NULL_STR;
         }

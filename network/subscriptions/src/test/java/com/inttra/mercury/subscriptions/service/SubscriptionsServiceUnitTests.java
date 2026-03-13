@@ -3,6 +3,7 @@ package com.inttra.mercury.subscriptions.service;
 import com.google.common.collect.Lists;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.audittrail.service.AuditTrailService;
 import com.inttra.mercury.excel.impl.ResultSheet;
 import com.inttra.mercury.integrationprofileformat.model.SubscriptionIPF;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
@@ -54,6 +55,7 @@ import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -74,6 +76,9 @@ class SubscriptionsServiceUnitTests {
     @Mock
     private NetworkParticipantReadService networkParticipantService;
 
+    @Mock
+    private AuditTrailService auditTrailService;
+
     @InjectMocks
     private SubscriptionsService subscriptionsService;
 
@@ -90,8 +95,9 @@ class SubscriptionsServiceUnitTests {
 
     @Test
     @DisplayName("createOrUpdate - with null audit - should create new audit")
-    void createOrUpdate_withNullAudit_shouldCreateNewAudit() {
+    void createOrUpdate_withNullAudit_shouldCreateNewAudit() throws IllegalAccessException {
         testSubscription.setAudit(null);
+        doNothing().when(auditTrailService).addAuditTrails(anyList());
         when(subscriptionsDao.save(any(Subscription.class))).thenReturn(testSubscription);
 
         Subscription result = subscriptionsService.createOrUpdate(testActor, testSubscription);
@@ -103,7 +109,7 @@ class SubscriptionsServiceUnitTests {
 
     @Test
     @DisplayName("createOrUpdate - with existing audit - should update audit")
-    void createOrUpdate_withExistingAudit_shouldUpdateAudit() {
+    void createOrUpdate_withExistingAudit_shouldUpdateAudit() throws IllegalAccessException {
         Audit existingAudit = new Audit(testActor);
         testSubscription.setAudit(existingAudit);
         when(subscriptionsDao.save(any(Subscription.class))).thenReturn(testSubscription);
@@ -120,7 +126,7 @@ class SubscriptionsServiceUnitTests {
     void createOrUpdate_withInvalidCustomization_shouldThrowIllegalArgumentException() {
         Customization invalidCustomization = new Customization(true, "InvalidCustomization", Collections.emptyList());
         testSubscription.setCustomizations(Arrays.asList(invalidCustomization));
-        
+
         when(customizationConfigurationDao.findCustomizations(anyString(), anyString(), anyString()))
                 .thenReturn(Collections.emptyList());
 
@@ -133,8 +139,9 @@ class SubscriptionsServiceUnitTests {
 
     @Test
     @DisplayName("createOrUpdate - with null customization in list - should filter it out")
-    void createOrUpdate_withNullCustomizationInList_shouldFilterItOut() {
+    void createOrUpdate_withNullCustomizationInList_shouldFilterItOut() throws IllegalAccessException {
         testSubscription.setCustomizations(Arrays.asList((Customization) null));
+        doNothing().when(auditTrailService).addAuditTrails(anyList());
         when(subscriptionsDao.save(any(Subscription.class))).thenReturn(testSubscription);
 
         Subscription result = subscriptionsService.createOrUpdate(testActor, testSubscription);
@@ -323,7 +330,7 @@ class SubscriptionsServiceUnitTests {
     @DisplayName("deleteSubscriptionById - with null hashKey - should throw IllegalArgumentException")
     void deleteSubscriptionById_withNullHashKey_shouldThrowIllegalArgumentException() {
         assertThrows(IllegalArgumentException.class, () ->
-                subscriptionsService.deleteSubscriptionById(null)
+                subscriptionsService.deleteSubscriptionById(testActor, null)
         );
     }
 
@@ -334,7 +341,7 @@ class SubscriptionsServiceUnitTests {
         when(subscriptionsDao.findById(hashKey)).thenReturn(Optional.empty());
 
         IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () ->
-                subscriptionsService.deleteSubscriptionById(hashKey)
+                subscriptionsService.deleteSubscriptionById(testActor, hashKey)
         );
 
         assertTrue(exception.getMessage().contains("No subscription found"));
@@ -342,13 +349,15 @@ class SubscriptionsServiceUnitTests {
 
     @Test
     @DisplayName("deleteSubscriptionById - with existing hashKey - should delete subscription")
-    void deleteSubscriptionById_withExistingHashKey_shouldDeleteSubscription() {
+    void deleteSubscriptionById_withExistingHashKey_shouldDeleteSubscription() throws IllegalAccessException {
         String hashKey = "existingHashKey";
         when(subscriptionsDao.findById(hashKey)).thenReturn(Optional.of(testSubscription));
+        doNothing().when(auditTrailService).addAuditTrails(anyList());
 
-        subscriptionsService.deleteSubscriptionById(hashKey);
+        subscriptionsService.deleteSubscriptionById(testActor, hashKey);
 
         verify(subscriptionsDao, times(1)).deleteByHashKey(hashKey);
+        verify(auditTrailService, times(1)).addAuditTrails(anyList());
     }
 
     // ==================== findAllSubscriptions with filters Tests ====================
@@ -427,7 +436,7 @@ class SubscriptionsServiceUnitTests {
 
     @Test
     @DisplayName("updateActiveFlag - with existing subscription and null audit - should create audit and update")
-    void updateActiveFlag_withExistingSubscriptionAndNullAudit_shouldCreateAuditAndUpdate() {
+    void updateActiveFlag_withExistingSubscriptionAndNullAudit_shouldCreateAuditAndUpdate() throws IllegalAccessException {
         String hashKey = "existingHashKey";
         testSubscription.setHashKey(hashKey);
         testSubscription.setAudit(null);
@@ -445,7 +454,7 @@ class SubscriptionsServiceUnitTests {
 
     @Test
     @DisplayName("updateActiveFlag - with existing subscription and existing audit - should update audit")
-    void updateActiveFlag_withExistingSubscriptionAndExistingAudit_shouldUpdateAudit() {
+    void updateActiveFlag_withExistingSubscriptionAndExistingAudit_shouldUpdateAudit() throws IllegalAccessException {
         String hashKey = "existingHashKey";
         testSubscription.setHashKey(hashKey);
         Audit existingAudit = new Audit(testActor);

@@ -18,7 +18,8 @@ public enum EntityType {
     CarrierEblProviderConnection("CarrierEblProviderConnection"),
     EBLProvider("EBLProvider"),
     User("User"),
-    ParticipantAddOn("ParticipantAddOn");
+    ParticipantAddOn("ParticipantAddOn"),
+    Subscription("Subscription");
 
     @Getter
     private String typeCode;

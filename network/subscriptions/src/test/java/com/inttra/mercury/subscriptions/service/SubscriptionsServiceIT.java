@@ -1,4 +1,5 @@
 package com.inttra.mercury.subscriptions.service;
+import com.inttra.mercury.audittrail.service.AuditTrailService;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantReadService;
 import org.mockito.Mockito;
 
@@ -45,6 +46,7 @@ class SubscriptionsServiceIT extends BaseDynamoDbIT {
     private SubscriptionsDao subscriptionsDao;
     private NetworkParticipantReadService networkParticipantService;
     private final InttraPrincipal testActor;
+    private AuditTrailService auditTrailService;
 
     {
         testActor = new InttraPrincipal();
@@ -138,14 +140,17 @@ class SubscriptionsServiceIT extends BaseDynamoDbIT {
 
         // Setup mock NetworkParticipantReadService
         networkParticipantService = Mockito.mock(NetworkParticipantReadService.class);
+        // Setup mock AuditTrailService
+        auditTrailService = Mockito.mock(AuditTrailService.class);
+        Mockito.doNothing().when(auditTrailService).addAuditTrails(Mockito.anyList());
         // Setup service with real DAO and mock service
-        service = new SubscriptionsService(subscriptionsDao, null, networkParticipantService);
+        service = new SubscriptionsService(subscriptionsDao, null, networkParticipantService,auditTrailService);
     }
 
     @Nested
     class CrudTests {
         @Test
-        void shouldCreateAndFindByHashKey() {
+        void shouldCreateAndFindByHashKey() throws IllegalAccessException {
             Subscription sub = Subscription.builder()
                 .hashKey("sub-1")
                 .inttraCompanyId(1001)
@@ -163,7 +168,7 @@ class SubscriptionsServiceIT extends BaseDynamoDbIT {
         }
 
         @Test
-        void shouldDeleteAndNotExist() {
+        void shouldDeleteAndNotExist() throws IllegalAccessException {
             Subscription sub = Subscription.builder()
                 .hashKey("sub-del")
                 .inttraCompanyId(2002)
@@ -172,7 +177,7 @@ class SubscriptionsServiceIT extends BaseDynamoDbIT {
                 .build();
             service.createOrUpdate(testActor, sub);
             assertThat(service.findByHashKey("sub-del")).isPresent();
-            service.deleteSubscriptionById("sub-del");
+            service.deleteSubscriptionById(testActor, "sub-del");
             assertThat(service.findByHashKey("sub-del")).isNotPresent();
         }
     }
@@ -180,7 +185,7 @@ class SubscriptionsServiceIT extends BaseDynamoDbIT {
     @Nested
     class GsiQueryTests {
         @Test
-        void shouldQueryByInttraCompanyIdAndModuleType() {
+        void shouldQueryByInttraCompanyIdAndModuleType() throws IllegalAccessException {
             List<Subscription> entries = new ArrayList<>();
             for (int i = 0; i < 30; i++) {
                 Subscription sub = Subscription.builder()
@@ -207,6 +212,7 @@ class SubscriptionsServiceIT extends BaseDynamoDbIT {
                     .actions(new ArrayList<>())
                     .build();
                 service.createOrUpdate(testActor, distractor);
+
             }
             List<Subscription> found = service.findSubscription(1001, ModuleType.Booking, true);
             List<String> expectedKeys = entries.stream().map(Subscription::getHashKey).toList();
@@ -220,7 +226,7 @@ class SubscriptionsServiceIT extends BaseDynamoDbIT {
         }
 
         @Test
-        void shouldQueryByEdiIdAndModuleType() {
+        void shouldQueryByEdiIdAndModuleType() throws IllegalAccessException {
             List<Subscription> entries = new ArrayList<>();
             for (int i = 0; i < 20; i++) {
                 Subscription sub = Subscription.builder()
@@ -242,7 +248,7 @@ class SubscriptionsServiceIT extends BaseDynamoDbIT {
         }
 
         @Test
-        void shouldQueryByFtpIdAndModuleType() {
+        void shouldQueryByFtpIdAndModuleType() throws IllegalAccessException {
             List<Subscription> entries = new ArrayList<>();
             for (int i = 0; i < 15; i++) {
                 Subscription sub = Subscription.builder()
@@ -264,7 +270,7 @@ class SubscriptionsServiceIT extends BaseDynamoDbIT {
         }
 
         @Test
-        void shouldQueryByModuleType() {
+        void shouldQueryByModuleType() throws IllegalAccessException {
             List<Subscription> entries = new ArrayList<>();
             for (int i = 0; i < 10; i++) {
                 Subscription sub = Subscription.builder()
@@ -286,7 +292,7 @@ class SubscriptionsServiceIT extends BaseDynamoDbIT {
         }
 
         @Test
-        void shouldExportByInttraCompanyIdAndModuleTypeAndIsChildIncluded() {
+        void shouldExportByInttraCompanyIdAndModuleTypeAndIsChildIncluded() throws IllegalAccessException {
             int companyId = 802441;
             // Seed Booking entries for companyId
             List<Subscription> bookings = new ArrayList<>();
@@ -351,7 +357,7 @@ class SubscriptionsServiceIT extends BaseDynamoDbIT {
         }
 
         @Test
-        void shouldSearchByInttraCompanyIdAndModuleTypeUsingSortKeyCondition() {
+        void shouldSearchByInttraCompanyIdAndModuleTypeUsingSortKeyCondition() throws IllegalAccessException {
             int companyId = 7777;
             // Seed expected Booking entries for companyId
             List<Subscription> bookings = new ArrayList<>();

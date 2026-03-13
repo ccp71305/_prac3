@@ -86,7 +86,7 @@ class SubscriptionsResourceUnitTest {
     
     @Test
     @DisplayName("createOrUpdate - with valid subscription - should create or update")
-    void createOrUpdate_withValidSubscription_shouldCreateOrUpdate() {
+    void createOrUpdate_withValidSubscription_shouldCreateOrUpdate() throws IllegalAccessException {
         Subscription inputSubscription = createTestSubscription("hash1", ModuleType.Booking, 100);
         when(subscriptionsService.createOrUpdate(any(InttraPrincipal.class), any(Subscription.class)))
                 .thenReturn(inputSubscription);
@@ -129,7 +129,7 @@ class SubscriptionsResourceUnitTest {
 
     @Test
     @DisplayName("createOrUpdate - with null companyId but valid ediId - should succeed")
-    void createOrUpdate_withNullCompanyIdButValidEdiId_shouldSucceed() {
+    void createOrUpdate_withNullCompanyIdButValidEdiId_shouldSucceed() throws IllegalAccessException {
         Subscription subscription = createTestSubscription("hash1", ModuleType.Booking, null);
         subscription.setEdiId("EDI123");
         subscription.setFtpId("");
@@ -144,7 +144,7 @@ class SubscriptionsResourceUnitTest {
 
     @Test
     @DisplayName("createOrUpdate - with null companyId but valid ftpId - should succeed")
-    void createOrUpdate_withNullCompanyIdButValidFtpId_shouldSucceed() {
+    void createOrUpdate_withNullCompanyIdButValidFtpId_shouldSucceed() throws IllegalAccessException {
         Subscription subscription = createTestSubscription("hash1", ModuleType.Booking, null);
         subscription.setEdiId("");
         subscription.setFtpId("FTP123");
@@ -161,7 +161,7 @@ class SubscriptionsResourceUnitTest {
     
     @Test
     @DisplayName("updateStatus - with valid hashKey and true flag - should update status")
-    void updateStatus_withValidHashKeyAndTrueFlag_shouldUpdateStatus() {
+    void updateStatus_withValidHashKeyAndTrueFlag_shouldUpdateStatus() throws IllegalAccessException {
         when(subscriptionsService.updateActiveFlag(any(InttraPrincipal.class), anyString(), anyBoolean()))
                 .thenReturn(testSubscription);
         
@@ -173,7 +173,7 @@ class SubscriptionsResourceUnitTest {
 
     @Test
     @DisplayName("updateStatus - with valid hashKey and false flag - should update status")
-    void updateStatus_withValidHashKeyAndFalseFlag_shouldUpdateStatus() {
+    void updateStatus_withValidHashKeyAndFalseFlag_shouldUpdateStatus() throws IllegalAccessException {
         when(subscriptionsService.updateActiveFlag(any(InttraPrincipal.class), anyString(), anyBoolean()))
                 .thenReturn(testSubscription);
         
@@ -185,7 +185,7 @@ class SubscriptionsResourceUnitTest {
 
     @Test
     @DisplayName("updateStatus - when service throws IllegalArgumentException - should throw NotFoundException")
-    void updateStatus_whenServiceThrowsIllegalArgumentException_shouldThrowNotFoundException() {
+    void updateStatus_whenServiceThrowsIllegalArgumentException_shouldThrowNotFoundException() throws IllegalAccessException {
         when(subscriptionsService.updateActiveFlag(any(InttraPrincipal.class), anyString(), anyBoolean()))
                 .thenThrow(new IllegalArgumentException("Subscription not found"));
         
@@ -382,22 +382,22 @@ class SubscriptionsResourceUnitTest {
     
     @Test
     @DisplayName("deleteSubscription - with valid hashKey - should delete")
-    void deleteSubscription_withValidHashKey_shouldDelete() {
+    void deleteSubscription_withValidHashKey_shouldDelete() throws IllegalAccessException {
         assertDoesNotThrow(() -> 
-            subscriptionsResource.deleteSubscription("hash1")
+            subscriptionsResource.deleteSubscription(securityContext, "hash1")
         );
         
-        verify(subscriptionsService, times(1)).deleteSubscriptionById(eq("hash1"));
+        verify(subscriptionsService, times(1)).deleteSubscriptionById(eq(principal), eq("hash1"));
     }
 
     @Test
     @DisplayName("deleteSubscription - when service throws IllegalArgumentException - should throw NotFoundException")
-    void deleteSubscription_whenServiceThrowsIllegalArgumentException_shouldThrowNotFoundException() {
+    void deleteSubscription_whenServiceThrowsIllegalArgumentException_shouldThrowNotFoundException() throws IllegalAccessException {
         doThrow(new IllegalArgumentException("Subscription not found"))
-                .when(subscriptionsService).deleteSubscriptionById(anyString());
+                .when(subscriptionsService).deleteSubscriptionById(any(InttraPrincipal.class), anyString());
         
         assertThrows(NotFoundException.class, () -> 
-            subscriptionsResource.deleteSubscription("invalid-hash")
+            subscriptionsResource.deleteSubscription(securityContext, "invalid-hash")
         );
     }
 
