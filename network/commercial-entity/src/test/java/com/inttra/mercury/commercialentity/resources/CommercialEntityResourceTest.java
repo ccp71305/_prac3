@@ -1,0 +1,193 @@
+package com.inttra.mercury.commercialentity.resources;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.util.Arrays;
+import java.util.Collections;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.commercialentity.model.CommercialEntity;
+import com.inttra.mercury.commercialentity.model.CommercialEntityAddress;
+import com.inttra.mercury.commercialentity.model.CommercialEntityContact;
+import com.inttra.mercury.commercialentity.services.CommercialEntityService;
+
+import jakarta.ws.rs.WebApplicationException;
+import jakarta.ws.rs.core.Response;
+import jakarta.ws.rs.core.SecurityContext;
+
+@ExtendWith(MockitoExtension.class)
+class CommercialEntityResourceTest {
+
+    @Mock
+    private CommercialEntityService commercialEntityService;
+
+    @Mock
+    private SecurityContext securityContext;
+
+    private CommercialEntityResource resource;
+
+    @BeforeEach
+    void setUp() {
+        resource = new CommercialEntityResource(commercialEntityService);
+    }
+
+    @Test
+    void createCommercialEntity_throwsUnauthorized_whenPrincipalIsNotInttraCompany() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(2000));
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> resource.createCommercialEntity(securityContext, buildValidCommercialEntity()));
+
+        assertEquals(Response.Status.UNAUTHORIZED.getStatusCode(), exception.getResponse().getStatus());
+        verify(commercialEntityService, never()).createCommercialEntity(any(), any());
+    }
+
+    @Test
+    void createCommercialEntity_throwsBadRequest_whenCommercialEntityIsNull() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> resource.createCommercialEntity(securityContext, null));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        verify(commercialEntityService, never()).createCommercialEntity(any(), any());
+    }
+
+    @Test
+    void createCommercialEntity_throwsBadRequest_whenCompanyLegalNameIsBlank() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
+        CommercialEntity commercialEntity = buildValidCommercialEntity();
+        commercialEntity.setCompanyLegalName("   ");
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> resource.createCommercialEntity(securityContext, commercialEntity));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        verify(commercialEntityService, never()).createCommercialEntity(any(), any());
+    }
+
+    @Test
+    void createCommercialEntity_throwsBadRequest_whenStatusIsInvalid() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
+        CommercialEntity commercialEntity = buildValidCommercialEntity();
+        commercialEntity.setStatus("Unknown");
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> resource.createCommercialEntity(securityContext, commercialEntity));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        verify(commercialEntityService, never()).createCommercialEntity(any(), any());
+    }
+
+    @Test
+    void createCommercialEntity_throwsBadRequest_whenAddressesAreMissing() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
+        CommercialEntity commercialEntity = buildValidCommercialEntity();
+        commercialEntity.setAddresses(Collections.emptyList());
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> resource.createCommercialEntity(securityContext, commercialEntity));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        verify(commercialEntityService, never()).createCommercialEntity(any(), any());
+    }
+
+    @Test
+    void createCommercialEntity_throwsBadRequest_whenContactsAreMissing() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
+        CommercialEntity commercialEntity = buildValidCommercialEntity();
+        commercialEntity.setContacts(Collections.emptyList());
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> resource.createCommercialEntity(securityContext, commercialEntity));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        verify(commercialEntityService, never()).createCommercialEntity(any(), any());
+    }
+
+    @Test
+    void createCommercialEntity_throwsBadRequest_whenContactEmailFormatIsInvalid() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
+        CommercialEntity commercialEntity = buildValidCommercialEntity();
+        commercialEntity.getContacts().get(0).setContactEmail("invalid-email");
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> resource.createCommercialEntity(securityContext, commercialEntity));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        verify(commercialEntityService, never()).createCommercialEntity(any(), any());
+    }
+
+    @Test
+    void createCommercialEntity_returnsServiceResult_whenPayloadIsValid() {
+        InttraPrincipal principal = principalWithCompanyId(1000);
+        when(securityContext.getUserPrincipal()).thenReturn(principal);
+
+        CommercialEntity commercialEntity = buildValidCommercialEntity();
+        commercialEntity.setStatus("active");
+
+        CommercialEntity expected = new CommercialEntity();
+        expected.setId(10);
+        expected.setCompanyLegalName("Acme Corp");
+        when(commercialEntityService.createCommercialEntity(eq(commercialEntity), eq(principal))).thenReturn(expected);
+
+        CommercialEntity actual = resource.createCommercialEntity(securityContext, commercialEntity);
+
+        assertSame(expected, actual);
+        assertEquals("Active", commercialEntity.getStatus());
+        verify(commercialEntityService).createCommercialEntity(eq(commercialEntity), eq(principal));
+    }
+
+    private static InttraPrincipal principalWithCompanyId(Integer companyId) {
+        InttraPrincipal principal = new InttraPrincipal();
+        principal.setCompanyId(companyId);
+        return principal;
+    }
+
+    private static CommercialEntity buildValidCommercialEntity() {
+        CommercialEntity commercialEntity = new CommercialEntity();
+        commercialEntity.setCompanyLegalName("Acme Corp");
+        commercialEntity.setStatus("Active");
+
+        commercialEntity.setAddresses(Arrays.asList(
+                buildAddress("Billing", true),
+                buildAddress("Ship_To", true)));
+
+        commercialEntity.setContacts(Collections.singletonList(buildContact("Business", true, "business@acme.com")));
+        return commercialEntity;
+    }
+
+    private static CommercialEntityAddress buildAddress(String addressType, boolean isPrimary) {
+        CommercialEntityAddress address = new CommercialEntityAddress();
+        address.setStreet("123 Main St");
+        address.setCity("Oakland");
+        address.setStateProvinceSubdivision("CA");
+        address.setPostalCode("94607");
+        address.setCountry("US");
+        address.setAddressType(addressType);
+        address.setIsPrimary(isPrimary);
+        return address;
+    }
+
+    private static CommercialEntityContact buildContact(String contactType, boolean isPrimary, String email) {
+        CommercialEntityContact contact = new CommercialEntityContact();
+        contact.setContactName("Jane Doe");
+        contact.setContactEmail(email);
+        contact.setContactType(contactType);
+        contact.setIsPrimary(isPrimary);
+        return contact;
+    }
+}

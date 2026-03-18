@@ -1,0 +1,129 @@
+package com.inttra.mercury.commercialentity.services;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.util.Arrays;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.commercialentity.model.CommercialEntity;
+import com.inttra.mercury.commercialentity.model.CommercialEntityAddress;
+import com.inttra.mercury.commercialentity.model.CommercialEntityContact;
+import com.inttra.mercury.commercialentity.persistance.CommercialEntityDao;
+
+@ExtendWith(MockitoExtension.class)
+class CommercialEntityServiceTest {
+
+    @Mock
+    private CommercialEntityDao commercialEntityDao;
+
+    @Mock
+    private InttraPrincipal inttraPrincipal;
+
+    private CommercialEntityService service;
+
+    @BeforeEach
+    void setUp() {
+        service = new CommercialEntityService(commercialEntityDao);
+        when(inttraPrincipal.calcFullName()).thenReturn("Test User");
+    }
+
+    @Test
+    void createCommercialEntity_populatesAuditFieldsAndResetsIds_forEntityAddressAndContact() {
+        CommercialEntity entity = buildCommercialEntityWithChildren();
+        CommercialEntity expected = new CommercialEntity();
+        expected.setId(10);
+
+        when(commercialEntityDao.insertCommercialEntity(entity)).thenReturn(expected);
+
+        CommercialEntity actual = service.createCommercialEntity(entity, inttraPrincipal);
+
+        assertSame(expected, actual);
+
+        assertNull(entity.getId());
+        assertEquals("Test User", entity.getCreatedBy());
+        assertEquals("Test User", entity.getUpdatedBy());
+        assertNotNull(entity.getCreatedOn());
+        assertNotNull(entity.getUpdatedOn());
+        assertEquals(entity.getCreatedOn(), entity.getUpdatedOn());
+
+        CommercialEntityAddress address = entity.getAddresses().get(0);
+        assertNull(address.getId());
+        assertEquals("Test User", address.getCreatedBy());
+        assertEquals("Test User", address.getUpdatedBy());
+        assertNotNull(address.getCreatedOn());
+        assertNotNull(address.getUpdatedOn());
+        assertEquals(address.getCreatedOn(), address.getUpdatedOn());
+
+        CommercialEntityContact contact = entity.getContacts().get(0);
+        assertNull(contact.getId());
+        assertEquals("Test User", contact.getCreatedBy());
+        assertEquals("Test User", contact.getUpdatedBy());
+        assertNotNull(contact.getCreatedOn());
+        assertNotNull(contact.getUpdatedOn());
+        assertEquals(contact.getCreatedOn(), contact.getUpdatedOn());
+
+        verify(commercialEntityDao).insertCommercialEntity(entity);
+    }
+
+    @Test
+    void createCommercialEntity_handlesNullAddressesAndContacts() {
+        CommercialEntity entity = new CommercialEntity();
+        entity.setId(99);
+        entity.setAddresses(null);
+        entity.setContacts(null);
+
+        when(commercialEntityDao.insertCommercialEntity(entity)).thenReturn(entity);
+
+        CommercialEntity result = service.createCommercialEntity(entity, inttraPrincipal);
+
+        assertSame(entity, result);
+        assertNull(entity.getId());
+        assertEquals("Test User", entity.getCreatedBy());
+        assertEquals("Test User", entity.getUpdatedBy());
+        assertNotNull(entity.getCreatedOn());
+        assertNotNull(entity.getUpdatedOn());
+
+        verify(commercialEntityDao).insertCommercialEntity(entity);
+    }
+
+    @Test
+    void createCommercialEntity_returnsDaoResult() {
+        CommercialEntity entity = new CommercialEntity();
+        CommercialEntity expected = new CommercialEntity();
+        expected.setId(12345);
+
+        when(commercialEntityDao.insertCommercialEntity(any(CommercialEntity.class))).thenReturn(expected);
+
+        CommercialEntity actual = service.createCommercialEntity(entity, inttraPrincipal);
+
+        assertSame(expected, actual);
+        verify(commercialEntityDao).insertCommercialEntity(entity);
+    }
+
+    private static CommercialEntity buildCommercialEntityWithChildren() {
+        CommercialEntity entity = new CommercialEntity();
+        entity.setId(100);
+
+        CommercialEntityAddress address = new CommercialEntityAddress();
+        address.setId(200);
+
+        CommercialEntityContact contact = new CommercialEntityContact();
+        contact.setId(300);
+
+        entity.setAddresses(Arrays.asList(address));
+        entity.setContacts(Arrays.asList(contact));
+        return entity;
+    }
+}
