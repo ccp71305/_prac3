@@ -45,6 +45,54 @@ class CommercialEntityResourceTest {
     }
 
     @Test
+    void getCommercialEntity_throwsUnauthorized_whenPrincipalIsNotInttraCompany() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(2000));
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> resource.getCommercialEntity(securityContext, 1));
+
+        assertEquals(Response.Status.UNAUTHORIZED.getStatusCode(), exception.getResponse().getStatus());
+        verify(commercialEntityService, never()).getCommercialEntity(any());
+    }
+
+    @Test
+    void getCommercialEntity_throwsBadRequest_whenIdIsInvalid() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> resource.getCommercialEntity(securityContext, 0));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        verify(commercialEntityService, never()).getCommercialEntity(any());
+    }
+
+    @Test
+    void getCommercialEntity_throwsNotFound_whenServiceReturnsNull() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
+        when(commercialEntityService.getCommercialEntity(99)).thenReturn(null);
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> resource.getCommercialEntity(securityContext, 99));
+
+        assertEquals(Response.Status.NOT_FOUND.getStatusCode(), exception.getResponse().getStatus());
+        verify(commercialEntityService).getCommercialEntity(99);
+    }
+
+    @Test
+    void getCommercialEntity_returnsEntity_whenFound() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
+        CommercialEntity expected = new CommercialEntity();
+        expected.setId(10);
+
+        when(commercialEntityService.getCommercialEntity(10)).thenReturn(expected);
+
+        CommercialEntity actual = resource.getCommercialEntity(securityContext, 10);
+
+        assertSame(expected, actual);
+        verify(commercialEntityService).getCommercialEntity(10);
+    }
+
+    @Test
     void createCommercialEntity_throwsUnauthorized_whenPrincipalIsNotInttraCompany() {
         when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(2000));
 
@@ -178,7 +226,7 @@ class CommercialEntityResourceTest {
         address.setPostalCode("94607");
         address.setCountry("US");
         address.setAddressType(addressType);
-        address.setIsPrimary(isPrimary);
+        address.setPrimary(isPrimary);
         return address;
     }
 
@@ -187,7 +235,7 @@ class CommercialEntityResourceTest {
         contact.setContactName("Jane Doe");
         contact.setContactEmail(email);
         contact.setContactType(contactType);
-        contact.setIsPrimary(isPrimary);
+        contact.setPrimary(isPrimary);
         return contact;
     }
 }

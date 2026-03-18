@@ -1,0 +1,184 @@
+package com.inttra.mercury.commercialentity.persistance;
+
+import com.inttra.mercury.commercialentity.model.CommercialEntity;
+import com.inttra.mercury.commercialentity.model.CommercialEntityAddress;
+import com.inttra.mercury.commercialentity.model.CommercialEntityContract;
+import com.inttra.mercury.commercialentity.model.CommercialEntityContact;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
+
+import java.util.Date;
+import java.util.List;
+
+import org.apache.ibatis.annotations.Many;
+import org.apache.ibatis.annotations.Insert;
+import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Options;
+import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Result;
+import org.apache.ibatis.annotations.Results;
+import org.apache.ibatis.annotations.Select;
+
+@Mapper
+public interface CommercialEntityMapper {
+
+    @Select({
+	    "SELECT ce.id, ce.companyLegalName, ce.enterpriseId, ce.taxId, ce.status, ce.additionalInfo, ce.createdBy, ce.createdOn, ce.updatedBy, ce.updatedOn",
+	    "FROM CommercialEntity ce",
+	    "WHERE ce.id = #{id}"
+    })
+    @Results(id = "commercialEntityResult", value = {
+	    @Result(column = "id", property = "id", id = true),
+	    @Result(column = "companyLegalName", property = "companyLegalName"),
+	    @Result(column = "enterpriseId", property = "enterpriseId"),
+	    @Result(column = "taxId", property = "taxId"),
+	    @Result(column = "status", property = "status"),
+	    @Result(column = "additionalInfo", property = "additionalInfo"),
+	    @Result(column = "createdBy", property = "createdBy"),
+	    @Result(column = "createdOn", property = "createdOn"),
+	    @Result(column = "updatedBy", property = "updatedBy"),
+	    @Result(column = "updatedOn", property = "updatedOn"),
+	    @Result(property = "addresses", column = "id", javaType = List.class,
+		    many = @Many(select = "getCommercialEntityAddresses")),
+	    @Result(property = "contacts", column = "id", javaType = List.class,
+		    many = @Many(select = "getCommercialEntityContacts")),
+	    @Result(property = "networkParticipants", column = "id", javaType = List.class,
+		    many = @Many(select = "getCommercialEntityNetworkParticipants")),
+	    @Result(property = "contracts", column = "id", javaType = List.class,
+		    many = @Many(select = "getCommercialEntityContracts"))
+    })
+    CommercialEntity getCommercialEntity(@Param("id") Integer id);
+
+    @Insert({
+	    "INSERT INTO CommercialEntity",
+	    "(companyLegalName, enterpriseId, taxId, status, additionalInfo, createdBy, createdOn, updatedBy, updatedOn)",
+	    "VALUES (#{companyLegalName}, #{enterpriseId}, #{taxId}, #{status}, #{additionalInfo},",
+	    "#{createdBy}, #{createdOn}, #{updatedBy}, #{updatedOn})"
+    })
+    @Options(useGeneratedKeys = true, keyProperty = "id")
+    void insertCommercialEntity(CommercialEntity commercialEntity);
+
+    @Insert({
+	    "INSERT INTO CommercialEntityAddress",
+	    "(street, city, stateProvinceSubdivision, postalCode, country, addressType, isPrimary, createdBy, createdOn, updatedBy, updatedOn)",
+	    "VALUES (#{street}, #{city}, #{stateProvinceSubdivision}, #{postalCode}, #{country}, #{addressType},",
+	    "#{isPrimary}, #{createdBy}, #{createdOn}, #{updatedBy}, #{updatedOn})"
+    })
+    @Options(useGeneratedKeys = true, keyProperty = "id")
+    void insertCommercialEntityAddress(CommercialEntityAddress address);
+
+    @Insert({
+	    "INSERT INTO CommercialEntityContact",
+	    "(contactName, contactEmail, contactType, isPrimary, createdBy, createdOn, updatedBy, updatedOn)",
+	    "VALUES (#{contactName}, #{contactEmail}, #{contactType}, #{isPrimary}, #{createdBy}, #{createdOn}, #{updatedBy}, #{updatedOn})"
+    })
+    @Options(useGeneratedKeys = true, keyProperty = "id")
+    void insertCommercialEntityContact(CommercialEntityContact contact);
+
+    @Insert({
+	    "INSERT INTO CommercialEntityAddressMap",
+	    "(commercialEntityId, addressId, createdBy, createdOn)",
+	    "VALUES (#{commercialEntityId}, #{addressId}, #{createdBy}, #{createdOn})"
+    })
+    void insertCommercialEntityAddressMap(@Param("commercialEntityId") Integer commercialEntityId,
+					  @Param("addressId") Integer addressId,
+					  @Param("createdBy") String createdBy,
+                      @Param("createdOn") Date createdOn);
+
+    @Insert({
+	    "INSERT INTO CommercialEntityContactMap",
+	    "(commercialEntityId, contactId, createdBy, createdOn)",
+	    "VALUES (#{commercialEntityId}, #{contactId}, #{createdBy}, #{createdOn})"
+    })
+    void insertCommercialEntityContactMap(@Param("commercialEntityId") Integer commercialEntityId,
+					  @Param("contactId") Integer contactId,
+					  @Param("createdBy") String createdBy,
+                      @Param("createdOn") Date createdOn);
+
+    @Select({
+	    "SELECT cea.id, cea.street, cea.city, cea.stateProvinceSubdivision, cea.postalCode, cea.country, cea.addressType,",
+	    "cea.isPrimary, cea.createdBy, cea.createdOn, cea.updatedBy, cea.updatedOn",
+	    "FROM CommercialEntityAddress cea",
+	    "INNER JOIN CommercialEntityAddressMap ceam ON cea.id = ceam.addressId",
+	    "WHERE ceam.commercialEntityId = #{commercialEntityId}"
+    })
+    @Results(id = "commercialEntityAddressResult", value = {
+	    @Result(column = "id", property = "id", id = true),
+	    @Result(column = "street", property = "street"),
+	    @Result(column = "city", property = "city"),
+	    @Result(column = "stateProvinceSubdivision", property = "stateProvinceSubdivision"),
+	    @Result(column = "postalCode", property = "postalCode"),
+	    @Result(column = "country", property = "country"),
+	    @Result(column = "addressType", property = "addressType"),
+	    @Result(column = "isPrimary", property = "isPrimary"),
+	    @Result(column = "createdBy", property = "createdBy"),
+	    @Result(column = "createdOn", property = "createdOn"),
+	    @Result(column = "updatedBy", property = "updatedBy"),
+	    @Result(column = "updatedOn", property = "updatedOn")
+    })
+    List<CommercialEntityAddress> getCommercialEntityAddresses(@Param("commercialEntityId") Integer commercialEntityId);
+
+    @Select({
+	    "SELECT cec.id, cec.contactName, cec.contactEmail, cec.contactType, cec.isPrimary, cec.createdBy, cec.createdOn, cec.updatedBy, cec.updatedOn",
+	    "FROM CommercialEntityContact cec",
+	    "INNER JOIN CommercialEntityContactMap cecm ON cec.id = cecm.contactId",
+	    "WHERE cecm.commercialEntityId = #{commercialEntityId}"
+    })
+    @Results(id = "commercialEntityContactResult", value = {
+	    @Result(column = "id", property = "id", id = true),
+	    @Result(column = "contactName", property = "contactName"),
+	    @Result(column = "contactEmail", property = "contactEmail"),
+	    @Result(column = "contactType", property = "contactType"),
+	    @Result(column = "isPrimary", property = "isPrimary"),
+	    @Result(column = "createdBy", property = "createdBy"),
+	    @Result(column = "createdOn", property = "createdOn"),
+	    @Result(column = "updatedBy", property = "updatedBy"),
+	    @Result(column = "updatedOn", property = "updatedOn")
+    })
+    List<CommercialEntityContact> getCommercialEntityContacts(@Param("commercialEntityId") Integer commercialEntityId);
+
+    @Select({
+	    "SELECT np.Id, np.inttraCompanyId, np.globalId, np.name, np.name1, np.name2, np.registered, np.headquarter, np.globalParentId, np.status,",
+	    "np.createdDate, np.createdBy, np.lastModifiedDate, np.lastModifiedBy",
+	    "FROM NetworkParticipant np",
+	    "INNER JOIN CommercialEntityNetworkParticipantMap cenpm ON np.Id = cenpm.networkParticipantId",
+	    "WHERE cenpm.commercialEntityId = #{commercialEntityId}"
+    })
+    @Results(id = "commercialEntityNetworkParticipantResult", value = {
+	    @Result(column = "Id", property = "id", id = true),
+	    @Result(column = "inttraCompanyId", property = "inttraCompanyId"),
+	    @Result(column = "globalId", property = "globalId"),
+	    @Result(column = "name", property = "name"),
+	    @Result(column = "name1", property = "name1"),
+	    @Result(column = "name2", property = "name2"),
+	    @Result(column = "registered", property = "registered"),
+	    @Result(column = "headquarter", property = "headquarter"),
+	    @Result(column = "globalParentId", property = "globalParentId"),
+	    @Result(column = "status", property = "status"),
+	    @Result(column = "createdDate", property = "createdDateUtc"),
+	    @Result(column = "createdBy", property = "createdBy"),
+	    @Result(column = "lastModifiedDate", property = "lastModifiedDateUtc"),
+	    @Result(column = "lastModifiedBy", property = "lastModifiedBy")
+    })
+    List<NetworkParticipant> getCommercialEntityNetworkParticipants(@Param("commercialEntityId") Integer commercialEntityId);
+
+    @Select({
+	    "SELECT cect.id, cect.contractNumber, cect.contractName, cect.startDate, cect.endDate, cect.contractStatus, cect.createdBy, cect.createdOn, cect.updatedBy, cect.updatedOn",
+	    "FROM CommercialEntityContract cect",
+	    "INNER JOIN CommercialEntityContractMap cectm ON cect.id = cectm.contractId",
+	    "WHERE cectm.commercialEntityId = #{commercialEntityId}"
+    })
+    @Results(id = "commercialEntityContractResult", value = {
+	    @Result(column = "id", property = "id", id = true),
+	    @Result(column = "contractNumber", property = "contractNumber"),
+	    @Result(column = "contractName", property = "contractName"),
+	    @Result(column = "startDate", property = "startDate"),
+	    @Result(column = "endDate", property = "endDate"),
+	    @Result(column = "contractStatus", property = "contractStatus"),
+	    @Result(column = "createdBy", property = "createdBy"),
+	    @Result(column = "createdOn", property = "createdOn"),
+	    @Result(column = "updatedBy", property = "updatedBy"),
+	    @Result(column = "updatedOn", property = "updatedOn")
+    })
+    List<CommercialEntityContract> getCommercialEntityContracts(@Param("commercialEntityId") Integer commercialEntityId);
+
+}

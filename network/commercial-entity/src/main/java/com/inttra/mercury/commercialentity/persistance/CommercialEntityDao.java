@@ -1,0 +1,72 @@
+package com.inttra.mercury.commercialentity.persistance;
+
+import com.inttra.mercury.commercialentity.model.CommercialEntity;
+import com.inttra.mercury.commercialentity.model.CommercialEntityAddress;
+import com.inttra.mercury.commercialentity.model.CommercialEntityContact;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
+
+import java.util.List;
+
+import org.mybatis.guice.transactional.Transactional;
+
+@Singleton
+public class CommercialEntityDao {
+
+    private final CommercialEntityMapper commercialEntityMapper;
+
+    @Inject
+    public CommercialEntityDao(CommercialEntityMapper commercialEntityMapper) {
+        this.commercialEntityMapper = commercialEntityMapper;
+    }
+
+    public CommercialEntity getCommercialEntity(Integer commercialEntityId) {
+        return commercialEntityMapper.getCommercialEntity(commercialEntityId);
+    }
+
+    @Transactional
+    public CommercialEntity insertCommercialEntity(CommercialEntity commercialEntity) {
+
+        commercialEntityMapper.insertCommercialEntity(commercialEntity);
+
+        insertAddresses(commercialEntity);
+        insertContacts(commercialEntity);
+
+        return commercialEntity;
+    }
+
+    private void insertAddresses(CommercialEntity commercialEntity) {
+        List<CommercialEntityAddress> addresses = commercialEntity.getAddresses();
+        if (addresses == null || addresses.isEmpty()) {
+            return;
+        }
+
+        for (CommercialEntityAddress address : addresses) {
+            commercialEntityMapper.insertCommercialEntityAddress(address);
+            commercialEntityMapper.insertCommercialEntityAddressMap(
+                    commercialEntity.getId(),
+                    address.getId(),
+                    address.getCreatedBy(),
+                    address.getCreatedOn()
+
+            );
+        }
+    }
+
+    private void insertContacts(CommercialEntity commercialEntity) {
+        List<CommercialEntityContact> contacts = commercialEntity.getContacts();
+        if (contacts == null || contacts.isEmpty()) {
+            return;
+        }
+
+        for (CommercialEntityContact contact : contacts) {
+            commercialEntityMapper.insertCommercialEntityContact(contact);
+            commercialEntityMapper.insertCommercialEntityContactMap(
+                    commercialEntity.getId(),
+                    contact.getId(),
+                    contact.getCreatedBy(),
+                    contact.getCreatedOn());
+        }
+    }
+
+}

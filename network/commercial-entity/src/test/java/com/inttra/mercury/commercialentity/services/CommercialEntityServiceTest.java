@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -36,7 +37,20 @@ class CommercialEntityServiceTest {
     @BeforeEach
     void setUp() {
         service = new CommercialEntityService(commercialEntityDao);
-        when(inttraPrincipal.calcFullName()).thenReturn("Test User");
+        lenient().when(inttraPrincipal.calcFullName()).thenReturn("Test User");
+    }
+
+    @Test
+    void getCommercialEntity_returnsDaoResult() {
+        CommercialEntity expected = new CommercialEntity();
+        expected.setId(55);
+
+        when(commercialEntityDao.getCommercialEntity(55)).thenReturn(expected);
+
+        CommercialEntity actual = service.getCommercialEntity(55);
+
+        assertSame(expected, actual);
+        verify(commercialEntityDao).getCommercialEntity(55);
     }
 
     @Test

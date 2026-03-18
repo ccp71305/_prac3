@@ -34,7 +34,7 @@ class ValidationUtilTest {
 
     @Test
     void validateAndNormalizeAddress_throwsBadRequest_whenRequiredAddressTypeMissing() {
-        List<CommercialEntityAddress> addresses = List.of(buildAddress("Billing", true));
+        List<CommercialEntityAddress> addresses = List.of(buildAddress("Ship_To", true));
 
         WebApplicationException exception = assertThrows(WebApplicationException.class,
                 () -> ValidationUtil.validateAndNormalizeAddress(addresses));
@@ -154,7 +154,7 @@ class ValidationUtilTest {
         address.setPostalCode("94607");
         address.setCountry("US");
         address.setAddressType(type);
-        address.setIsPrimary(isPrimary);
+        address.setPrimary(isPrimary);
         return address;
     }
 
@@ -163,7 +163,7 @@ class ValidationUtilTest {
         contact.setContactName("Jane Doe");
         contact.setContactEmail(email);
         contact.setContactType(type);
-        contact.setIsPrimary(isPrimary);
+        contact.setPrimary(isPrimary);
         return contact;
     }
 }
