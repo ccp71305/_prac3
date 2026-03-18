@@ -551,4 +551,146 @@ class BookingControlTotalsCalculatorTest {
         assertEquals("10.5000", result.getTotalVolume());
         assertEquals("MTQ", result.getTotalVolumeUnit());
     }
+
+    // -------------------------------------------------------------------------
+    // Empty-string weight / volume values are excluded from the total
+    // -------------------------------------------------------------------------
+
+    @Test
+    void totalWeightIsZeroWithKgmUnitWhenWeightValueIsEmptyString() {
+        // Exercises the !w.getWeightValue().isEmpty() == false branch of the weight filter
+        BookingRequestContract contract = new BookingRequestContract();
+        contract.setCargoRoRoIndicator(true);
+        contract.setPackageDetails(List.of(
+                PackageDetails.builder()
+                        .packageType(PackageType.OUTER)
+                        .goodsGrossWeight(Weight.builder().weightType(WeightType.KGM).weightValue("").build())
+                        .build()
+        ));
+
+        BookingControlTotals result = calculator.calculate(contract);
+
+        assertEquals("0.000", result.getTotalWeight());
+        assertEquals("KGM", result.getTotalWeightUnit());
+    }
+
+    @Test
+    void totalVolumeIsZeroWithMtqUnitWhenVolumeValueIsEmptyString() {
+        // Exercises the !v.getVolumeValue().isEmpty() == false branch of the volume filter
+        BookingRequestContract contract = new BookingRequestContract();
+        contract.setCargoRoRoIndicator(true);
+        contract.setPackageDetails(List.of(
+                PackageDetails.builder()
+                        .packageType(PackageType.OUTER)
+                        .goodsGrossVolume(Volume.builder().volumeType(VolumeType.MTQ).volumeValue("").build())
+                        .build()
+        ));
+
+        BookingControlTotals result = calculator.calculate(contract);
+
+        assertEquals("0.0000", result.getTotalVolume());
+        assertEquals("MTQ", result.getTotalVolumeUnit());
+    }
+
+    // -------------------------------------------------------------------------
+    // toKgm / toMtq – null unit type is treated as a pass-through
+    // -------------------------------------------------------------------------
+
+    @Test
+    void totalWeightTreatsNullWeightTypeAsPassThroughInMixedUomScenario() {
+        // package 1: 100.000 KGM  →  toKgm default branch → 100.000
+        // package 2:  50.000 null →  toKgm null-guard branch → 50.000 (returned unchanged)
+        // expected sum: 150.000 KGM
+        BookingRequestContract contract = new BookingRequestContract();
+        contract.setCargoRoRoIndicator(true);
+        contract.setPackageDetails(List.of(
+                PackageDetails.builder()
+                        .packageType(PackageType.OUTER)
+                        .goodsGrossWeight(Weight.builder().weightType(WeightType.KGM).weightValue("100.000").build())
+                        .build(),
+                PackageDetails.builder()
+                        .packageType(PackageType.OUTER)
+                        .goodsGrossWeight(Weight.builder().weightType(null).weightValue("50.000").build())
+                        .build()
+        ));
+
+        BookingControlTotals result = calculator.calculate(contract);
+
+        assertEquals("150.000", result.getTotalWeight());
+        assertEquals("KGM", result.getTotalWeightUnit());
+    }
+
+    @Test
+    void totalVolumeTreatsNullVolumeTypeAsPassThroughInMixedUomScenario() {
+        // package 1: 10.0000 MTQ  →  toMtq default branch → 10.0000
+        // package 2:  5.0000 null →  toMtq null-guard branch → 5.0000 (returned unchanged)
+        // expected sum: 15.0000 MTQ
+        BookingRequestContract contract = new BookingRequestContract();
+        contract.setCargoRoRoIndicator(true);
+        contract.setPackageDetails(List.of(
+                PackageDetails.builder()
+                        .packageType(PackageType.OUTER)
+                        .goodsGrossVolume(Volume.builder().volumeType(VolumeType.MTQ).volumeValue("10.0000").build())
+                        .build(),
+                PackageDetails.builder()
+                        .packageType(PackageType.OUTER)
+                        .goodsGrossVolume(Volume.builder().volumeType(null).volumeValue("5.0000").build())
+                        .build()
+        ));
+
+        BookingControlTotals result = calculator.calculate(contract);
+
+        assertEquals("15.0000", result.getTotalVolume());
+        assertEquals("MTQ", result.getTotalVolumeUnit());
+    }
+
+    // -------------------------------------------------------------------------
+    // toMtq – GAL and LTR conversion branches
+    // -------------------------------------------------------------------------
+
+    @Test
+    void totalVolumeConvertsGallonsToMtqWhenMixedWithMtqUom() {
+        // 1.0000 MTQ + 100.0000 GAL  →  100 × 0.00378541 = 0.378541 MTQ
+        // sum = 1.378541  →  setScale(4, HALF_UP) = 1.3785
+        BookingRequestContract contract = new BookingRequestContract();
+        contract.setCargoRoRoIndicator(true);
+        contract.setPackageDetails(List.of(
+                PackageDetails.builder()
+                        .packageType(PackageType.OUTER)
+                        .goodsGrossVolume(Volume.builder().volumeType(VolumeType.MTQ).volumeValue("1.0000").build())
+                        .build(),
+                PackageDetails.builder()
+                        .packageType(PackageType.OUTER)
+                        .goodsGrossVolume(Volume.builder().volumeType(VolumeType.GAL).volumeValue("100.0000").build())
+                        .build()
+        ));
+
+        BookingControlTotals result = calculator.calculate(contract);
+
+        assertEquals("1.3785", result.getTotalVolume());
+        assertEquals("MTQ", result.getTotalVolumeUnit());
+    }
+
+    @Test
+    void totalVolumeConvertsLitresToMtqWhenMixedWithMtqUom() {
+        // 1.0000 MTQ + 100.0000 LTR  →  100 × 0.001 = 0.1000 MTQ
+        // sum = 1.1000  →  setScale(4, HALF_UP) = 1.1000
+        BookingRequestContract contract = new BookingRequestContract();
+        contract.setCargoRoRoIndicator(true);
+        contract.setPackageDetails(List.of(
+                PackageDetails.builder()
+                        .packageType(PackageType.OUTER)
+                        .goodsGrossVolume(Volume.builder().volumeType(VolumeType.MTQ).volumeValue("1.0000").build())
+                        .build(),
+                PackageDetails.builder()
+                        .packageType(PackageType.OUTER)
+                        .goodsGrossVolume(Volume.builder().volumeType(VolumeType.LTR).volumeValue("100.0000").build())
+                        .build()
+        ));
+
+        BookingControlTotals result = calculator.calculate(contract);
+
+        assertEquals("1.1000", result.getTotalVolume());
+        assertEquals("MTQ", result.getTotalVolumeUnit());
+    }
 }

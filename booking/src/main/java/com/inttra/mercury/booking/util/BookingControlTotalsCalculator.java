@@ -25,95 +25,117 @@ public class BookingControlTotalsCalculator {
     private static final BigDecimal GAL_TO_MTQ = new BigDecimal("0.00378541");
     private static final BigDecimal LTR_TO_MTQ = new BigDecimal("0.001");
 
+    private static final String BASE_WEIGHT_UNIT = "KGM";
+    private static final String BASE_VOLUME_UNIT = "MTQ";
+    private static final String DEFAULT_WEIGHT_VALUE = "0.000";
+    private static final String DEFAULT_VOLUME_VALUE = "0.0000";
+    private static final int WEIGHT_SCALE = 3;
+    private static final int VOLUME_SCALE = 4;
+
+    /** Lightweight holder for a computed measurement total and its unit. */
+    private static final class TotalMeasurement {
+        final String value;
+        final String unit;
+
+        TotalMeasurement(String value, String unit) {
+            this.value = value;
+            this.unit = unit;
+        }
+    }
+
     public BookingControlTotals calculate(Contract contract) {
         if (!contract.isCargoRoRoIndicator() && !contract.isCargoBreakBulkIndicator()) {
             return null;
         }
 
-        int totalContainerCount = contract.calcEquipment().stream()
+        List<PackageDetails> relevantPackages = getRelevantPackages(contract);
+        TotalMeasurement weightTotal = calculateWeightTotal(relevantPackages);
+        TotalMeasurement volumeTotal = calculateVolumeTotal(relevantPackages);
+
+        return BookingControlTotals.builder()
+                .totalContainerCount(calculateContainerCount(contract))
+                .totalPackageCount(relevantPackages.size())
+                .totalWeight(weightTotal.value)
+                .totalWeightUnit(weightTotal.unit)
+                .totalVolume(volumeTotal.value)
+                .totalVolumeUnit(volumeTotal.unit)
+                .build();
+    }
+
+    private List<PackageDetails> getRelevantPackages(Contract contract) {
+        return contract.calcPackageDetails().stream()
+                .filter(p -> p.getPackageType() == PackageType.OUTER || p.getPackageType() == PackageType.SINGLELINE)
+                .collect(Collectors.toList());
+    }
+
+    private int calculateContainerCount(Contract contract) {
+        return contract.calcEquipment().stream()
                 .map(Equipment::getCount)
                 .filter(Objects::nonNull)
                 .mapToInt(Integer::intValue)
                 .sum();
+    }
 
-        List<PackageDetails> relevantPackages = contract.calcPackageDetails().stream()
-                .filter(p -> p.getPackageType() == PackageType.OUTER || p.getPackageType() == PackageType.SINGLELINE)
-                .collect(Collectors.toList());
-
-        int totalPackageCount = relevantPackages.size();
-
-        String totalWeight;
-        String totalWeightUnit;
-
-        List<Weight> validWeights = relevantPackages.stream()
+    private TotalMeasurement calculateWeightTotal(List<PackageDetails> packages) {
+        List<Weight> validWeights = packages.stream()
                 .map(PackageDetails::getGoodsGrossWeight)
                 .filter(w -> w != null && w.getWeightValue() != null && !w.getWeightValue().isEmpty())
                 .collect(Collectors.toList());
 
         if (validWeights.isEmpty()) {
-            totalWeight = "0.000";
-            totalWeightUnit = "KGM";
-        } else {
-            Set<WeightType> uoms = validWeights.stream()
-                    .map(Weight::getWeightType)
-                    .collect(Collectors.toSet());
-
-            if (uoms.size() == 1) {
-                WeightType uom = uoms.iterator().next();
-                BigDecimal sum = validWeights.stream()
-                        .map(w -> new BigDecimal(w.getWeightValue()))
-                        .reduce(BigDecimal.ZERO, BigDecimal::add);
-                totalWeight = sum.setScale(3, RoundingMode.HALF_UP).toPlainString();
-                totalWeightUnit = uom.name();
-            } else {
-                BigDecimal sum = validWeights.stream()
-                        .map(w -> toKgm(new BigDecimal(w.getWeightValue()), w.getWeightType()))
-                        .reduce(BigDecimal.ZERO, BigDecimal::add);
-                totalWeight = sum.setScale(3, RoundingMode.HALF_UP).toPlainString();
-                totalWeightUnit = "KGM";
-            }
+            return new TotalMeasurement(DEFAULT_WEIGHT_VALUE, BASE_WEIGHT_UNIT);
         }
 
-        String totalVolume;
-        String totalVolumeUnit;
+        Set<WeightType> uoms = validWeights.stream()
+                .map(Weight::getWeightType)
+                .collect(Collectors.toSet());
 
-        List<Volume> validVolumes = relevantPackages.stream()
+        if (uoms.size() == 1) {
+            BigDecimal sum = validWeights.stream()
+                    .map(w -> new BigDecimal(w.getWeightValue()))
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+            return new TotalMeasurement(
+                    sum.setScale(WEIGHT_SCALE, RoundingMode.HALF_UP).toPlainString(),
+                    uoms.iterator().next().name());
+        }
+
+        BigDecimal sum = validWeights.stream()
+                .map(w -> toKgm(new BigDecimal(w.getWeightValue()), w.getWeightType()))
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        return new TotalMeasurement(
+                sum.setScale(WEIGHT_SCALE, RoundingMode.HALF_UP).toPlainString(),
+                BASE_WEIGHT_UNIT);
+    }
+
+    private TotalMeasurement calculateVolumeTotal(List<PackageDetails> packages) {
+        List<Volume> validVolumes = packages.stream()
                 .map(PackageDetails::getGoodsGrossVolume)
                 .filter(v -> v != null && v.getVolumeValue() != null && !v.getVolumeValue().isEmpty())
                 .collect(Collectors.toList());
 
         if (validVolumes.isEmpty()) {
-            totalVolume = "0.0000";
-            totalVolumeUnit = "MTQ";
-        } else {
-            Set<VolumeType> uoms = validVolumes.stream()
-                    .map(Volume::getVolumeType)
-                    .collect(Collectors.toSet());
-
-            if (uoms.size() == 1) {
-                VolumeType uom = uoms.iterator().next();
-                BigDecimal sum = validVolumes.stream()
-                        .map(v -> new BigDecimal(v.getVolumeValue()))
-                        .reduce(BigDecimal.ZERO, BigDecimal::add);
-                totalVolume = sum.setScale(4, RoundingMode.HALF_UP).toPlainString();
-                totalVolumeUnit = uom.name();
-            } else {
-                BigDecimal sum = validVolumes.stream()
-                        .map(v -> toMtq(new BigDecimal(v.getVolumeValue()), v.getVolumeType()))
-                        .reduce(BigDecimal.ZERO, BigDecimal::add);
-                totalVolume = sum.setScale(4, RoundingMode.HALF_UP).toPlainString();
-                totalVolumeUnit = "MTQ";
-            }
+            return new TotalMeasurement(DEFAULT_VOLUME_VALUE, BASE_VOLUME_UNIT);
         }
 
-        return BookingControlTotals.builder()
-                .totalContainerCount(totalContainerCount)
-                .totalPackageCount(totalPackageCount)
-                .totalWeight(totalWeight)
-                .totalWeightUnit(totalWeightUnit)
-                .totalVolume(totalVolume)
-                .totalVolumeUnit(totalVolumeUnit)
-                .build();
+        Set<VolumeType> uoms = validVolumes.stream()
+                .map(Volume::getVolumeType)
+                .collect(Collectors.toSet());
+
+        if (uoms.size() == 1) {
+            BigDecimal sum = validVolumes.stream()
+                    .map(v -> new BigDecimal(v.getVolumeValue()))
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+            return new TotalMeasurement(
+                    sum.setScale(VOLUME_SCALE, RoundingMode.HALF_UP).toPlainString(),
+                    uoms.iterator().next().name());
+        }
+
+        BigDecimal sum = validVolumes.stream()
+                .map(v -> toMtq(new BigDecimal(v.getVolumeValue()), v.getVolumeType()))
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        return new TotalMeasurement(
+                sum.setScale(VOLUME_SCALE, RoundingMode.HALF_UP).toPlainString(),
+                BASE_VOLUME_UNIT);
     }
 
     private BigDecimal toKgm(BigDecimal value, WeightType type) {
