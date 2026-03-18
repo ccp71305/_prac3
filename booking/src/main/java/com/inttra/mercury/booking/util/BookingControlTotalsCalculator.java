@@ -54,7 +54,7 @@ public class BookingControlTotalsCalculator {
 
         return BookingControlTotals.builder()
                 .totalContainerCount(calculateContainerCount(contract))
-                .totalPackageCount(relevantPackages.size())
+                .totalPackageCount(calculatePackageCount(relevantPackages))
                 .totalWeight(weightTotal.value)
                 .totalWeightUnit(weightTotal.unit)
                 .totalVolume(volumeTotal.value)
@@ -67,6 +67,16 @@ public class BookingControlTotalsCalculator {
                 .filter(p -> p.getPackageType() == PackageType.OUTER || p.getPackageType() == PackageType.SINGLELINE)
                 .collect(Collectors.toList());
     }
+
+
+    private int calculatePackageCount(List<PackageDetails> relevantPackages) {
+        return relevantPackages.stream()
+                .map(PackageDetails::getCount)
+                .filter(Objects::nonNull)
+                .mapToInt(Integer::intValue)
+                .sum();
+    }
+
 
     private int calculateContainerCount(Contract contract) {
         return contract.calcEquipment().stream()

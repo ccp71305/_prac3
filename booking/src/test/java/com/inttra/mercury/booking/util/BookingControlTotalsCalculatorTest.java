@@ -161,33 +161,51 @@ class BookingControlTotalsCalculatorTest {
     }
 
     @Test
-    void totalPackageCountCountsOuterAndSingleLinePackageTypesOnly() {
+    void totalPackageCountCountsMixed() {
+        // OUTER count=3, SINGLELINE count=5 → sum = 8
+        // INNER and INNERINNER are excluded regardless of their count
         BookingRequestContract contract = new BookingRequestContract();
         contract.setCargoRoRoIndicator(true);
         contract.setPackageDetails(List.of(
-                PackageDetails.builder().packageType(PackageType.OUTER).build(),
-                PackageDetails.builder().packageType(PackageType.SINGLELINE).build(),
-                PackageDetails.builder().packageType(PackageType.INNER).build(),
-                PackageDetails.builder().packageType(PackageType.INNERINNER).build()
+                PackageDetails.builder().packageType(PackageType.OUTER).count(3).build(),
+                PackageDetails.builder().packageType(PackageType.SINGLELINE).count(5).build(),
+                PackageDetails.builder().packageType(PackageType.INNER).count(999).build(),
+                PackageDetails.builder().packageType(PackageType.INNERINNER).count(999).build()
         ));
 
         BookingControlTotals result = calculator.calculate(contract);
 
-        assertEquals(2, result.getTotalPackageCount());
+        assertEquals(8, result.getTotalPackageCount());
     }
 
     @Test
     void totalPackageCountDoesNotCountInnerPackages() {
+        // Inner packages with non-zero counts must be excluded from the total
         BookingRequestContract contract = new BookingRequestContract();
         contract.setCargoRoRoIndicator(true);
         contract.setPackageDetails(List.of(
-                PackageDetails.builder().packageType(PackageType.INNER).build(),
-                PackageDetails.builder().packageType(PackageType.INNERINNER).build()
+                PackageDetails.builder().packageType(PackageType.INNER).count(10).build(),
+                PackageDetails.builder().packageType(PackageType.INNERINNER).count(20).build()
         ));
 
         BookingControlTotals result = calculator.calculate(contract);
 
         assertEquals(0, result.getTotalPackageCount());
+    }
+
+    @Test
+    void totalPackageCountIgnoresNullCount() {
+        // Packages with a null count contribute 0 to the total
+        BookingRequestContract contract = new BookingRequestContract();
+        contract.setCargoRoRoIndicator(true);
+        contract.setPackageDetails(List.of(
+                PackageDetails.builder().packageType(PackageType.OUTER).count(null).build(),
+                PackageDetails.builder().packageType(PackageType.SINGLELINE).count(4).build()
+        ));
+
+        BookingControlTotals result = calculator.calculate(contract);
+
+        assertEquals(4, result.getTotalPackageCount());
     }
 
     // -------------------------------------------------------------------------
@@ -238,7 +256,7 @@ class BookingControlTotalsCalculatorTest {
     }
 
     @Test
-    void totalWeightSumsWeightsWhenAllSameKgmUom() {
+    void totalWeightSingleUOM() {
         BookingRequestContract contract = new BookingRequestContract();
         contract.setCargoRoRoIndicator(true);
         contract.setPackageDetails(List.of(
@@ -259,7 +277,7 @@ class BookingControlTotalsCalculatorTest {
     }
 
     @Test
-    void totalWeightSumsWeightsInOriginalUomWhenAllSameNonKgmUom() {
+    void totalWeightSingleNonKgmUom() {
         // All TNE — no conversion needed; result must stay in TNE
         BookingRequestContract contract = new BookingRequestContract();
         contract.setCargoRoRoIndicator(true);
@@ -281,7 +299,7 @@ class BookingControlTotalsCalculatorTest {
     }
 
     @Test
-    void totalWeightConvertsAllToKgmWhenMixedKgmAndTonneUoms() {
+    void totalWeightConvertsAllToKgmWhenMixedUomTonne() {
         // 100.000 KGM + 1.000 TNE = 100 + 1000 = 1100.000 KGM
         BookingRequestContract contract = new BookingRequestContract();
         contract.setCargoRoRoIndicator(true);
@@ -303,7 +321,7 @@ class BookingControlTotalsCalculatorTest {
     }
 
     @Test
-    void totalWeightConvertsPoundsToKgmWhenMixedUoms() {
+    void totalWeightConvertsAllToKgmWhenMixedUomPounds() {
         // 100.000 KGM + 100.000 LBR (100 * 0.453592 = 45.359 KGM) = 145.359 KGM
         BookingRequestContract contract = new BookingRequestContract();
         contract.setCargoRoRoIndicator(true);
@@ -321,6 +339,32 @@ class BookingControlTotalsCalculatorTest {
         BookingControlTotals result = calculator.calculate(contract);
 
         assertEquals("145.359", result.getTotalWeight());
+        assertEquals("KGM", result.getTotalWeightUnit());
+    }
+
+    @Test
+    void totalWeightConvertsAllToKgmWhenMixedUom() {
+        // 100.01 KGM + 100.0 LBR (100 * 0.453592 = 45.359 KGM) + 50.000 TNE (50.0 * 1000) = 145.359 KGM
+        BookingRequestContract contract = new BookingRequestContract();
+        contract.setCargoRoRoIndicator(true);
+        contract.setPackageDetails(List.of(
+                PackageDetails.builder()
+                        .packageType(PackageType.OUTER)
+                        .goodsGrossWeight(Weight.builder().weightType(WeightType.KGM).weightValue("100.01").build())
+                        .build(),
+                PackageDetails.builder()
+                        .packageType(PackageType.OUTER)
+                        .goodsGrossWeight(Weight.builder().weightType(WeightType.LBR).weightValue("100.0").build())
+                        .build(),
+                PackageDetails.builder()
+                        .packageType(PackageType.OUTER)
+                        .goodsGrossWeight(Weight.builder().weightType(WeightType.TNE).weightValue("50.0").build())
+                        .build()
+        ));
+
+        BookingControlTotals result = calculator.calculate(contract);
+
+        assertEquals("50145.369", result.getTotalWeight());
         assertEquals("KGM", result.getTotalWeightUnit());
     }
 
