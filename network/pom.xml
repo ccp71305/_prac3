@@ -228,5 +228,6 @@
         <module>models-interfaces</module>
         <module>external-service</module>
         <module>monitoring</module>
+        <module>commercial-entity</module>
     </modules>
 </project>

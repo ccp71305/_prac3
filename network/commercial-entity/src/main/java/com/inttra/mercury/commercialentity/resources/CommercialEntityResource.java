@@ -1,0 +1,108 @@
+package com.inttra.mercury.commercialentity.resources;
+
+import com.inttra.mercury.commercialentity.model.CommercialEntity;
+import com.inttra.mercury.commercialentity.model.CommericalEntityStatusType;
+import com.inttra.mercury.commercialentity.services.CommercialEntityService;
+import com.inttra.mercury.commercialentity.util.ValidationUtil;
+
+import org.apache.commons.lang3.StringUtils;
+
+import com.inttra.mercury.auth.model.InttraPrincipal;
+import jakarta.annotation.security.RolesAllowed;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
+import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.PathParam;
+import jakarta.ws.rs.POST;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.WebApplicationException;
+import jakarta.ws.rs.core.Context;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
+import jakarta.ws.rs.core.SecurityContext;
+import lombok.extern.slf4j.Slf4j;
+import static com.inttra.mercury.user.utils.Constants.INTTRA_COMPANY_ID;
+@Singleton
+@Path("/commercial-entity")
+@Produces(MediaType.APPLICATION_JSON)
+@Consumes(MediaType.APPLICATION_JSON)
+@Slf4j
+public class CommercialEntityResource {
+
+    private final CommercialEntityService commercialEntityService;
+
+    @Inject
+    public CommercialEntityResource(CommercialEntityService commercialEntityService) {
+        this.commercialEntityService = commercialEntityService;
+    }
+
+
+    @GET
+    @Path("/{commercialEntityId}")
+    @RolesAllowed({"NETWORK_ADMIN"})
+    public CommercialEntity getCommercialEntity(@Context SecurityContext securityContext,
+            @PathParam("commercialEntityId") Integer commercialEntityId) {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        if (!INTTRA_COMPANY_ID.equalsIgnoreCase(inttraPrincipal.getCompanyId().toString())) {
+            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+        }
+        if (commercialEntityId == null || commercialEntityId <= 0) {
+            throw new WebApplicationException("commercialEntityId must be greater than 0", Response.Status.BAD_REQUEST);
+        }
+
+        CommercialEntity commercialEntity = commercialEntityService.getCommercialEntity(commercialEntityId);
+        if (commercialEntity == null) {
+            throw new WebApplicationException("Commercial Entity not found for id: " + commercialEntityId,
+                    Response.Status.NOT_FOUND);
+        }
+
+        return commercialEntity;
+    }
+
+    @POST
+    @RolesAllowed({"NETWORK_ADMIN"})
+    public CommercialEntity createCommercialEntity(@Context SecurityContext securityContext, CommercialEntity commercialEntity) {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        if (!INTTRA_COMPANY_ID.equalsIgnoreCase(inttraPrincipal.getCompanyId().toString())) {
+            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+        }
+        validateCommercialEntity(commercialEntity);
+       CommercialEntity returnValue=  commercialEntityService.createCommercialEntity(commercialEntity,inttraPrincipal);
+       return returnValue;
+    }
+
+    private void validateCommercialEntity(CommercialEntity commercialEntity) {
+        if (commercialEntity == null) {
+            throw new WebApplicationException("Commercial Entity cannot be null", Response.Status.BAD_REQUEST);
+        }
+
+        if(StringUtils.isBlank(commercialEntity.getCompanyLegalName())) {
+            throw new WebApplicationException("Commercial Entity name is required", Response.Status.BAD_REQUEST);
+        }
+
+        if (!CommericalEntityStatusType.isValid(commercialEntity.getStatus())) {
+            throw new WebApplicationException("Invalid commercial entity status: " + commercialEntity.getStatus(),
+                    Response.Status.BAD_REQUEST);
+        }else{
+            commercialEntity.setStatus(CommericalEntityStatusType.fromValue(commercialEntity.getStatus()).getValue());
+        }
+
+        if (commercialEntity.getAddresses() == null || commercialEntity.getAddresses().isEmpty()) {
+            throw new WebApplicationException("Billing address is required", Response.Status.BAD_REQUEST);
+        }
+
+        if (commercialEntity.getContacts() == null || commercialEntity.getContacts().isEmpty()) {
+            throw new WebApplicationException("Business contact is required", Response.Status.BAD_REQUEST);
+        }
+
+        ValidationUtil.validateAndNormalizeAddress(commercialEntity.getAddresses());
+        ValidationUtil.validatePrimaryAddressByType(commercialEntity.getAddresses());
+        
+        ValidationUtil.validateAndNormalizeContact(commercialEntity.getContacts());
+        ValidationUtil.validatePrimaryContactByType(commercialEntity.getContacts());
+      
+        log.info("Commercial Entity validated successfully: {}", commercialEntity);
+    }
+}

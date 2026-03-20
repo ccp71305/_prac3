@@ -24,6 +24,9 @@ import com.inttra.mercury.carrierservice.resources.CarrierServiceAutocompleteRes
 import com.inttra.mercury.carrierservice.resources.CarrierServiceResource;
 import com.inttra.mercury.carrierservice.resources.CountryContinentResource;
 import com.inttra.mercury.carrierservice.resources.TradeLaneResource;
+import com.inttra.mercury.commercialentity.model.CommercialEntity;
+import com.inttra.mercury.commercialentity.persistance.CommercialEntityMapper;
+import com.inttra.mercury.commercialentity.resources.CommercialEntityResource;
 import com.inttra.mercury.compliance.resources.ComplianceScreeningResource;
 import com.inttra.mercury.configurationservice.persistence.aurora.UIConfigurationMapper;
 import com.inttra.mercury.configurationservice.resources.UIConfigurationResource;
@@ -137,7 +140,6 @@ import com.inttra.mercury.partnerships.service.PartnershipService;
 import com.inttra.mercury.paymentterms.persistence.PaymentTermsMapper;
 import com.inttra.mercury.paymentterms.resources.PaymentTermsResource;
 import com.inttra.mercury.participantaddon.persistence.ParticipantAddOnsMapper;
-import com.inttra.mercury.participantaddon.resources.ParticipantAddOnsResource;
 import com.inttra.mercury.participantaddon.resources.ParticipantAddOnsResource;
 import com.inttra.mercury.providers.common.persistance.ProviderConfigurationMapper;
 import com.inttra.mercury.providers.common.persistance.ProviderInvocationMapper;
@@ -253,7 +255,7 @@ public class NetworkServices {
                                 PaymentTermsMapper.class,
                                 EORIValidationResultMapper.class,
                                 CarrierEBLProviderConnectionMapper.class,
-                                EBLProviderMapper.class, StatusMapper.class,ParticipantAddOnsMapper.class);
+                                EBLProviderMapper.class, StatusMapper.class,ParticipantAddOnsMapper.class,CommercialEntityMapper.class);
 
                 // Add mapper classes to XlogDB
                 List<Class<?>> xlogDBMapperClasses = Arrays.asList(XlogMapper.class);
@@ -328,7 +330,8 @@ public class NetworkServices {
                                 PaymentTermsResource.class,
                                 EORIServiceResource.class,
                                 StatusResource.class,
-                                ParticipantAddOnsResource.class));
+                                ParticipantAddOnsResource.class,
+                                CommercialEntityResource.class));
 
                 List<Task> taskList = new ArrayList<>(Arrays.asList(
                                 new CountryMasterDataUpload(),
