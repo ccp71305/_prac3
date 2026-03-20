@@ -117,6 +117,10 @@ public class ServiceHelper {
         }
         return vars;
     }
+    
+    public void supplementContainerLoadReference(Contract copyOfContract, Booking booking){
+       SupplementationUtil.supplementContainerLoadReference(copyOfContract, booking);
+    }
 
     public void excludePartiesByRole(Contract copyOfContract, PartyRole partyRole, String workflowId) {
         if (copyOfContract instanceof BookingRequestContract) {

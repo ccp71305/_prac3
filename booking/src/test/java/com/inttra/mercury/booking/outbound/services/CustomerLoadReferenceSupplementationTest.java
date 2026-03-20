@@ -1001,4 +1001,79 @@ public class CustomerLoadReferenceSupplementationTest {
         Assertions.assertDoesNotThrow(() -> supplementCLR(confirm, booking));
         Assertions.assertFalse(hasCLR(confirm.getEquipments().get(0)));
     }
+
+    // ─── TC-46: Customer blank sizeCode -> type-first skipped, FIFO fallback ─────
+
+    @Test
+    @DisplayName("TC-46: Customer has blank sizeCode + CLR -> mapCustomerByType returns false, FIFO fallback")
+    public void tc46_blankCustomerSizeCode_fifoFallback() {
+        // Customer equipment with blank sizeCodeValue but has CLR
+        Equipment reqEquip = buildEquipment("", 1, Arrays.asList(clrRef("CLR-BLANK-TYPE")));
+        BookingRequestContract request = buildRequestContract(BookingState.REQUEST, Arrays.asList(reqEquip));
+        BookingDetail requestDetail = buildDetail(BookingState.REQUEST, request);
+
+        Equipment confirmEquip = buildEquipment("20GP", 1, new ArrayList<>());
+        ConfirmPendingMessage confirm = buildConfirmPending(BookingState.CONFIRM, Arrays.asList(confirmEquip));
+        BookingDetail confirmDetail = buildDetail(BookingState.CONFIRM, confirm);
+
+        Booking booking = buildBooking(requestDetail, confirmDetail);
+        supplementCLR(confirm, booking);
+
+        // Should still be supplemented via FIFO fallback
+        Assertions.assertTrue(hasCLR(confirm.getEquipments().get(0)));
+        Assertions.assertEquals("CLR-BLANK-TYPE", getCLRs(confirm.getEquipments().get(0)).get(0).getEquipmentReferenceValue());
+    }
+
+    // ─── TC-47: Target has null references -> initialized during copy ────────────
+
+    @Test
+    @DisplayName("TC-47: Outbound equipment has null references -> copyCustomerLoadReferences initializes list")
+    public void tc47_targetNullReferences_initializedDuringCopy() {
+        Equipment reqEquip = buildEquipment("20GP", 1, Arrays.asList(clrRef("CLR-INIT")));
+        BookingRequestContract request = buildRequestContract(BookingState.REQUEST, Arrays.asList(reqEquip));
+        BookingDetail requestDetail = buildDetail(BookingState.REQUEST, request);
+
+        // Outbound equipment with null references (not empty list)
+        Equipment confirmEquip = new Equipment();
+        confirmEquip.setCount(1);
+        EquipmentSizeCode sizeCode = new EquipmentSizeCode();
+        sizeCode.setSizeCodeValue("20GP");
+        confirmEquip.setEquipmentSizeCode(sizeCode);
+        // references intentionally left null
+        ConfirmPendingMessage confirm = buildConfirmPending(BookingState.CONFIRM, Arrays.asList(confirmEquip));
+        BookingDetail confirmDetail = buildDetail(BookingState.CONFIRM, confirm);
+
+        Booking booking = buildBooking(requestDetail, confirmDetail);
+        supplementCLR(confirm, booking);
+
+        // References should be initialized and CLR added
+        Assertions.assertNotNull(confirm.getEquipments().get(0).getReferences());
+        Assertions.assertTrue(hasCLR(confirm.getEquipments().get(0)));
+        Assertions.assertEquals("CLR-INIT", getCLRs(confirm.getEquipments().get(0)).get(0).getEquipmentReferenceValue());
+    }
+
+    // ─── TC-48: Customer null sizeCode -> type-first skipped, FIFO fallback ──────
+
+    @Test
+    @DisplayName("TC-48: Customer has null sizeCode (no EquipmentSizeCode) + CLR -> FIFO fallback")
+    public void tc48_nullCustomerSizeCode_fifoFallback() {
+        // Customer equipment with no EquipmentSizeCode at all but has CLR
+        Equipment reqEquip = new Equipment();
+        reqEquip.setCount(1);
+        reqEquip.setReferences(new ArrayList<>(Arrays.asList(clrRef("CLR-NULL-TYPE"))));
+        // equipmentSizeCode intentionally left null
+        BookingRequestContract request = buildRequestContract(BookingState.REQUEST, Arrays.asList(reqEquip));
+        BookingDetail requestDetail = buildDetail(BookingState.REQUEST, request);
+
+        Equipment confirmEquip = buildEquipment("40HC", 1, new ArrayList<>());
+        ConfirmPendingMessage confirm = buildConfirmPending(BookingState.CONFIRM, Arrays.asList(confirmEquip));
+        BookingDetail confirmDetail = buildDetail(BookingState.CONFIRM, confirm);
+
+        Booking booking = buildBooking(requestDetail, confirmDetail);
+        supplementCLR(confirm, booking);
+
+        // Should still be supplemented via FIFO fallback
+        Assertions.assertTrue(hasCLR(confirm.getEquipments().get(0)));
+        Assertions.assertEquals("CLR-NULL-TYPE", getCLRs(confirm.getEquipments().get(0)).get(0).getEquipmentReferenceValue());
+    }
 }
