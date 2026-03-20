@@ -1,12 +1,12 @@
 package com.inttra.mercury.booking.util;
 
 import com.inttra.mercury.booking.model.BookingControlTotals;
-import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.Volume;
 import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
 import com.inttra.mercury.booking.model.Common.Types.VolumeType;
 import com.inttra.mercury.booking.model.Common.Types.WeightType;
+import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType;
 
@@ -43,7 +43,7 @@ public class BookingControlTotalsCalculator {
         }
     }
 
-    public BookingControlTotals calculate(Contract contract) {
+    public static BookingControlTotals calculate(Contract contract) {
         if (!contract.isCargoRoRoIndicator() && !contract.isCargoBreakBulkIndicator()) {
             return null;
         }
@@ -62,14 +62,14 @@ public class BookingControlTotalsCalculator {
                 .build();
     }
 
-    private List<PackageDetails> getRelevantPackages(Contract contract) {
+    private static List<PackageDetails> getRelevantPackages(Contract contract) {
         return contract.calcPackageDetails().stream()
                 .filter(p -> p.getPackageType() == PackageType.OUTER || p.getPackageType() == PackageType.SINGLELINE)
                 .collect(Collectors.toList());
     }
 
 
-    private int calculatePackageCount(List<PackageDetails> relevantPackages) {
+    private static int calculatePackageCount(List<PackageDetails> relevantPackages) {
         return relevantPackages.stream()
                 .map(PackageDetails::getCount)
                 .filter(Objects::nonNull)
@@ -78,7 +78,7 @@ public class BookingControlTotalsCalculator {
     }
 
 
-    private int calculateContainerCount(Contract contract) {
+    private static int calculateContainerCount(Contract contract) {
         return contract.calcEquipment().stream()
                 .map(Equipment::getCount)
                 .filter(Objects::nonNull)
@@ -86,7 +86,7 @@ public class BookingControlTotalsCalculator {
                 .sum();
     }
 
-    private TotalMeasurement calculateWeightTotal(List<PackageDetails> packages) {
+    private static TotalMeasurement calculateWeightTotal(List<PackageDetails> packages) {
         List<Weight> validWeights = packages.stream()
                 .map(PackageDetails::getGoodsGrossWeight)
                 .filter(w -> w != null && w.getWeightValue() != null && !w.getWeightValue().isEmpty())
@@ -117,7 +117,7 @@ public class BookingControlTotalsCalculator {
                 BASE_WEIGHT_UNIT);
     }
 
-    private TotalMeasurement calculateVolumeTotal(List<PackageDetails> packages) {
+    private static TotalMeasurement calculateVolumeTotal(List<PackageDetails> packages) {
         List<Volume> validVolumes = packages.stream()
                 .map(PackageDetails::getGoodsGrossVolume)
                 .filter(v -> v != null && v.getVolumeValue() != null && !v.getVolumeValue().isEmpty())
@@ -148,7 +148,7 @@ public class BookingControlTotalsCalculator {
                 BASE_VOLUME_UNIT);
     }
 
-    private BigDecimal toKgm(BigDecimal value, WeightType type) {
+    private static BigDecimal toKgm(BigDecimal value, WeightType type) {
         if (type == null) {
             return value;
         }
@@ -159,7 +159,7 @@ public class BookingControlTotalsCalculator {
         }
     }
 
-    private BigDecimal toMtq(BigDecimal value, VolumeType type) {
+    private static BigDecimal toMtq(BigDecimal value, VolumeType type) {
         if (type == null) {
             return value;
         }

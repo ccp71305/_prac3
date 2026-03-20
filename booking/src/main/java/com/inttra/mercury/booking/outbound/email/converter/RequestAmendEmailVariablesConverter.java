@@ -2,6 +2,7 @@ package com.inttra.mercury.booking.outbound.email.converter;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.booking.model.BookingControlTotals;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
@@ -10,6 +11,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.booking.outbound.diffGenerator.model.TranslatedDiff;
+import com.inttra.mercury.booking.util.BookingControlTotalsCalculator;
 import com.inttra.mercury.email.module.EmailSenderConfig;
 import org.apache.commons.lang3.StringUtils;
 
@@ -66,6 +68,11 @@ public class RequestAmendEmailVariablesConverter {
         if(contract.getNumberOfSeaWayBills() != null){
             vars.put("NumberOfSeaWayBills", contract.getNumberOfSeaWayBills());
         }
+        
+        // Calculate booking totals
+        BookingControlTotals totals = BookingControlTotalsCalculator.calculate(contract);
+        vars.put("BookingControlTotals", totals);
+        
         return vars;
     }
     
