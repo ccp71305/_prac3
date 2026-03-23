@@ -579,6 +579,16 @@ SHIPPER
         PAYMENT LOCATION: CITY_BU3KU
 
 --------------------------------------------------
+9. CONTROL TOTALS:
+--------------------------------------------------
+   Total Container Count:  2
+   Total Package Count:  8578
+   Total Weight:  769.413 LBR
+   Total Volume:  712.4208 FTQ
+
+   Note: Weight, Volume and Package Count Control Totals are system calculated approximate values based on the cargo information (outer package only) provided in the booking.
+
+--------------------------------------------------
 INTTRA, INC. TERMS AND CONDITIONS
 --------------------------------------------------
 

@@ -1,10 +1,18 @@
 package com.inttra.mercury.booking.outbound.email.converter;
 
+import com.inttra.mercury.booking.model.BookingControlTotals;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
+import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
+import com.inttra.mercury.booking.model.Common.Artifacts.Volume;
+import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
+import com.inttra.mercury.booking.model.Common.Types.VolumeType;
+import com.inttra.mercury.booking.model.Common.Types.WeightType;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
@@ -125,5 +133,176 @@ class RequestAmendEmailVariablesConverterTest {
         assertNotNull(result);
         assertTrue(result.containsKey("BillOfLadingNumber"));
         assertEquals("Test Subject", result.get("SubjectTitle"));
+    }
+
+    @Test
+    void testConvert_AddsBookingTotalsToVars() {
+        // Given
+        BookingRequestContract contract = createRealContract();
+        Channel channel = Channel.EDI;
+        List<TranslatedDiff> diff = new ArrayList<>();
+
+        // When
+        Map<String, Object> vars = converter.convert(contract, channel, 1, diff);
+
+        // Then
+        assertTrue(vars.containsKey("BookingControlTotals"), "Vars should contain BookingControlTotals");
+        assertNotNull(vars.get("BookingControlTotals"), "BookingControlTotals should not be null");
+        assertTrue(vars.get("BookingControlTotals") instanceof BookingControlTotals, "BookingControlTotals should be of correct type");
+    }
+
+    @Test
+    void testConvert_BookingTotalsWithEquipments() {
+        // Given
+        BookingRequestContract contract = createRealContract();
+        List<Equipment> equipments = new ArrayList<>();
+        
+        Equipment eq1 = new Equipment();
+        eq1.setCount(2);
+        equipments.add(eq1);
+        
+        Equipment eq2 = new Equipment();
+        eq2.setCount(4);
+        equipments.add(eq2);
+        
+        contract.setEquipments(equipments);
+        Channel channel = Channel.EDI;
+
+        // When
+        Map<String, Object> vars = converter.convert(contract, channel, 1, new ArrayList<>());
+        BookingControlTotals totals = (BookingControlTotals) vars.get("BookingControlTotals");
+
+        // Then
+        assertNotNull(totals);
+        assertEquals(6, totals.getTotalContainerCount());
+    }
+
+    @Test
+    void testConvert_BookingTotalsWithPackages() {
+        // Given
+        BookingRequestContract contract = createRealContract();
+        List<PackageDetails> packages = new ArrayList<>();
+        
+        PackageDetails pkg1 = new PackageDetails();
+        pkg1.setPackageType(PackageType.OUTER);
+        pkg1.setCount(15);
+        packages.add(pkg1);
+        
+        PackageDetails pkg2 = new PackageDetails();
+        pkg2.setPackageType(PackageType.OUTER);
+        pkg2.setCount(25);
+        pkg2.setInCount(75);
+        packages.add(pkg2);
+        
+        contract.setPackageDetails(packages);
+        Channel channel = Channel.API;
+
+        // When
+        Map<String, Object> vars = converter.convert(contract, channel, 1, new ArrayList<>());
+        BookingControlTotals totals = (BookingControlTotals) vars.get("BookingControlTotals");
+
+        // Then
+        assertNotNull(totals);
+        assertEquals(40, totals.getTotalPackageCount()); // 15 + 25
+    }
+
+    @Test
+    void testConvert_BookingTotalsWithWeights() {
+        // Given
+        BookingRequestContract contract = createRealContract();
+        List<PackageDetails> packages = new ArrayList<>();
+        
+        PackageDetails pkg1 = new PackageDetails();
+        pkg1.setPackageType(PackageType.OUTER);
+        pkg1.setGoodsGrossWeight(createWeight("750", WeightType.KGM));
+        packages.add(pkg1);
+        
+        PackageDetails pkg2 = new PackageDetails();
+        pkg2.setPackageType(PackageType.OUTER);
+        pkg2.setGoodsGrossWeight(createWeight("250", WeightType.KGM));
+        packages.add(pkg2);
+        
+        contract.setPackageDetails(packages);
+        Channel channel = Channel.WEB;
+
+        // When
+        Map<String, Object> vars = converter.convert(contract, channel, 1, new ArrayList<>());
+        BookingControlTotals totals = (BookingControlTotals) vars.get("BookingControlTotals");
+
+        // Then
+        assertNotNull(totals);
+        assertEquals("1000.000", totals.getTotalWeight());
+        assertEquals("KGM", totals.getTotalWeightUnit());
+    }
+
+    @Test
+    void testConvert_BookingTotalsWithVolumes() {
+        // Given
+        BookingRequestContract contract = createRealContract();
+        List<PackageDetails> packages = new ArrayList<>();
+        
+        PackageDetails pkg1 = new PackageDetails();
+        pkg1.setPackageType(PackageType.OUTER);
+        pkg1.setGoodsGrossVolume(createVolume("12.5", VolumeType.MTQ));
+        packages.add(pkg1);
+        
+        PackageDetails pkg2 = new PackageDetails();
+        pkg2.setPackageType(PackageType.SINGLELINE);
+        pkg2.setGoodsGrossVolume(createVolume("18.75", VolumeType.MTQ));
+        packages.add(pkg2);
+        
+        contract.setPackageDetails(packages);
+        Channel channel = Channel.WEB;
+
+        // When
+        Map<String, Object> vars = converter.convert(contract, channel, 1, new ArrayList<>());
+        BookingControlTotals totals = (BookingControlTotals) vars.get("BookingControlTotals");
+
+        // Then
+        assertNotNull(totals);
+        assertEquals("31.2500", totals.getTotalVolume());
+        assertEquals("MTQ", totals.getTotalVolumeUnit());
+    }
+
+    @Test
+    void testConvert_BookingTotalsWithEmptyContract() {
+        // Given
+        BookingRequestContract contract = createRealContract();
+        Channel channel = Channel.API;
+
+        // When
+        Map<String, Object> vars = converter.convert(contract, channel, 1, new ArrayList<>());
+        BookingControlTotals totals = (BookingControlTotals) vars.get("BookingControlTotals");
+
+        // Then
+        assertNotNull(totals);
+        assertEquals(0, totals.getTotalContainerCount());
+        assertEquals(0, totals.getTotalPackageCount());
+        assertEquals("0.000", totals.getTotalWeight());
+        assertEquals("KGM", totals.getTotalWeightUnit());
+        assertEquals("0.0000", totals.getTotalVolume());
+        assertEquals("MTQ", totals.getTotalVolumeUnit());
+    }
+
+    // Helper methods
+    private BookingRequestContract createRealContract() {
+        BookingRequestContract contract = new BookingRequestContract();
+        contract.setBookingState(BookingState.REQUEST);
+        contract.setCargoRoRoIndicator(true);
+        return contract;
+    }
+
+    private Weight createWeight(String value, WeightType type) {
+        Weight weight = new Weight();
+        weight.setWeightValue(value);
+        weight.setWeightType(type);
+        return weight;
+    }
+
+    private Volume createVolume(String value, VolumeType type) {
+        Volume volume = new Volume();
+        volume.setVolumeValue(value);
+        volume.setVolumeType(type);
+        return volume;
     }
 }
