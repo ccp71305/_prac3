@@ -15,6 +15,7 @@ import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Date;
 import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -53,14 +54,14 @@ class CommercialEntityResourceTest {
     }
 
     @Test
-    void getCommercialEntity_throwsUnauthorized_whenPrincipalIsNotInttraCompany() {
+        void getCommercialEntity_throwsNotFound_whenPrincipalIsNotInttraCompanyAndServiceReturnsNull() {
         when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(2000));
 
         WebApplicationException exception = assertThrows(WebApplicationException.class,
                 () -> resource.getCommercialEntity(securityContext, 1));
 
-        assertEquals(Response.Status.UNAUTHORIZED.getStatusCode(), exception.getResponse().getStatus());
-        verify(commercialEntityService, never()).getCommercialEntity(any());
+            assertEquals(Response.Status.NOT_FOUND.getStatusCode(), exception.getResponse().getStatus());
+            verify(commercialEntityService).getCommercialEntity(1);
     }
 
     @Test
@@ -187,6 +188,19 @@ class CommercialEntityResourceTest {
     }
 
     @Test
+    void mapCompanies_throwsBadRequest_whenCommercialEntityIdIsNull() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
+        CommercialEntity commercialEntity = buildCommercialEntityWithNetworkParticipants();
+        commercialEntity.setId(77);
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> resource.mapCompanies(securityContext, null, commercialEntity));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        verify(commercialEntityService, never()).mapCompanies(any(), any(), any());
+    }
+
+    @Test
     void mapCompanies_throwsBadRequest_whenPayloadIsNull() {
         when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
 
@@ -290,11 +304,33 @@ class CommercialEntityResourceTest {
     }
 
     @Test
+    void demapCompanies_throwsBadRequest_whenCommercialEntityIdIsNull() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeDemapCompanies(null, 1001));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        verify(commercialEntityService, never()).demapCompanies(any(), any());
+    }
+
+    @Test
     void demapCompanies_throwsBadRequest_whenNetworkParticipantIdIsInvalid() {
         when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
 
         WebApplicationException exception = assertThrows(WebApplicationException.class,
                 () -> invokeDemapCompanies(77, 0));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        verify(commercialEntityService, never()).demapCompanies(any(), any());
+    }
+
+    @Test
+    void demapCompanies_throwsBadRequest_whenNetworkParticipantIdIsNull() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeDemapCompanies(77, null));
 
         assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
         verify(commercialEntityService, never()).demapCompanies(any(), any());
@@ -461,6 +497,196 @@ class CommercialEntityResourceTest {
         assertSame(principal, invocation.getArgument(1));
     }
 
+    @Test
+    void createCommercialEntityContract_throwsUnauthorized_whenPrincipalIsNotInttraCompany() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(2000));
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeCreateCommercialEntityContract(buildCommercialEntityContract()));
+
+        assertEquals(Response.Status.UNAUTHORIZED.getStatusCode(), exception.getResponse().getStatus());
+        verify(commercialEntityService, never()).createCommercialEntityContract(any(), any());
+    }
+
+    @Test
+    void createCommercialEntityContract_throwsBadRequest_whenContractPayloadIsNull() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeCreateCommercialEntityContract(null));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        verify(commercialEntityService, never()).createCommercialEntityContract(any(), any());
+    }
+
+    @Test
+    void createCommercialEntityContract_returnsServiceResult_andNormalizesPayload_whenValid() {
+        InttraPrincipal principal = principalWithCompanyId(1000);
+        when(securityContext.getUserPrincipal()).thenReturn(principal);
+
+        CommercialEntityContract contract = buildCommercialEntityContract();
+        contract.setContractNumber("  CN-1001  ");
+        contract.setContractStatus("inactive");
+        contract.setEndDate(null);
+
+        CommercialEntityContract expected = new CommercialEntityContract();
+        expected.setId(501);
+        when(commercialEntityService.createCommercialEntityContract(eq(contract), eq(principal))).thenReturn(expected);
+
+        CommercialEntityContract actual = invokeCreateCommercialEntityContract(contract);
+
+        assertSame(expected, actual);
+        assertEquals("CN-1001", contract.getContractNumber());
+        assertEquals("Inactive", contract.getContractStatus());
+        verify(commercialEntityService).createCommercialEntityContract(eq(contract), eq(principal));
+    }
+
+    @Test
+    void createCommercialEntityContract_returnsServiceResult_whenEndDateIsAfterStartDate() {
+        InttraPrincipal principal = principalWithCompanyId(1000);
+        when(securityContext.getUserPrincipal()).thenReturn(principal);
+
+        CommercialEntityContract contract = buildCommercialEntityContract();
+        Date startDate = new Date();
+        Date endDate = new Date(startDate.getTime() + 86_400_000L);
+        contract.setStartDate(startDate);
+        contract.setEndDate(endDate);
+
+        CommercialEntityContract expected = new CommercialEntityContract();
+        expected.setId(777);
+        when(commercialEntityService.createCommercialEntityContract(eq(contract), eq(principal))).thenReturn(expected);
+
+        CommercialEntityContract actual = invokeCreateCommercialEntityContract(contract);
+
+        assertSame(expected, actual);
+        verify(commercialEntityService).createCommercialEntityContract(eq(contract), eq(principal));
+    }
+
+    @Test
+    void createCommercialEntityContract_throwsBadRequest_whenContractStatusIsInvalid() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
+        CommercialEntityContract contract = buildCommercialEntityContract();
+        contract.setContractStatus("Paused");
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeCreateCommercialEntityContract(contract));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        verify(commercialEntityService, never()).createCommercialEntityContract(any(), any());
+    }
+
+    @Test
+    void createCommercialEntityContract_throwsBadRequest_whenContractNumberIsBlank() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
+        CommercialEntityContract contract = buildCommercialEntityContract();
+        contract.setContractNumber("   ");
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeCreateCommercialEntityContract(contract));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        verify(commercialEntityService, never()).createCommercialEntityContract(any(), any());
+    }
+
+    @Test
+    void createCommercialEntityContract_throwsBadRequest_whenContractNumberLengthExceeds256() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
+        CommercialEntityContract contract = buildCommercialEntityContract();
+        contract.setContractNumber("A".repeat(257));
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeCreateCommercialEntityContract(contract));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        verify(commercialEntityService, never()).createCommercialEntityContract(any(), any());
+    }
+
+    @Test
+    void createCommercialEntityContract_throwsBadRequest_whenStartDateIsMissing() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
+        CommercialEntityContract contract = buildCommercialEntityContract();
+        contract.setStartDate(null);
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeCreateCommercialEntityContract(contract));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        verify(commercialEntityService, never()).createCommercialEntityContract(any(), any());
+    }
+
+    @Test
+    void createCommercialEntityContract_throwsBadRequest_whenEndDateIsNotGreaterThanStartDate() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
+        CommercialEntityContract contract = buildCommercialEntityContract();
+        Date startDate = new Date();
+        contract.setStartDate(startDate);
+        contract.setEndDate(startDate);
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeCreateCommercialEntityContract(contract));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        verify(commercialEntityService, never()).createCommercialEntityContract(any(), any());
+    }
+
+    @Test
+    void getCommercialEntityContract_throwsNotFound_whenPrincipalIsNotInttraCompanyAndServiceReturnsNull() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(2000));
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> resource.getCommercialEntityContract(securityContext, 1));
+
+        assertEquals(Response.Status.NOT_FOUND.getStatusCode(), exception.getResponse().getStatus());
+        verify(commercialEntityService).getCommercialEntityContract(1);
+    }
+
+    @Test
+    void getCommercialEntityContract_throwsBadRequest_whenContractIdIsNull() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> resource.getCommercialEntityContract(securityContext, null));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        verify(commercialEntityService, never()).getCommercialEntityContract(any());
+    }
+
+    @Test
+    void getCommercialEntityContract_throwsBadRequest_whenContractIdIsInvalid() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> resource.getCommercialEntityContract(securityContext, 0));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        verify(commercialEntityService, never()).getCommercialEntityContract(any());
+    }
+
+    @Test
+    void getCommercialEntityContract_throwsNotFound_whenServiceReturnsNull() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
+        when(commercialEntityService.getCommercialEntityContract(99)).thenReturn(null);
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> resource.getCommercialEntityContract(securityContext, 99));
+
+        assertEquals(Response.Status.NOT_FOUND.getStatusCode(), exception.getResponse().getStatus());
+        verify(commercialEntityService).getCommercialEntityContract(99);
+    }
+
+    @Test
+    void getCommercialEntityContract_returnsServiceResult_whenContractExists() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
+        CommercialEntityContract expected = buildCommercialEntityContract();
+        expected.setId(99);
+        when(commercialEntityService.getCommercialEntityContract(99)).thenReturn(expected);
+
+        CommercialEntityContract actual = resource.getCommercialEntityContract(securityContext, 99);
+
+        assertSame(expected, actual);
+        verify(commercialEntityService).getCommercialEntityContract(99);
+    }
+
     private static InttraPrincipal principalWithCompanyId(Integer companyId) {
         InttraPrincipal principal = new InttraPrincipal();
         principal.setCompanyId(companyId);
@@ -518,6 +744,7 @@ class CommercialEntityResourceTest {
         contract.setContractNumber("CN-1001");
         contract.setContractName("Carrier Contract");
         contract.setContractStatus("ACTIVE");
+        contract.setStartDate(new Date());
         return contract;
     }
 

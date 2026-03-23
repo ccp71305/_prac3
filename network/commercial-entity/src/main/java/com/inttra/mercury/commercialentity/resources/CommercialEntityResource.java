@@ -1,7 +1,9 @@
 package com.inttra.mercury.commercialentity.resources;
 
 import com.inttra.mercury.commercialentity.model.CommercialEntity;
+import com.inttra.mercury.commercialentity.model.CommercialEntityContract;
 import com.inttra.mercury.commercialentity.model.CommericalEntityStatusType;
+import com.inttra.mercury.commercialentity.model.ContractStatusType;
 import com.inttra.mercury.commercialentity.services.CommercialEntityService;
 import com.inttra.mercury.commercialentity.util.ValidationUtil;
 
@@ -45,7 +47,6 @@ public class CommercialEntityResource {
 
     @GET
     @Path("/search")
-    @RolesAllowed({ "NETWORK_ADMIN" })
     public List<CommercialEntity> searchCommercialEntity(@Context SecurityContext securityContext,
             @QueryParam("inttraCompanyId") Integer inttraCompanyId,
             @QueryParam("companyLegalName") String companyLegalName,
@@ -62,13 +63,10 @@ public class CommercialEntityResource {
 
     @GET
     @Path("/{commercialEntityId}")
-    @RolesAllowed({ "NETWORK_ADMIN" })
     public CommercialEntity getCommercialEntity(@Context SecurityContext securityContext,
             @PathParam("commercialEntityId") Integer commercialEntityId) {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
-        if (!INTTRA_COMPANY_ID.equalsIgnoreCase(inttraPrincipal.getCompanyId().toString())) {
-            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
-        }
+       
         if (commercialEntityId == null || commercialEntityId <= 0) {
             throw new WebApplicationException("commercialEntityId must be greater than 0", Response.Status.BAD_REQUEST);
         }
@@ -132,6 +130,75 @@ public class CommercialEntityResource {
         }
 
         return commercialEntityService.demapCompanies(commercialEntityId, networkParticipantId);
+    }
+
+    @POST
+    @Path("/contract")
+    @RolesAllowed({ "NETWORK_ADMIN" })
+    public CommercialEntityContract createCommercialEntityContract(@Context SecurityContext securityContext,
+            CommercialEntityContract commercialEntityContract) {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        if (!INTTRA_COMPANY_ID.equalsIgnoreCase(inttraPrincipal.getCompanyId().toString())) {
+            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+        }
+
+        validateContract(commercialEntityContract);
+     
+
+        return commercialEntityService.createCommercialEntityContract(commercialEntityContract, inttraPrincipal);
+    }
+
+    @GET
+    @Path("/contract/{contractId}")
+    public CommercialEntityContract getCommercialEntityContract(@Context SecurityContext securityContext,
+            @PathParam("contractId") Integer contractId) {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+       
+        if (contractId == null || contractId <= 0) {
+            throw new WebApplicationException("contractId must be greater than 0", Response.Status.BAD_REQUEST);
+        }
+
+        CommercialEntityContract contract = commercialEntityService.getCommercialEntityContract(contractId);
+        if (contract == null) {
+            throw new WebApplicationException("Commercial Entity Contract not found for id: " + contractId,
+                    Response.Status.NOT_FOUND);
+        }
+        return contract;
+    }
+
+    private void validateContract(CommercialEntityContract commercialEntityContract) {
+
+        if (commercialEntityContract == null) {
+            throw new WebApplicationException("Commercial Entity Contract cannot be null", Response.Status.BAD_REQUEST);
+        }
+
+        String contractNumber = StringUtils.trimToNull(commercialEntityContract.getContractNumber());
+        if (contractNumber == null) {
+            throw new WebApplicationException("contractNumber is required", Response.Status.BAD_REQUEST);
+        }
+        if (contractNumber.length() > 256) {
+            throw new WebApplicationException("contractNumber must not exceed 256 characters",
+                    Response.Status.BAD_REQUEST);
+        }
+        commercialEntityContract.setContractNumber(contractNumber);
+
+        if (!ContractStatusType.isValid(commercialEntityContract.getContractStatus())) {
+            throw new WebApplicationException("Invalid contract status: " + commercialEntityContract.getContractStatus(),
+                    Response.Status.BAD_REQUEST);
+        }
+        commercialEntityContract
+                .setContractStatus(ContractStatusType.fromValue(commercialEntityContract.getContractStatus()).getValue());
+
+        if (commercialEntityContract.getStartDate() == null) {
+            throw new WebApplicationException("startDate is required", Response.Status.BAD_REQUEST);
+        }
+
+        if (commercialEntityContract.getEndDate() != null
+                && !commercialEntityContract.getEndDate().after(commercialEntityContract.getStartDate())) {
+            throw new WebApplicationException("endDate must be greater than startDate", Response.Status.BAD_REQUEST);
+        }
+
+        
     }
 
     @POST

@@ -165,6 +165,49 @@ class CommercialEntityDaoTest {
         assertSame(contract, invocation.getArgument(0));
     }
 
+    @Test
+    void countCommercialEntityContractsByContractNumber_delegatesCallToMapper() {
+        when(commercialEntityMapper.countCommercialEntityContractsByContractNumber("CN-UNIQUE")).thenReturn(0L);
+
+        Long result = commercialEntityDao.countCommercialEntityContractsByContractNumber("CN-UNIQUE");
+
+        assertEquals(0L, result);
+        verify(commercialEntityMapper).countCommercialEntityContractsByContractNumber("CN-UNIQUE");
+    }
+
+    @Test
+    void countCommercialEntityContractsByContractNumber_returnsCountWhenContractExists() {
+        when(commercialEntityMapper.countCommercialEntityContractsByContractNumber("CN-DUPLICATE")).thenReturn(1L);
+
+        Long result = commercialEntityDao.countCommercialEntityContractsByContractNumber("CN-DUPLICATE");
+
+        assertEquals(1L, result);
+        verify(commercialEntityMapper).countCommercialEntityContractsByContractNumber("CN-DUPLICATE");
+    }
+
+    @Test
+    void getCommercialEntityContract_delegatesCallToMapperWithCorrectId() {
+        CommercialEntityContract expected = new CommercialEntityContract();
+        expected.setId(99);
+
+        when(commercialEntityMapper.getCommercialEntityContractById(99)).thenReturn(expected);
+
+        CommercialEntityContract actual = commercialEntityDao.getCommercialEntityContract(99);
+
+        assertSame(expected, actual);
+        verify(commercialEntityMapper).getCommercialEntityContractById(99);
+    }
+
+    @Test
+    void getCommercialEntityContract_returnsNullWhenMapperReturnsNull() {
+        when(commercialEntityMapper.getCommercialEntityContractById(99)).thenReturn(null);
+
+        CommercialEntityContract actual = commercialEntityDao.getCommercialEntityContract(99);
+
+        assertEquals(null, actual);
+        verify(commercialEntityMapper).getCommercialEntityContractById(99);
+    }
+
     private static CommercialEntity buildCommercialEntityWithChildren() {
         CommercialEntity commercialEntity = new CommercialEntity();
         commercialEntity.setId(77);
