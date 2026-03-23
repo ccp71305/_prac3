@@ -17,13 +17,16 @@ import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.SecurityContext;
+import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import static com.inttra.mercury.user.utils.Constants.INTTRA_COMPANY_ID;
+
 @Singleton
 @Path("/commercial-entity")
 @Produces(MediaType.APPLICATION_JSON)
@@ -38,10 +41,26 @@ public class CommercialEntityResource {
         this.commercialEntityService = commercialEntityService;
     }
 
+    @GET
+    @Path("/search")
+    @RolesAllowed({ "NETWORK_ADMIN" })
+    public List<CommercialEntity> searchCommercialEntity(@Context SecurityContext securityContext,
+            @QueryParam("inttraCompanyId") Integer inttraCompanyId,
+            @QueryParam("companyLegalName") String companyLegalName,
+            @QueryParam("country") String country,
+            @QueryParam("city") String city) {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        
+        return commercialEntityService.searchCommercialEntity(
+                inttraCompanyId,
+                StringUtils.trimToNull(companyLegalName),
+                StringUtils.trimToNull(country),
+                StringUtils.trimToNull(city));
+    }
 
     @GET
     @Path("/{commercialEntityId}")
-    @RolesAllowed({"NETWORK_ADMIN"})
+    @RolesAllowed({ "NETWORK_ADMIN" })
     public CommercialEntity getCommercialEntity(@Context SecurityContext securityContext,
             @PathParam("commercialEntityId") Integer commercialEntityId) {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
@@ -62,15 +81,17 @@ public class CommercialEntityResource {
     }
 
     @POST
-    @RolesAllowed({"NETWORK_ADMIN"})
-    public CommercialEntity createCommercialEntity(@Context SecurityContext securityContext, CommercialEntity commercialEntity) {
+    @RolesAllowed({ "NETWORK_ADMIN" })
+    public CommercialEntity createCommercialEntity(@Context SecurityContext securityContext,
+            CommercialEntity commercialEntity) {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
         if (!INTTRA_COMPANY_ID.equalsIgnoreCase(inttraPrincipal.getCompanyId().toString())) {
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         }
         validateCommercialEntity(commercialEntity);
-       CommercialEntity returnValue=  commercialEntityService.createCommercialEntity(commercialEntity,inttraPrincipal);
-       return returnValue;
+        CommercialEntity returnValue = commercialEntityService.createCommercialEntity(commercialEntity,
+                inttraPrincipal);
+        return returnValue;
     }
 
     private void validateCommercialEntity(CommercialEntity commercialEntity) {
@@ -78,14 +99,14 @@ public class CommercialEntityResource {
             throw new WebApplicationException("Commercial Entity cannot be null", Response.Status.BAD_REQUEST);
         }
 
-        if(StringUtils.isBlank(commercialEntity.getCompanyLegalName())) {
+        if (StringUtils.isBlank(commercialEntity.getCompanyLegalName())) {
             throw new WebApplicationException("Commercial Entity name is required", Response.Status.BAD_REQUEST);
         }
 
         if (!CommericalEntityStatusType.isValid(commercialEntity.getStatus())) {
             throw new WebApplicationException("Invalid commercial entity status: " + commercialEntity.getStatus(),
                     Response.Status.BAD_REQUEST);
-        }else{
+        } else {
             commercialEntity.setStatus(CommericalEntityStatusType.fromValue(commercialEntity.getStatus()).getValue());
         }
 
@@ -99,10 +120,10 @@ public class CommercialEntityResource {
 
         ValidationUtil.validateAndNormalizeAddress(commercialEntity.getAddresses());
         ValidationUtil.validatePrimaryAddressByType(commercialEntity.getAddresses());
-        
+
         ValidationUtil.validateAndNormalizeContact(commercialEntity.getContacts());
         ValidationUtil.validatePrimaryContactByType(commercialEntity.getContacts());
-      
+
         log.info("Commercial Entity validated successfully: {}", commercialEntity);
     }
 }

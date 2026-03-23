@@ -4,9 +4,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mockingDetails;
 import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -139,6 +141,25 @@ class CommercialEntityServiceTest {
         assertNotNull(invocation,
                 "Expected CommercialEntityDao.searchCommercialEntity(Integer, String, String, String) to be invoked");
         assertEquals(Arrays.asList(1000, "Acme", "US", "Oakland"), Arrays.asList(invocation.getArguments()));
+    }
+
+    @Test
+    void searchCommercialEntity_normalizesZeroAndBlankFilters_beforeDelegatingToDao() {
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+                () -> invokeSearchCommercialEntity(0, "   ", "  ", "   "));
+
+        assertEquals("At least one search parameter must be provided", exception.getMessage());
+        verify(commercialEntityDao, never()).searchCommercialEntity(any(), any(), any(), any());
+    }
+
+    @Test
+    void searchCommercialEntity_normalizesZeroAndBlankFilters_withAtLeastOneFilter_beforeDelegatingToDao() {
+        invokeSearchCommercialEntity(0, "  Acme  ", "  ", "   ");
+
+        Invocation invocation = findInvocationByMethodName(commercialEntityDao, "searchCommercialEntity");
+        assertNotNull(invocation,
+                "Expected CommercialEntityDao.searchCommercialEntity(Integer, String, String, String) to be invoked");
+        assertEquals(Arrays.asList(null, "Acme", null, null), Arrays.asList(invocation.getArguments()));
     }
 
     private static CommercialEntity buildCommercialEntityWithChildren() {

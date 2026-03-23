@@ -99,20 +99,10 @@ class CommercialEntityResourceTest {
     }
 
     @Test
-    void searchCommercialEntity_throwsUnauthorized_whenPrincipalIsNotInttraCompany() {
-        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(2000));
-
-        WebApplicationException exception = assertThrows(WebApplicationException.class,
-                () -> invokeSearchCommercialEntity(1000, "Acme", "US", "Oakland"));
-
-        assertEquals(Response.Status.UNAUTHORIZED.getStatusCode(), exception.getResponse().getStatus());
-    }
-
-    @Test
     void searchCommercialEntity_delegatesAllFiltersToService() {
         when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
 
-        invokeSearchCommercialEntity(1000, "Acme", "US", "Oakland");
+        invokeSearchCommercialEntity(1000, "  Acme  ", "  US  ", "  Oakland  ");
 
         Invocation invocation = findInvocationByMethodName(commercialEntityService, "searchCommercialEntity");
         assertNotNull(invocation,

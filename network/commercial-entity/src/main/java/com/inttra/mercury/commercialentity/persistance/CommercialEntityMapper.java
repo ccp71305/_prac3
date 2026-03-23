@@ -15,6 +15,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Options;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Result;
+import org.apache.ibatis.annotations.ResultMap;
 import org.apache.ibatis.annotations.Results;
 import org.apache.ibatis.annotations.Select;
 
@@ -47,6 +48,29 @@ public interface CommercialEntityMapper {
 		    many = @Many(select = "getCommercialEntityContracts"))
     })
     CommercialEntity getCommercialEntity(@Param("id") Integer id);
+
+    @Select("<script>"
+            + "SELECT DISTINCT ce.id, ce.companyLegalName, ce.enterpriseId, ce.taxId, ce.status, ce.additionalInfo, ce.createdBy, ce.createdOn, ce.updatedBy, ce.updatedOn "
+            + "FROM CommercialEntity ce "
+            + "<if test='inttraCompanyId != null'>"
+            + "INNER JOIN CommercialEntityNetworkParticipantMap cenpm ON ce.id = cenpm.commercialEntityId "
+            + "INNER JOIN NetworkParticipant np ON np.Id = cenpm.networkParticipantId AND np.inttraCompanyId = #{inttraCompanyId} "
+            + "</if>"
+            + "<if test='country != null or city != null'>"
+            + "INNER JOIN CommercialEntityAddressMap ceam ON ce.id = ceam.commercialEntityId "
+			+ "INNER JOIN CommercialEntityAddress cea ON cea.id = ceam.addressId AND UPPER(cea.addressType) = 'BILLING' "
+            + "</if>"
+            + "<where>"
+			+ "<if test='companyLegalName != null and companyLegalName != \"\"'>UPPER(ce.companyLegalName) LIKE CONCAT('%', UPPER(#{companyLegalName}), '%') </if>"
+			+ "<if test='country != null and country != \"\"'>AND UPPER(cea.country) = UPPER(#{country}) </if>"
+			+ "<if test='city != null and city != \"\"'>AND UPPER(cea.city) LIKE CONCAT('%', UPPER(#{city}), '%') </if>"
+            + "</where>"
+            + "</script>")
+    @ResultMap("commercialEntityResult")
+    List<CommercialEntity> searchCommercialEntity(@Param("inttraCompanyId") Integer inttraCompanyId,
+                                                  @Param("companyLegalName") String companyLegalName,
+                                                  @Param("country") String country,
+                                                  @Param("city") String city);
 
     @Insert({
 	    "INSERT INTO CommercialEntity",
