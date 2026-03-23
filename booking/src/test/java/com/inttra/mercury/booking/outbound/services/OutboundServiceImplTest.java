@@ -361,7 +361,7 @@ class OutboundServiceImplTest {
         service.process(booking, metaData, null, null);
 
         // Assert
-        verify(serviceHelper, times(1)).supplementContainerLoadReference(any(Contract.class), eq(booking));
+        verify(serviceHelper, times(1)).supplementContainerLoadReference(any(Contract.class), eq(booking), eq(subscription));
     }
 
     @Test
@@ -441,7 +441,7 @@ class OutboundServiceImplTest {
         service.process(booking, metaData, null, null);
 
         // Assert
-        verify(serviceHelper, never()).supplementContainerLoadReference(any(Contract.class), any(Booking.class));
+        verify(serviceHelper, never()).supplementContainerLoadReference(any(Contract.class), any(Booking.class), any(Subscription.class));
     }
 
    

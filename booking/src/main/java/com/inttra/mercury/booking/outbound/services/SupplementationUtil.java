@@ -215,96 +215,68 @@ public class SupplementationUtil {
             if (latestCustomerContract != null && latestCustomerContract.getBookingStateValue().isActive()) {
                 
                 List<Equipment> customerEquipments = latestCustomerContract.calcEquipment();
-                ConfirmPendingMessage outbound = (ConfirmPendingMessage) contract;
-                List<Equipment> outboundEquipments = outbound.getEquipments();
+                ConfirmPendingMessage carrierContract = (ConfirmPendingMessage) contract;
+                List<Equipment> carrierEquipments = carrierContract.getEquipments();
                 
-                if (customerEquipments == null || outboundEquipments == null) {
-                    return;
-                }
+                if (customerEquipments != null && !customerEquipments.isEmpty() && carrierEquipments != null && !carrierEquipments.isEmpty()) {
+                    Set<Integer> mappedCustomerEquipIndices = new HashSet<>();
+                    Set<Integer> usedCarrierEquipIndices = new HashSet<>();
 
-                Set<Integer> usedOutboundIndices = new HashSet<>();
-                Set<Integer> mappedCustomerIndices = new HashSet<>();
+                    mapByContainerType(customerEquipments, carrierEquipments, mappedCustomerEquipIndices, usedCarrierEquipIndices);
 
-                // Pass 1: Type-first mapping from customer CLR equipment to outbound equipment
-                for (int customerIndex = 0; customerIndex < customerEquipments.size(); customerIndex++) {
-                    Equipment customerEquip = customerEquipments.get(customerIndex);
-                    if (!hasCustomerLoadReference(customerEquip)) {
-                        continue;
-                    }
-
-                    if (mapCustomerByType(customerEquip, outboundEquipments, usedOutboundIndices)) {
-                        mappedCustomerIndices.add(customerIndex);
-                    }
-                }
-
-                // Pass 2: FIFO mapping for remaining customer CLR equipments
-                for (int customerIndex = 0; customerIndex < customerEquipments.size(); customerIndex++) {
-                    if (mappedCustomerIndices.contains(customerIndex)) {
-                        continue;
-                    }
-
-                    Equipment customerEquip = customerEquipments.get(customerIndex);
-                    if (!hasCustomerLoadReference(customerEquip)) {
-                        continue;
-                    }
-
-                    if (mapCustomerByFifo(customerEquip, outboundEquipments, usedOutboundIndices)) {
-                        mappedCustomerIndices.add(customerIndex);
-                    }
+                    mapByIndex(customerEquipments, carrierEquipments, mappedCustomerEquipIndices, usedCarrierEquipIndices);
                 }
             }
         }
     }
+    
+    private static void mapByContainerType(List<Equipment> customerEquipments, List<Equipment> carrierEquipments, 
+                                            Set<Integer> mappedCustomerEquipIndices, Set<Integer> usedCarrierEquipIndices) {
+        
+        for (int customerEquipIndex = 0; customerEquipIndex < customerEquipments.size(); customerEquipIndex++)  {
+            Equipment customerEquip = customerEquipments.get(customerEquipIndex);
+            if (hasCustomerLoadReference(customerEquip)) {
 
-    private static boolean mapCustomerByType(Equipment customerEquip,
-                                             List<Equipment> outboundEquipments,
-                                             Set<Integer> usedOutboundIndices) {
-        String customerSizeCode = getSizeCodeValue(customerEquip);
-        if (StringUtils.isBlank(customerSizeCode)) {
-            return false;
+                String customerEquipSizeCode = getSizeCodeValue(customerEquip);
+                for (int carrierEquipIndex = 0; carrierEquipIndex < carrierEquipments.size(); carrierEquipIndex++) {
+                    if (!usedCarrierEquipIndices.contains(carrierEquipIndex)) {
+
+                        Equipment carrierEquip = carrierEquipments.get(carrierEquipIndex);
+                        String carrierSizeCode = getSizeCodeValue(carrierEquip);
+                        if (customerEquipSizeCode != null && customerEquipSizeCode.equals(carrierSizeCode)) {
+                            if (!hasCustomerLoadReference(carrierEquip)) {
+                                copyCustomerLoadReferences(customerEquip, carrierEquip);
+                            }
+                            mappedCustomerEquipIndices.add(customerEquipIndex);
+                            usedCarrierEquipIndices.add(carrierEquipIndex);
+                            break; 
+                        }
+                    }
+                } 
+            }
         }
+    } 
+    
+    private static void mapByIndex(List<Equipment> customerEquipments, List<Equipment> carrierEquipments, 
+                                    Set<Integer> mappedCustomerEquipIndices, Set<Integer> usedCarrierEquipIndices) {
 
-        for (int outboundIndex = 0; outboundIndex < outboundEquipments.size(); outboundIndex++) {
-            if (usedOutboundIndices.contains(outboundIndex)) {
-                continue;
+        for (int customerEquipIndex = 0; customerEquipIndex < customerEquipments.size(); customerEquipIndex++) {
+            if (!mappedCustomerEquipIndices.contains(customerEquipIndex)) {
+
+                Equipment customerEquip = customerEquipments.get(customerEquipIndex);
+                if (hasCustomerLoadReference(customerEquip)) { 
+
+                    for (int carrierEquipIndex = 0; carrierEquipIndex < carrierEquipments.size(); carrierEquipIndex++) { 
+
+                        Equipment carrierEquip = carrierEquipments.get(carrierEquipIndex);
+                        if (!hasCustomerLoadReference(carrierEquip)) {
+                            copyCustomerLoadReferences(customerEquip, carrierEquip); 
+                            break;
+                        }
+                    }
+                }
             }
-
-            Equipment outboundEquip = outboundEquipments.get(outboundIndex);
-            if (hasCustomerLoadReference(outboundEquip)) {
-                continue;
-            }
-
-            if (!customerSizeCode.equals(getSizeCodeValue(outboundEquip))) {
-                continue;
-            }
-
-            copyCustomerLoadReferences(customerEquip, outboundEquip);
-            usedOutboundIndices.add(outboundIndex);
-            return true;
         }
-
-        return false;
-    }
-
-    private static boolean mapCustomerByFifo(Equipment customerEquip,
-                                             List<Equipment> outboundEquipments,
-                                             Set<Integer> usedOutboundIndices) {
-        for (int outboundIndex = 0; outboundIndex < outboundEquipments.size(); outboundIndex++) {
-            if (usedOutboundIndices.contains(outboundIndex)) {
-                continue;
-            }
-
-            Equipment outboundEquip = outboundEquipments.get(outboundIndex);
-            if (hasCustomerLoadReference(outboundEquip)) {
-                continue;
-            }
-
-            copyCustomerLoadReferences(customerEquip, outboundEquip);
-            usedOutboundIndices.add(outboundIndex);
-            return true;
-        }
-
-        return false;
     }
 
     private static boolean hasCustomerLoadReference(Equipment equipment) {
@@ -315,19 +287,12 @@ public class SupplementationUtil {
     }
 
     private static void copyCustomerLoadReferences(Equipment source, Equipment target) {
-        if (source.getReferences() == null) {
-            return;
-        }
-        List<EquipmentReference> customerCLRs = source.getReferences().stream()
-                .filter(r -> EquipmentReferenceType.CustomerLoadReference.name()
-                        .equals(r.getEquipmentReferenceType()))
-                .collect(Collectors.toList());
-        if (!customerCLRs.isEmpty()) {
-            if (target.getReferences() == null) {
-                target.setReferences(new ArrayList<>());
-            }
-            customerCLRs.forEach(r -> target.getReferences().add(
-                    new EquipmentReference(r.getEquipmentReferenceType(), r.getEquipmentReferenceValue())));
+        if (source.getReferences() != null && !source.getReferences().isEmpty()) {
+           
+            if (target.getReferences() == null) target.setReferences(new ArrayList<>());
+            source.getReferences().stream()
+                .filter(r -> EquipmentReferenceType.CustomerLoadReference.name().equals(r.getEquipmentReferenceType()))
+                .forEach(r -> target.getReferences().add(new EquipmentReference(r.getEquipmentReferenceType(), r.getEquipmentReferenceValue())));
         }
     }
 
