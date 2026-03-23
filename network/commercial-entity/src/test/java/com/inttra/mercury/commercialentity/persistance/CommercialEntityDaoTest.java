@@ -3,13 +3,16 @@ package com.inttra.mercury.commercialentity.persistance;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mockingDetails;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -20,6 +23,8 @@ import org.mockito.invocation.Invocation;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.inttra.mercury.commercialentity.model.CommercialEntity;
+import com.inttra.mercury.commercialentity.model.CommercialEntityAddress;
+import com.inttra.mercury.commercialentity.model.CommercialEntityContact;
 
 @ExtendWith(MockitoExtension.class)
 class CommercialEntityDaoTest {
@@ -55,6 +60,151 @@ class CommercialEntityDaoTest {
         assertNotNull(invocation,
                 "Expected CommercialEntityMapper.searchCommercialEntity(Integer, String, String, String) to be invoked");
         assertEquals(Arrays.asList(1000, "Acme", "US", "Oakland"), Arrays.asList(invocation.getArguments()));
+    }
+
+    @Test
+    void searchCommercialEntity_returnsMapperResult() {
+        List<CommercialEntity> expected = Arrays.asList(new CommercialEntity(), new CommercialEntity());
+
+        when(commercialEntityMapper.searchCommercialEntity(1000, "Acme", "US", "Oakland")).thenReturn(expected);
+
+        List<CommercialEntity> actual = commercialEntityDao.searchCommercialEntity(1000, "Acme", "US", "Oakland");
+
+        assertSame(expected, actual);
+        verify(commercialEntityMapper).searchCommercialEntity(1000, "Acme", "US", "Oakland");
+    }
+
+    @Test
+    void getMappedCommercialEntityIdsByNetworkParticipantId_returnsMapperResult() {
+        List<Integer> expected = Arrays.asList(77, 88);
+
+        when(commercialEntityMapper.getMappedCommercialEntityIdsByNetworkParticipantId(1001)).thenReturn(expected);
+
+        List<Integer> actual = commercialEntityDao.getMappedCommercialEntityIdsByNetworkParticipantId(1001);
+
+        assertSame(expected, actual);
+        verify(commercialEntityMapper).getMappedCommercialEntityIdsByNetworkParticipantId(1001);
+    }
+
+    @Test
+    void mapCompanies_delegatesCommercialEntityIdAndPayloadToMapper() {
+        CommercialEntity commercialEntity = new CommercialEntity();
+
+        invokeMapCompanies(77, commercialEntity, "testUser");
+
+        Invocation invocation = findInvocationByMethodName(commercialEntityMapper, "mapCompanies");
+        assertNotNull(invocation,
+                "Expected CommercialEntityMapper.mapCompanies(Integer, CommercialEntity, String, Date) to be invoked");
+        assertEquals(Integer.valueOf(77), invocation.getArgument(0));
+        assertSame(commercialEntity, invocation.getArgument(1));
+        assertEquals("testUser", invocation.getArgument(2));
+        assertNotNull(invocation.getArgument(3));
+    }
+
+    @Test
+    void demapCompanies_delegatesCommercialEntityIdAndNetworkParticipantIdToMapper() {
+        invokeDemapCompanies(77, 1001);
+
+        Invocation invocation = findInvocationByMethodName(commercialEntityMapper, "demapCompanies");
+        assertNotNull(invocation,
+                "Expected CommercialEntityMapper.demapCompanies(Integer, Integer) to be invoked");
+        assertEquals(Integer.valueOf(77), invocation.getArgument(0));
+        assertEquals(Integer.valueOf(1001), invocation.getArgument(1));
+    }
+
+    @Test
+    void insertCommercialEntity_insertsEntityAddressesAndContacts() {
+        CommercialEntity commercialEntity = buildCommercialEntityWithChildren();
+
+        CommercialEntity actual = commercialEntityDao.insertCommercialEntity(commercialEntity);
+
+        assertSame(commercialEntity, actual);
+        verify(commercialEntityMapper).insertCommercialEntity(commercialEntity);
+        verify(commercialEntityMapper).insertCommercialEntityAddress(commercialEntity.getAddresses().get(0));
+        verify(commercialEntityMapper).insertCommercialEntityAddressMap(
+                77,
+                201,
+                "creator",
+                commercialEntity.getAddresses().get(0).getCreatedOn());
+        verify(commercialEntityMapper).insertCommercialEntityContact(commercialEntity.getContacts().get(0));
+        verify(commercialEntityMapper).insertCommercialEntityContactMap(
+                77,
+                301,
+                "creator",
+                commercialEntity.getContacts().get(0).getCreatedOn());
+    }
+
+    @Test
+    void insertCommercialEntity_skipsAddressAndContactInserts_whenCollectionsAreEmptyOrNull() {
+        CommercialEntity commercialEntity = new CommercialEntity();
+        commercialEntity.setId(77);
+        commercialEntity.setAddresses(Collections.emptyList());
+        commercialEntity.setContacts(null);
+
+        CommercialEntity actual = commercialEntityDao.insertCommercialEntity(commercialEntity);
+
+        assertSame(commercialEntity, actual);
+        verify(commercialEntityMapper).insertCommercialEntity(commercialEntity);
+        verify(commercialEntityMapper, never()).insertCommercialEntityAddress(any());
+        verify(commercialEntityMapper, never()).insertCommercialEntityAddressMap(any(), any(), any(), any());
+        verify(commercialEntityMapper, never()).insertCommercialEntityContact(any());
+        verify(commercialEntityMapper, never()).insertCommercialEntityContactMap(any(), any(), any(), any());
+    }
+
+    private static CommercialEntity buildCommercialEntityWithChildren() {
+        CommercialEntity commercialEntity = new CommercialEntity();
+        commercialEntity.setId(77);
+
+        CommercialEntityAddress address = new CommercialEntityAddress();
+        address.setId(201);
+        address.setCreatedBy("creator");
+        address.setCreatedOn(new java.util.Date());
+
+        CommercialEntityContact contact = new CommercialEntityContact();
+        contact.setId(301);
+        contact.setCreatedBy("creator");
+        contact.setCreatedOn(new java.util.Date());
+
+        commercialEntity.setAddresses(Arrays.asList(address));
+        commercialEntity.setContacts(Arrays.asList(contact));
+        return commercialEntity;
+    }
+
+    private void invokeMapCompanies(Integer commercialEntityId, CommercialEntity commercialEntity, String createdBy) {
+        try {
+            Method method = CommercialEntityDao.class.getMethod("mapCompanies", Integer.class, CommercialEntity.class,
+                    String.class);
+            method.invoke(commercialEntityDao, commercialEntityId, commercialEntity, createdBy);
+        } catch (NoSuchMethodException e) {
+            throw new AssertionError(
+                    "Expected CommercialEntityDao.mapCompanies(Integer, CommercialEntity, String) to exist", e);
+        } catch (IllegalAccessException e) {
+            throw new AssertionError("Unable to access CommercialEntityDao.mapCompanies", e);
+        } catch (InvocationTargetException e) {
+            Throwable cause = e.getCause();
+            if (cause instanceof RuntimeException runtimeException) {
+                throw runtimeException;
+            }
+            throw new AssertionError("CommercialEntityDao.mapCompanies threw checked exception", cause);
+        }
+    }
+
+    private void invokeDemapCompanies(Integer commercialEntityId, Integer networkParticipantId) {
+        try {
+            Method method = CommercialEntityDao.class.getMethod("demapCompanies", Integer.class, Integer.class);
+            method.invoke(commercialEntityDao, commercialEntityId, networkParticipantId);
+        } catch (NoSuchMethodException e) {
+            throw new AssertionError(
+                    "Expected CommercialEntityDao.demapCompanies(Integer, Integer) to exist", e);
+        } catch (IllegalAccessException e) {
+            throw new AssertionError("Unable to access CommercialEntityDao.demapCompanies", e);
+        } catch (InvocationTargetException e) {
+            Throwable cause = e.getCause();
+            if (cause instanceof RuntimeException runtimeException) {
+                throw runtimeException;
+            }
+            throw new AssertionError("CommercialEntityDao.demapCompanies threw checked exception", cause);
+        }
     }
 
     @SuppressWarnings("unchecked")

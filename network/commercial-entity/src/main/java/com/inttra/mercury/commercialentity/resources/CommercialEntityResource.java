@@ -12,9 +12,11 @@ import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.POST;
+import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
@@ -78,6 +80,58 @@ public class CommercialEntityResource {
         }
 
         return commercialEntity;
+    }
+
+    @PUT
+    @Path("/{commercialEntityId}/mapCompanies")
+    @RolesAllowed({ "NETWORK_ADMIN" })
+    public CommercialEntity mapCompanies(@Context SecurityContext securityContext,
+            @PathParam("commercialEntityId") Integer commercialEntityId,
+            CommercialEntity commercialEntity) {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        if (!INTTRA_COMPANY_ID.equalsIgnoreCase(inttraPrincipal.getCompanyId().toString())) {
+            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+        }
+        if (commercialEntityId == null || commercialEntityId <= 0) {
+            throw new WebApplicationException("commercialEntityId must be greater than 0", Response.Status.BAD_REQUEST);
+        }
+        
+        if (commercialEntity == null) {
+            throw new WebApplicationException("CommercialEntity payload must be provided", Response.Status.BAD_REQUEST);
+        }
+
+        if(!commercialEntityId.equals(commercialEntity.getId())) {
+            throw new WebApplicationException("Path parameter commercialEntityId does not match payload commercialEntity id",
+                    Response.Status.BAD_REQUEST);
+
+        }
+        if (commercialEntity.getNetworkParticipants() == null
+                || commercialEntity.getNetworkParticipants().isEmpty()) {
+            throw new WebApplicationException("At least one network participant must be provided",
+                    Response.Status.BAD_REQUEST);
+        }
+
+        return commercialEntityService.mapCompanies(commercialEntityId, commercialEntity,inttraPrincipal);
+    }
+
+    @DELETE
+    @Path("/{commercialEntityId}/demapCompanies")
+    @RolesAllowed({ "NETWORK_ADMIN" })
+    public CommercialEntity demapCompanies(@Context SecurityContext securityContext,
+            @PathParam("commercialEntityId") Integer commercialEntityId,
+            @QueryParam("networkParticipantId") Integer networkParticipantId) {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        if (!INTTRA_COMPANY_ID.equalsIgnoreCase(inttraPrincipal.getCompanyId().toString())) {
+            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+        }
+        if (commercialEntityId == null || commercialEntityId <= 0) {
+            throw new WebApplicationException("commercialEntityId must be provided", Response.Status.BAD_REQUEST);
+        }
+        if (networkParticipantId == null || networkParticipantId <= 0) {
+            throw new WebApplicationException("networkParticipantId must be provided", Response.Status.BAD_REQUEST);
+        }
+
+        return commercialEntityService.demapCompanies(commercialEntityId, networkParticipantId);
     }
 
     @POST

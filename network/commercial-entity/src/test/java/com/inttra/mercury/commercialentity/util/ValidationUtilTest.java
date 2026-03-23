@@ -17,6 +17,15 @@ import jakarta.ws.rs.core.Response;
 class ValidationUtilTest {
 
     @Test
+    void validateAndNormalizeAddress_throwsBadRequest_whenAddressesIsNull() {
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> ValidationUtil.validateAndNormalizeAddress(null));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        assertEquals("Addresses cannot be null", exception.getMessage());
+    }
+
+    @Test
     void validateAndNormalizeAddress_normalizesAndTrims_whenValid() {
         CommercialEntityAddress billing = buildAddress("  Billing  ", true);
         billing.setStreet(" 123 Main St ");
@@ -33,6 +42,17 @@ class ValidationUtilTest {
     }
 
     @Test
+    void validateAndNormalizeAddress_throwsBadRequest_whenAddressElementIsNull() {
+        List<CommercialEntityAddress> addresses = Arrays.asList(buildAddress("Billing", true), null);
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> ValidationUtil.validateAndNormalizeAddress(addresses));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        assertEquals("Address cannot be null at index 1", exception.getMessage());
+    }
+
+    @Test
     void validateAndNormalizeAddress_throwsBadRequest_whenRequiredAddressTypeMissing() {
         List<CommercialEntityAddress> addresses = List.of(buildAddress("Ship_To", true));
 
@@ -40,6 +60,20 @@ class ValidationUtilTest {
                 () -> ValidationUtil.validateAndNormalizeAddress(addresses));
 
         assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+    }
+
+    @Test
+    void validateAndNormalizeAddress_throwsBadRequest_whenAddressTypeIsInvalid() {
+        CommercialEntityAddress billing = buildAddress("Billing", true);
+        CommercialEntityAddress invalid = buildAddress("Warehouse", true);
+
+        List<CommercialEntityAddress> addresses = Arrays.asList(billing, invalid);
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> ValidationUtil.validateAndNormalizeAddress(addresses));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        assertEquals("Invalid address type at index 1: Warehouse", exception.getMessage());
     }
 
     @Test
@@ -54,6 +88,16 @@ class ValidationUtilTest {
                 () -> ValidationUtil.validateAndNormalizeAddress(addresses));
 
         assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        assertEquals("Address field 'city' is mandatory at index 0", exception.getMessage());
+        }
+
+        @Test
+        void validateAndNormalizeContact_throwsBadRequest_whenContactsIsNull() {
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+            () -> ValidationUtil.validateAndNormalizeContact(null));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        assertEquals("Contacts cannot be null", exception.getMessage());
     }
 
     @Test
@@ -74,6 +118,29 @@ class ValidationUtilTest {
     }
 
     @Test
+    void validateAndNormalizeContact_throwsBadRequest_whenContactElementIsNull() {
+        List<CommercialEntityContact> contacts = Arrays.asList(buildContact("Business", true, "biz@acme.com"), null);
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> ValidationUtil.validateAndNormalizeContact(contacts));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        assertEquals("Contact cannot be null at index 1", exception.getMessage());
+    }
+
+    @Test
+    void validateAndNormalizeContact_throwsBadRequest_whenMandatoryFieldMissing() {
+        CommercialEntityContact business = buildContact("Business", true, "biz@acme.com");
+        business.setContactName("   ");
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> ValidationUtil.validateAndNormalizeContact(List.of(business)));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        assertEquals("Contact field 'contactName' is mandatory at index 0", exception.getMessage());
+    }
+
+    @Test
     void validateAndNormalizeContact_throwsBadRequest_whenEmailFormatInvalid() {
         List<CommercialEntityContact> contacts = List.of(buildContact("Business", true, "bad-email"));
 
@@ -81,6 +148,18 @@ class ValidationUtilTest {
                 () -> ValidationUtil.validateAndNormalizeContact(contacts));
 
         assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        assertEquals("Invalid email format at index 0: bad-email", exception.getMessage());
+        }
+
+        @Test
+        void validateAndNormalizeContact_throwsBadRequest_whenContactTypeInvalid() {
+        List<CommercialEntityContact> contacts = List.of(buildContact("Unknown", true, "biz@acme.com"));
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+            () -> ValidationUtil.validateAndNormalizeContact(contacts));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        assertEquals("Invalid contact type at index 0: Unknown", exception.getMessage());
     }
 
     @Test
@@ -91,6 +170,17 @@ class ValidationUtilTest {
                 () -> ValidationUtil.validateAndNormalizeContact(contacts));
 
         assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+    }
+
+    @Test
+    void validatePrimaryAddressByType_succeeds_whenExactlyOnePrimaryPerPresentType() {
+        CommercialEntityAddress billing = buildAddress("Billing", true);
+        CommercialEntityAddress shipTo = buildAddress("Ship_To", true);
+
+        ValidationUtil.validatePrimaryAddressByType(Arrays.asList(billing, shipTo));
+
+        assertEquals("Billing", billing.getAddressType());
+        assertEquals("Ship_To", shipTo.getAddressType());
     }
 
     @Test
@@ -118,6 +208,17 @@ class ValidationUtilTest {
                 () -> ValidationUtil.validatePrimaryAddressByType(addresses));
 
         assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+    }
+
+    @Test
+    void validatePrimaryContactByType_succeeds_whenExactlyOnePrimaryPerPresentType() {
+        CommercialEntityContact business = buildContact("Business", true, "biz@acme.com");
+        CommercialEntityContact technical = buildContact("Technical", true, "tech@acme.com");
+
+        ValidationUtil.validatePrimaryContactByType(Arrays.asList(business, technical));
+
+        assertEquals("Business", business.getContactType());
+        assertEquals("Technical", technical.getContactType());
     }
 
     @Test
