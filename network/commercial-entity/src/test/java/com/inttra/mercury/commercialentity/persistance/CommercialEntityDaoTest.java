@@ -57,6 +57,37 @@ class CommercialEntityDaoTest {
         assertEquals(Arrays.asList(1000, "Acme", "US", "Oakland"), Arrays.asList(invocation.getArguments()));
     }
 
+    @Test
+    void mapCompanies_delegatesCommercialEntityIdAndPayloadToMapper() {
+        CommercialEntity commercialEntity = new CommercialEntity();
+
+        invokeMapCompanies(77, commercialEntity);
+
+        Invocation invocation = findInvocationByMethodName(commercialEntityMapper, "mapCompanies");
+        assertNotNull(invocation,
+                "Expected CommercialEntityMapper.mapCompanies(Integer, CommercialEntity) to be invoked");
+        assertEquals(Integer.valueOf(77), invocation.getArgument(0));
+        assertSame(commercialEntity, invocation.getArgument(1));
+    }
+
+    private void invokeMapCompanies(Integer commercialEntityId, CommercialEntity commercialEntity) {
+        try {
+            Method method = CommercialEntityDao.class.getMethod("mapCompanies", Integer.class, CommercialEntity.class);
+            method.invoke(commercialEntityDao, commercialEntityId, commercialEntity);
+        } catch (NoSuchMethodException e) {
+            throw new AssertionError(
+                    "Expected CommercialEntityDao.mapCompanies(Integer, CommercialEntity) to exist", e);
+        } catch (IllegalAccessException e) {
+            throw new AssertionError("Unable to access CommercialEntityDao.mapCompanies", e);
+        } catch (InvocationTargetException e) {
+            Throwable cause = e.getCause();
+            if (cause instanceof RuntimeException runtimeException) {
+                throw runtimeException;
+            }
+            throw new AssertionError("CommercialEntityDao.mapCompanies threw checked exception", cause);
+        }
+    }
+
     @SuppressWarnings("unchecked")
     private List<CommercialEntity> invokeSearchCommercialEntity(Integer inttraCompanyId, String companyLegalName,
             String country, String city) {

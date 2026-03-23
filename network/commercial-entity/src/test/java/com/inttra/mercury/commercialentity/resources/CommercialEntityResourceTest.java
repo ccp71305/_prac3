@@ -29,6 +29,7 @@ import com.inttra.mercury.commercialentity.model.CommercialEntity;
 import com.inttra.mercury.commercialentity.model.CommercialEntityAddress;
 import com.inttra.mercury.commercialentity.model.CommercialEntityContact;
 import com.inttra.mercury.commercialentity.services.CommercialEntityService;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.Response;
@@ -108,6 +109,20 @@ class CommercialEntityResourceTest {
         assertNotNull(invocation,
                 "Expected CommercialEntityService.searchCommercialEntity(Integer, String, String, String) to be invoked");
         assertEquals(Arrays.asList(1000, "Acme", "US", "Oakland"), Arrays.asList(invocation.getArguments()));
+    }
+
+    @Test
+    void mapCompanies_delegatesCommercialEntityIdAndPayloadToService() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
+        CommercialEntity commercialEntity = buildCommercialEntityWithNetworkParticipants();
+
+        invokeMapCompanies(77, commercialEntity);
+
+        Invocation invocation = findInvocationByMethodName(commercialEntityService, "mapCompanies");
+        assertNotNull(invocation,
+                "Expected CommercialEntityService.mapCompanies(Integer, CommercialEntity) to be invoked");
+        assertEquals(Integer.valueOf(77), invocation.getArgument(0));
+        assertSame(commercialEntity, invocation.getArgument(1));
     }
 
     @Test
@@ -236,6 +251,12 @@ class CommercialEntityResourceTest {
         return commercialEntity;
     }
 
+    private static CommercialEntity buildCommercialEntityWithNetworkParticipants() {
+        CommercialEntity commercialEntity = new CommercialEntity();
+        commercialEntity.setNetworkParticipants(Arrays.asList(buildNetworkParticipant(1001), buildNetworkParticipant(1002)));
+        return commercialEntity;
+    }
+
     private static CommercialEntityAddress buildAddress(String addressType, boolean isPrimary) {
         CommercialEntityAddress address = new CommercialEntityAddress();
         address.setStreet("123 Main St");
@@ -255,6 +276,33 @@ class CommercialEntityResourceTest {
         contact.setContactType(contactType);
         contact.setPrimary(isPrimary);
         return contact;
+    }
+
+    private static NetworkParticipant buildNetworkParticipant(int id) {
+        NetworkParticipant networkParticipant = new NetworkParticipant();
+        networkParticipant.setId(id);
+        return networkParticipant;
+    }
+
+    @SuppressWarnings("unchecked")
+    private List<CommercialEntity> invokeMapCompanies(Integer commercialEntityId, CommercialEntity commercialEntity) {
+        try {
+            Method method = CommercialEntityResource.class.getMethod("mapCompanies", SecurityContext.class,
+                    Integer.class, CommercialEntity.class);
+            return (List<CommercialEntity>) method.invoke(resource, securityContext, commercialEntityId, commercialEntity);
+        } catch (NoSuchMethodException e) {
+            throw new AssertionError(
+                    "Expected CommercialEntityResource.mapCompanies(SecurityContext, Integer, CommercialEntity) to exist",
+                    e);
+        } catch (IllegalAccessException e) {
+            throw new AssertionError("Unable to access CommercialEntityResource.mapCompanies", e);
+        } catch (InvocationTargetException e) {
+            Throwable cause = e.getCause();
+            if (cause instanceof RuntimeException runtimeException) {
+                throw runtimeException;
+            }
+            throw new AssertionError("CommercialEntityResource.mapCompanies threw checked exception", cause);
+        }
     }
 
     @SuppressWarnings("unchecked")

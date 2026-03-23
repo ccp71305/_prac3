@@ -162,6 +162,19 @@ class CommercialEntityServiceTest {
         assertEquals(Arrays.asList(null, "Acme", null, null), Arrays.asList(invocation.getArguments()));
     }
 
+    @Test
+    void mapCompanies_delegatesCommercialEntityIdAndPayloadToDao() {
+        CommercialEntity commercialEntity = new CommercialEntity();
+
+        invokeMapCompanies(77, commercialEntity);
+
+        Invocation invocation = findInvocationByMethodName(commercialEntityDao, "mapCompanies");
+        assertNotNull(invocation,
+                "Expected CommercialEntityDao.mapCompanies(Integer, CommercialEntity) to be invoked");
+        assertEquals(Integer.valueOf(77), invocation.getArgument(0));
+        assertSame(commercialEntity, invocation.getArgument(1));
+    }
+
     private static CommercialEntity buildCommercialEntityWithChildren() {
         CommercialEntity entity = new CommercialEntity();
         entity.setId(100);
@@ -175,6 +188,25 @@ class CommercialEntityServiceTest {
         entity.setAddresses(Arrays.asList(address));
         entity.setContacts(Arrays.asList(contact));
         return entity;
+    }
+
+    private void invokeMapCompanies(Integer commercialEntityId, CommercialEntity commercialEntity) {
+        try {
+            Method method = CommercialEntityService.class.getMethod("mapCompanies", Integer.class,
+                    CommercialEntity.class);
+            method.invoke(service, commercialEntityId, commercialEntity);
+        } catch (NoSuchMethodException e) {
+            throw new AssertionError(
+                    "Expected CommercialEntityService.mapCompanies(Integer, CommercialEntity) to exist", e);
+        } catch (IllegalAccessException e) {
+            throw new AssertionError("Unable to access CommercialEntityService.mapCompanies", e);
+        } catch (InvocationTargetException e) {
+            Throwable cause = e.getCause();
+            if (cause instanceof RuntimeException runtimeException) {
+                throw runtimeException;
+            }
+            throw new AssertionError("CommercialEntityService.mapCompanies threw checked exception", cause);
+        }
     }
 
     @SuppressWarnings("unchecked")
