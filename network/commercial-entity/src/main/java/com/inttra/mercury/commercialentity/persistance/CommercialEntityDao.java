@@ -24,6 +24,11 @@ public class CommercialEntityDao {
         return commercialEntityMapper.getCommercialEntity(commercialEntityId);
     }
 
+    public List<CommercialEntity> searchCommercialEntity(Integer inttraCompanyId, String companyLegalName,
+            String country, String city) {
+        return commercialEntityMapper.searchCommercialEntity(inttraCompanyId, companyLegalName, country, city);
+    }
+
     @Transactional
     public CommercialEntity insertCommercialEntity(CommercialEntity commercialEntity) {
 

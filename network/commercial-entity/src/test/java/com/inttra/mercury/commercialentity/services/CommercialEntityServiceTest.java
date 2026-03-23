@@ -4,17 +4,24 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mockingDetails;
 import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
 import java.util.Arrays;
+import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
+import org.mockito.invocation.Invocation;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.inttra.mercury.auth.model.InttraPrincipal;
@@ -126,6 +133,35 @@ class CommercialEntityServiceTest {
         verify(commercialEntityDao).insertCommercialEntity(entity);
     }
 
+    @Test
+    void searchCommercialEntity_delegatesAllFiltersToDao() {
+        invokeSearchCommercialEntity(1000, "Acme", "US", "Oakland");
+
+        Invocation invocation = findInvocationByMethodName(commercialEntityDao, "searchCommercialEntity");
+        assertNotNull(invocation,
+                "Expected CommercialEntityDao.searchCommercialEntity(Integer, String, String, String) to be invoked");
+        assertEquals(Arrays.asList(1000, "Acme", "US", "Oakland"), Arrays.asList(invocation.getArguments()));
+    }
+
+    @Test
+    void searchCommercialEntity_normalizesZeroAndBlankFilters_beforeDelegatingToDao() {
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+                () -> invokeSearchCommercialEntity(0, "   ", "  ", "   "));
+
+        assertEquals("At least one search parameter must be provided", exception.getMessage());
+        verify(commercialEntityDao, never()).searchCommercialEntity(any(), any(), any(), any());
+    }
+
+    @Test
+    void searchCommercialEntity_normalizesZeroAndBlankFilters_withAtLeastOneFilter_beforeDelegatingToDao() {
+        invokeSearchCommercialEntity(0, "  Acme  ", "  ", "   ");
+
+        Invocation invocation = findInvocationByMethodName(commercialEntityDao, "searchCommercialEntity");
+        assertNotNull(invocation,
+                "Expected CommercialEntityDao.searchCommercialEntity(Integer, String, String, String) to be invoked");
+        assertEquals(Arrays.asList(null, "Acme", null, null), Arrays.asList(invocation.getArguments()));
+    }
+
     private static CommercialEntity buildCommercialEntityWithChildren() {
         CommercialEntity entity = new CommercialEntity();
         entity.setId(100);
@@ -139,5 +175,34 @@ class CommercialEntityServiceTest {
         entity.setAddresses(Arrays.asList(address));
         entity.setContacts(Arrays.asList(contact));
         return entity;
+    }
+
+    @SuppressWarnings("unchecked")
+    private List<CommercialEntity> invokeSearchCommercialEntity(Integer inttraCompanyId, String companyLegalName,
+            String country, String city) {
+        try {
+            Method method = CommercialEntityService.class.getMethod("searchCommercialEntity", Integer.class,
+                    String.class, String.class, String.class);
+            return (List<CommercialEntity>) method.invoke(service, inttraCompanyId, companyLegalName, country, city);
+        } catch (NoSuchMethodException e) {
+            throw new AssertionError(
+                    "Expected CommercialEntityService.searchCommercialEntity(Integer, String, String, String) to exist",
+                    e);
+        } catch (IllegalAccessException e) {
+            throw new AssertionError("Unable to access CommercialEntityService.searchCommercialEntity", e);
+        } catch (InvocationTargetException e) {
+            Throwable cause = e.getCause();
+            if (cause instanceof RuntimeException runtimeException) {
+                throw runtimeException;
+            }
+            throw new AssertionError("CommercialEntityService.searchCommercialEntity threw checked exception", cause);
+        }
+    }
+
+    private static Invocation findInvocationByMethodName(Object mock, String methodName) {
+        return mockingDetails(mock).getInvocations().stream()
+                .filter(invocation -> invocation.getMethod().getName().equals(methodName))
+                .findFirst()
+                .orElse(null);
     }
 }

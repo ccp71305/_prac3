@@ -3,10 +3,12 @@ package com.inttra.mercury.commercialentity.services;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.commercialentity.model.CommercialEntity;
 import com.inttra.mercury.commercialentity.persistance.CommercialEntityDao;
+import org.apache.commons.lang3.StringUtils;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 
 import java.util.Date;
+import java.util.List;
 
 import org.mybatis.guice.transactional.Transactional;
 
@@ -22,6 +24,28 @@ public class CommercialEntityService {
 
     public CommercialEntity getCommercialEntity(Integer commercialEntityId) {
         return commercialEntityDao.getCommercialEntity(commercialEntityId);
+    }
+
+    public List<CommercialEntity> searchCommercialEntity(Integer inttraCompanyId, String companyLegalName,
+            String country, String city) {
+
+        Integer normalizedInttraCompanyId = Integer.valueOf(0).equals(inttraCompanyId) ? null : inttraCompanyId;
+        String normalizedCompanyLegalName = StringUtils.trimToNull(companyLegalName);
+        String normalizedCountry = StringUtils.trimToNull(country);
+        String normalizedCity = StringUtils.trimToNull(city);
+
+        if (normalizedInttraCompanyId == null
+                && normalizedCompanyLegalName == null
+                && normalizedCountry == null
+                && normalizedCity == null) {
+            throw new IllegalArgumentException("At least one search parameter must be provided");
+        }
+        
+        return commercialEntityDao.searchCommercialEntity(
+            normalizedInttraCompanyId,
+            normalizedCompanyLegalName,
+            normalizedCountry,
+            normalizedCity);
     }
 
     @Transactional

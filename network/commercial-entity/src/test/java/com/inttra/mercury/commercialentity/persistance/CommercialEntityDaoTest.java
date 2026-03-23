@@ -1,13 +1,22 @@
 package com.inttra.mercury.commercialentity.persistance;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.mockito.Mockito.mockingDetails;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
+import java.util.Arrays;
+import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
+import org.mockito.invocation.Invocation;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.inttra.mercury.commercialentity.model.CommercialEntity;
@@ -36,5 +45,44 @@ class CommercialEntityDaoTest {
 
         assertSame(expected, actual);
         verify(commercialEntityMapper).getCommercialEntity(2);
+    }
+
+    @Test
+    void searchCommercialEntity_delegatesAllFiltersToMapper() {
+        invokeSearchCommercialEntity(1000, "Acme", "US", "Oakland");
+
+        Invocation invocation = findInvocationByMethodName(commercialEntityMapper, "searchCommercialEntity");
+        assertNotNull(invocation,
+                "Expected CommercialEntityMapper.searchCommercialEntity(Integer, String, String, String) to be invoked");
+        assertEquals(Arrays.asList(1000, "Acme", "US", "Oakland"), Arrays.asList(invocation.getArguments()));
+    }
+
+    @SuppressWarnings("unchecked")
+    private List<CommercialEntity> invokeSearchCommercialEntity(Integer inttraCompanyId, String companyLegalName,
+            String country, String city) {
+        try {
+            Method method = CommercialEntityDao.class.getMethod("searchCommercialEntity", Integer.class, String.class,
+                    String.class, String.class);
+            return (List<CommercialEntity>) method.invoke(commercialEntityDao, inttraCompanyId, companyLegalName,
+                    country, city);
+        } catch (NoSuchMethodException e) {
+            throw new AssertionError(
+                    "Expected CommercialEntityDao.searchCommercialEntity(Integer, String, String, String) to exist", e);
+        } catch (IllegalAccessException e) {
+            throw new AssertionError("Unable to access CommercialEntityDao.searchCommercialEntity", e);
+        } catch (InvocationTargetException e) {
+            Throwable cause = e.getCause();
+            if (cause instanceof RuntimeException runtimeException) {
+                throw runtimeException;
+            }
+            throw new AssertionError("CommercialEntityDao.searchCommercialEntity threw checked exception", cause);
+        }
+    }
+
+    private static Invocation findInvocationByMethodName(Object mock, String methodName) {
+        return mockingDetails(mock).getInvocations().stream()
+                .filter(invocation -> invocation.getMethod().getName().equals(methodName))
+                .findFirst()
+                .orElse(null);
     }
 }
