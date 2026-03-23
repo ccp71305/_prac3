@@ -24,6 +24,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.inttra.mercury.commercialentity.model.CommercialEntity;
 import com.inttra.mercury.commercialentity.model.CommercialEntityAddress;
+import com.inttra.mercury.commercialentity.model.CommercialEntityContract;
 import com.inttra.mercury.commercialentity.model.CommercialEntityContact;
 
 @ExtendWith(MockitoExtension.class)
@@ -151,6 +152,19 @@ class CommercialEntityDaoTest {
         verify(commercialEntityMapper, never()).insertCommercialEntityContactMap(any(), any(), any(), any());
     }
 
+    @Test
+    void insertCommercialEntityContract_delegatesContractToMapper() {
+        CommercialEntityContract contract = new CommercialEntityContract();
+        contract.setContractNumber("CN-1001");
+
+        invokeInsertCommercialEntityContract(contract);
+
+        Invocation invocation = findInvocationByMethodName(commercialEntityMapper, "insertCommercialEntityContract");
+        assertNotNull(invocation,
+                "Expected CommercialEntityMapper.insertCommercialEntityContract(CommercialEntityContract) to be invoked");
+        assertSame(contract, invocation.getArgument(0));
+    }
+
     private static CommercialEntity buildCommercialEntityWithChildren() {
         CommercialEntity commercialEntity = new CommercialEntity();
         commercialEntity.setId(77);
@@ -204,6 +218,26 @@ class CommercialEntityDaoTest {
                 throw runtimeException;
             }
             throw new AssertionError("CommercialEntityDao.demapCompanies threw checked exception", cause);
+        }
+    }
+
+    private CommercialEntityContract invokeInsertCommercialEntityContract(CommercialEntityContract contract) {
+        try {
+            Method method = CommercialEntityDao.class.getMethod("insertCommercialEntityContract",
+                    CommercialEntityContract.class);
+            return (CommercialEntityContract) method.invoke(commercialEntityDao, contract);
+        } catch (NoSuchMethodException e) {
+            throw new AssertionError(
+                    "Expected CommercialEntityDao.insertCommercialEntityContract(CommercialEntityContract) to exist",
+                    e);
+        } catch (IllegalAccessException e) {
+            throw new AssertionError("Unable to access CommercialEntityDao.insertCommercialEntityContract", e);
+        } catch (InvocationTargetException e) {
+            Throwable cause = e.getCause();
+            if (cause instanceof RuntimeException runtimeException) {
+                throw runtimeException;
+            }
+            throw new AssertionError("CommercialEntityDao.insertCommercialEntityContract threw checked exception", cause);
         }
     }
 

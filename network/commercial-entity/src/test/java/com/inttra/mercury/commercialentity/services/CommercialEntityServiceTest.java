@@ -30,6 +30,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.commercialentity.model.CommercialEntity;
 import com.inttra.mercury.commercialentity.model.CommercialEntityAddress;
+import com.inttra.mercury.commercialentity.model.CommercialEntityContract;
 import com.inttra.mercury.commercialentity.model.CommercialEntityContact;
 import com.inttra.mercury.commercialentity.persistance.CommercialEntityDao;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
@@ -439,6 +440,28 @@ class CommercialEntityServiceTest {
         verify(commercialEntityDao).demapCompanies(77, 1001);
     }
 
+    @Test
+    void createCommercialEntityContract_delegatesContractAndPopulatesAuditFields() {
+        CommercialEntityContract contract = new CommercialEntityContract();
+        contract.setId(123);
+        contract.setContractNumber("CN-1001");
+        contract.setContractName("Carrier Contract");
+
+        CommercialEntityContract actual = invokeCreateCommercialEntityContract(contract, inttraPrincipal);
+
+        assertSame(contract, actual);
+        assertNull(contract.getId());
+        assertEquals("Test User", contract.getCreatedBy());
+        assertEquals("Test User", contract.getUpdatedBy());
+        assertNotNull(contract.getCreatedOn());
+        assertNotNull(contract.getUpdatedOn());
+
+        Invocation invocation = findInvocationByMethodName(commercialEntityDao, "insertCommercialEntityContract");
+        assertNotNull(invocation,
+                "Expected CommercialEntityDao.insertCommercialEntityContract(CommercialEntityContract) to be invoked");
+        assertSame(contract, invocation.getArgument(0));
+    }
+
     private static CommercialEntity buildCommercialEntityWithChildren() {
         CommercialEntity entity = new CommercialEntity();
         entity.setId(100);
@@ -489,6 +512,27 @@ class CommercialEntityServiceTest {
                 throw runtimeException;
             }
             throw new AssertionError("CommercialEntityService.demapCompanies threw checked exception", cause);
+        }
+    }
+
+    private CommercialEntityContract invokeCreateCommercialEntityContract(CommercialEntityContract contract,
+            InttraPrincipal principal) {
+        try {
+            Method method = CommercialEntityService.class.getMethod("createCommercialEntityContract",
+                    CommercialEntityContract.class, InttraPrincipal.class);
+            return (CommercialEntityContract) method.invoke(service, contract, principal);
+        } catch (NoSuchMethodException e) {
+            throw new AssertionError(
+                    "Expected CommercialEntityService.createCommercialEntityContract(CommercialEntityContract, InttraPrincipal) to exist",
+                    e);
+        } catch (IllegalAccessException e) {
+            throw new AssertionError("Unable to access CommercialEntityService.createCommercialEntityContract", e);
+        } catch (InvocationTargetException e) {
+            Throwable cause = e.getCause();
+            if (cause instanceof RuntimeException runtimeException) {
+                throw runtimeException;
+            }
+            throw new AssertionError("CommercialEntityService.createCommercialEntityContract threw checked exception", cause);
         }
     }
 

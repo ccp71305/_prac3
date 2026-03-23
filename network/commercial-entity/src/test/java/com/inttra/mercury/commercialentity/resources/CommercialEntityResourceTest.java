@@ -27,6 +27,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.commercialentity.model.CommercialEntity;
 import com.inttra.mercury.commercialentity.model.CommercialEntityAddress;
+import com.inttra.mercury.commercialentity.model.CommercialEntityContract;
 import com.inttra.mercury.commercialentity.model.CommercialEntityContact;
 import com.inttra.mercury.commercialentity.services.CommercialEntityService;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
@@ -445,6 +446,21 @@ class CommercialEntityResourceTest {
         verify(commercialEntityService).createCommercialEntity(eq(commercialEntity), eq(principal));
     }
 
+    @Test
+    void createCommercialEntityContract_delegatesPayloadAndPrincipalToService() {
+        InttraPrincipal principal = principalWithCompanyId(1000);
+        when(securityContext.getUserPrincipal()).thenReturn(principal);
+        CommercialEntityContract contract = buildCommercialEntityContract();
+
+        invokeCreateCommercialEntityContract(contract);
+
+        Invocation invocation = findInvocationByMethodName(commercialEntityService, "createCommercialEntityContract");
+        assertNotNull(invocation,
+                "Expected CommercialEntityService.createCommercialEntityContract(CommercialEntityContract, InttraPrincipal) to be invoked");
+        assertSame(contract, invocation.getArgument(0));
+        assertSame(principal, invocation.getArgument(1));
+    }
+
     private static InttraPrincipal principalWithCompanyId(Integer companyId) {
         InttraPrincipal principal = new InttraPrincipal();
         principal.setCompanyId(companyId);
@@ -497,6 +513,14 @@ class CommercialEntityResourceTest {
         return networkParticipant;
     }
 
+    private static CommercialEntityContract buildCommercialEntityContract() {
+        CommercialEntityContract contract = new CommercialEntityContract();
+        contract.setContractNumber("CN-1001");
+        contract.setContractName("Carrier Contract");
+        contract.setContractStatus("ACTIVE");
+        return contract;
+    }
+
     @SuppressWarnings("unchecked")
     private List<CommercialEntity> invokeMapCompanies(Integer commercialEntityId, CommercialEntity commercialEntity) {
         try {
@@ -535,6 +559,26 @@ class CommercialEntityResourceTest {
                 throw runtimeException;
             }
             throw new AssertionError("CommercialEntityResource.demapCompanies threw checked exception", cause);
+        }
+    }
+
+    private CommercialEntityContract invokeCreateCommercialEntityContract(CommercialEntityContract contract) {
+        try {
+            Method method = CommercialEntityResource.class.getMethod("createCommercialEntityContract",
+                    SecurityContext.class, CommercialEntityContract.class);
+            return (CommercialEntityContract) method.invoke(resource, securityContext, contract);
+        } catch (NoSuchMethodException e) {
+            throw new AssertionError(
+                    "Expected CommercialEntityResource.createCommercialEntityContract(SecurityContext, CommercialEntityContract) to exist",
+                    e);
+        } catch (IllegalAccessException e) {
+            throw new AssertionError("Unable to access CommercialEntityResource.createCommercialEntityContract", e);
+        } catch (InvocationTargetException e) {
+            Throwable cause = e.getCause();
+            if (cause instanceof RuntimeException runtimeException) {
+                throw runtimeException;
+            }
+            throw new AssertionError("CommercialEntityResource.createCommercialEntityContract threw checked exception", cause);
         }
     }
 
