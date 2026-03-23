@@ -3,9 +3,14 @@ package com.inttra.mercury.commercialentity.services;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.commercialentity.model.CommercialEntity;
 import com.inttra.mercury.commercialentity.persistance.CommercialEntityDao;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
+import com.inttra.mercury.networkparticipant.service.provider.mercury.MercuryCompanyService;
+
 import org.apache.commons.lang3.StringUtils;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
+import jakarta.ws.rs.WebApplicationException;
+import jakarta.ws.rs.core.Response;
 
 import java.util.Date;
 import java.util.List;
@@ -16,10 +21,13 @@ import org.mybatis.guice.transactional.Transactional;
 public class CommercialEntityService {
 
     private final CommercialEntityDao commercialEntityDao;
+    private final MercuryCompanyService mercuryCompanyService;
 
     @Inject
-    public CommercialEntityService(CommercialEntityDao commercialEntityDao) {
+    public CommercialEntityService(CommercialEntityDao commercialEntityDao,
+            MercuryCompanyService mercuryCompanyService) {
         this.commercialEntityDao = commercialEntityDao;
+        this.mercuryCompanyService = mercuryCompanyService;
     }
 
     public CommercialEntity getCommercialEntity(Integer commercialEntityId) {
@@ -40,21 +48,101 @@ public class CommercialEntityService {
                 && normalizedCity == null) {
             throw new IllegalArgumentException("At least one search parameter must be provided");
         }
-        
+
         return commercialEntityDao.searchCommercialEntity(
-            normalizedInttraCompanyId,
-            normalizedCompanyLegalName,
-            normalizedCountry,
-            normalizedCity);
+                normalizedInttraCompanyId,
+                normalizedCompanyLegalName,
+                normalizedCountry,
+                normalizedCity);
     }
 
     @Transactional
-    public CommercialEntity createCommercialEntity(CommercialEntity commercialEntity,InttraPrincipal inttraPrincipal) {
+    public CommercialEntity createCommercialEntity(CommercialEntity commercialEntity, InttraPrincipal inttraPrincipal) {
 
         buildCommercialEntity(commercialEntity, inttraPrincipal);
         return commercialEntityDao.insertCommercialEntity(commercialEntity);
     }
 
+    @Transactional
+    public CommercialEntity mapCompanies(Integer commercialEntityId, CommercialEntity commercialEntity,
+            InttraPrincipal inttraPrincipal) {
+        validateNetworkParticipants(commercialEntity.getNetworkParticipants());
+        validateCommercialEntity(commercialEntity);
+        validateCommercialEntityNetworkParticipantMapping(commercialEntityId,
+                commercialEntity.getNetworkParticipants());
+        commercialEntityDao.mapCompanies(commercialEntityId, commercialEntity, inttraPrincipal.calcFullName());
+        return commercialEntityDao.getCommercialEntity(commercialEntityId);
+    }
+
+    @Transactional
+    public CommercialEntity demapCompanies(Integer commercialEntityId, Integer networkParticipantId) {
+        CommercialEntity existingCommercialEntity = commercialEntityDao.getCommercialEntity(commercialEntityId);
+        if (existingCommercialEntity == null) {
+            throw new WebApplicationException("Commercial entity not found for id: " + commercialEntityId,
+                    Response.Status.BAD_REQUEST);
+        }
+
+        List<Integer> mappedCommercialEntityIds = commercialEntityDao
+                .getMappedCommercialEntityIdsByNetworkParticipantId(networkParticipantId);
+        if (mappedCommercialEntityIds == null || mappedCommercialEntityIds.isEmpty()
+                || !mappedCommercialEntityIds.contains(commercialEntityId)) {
+            throw new WebApplicationException(
+                    "Network participant : " + networkParticipantId + " is not mapped to the commercial entity: "
+                            + commercialEntityId,
+                    Response.Status.BAD_REQUEST);
+        }
+        commercialEntityDao.demapCompanies(commercialEntityId, networkParticipantId);
+        return commercialEntityDao.getCommercialEntity(commercialEntityId);
+    }
+
+    private void validateCommercialEntityNetworkParticipantMapping(Integer commercialEntityId,
+            List<NetworkParticipant> networkParticipants) {
+        for (NetworkParticipant participant : networkParticipants) {
+            List<Integer> mappedCommercialEntityIds = commercialEntityDao
+                    .getMappedCommercialEntityIdsByNetworkParticipantId(participant.getId());
+            if (mappedCommercialEntityIds == null || mappedCommercialEntityIds.isEmpty()) {
+                continue;
+            }
+
+            if (mappedCommercialEntityIds.contains(commercialEntityId)) {
+                throw new WebApplicationException(
+                        "Network participant :  " +
+                                participant.getId() + " already mapped to the same commercial entity: "
+                                + commercialEntityId,
+                        Response.Status.BAD_REQUEST);
+            }
+
+            throw new WebApplicationException(
+                    "Network participant : " + participant.getId()
+                            + " already mapped to a different commercial entity(s): " + mappedCommercialEntityIds,
+                    Response.Status.BAD_REQUEST);
+        }
+    }
+
+    private void validateCommercialEntity(CommercialEntity commercialEntity) {
+        CommercialEntity existingCommercialEntity = commercialEntityDao.getCommercialEntity(commercialEntity.getId());
+        if (existingCommercialEntity == null) {
+            throw new WebApplicationException("Commercial entity not found for id: " + commercialEntity.getId(),
+                    Response.Status.BAD_REQUEST);
+        }
+    }
+
+    private void validateNetworkParticipants(List<NetworkParticipant> networkParticipants) {
+
+        for (NetworkParticipant participant : networkParticipants) {
+            NetworkParticipant networkParticipant = mercuryCompanyService
+                    .getNetworkParticipantById(participant.getId());
+            if (networkParticipant == null) {
+                throw new WebApplicationException("Invalid network participant: " + participant.getId(),
+                        Response.Status.BAD_REQUEST);
+            }
+            if (!"ACTIVE".equalsIgnoreCase(networkParticipant.getStatus())) {
+                throw new WebApplicationException("Network participant is not active: " + participant.getId(),
+                        Response.Status.BAD_REQUEST);
+
+            }
+        }
+    }
 
     private void buildCommercialEntity(CommercialEntity commercialEntity, InttraPrincipal inttraPrincipal) {
         Date currentDate = new Date();
@@ -63,7 +151,6 @@ public class CommercialEntityService {
         commercialEntity.setUpdatedBy(inttraPrincipal.calcFullName());
         commercialEntity.setCreatedOn(currentDate);
         commercialEntity.setUpdatedOn(currentDate);
-
 
         if (commercialEntity.getAddresses() != null) {
             commercialEntity.getAddresses().forEach(address -> {

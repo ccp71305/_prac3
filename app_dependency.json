@@ -180,6 +180,9 @@
   "network/external-service": [
     "network/server"
   ],
+    "network/commercial-entity": [
+    "network/server"
+  ],
   "oceanschedules-process/common": [
     "oceanschedules-process/inbound", 
     "oceanschedules-process/outbound", 

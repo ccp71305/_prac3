@@ -4,12 +4,14 @@ import com.inttra.mercury.commercialentity.model.CommercialEntity;
 import com.inttra.mercury.commercialentity.model.CommercialEntityAddress;
 import com.inttra.mercury.commercialentity.model.CommercialEntityContract;
 import com.inttra.mercury.commercialentity.model.CommercialEntityContact;
+import com.inttra.mercury.networkparticipant.model.Address;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 
 import java.util.Date;
 import java.util.List;
 
 import org.apache.ibatis.annotations.Many;
+import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Options;
@@ -118,6 +120,34 @@ public interface CommercialEntityMapper {
 					  @Param("createdBy") String createdBy,
                       @Param("createdOn") Date createdOn);
 
+    @Insert({
+	    "<script>",
+	    "INSERT INTO CommercialEntityNetworkParticipantMap",
+	    "(commercialEntityId, networkParticipantId, createdBy, createdOn)",
+	    "VALUES",
+	    "<foreach item='networkParticipant' collection='commercialEntity.networkParticipants' separator=','>",
+	    "(#{commercialEntityId}, #{networkParticipant.id}, #{createdBy}, #{createdOn})",
+	    "</foreach>",
+	    "</script>"
+    })
+    void mapCompanies(@Param("commercialEntityId") Integer commercialEntityId,
+		      @Param("commercialEntity") CommercialEntity commercialEntity, @Param("createdBy") String createdBy, @Param("createdOn") Date createdOn);
+
+    @Delete({
+	    "DELETE FROM CommercialEntityNetworkParticipantMap",
+	    "WHERE commercialEntityId = #{commercialEntityId}",
+	    "AND networkParticipantId = #{networkParticipantId}"
+    })
+    void demapCompanies(@Param("commercialEntityId") Integer commercialEntityId,
+		      @Param("networkParticipantId") Integer networkParticipantId);
+
+    @Select({
+	    "SELECT commercialEntityId",
+	    "FROM CommercialEntityNetworkParticipantMap",
+	    "WHERE networkParticipantId = #{networkParticipantId}"
+    })
+    List<Integer> getMappedCommercialEntityIdsByNetworkParticipantId(@Param("networkParticipantId") Integer networkParticipantId);
+
     @Select({
 	    "SELECT cea.id, cea.street, cea.city, cea.stateProvinceSubdivision, cea.postalCode, cea.country, cea.addressType,",
 	    "cea.isPrimary, cea.createdBy, cea.createdOn, cea.updatedBy, cea.updatedOn",
@@ -177,6 +207,8 @@ public interface CommercialEntityMapper {
 	    @Result(column = "registered", property = "registered"),
 	    @Result(column = "headquarter", property = "headquarter"),
 	    @Result(column = "globalParentId", property = "globalParentId"),
+	    @Result(property = "address", column = "Id", javaType = List.class,
+		    many = @Many(select = "getCommercialEntityNetworkParticipantAddresses")),
 	    @Result(column = "status", property = "status"),
 	    @Result(column = "createdDate", property = "createdDateUtc"),
 	    @Result(column = "createdBy", property = "createdBy"),
@@ -184,6 +216,32 @@ public interface CommercialEntityMapper {
 	    @Result(column = "lastModifiedBy", property = "lastModifiedBy")
     })
     List<NetworkParticipant> getCommercialEntityNetworkParticipants(@Param("commercialEntityId") Integer commercialEntityId);
+
+    @Select({
+	    "SELECT a.Id, a.NetworkParticipantId, a.type, a.street1, a.street2, a.street3, a.postalCode, a.city,",
+	    "a.subdivision, a.country, a.latitude, a.longitude, a.geoLocationId, a.url, a.lastModifiedDate, a.lastModifiedBy",
+	    "FROM Address a",
+	    "WHERE a.NetworkParticipantId = #{networkParticipantId}"
+    })
+    @Results(id = "commercialEntityNetworkParticipantAddressResult", value = {
+	    @Result(column = "Id", property = "id", id = true),
+	    @Result(column = "NetworkParticipantId", property = "networkParticipantId"),
+	    @Result(column = "type", property = "type"),
+	    @Result(column = "street1", property = "street1"),
+	    @Result(column = "street2", property = "street2"),
+	    @Result(column = "street3", property = "street3"),
+	    @Result(column = "postalCode", property = "postalCode"),
+	    @Result(column = "city", property = "city"),
+	    @Result(column = "subdivision", property = "subdivision"),
+	    @Result(column = "country", property = "country"),
+	    @Result(column = "latitude", property = "latitude"),
+	    @Result(column = "longitude", property = "longitude"),
+	    @Result(column = "geoLocationId", property = "geoLocationId"),
+	    @Result(column = "url", property = "url"),
+	    @Result(column = "lastModifiedDate", property = "lastModifiedDateUtc"),
+	    @Result(column = "lastModifiedBy", property = "lastModifiedBy")
+    })
+    List<Address> getCommercialEntityNetworkParticipantAddresses(@Param("networkParticipantId") Integer networkParticipantId);
 
     @Select({
 	    "SELECT cect.id, cect.contractNumber, cect.contractName, cect.startDate, cect.endDate, cect.contractStatus, cect.createdBy, cect.createdOn, cect.updatedBy, cect.updatedOn",

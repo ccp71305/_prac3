@@ -74,6 +74,17 @@ class CommercialEntityResourceTest {
     }
 
     @Test
+    void getCommercialEntity_throwsBadRequest_whenIdIsNull() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> resource.getCommercialEntity(securityContext, null));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        verify(commercialEntityService, never()).getCommercialEntity(any());
+    }
+
+    @Test
     void getCommercialEntity_throwsNotFound_whenServiceReturnsNull() {
         when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
         when(commercialEntityService.getCommercialEntity(99)).thenReturn(null);
@@ -112,9 +123,32 @@ class CommercialEntityResourceTest {
     }
 
     @Test
+    void searchCommercialEntity_returnsServiceResult() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
+        List<CommercialEntity> expected = Arrays.asList(new CommercialEntity(), new CommercialEntity());
+        when(commercialEntityService.searchCommercialEntity(any(), any(), any(), any())).thenReturn(expected);
+
+        List<CommercialEntity> actual = invokeSearchCommercialEntity(1000, "Acme", "US", "Oakland");
+
+        assertSame(expected, actual);
+    }
+
+    @Test
+    void searchCommercialEntity_trimsBlankStringsToNull() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
+
+        invokeSearchCommercialEntity(null, "   ", "   ", "   ");
+
+        Invocation invocation = findInvocationByMethodName(commercialEntityService, "searchCommercialEntity");
+        assertNotNull(invocation, "Expected CommercialEntityService.searchCommercialEntity to be invoked");
+        assertEquals(Arrays.asList(null, null, null, null), Arrays.asList(invocation.getArguments()));
+    }
+
+    @Test
     void mapCompanies_delegatesCommercialEntityIdAndPayloadToService() {
         when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
         CommercialEntity commercialEntity = buildCommercialEntityWithNetworkParticipants();
+        commercialEntity.setId(77);
 
         invokeMapCompanies(77, commercialEntity);
 
@@ -123,6 +157,159 @@ class CommercialEntityResourceTest {
                 "Expected CommercialEntityService.mapCompanies(Integer, CommercialEntity) to be invoked");
         assertEquals(Integer.valueOf(77), invocation.getArgument(0));
         assertSame(commercialEntity, invocation.getArgument(1));
+    }
+
+    @Test
+    void mapCompanies_throwsUnauthorized_whenPrincipalIsNotInttraCompany() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(2000));
+        CommercialEntity commercialEntity = buildCommercialEntityWithNetworkParticipants();
+        commercialEntity.setId(77);
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> resource.mapCompanies(securityContext, 77, commercialEntity));
+
+        assertEquals(Response.Status.UNAUTHORIZED.getStatusCode(), exception.getResponse().getStatus());
+        verify(commercialEntityService, never()).mapCompanies(any(), any(), any());
+    }
+
+    @Test
+    void mapCompanies_throwsBadRequest_whenCommercialEntityIdIsInvalid() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
+        CommercialEntity commercialEntity = buildCommercialEntityWithNetworkParticipants();
+        commercialEntity.setId(0);
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> resource.mapCompanies(securityContext, 0, commercialEntity));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        verify(commercialEntityService, never()).mapCompanies(any(), any(), any());
+    }
+
+    @Test
+    void mapCompanies_throwsBadRequest_whenPayloadIsNull() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> resource.mapCompanies(securityContext, 77, null));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        verify(commercialEntityService, never()).mapCompanies(any(), any(), any());
+    }
+
+    @Test
+    void mapCompanies_throwsBadRequest_whenPathIdDoesNotMatchPayloadId() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
+        CommercialEntity commercialEntity = buildCommercialEntityWithNetworkParticipants();
+        commercialEntity.setId(99);
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> resource.mapCompanies(securityContext, 77, commercialEntity));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        verify(commercialEntityService, never()).mapCompanies(any(), any(), any());
+    }
+
+    @Test
+    void mapCompanies_throwsBadRequest_whenNetworkParticipantsIsNull() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
+        CommercialEntity commercialEntity = new CommercialEntity();
+        commercialEntity.setId(77);
+        commercialEntity.setNetworkParticipants(null);
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> resource.mapCompanies(securityContext, 77, commercialEntity));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        verify(commercialEntityService, never()).mapCompanies(any(), any(), any());
+    }
+
+    @Test
+    void mapCompanies_throwsBadRequest_whenNetworkParticipantsIsEmpty() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
+        CommercialEntity commercialEntity = new CommercialEntity();
+        commercialEntity.setId(77);
+        commercialEntity.setNetworkParticipants(Collections.emptyList());
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> resource.mapCompanies(securityContext, 77, commercialEntity));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        verify(commercialEntityService, never()).mapCompanies(any(), any(), any());
+    }
+
+    @Test
+    void mapCompanies_returnsServiceResult() {
+        InttraPrincipal principal = principalWithCompanyId(1000);
+        when(securityContext.getUserPrincipal()).thenReturn(principal);
+        CommercialEntity payload = buildCommercialEntityWithNetworkParticipants();
+        payload.setId(77);
+        CommercialEntity expected = new CommercialEntity();
+        expected.setId(77);
+        when(commercialEntityService.mapCompanies(eq(77), eq(payload), any(InttraPrincipal.class))).thenReturn(expected);
+
+        CommercialEntity actual = resource.mapCompanies(securityContext, 77, payload);
+
+        assertSame(expected, actual);
+        verify(commercialEntityService).mapCompanies(eq(77), eq(payload), eq(principal));
+    }
+
+    @Test
+    void demapCompanies_delegatesCommercialEntityIdAndNetworkParticipantIdToService() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
+
+        invokeDemapCompanies(77, 1001);
+
+        Invocation invocation = findInvocationByMethodName(commercialEntityService, "demapCompanies");
+        assertNotNull(invocation,
+                "Expected CommercialEntityService.demapCompanies(Integer, Integer) to be invoked");
+        assertEquals(Integer.valueOf(77), invocation.getArgument(0));
+        assertEquals(Integer.valueOf(1001), invocation.getArgument(1));
+    }
+
+    @Test
+    void demapCompanies_throwsUnauthorized_whenPrincipalIsNotInttraCompany() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(2000));
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeDemapCompanies(77, 1001));
+
+        assertEquals(Response.Status.UNAUTHORIZED.getStatusCode(), exception.getResponse().getStatus());
+        verify(commercialEntityService, never()).demapCompanies(any(), any());
+    }
+
+    @Test
+    void demapCompanies_throwsBadRequest_whenCommercialEntityIdIsInvalid() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeDemapCompanies(0, 1001));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        verify(commercialEntityService, never()).demapCompanies(any(), any());
+    }
+
+    @Test
+    void demapCompanies_throwsBadRequest_whenNetworkParticipantIdIsInvalid() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeDemapCompanies(77, 0));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        verify(commercialEntityService, never()).demapCompanies(any(), any());
+    }
+
+    @Test
+    void demapCompanies_returnsServiceResult() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
+        CommercialEntity expected = new CommercialEntity();
+        expected.setId(77);
+        when(commercialEntityService.demapCompanies(77, 1001)).thenReturn(expected);
+
+        CommercialEntity actual = invokeDemapCompanies(77, 1001);
+
+        assertSame(expected, actual);
+        verify(commercialEntityService).demapCompanies(77, 1001);
     }
 
     @Test
@@ -187,10 +374,36 @@ class CommercialEntityResourceTest {
     }
 
     @Test
+    void createCommercialEntity_throwsBadRequest_whenAddressesIsNull() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
+        CommercialEntity commercialEntity = buildValidCommercialEntity();
+        commercialEntity.setAddresses(null);
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> resource.createCommercialEntity(securityContext, commercialEntity));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        verify(commercialEntityService, never()).createCommercialEntity(any(), any());
+    }
+
+    @Test
     void createCommercialEntity_throwsBadRequest_whenContactsAreMissing() {
         when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
         CommercialEntity commercialEntity = buildValidCommercialEntity();
         commercialEntity.setContacts(Collections.emptyList());
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> resource.createCommercialEntity(securityContext, commercialEntity));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        verify(commercialEntityService, never()).createCommercialEntity(any(), any());
+    }
+
+    @Test
+    void createCommercialEntity_throwsBadRequest_whenContactsIsNull() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
+        CommercialEntity commercialEntity = buildValidCommercialEntity();
+        commercialEntity.setContacts(null);
 
         WebApplicationException exception = assertThrows(WebApplicationException.class,
                 () -> resource.createCommercialEntity(securityContext, commercialEntity));
@@ -302,6 +515,26 @@ class CommercialEntityResourceTest {
                 throw runtimeException;
             }
             throw new AssertionError("CommercialEntityResource.mapCompanies threw checked exception", cause);
+        }
+    }
+
+    private CommercialEntity invokeDemapCompanies(Integer commercialEntityId, Integer networkParticipantId) {
+        try {
+            Method method = CommercialEntityResource.class.getMethod("demapCompanies", SecurityContext.class,
+                    Integer.class, Integer.class);
+            return (CommercialEntity) method.invoke(resource, securityContext, commercialEntityId, networkParticipantId);
+        } catch (NoSuchMethodException e) {
+            throw new AssertionError(
+                    "Expected CommercialEntityResource.demapCompanies(SecurityContext, Integer, Integer) to exist",
+                    e);
+        } catch (IllegalAccessException e) {
+            throw new AssertionError("Unable to access CommercialEntityResource.demapCompanies", e);
+        } catch (InvocationTargetException e) {
+            Throwable cause = e.getCause();
+            if (cause instanceof RuntimeException runtimeException) {
+                throw runtimeException;
+            }
+            throw new AssertionError("CommercialEntityResource.demapCompanies threw checked exception", cause);
         }
     }
 

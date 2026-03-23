@@ -5,7 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mockingDetails;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
@@ -15,6 +17,7 @@ import static org.mockito.Mockito.when;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -29,6 +32,10 @@ import com.inttra.mercury.commercialentity.model.CommercialEntity;
 import com.inttra.mercury.commercialentity.model.CommercialEntityAddress;
 import com.inttra.mercury.commercialentity.model.CommercialEntityContact;
 import com.inttra.mercury.commercialentity.persistance.CommercialEntityDao;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
+import com.inttra.mercury.networkparticipant.service.provider.mercury.MercuryCompanyService;
+
+import jakarta.ws.rs.WebApplicationException;
 
 @ExtendWith(MockitoExtension.class)
 class CommercialEntityServiceTest {
@@ -39,11 +46,14 @@ class CommercialEntityServiceTest {
     @Mock
     private InttraPrincipal inttraPrincipal;
 
+    @Mock
+    private MercuryCompanyService mercuryCompanyService;
+
     private CommercialEntityService service;
 
     @BeforeEach
     void setUp() {
-        service = new CommercialEntityService(commercialEntityDao);
+        service = new CommercialEntityService(commercialEntityDao, mercuryCompanyService);
         lenient().when(inttraPrincipal.calcFullName()).thenReturn("Test User");
     }
 
@@ -165,14 +175,268 @@ class CommercialEntityServiceTest {
     @Test
     void mapCompanies_delegatesCommercialEntityIdAndPayloadToDao() {
         CommercialEntity commercialEntity = new CommercialEntity();
+        commercialEntity.setId(77);
 
-        invokeMapCompanies(77, commercialEntity);
+        NetworkParticipant participant = new NetworkParticipant();
+        participant.setId(101);
+        commercialEntity.setNetworkParticipants(Arrays.asList(participant));
+
+        CommercialEntity existingEntity = new CommercialEntity();
+        when(commercialEntityDao.getCommercialEntity(77)).thenReturn(existingEntity);
+
+        NetworkParticipant activeParticipant = new NetworkParticipant();
+        activeParticipant.setId(101);
+        activeParticipant.setStatus("ACTIVE");
+        when(mercuryCompanyService.getNetworkParticipantById(101)).thenReturn(activeParticipant);
+        when(commercialEntityDao.getMappedCommercialEntityIdsByNetworkParticipantId(101)).thenReturn(null);
+
+        invokeMapCompanies(77, commercialEntity, inttraPrincipal);
 
         Invocation invocation = findInvocationByMethodName(commercialEntityDao, "mapCompanies");
         assertNotNull(invocation,
-                "Expected CommercialEntityDao.mapCompanies(Integer, CommercialEntity) to be invoked");
+                "Expected CommercialEntityDao.mapCompanies(Integer, CommercialEntity, String) to be invoked");
         assertEquals(Integer.valueOf(77), invocation.getArgument(0));
         assertSame(commercialEntity, invocation.getArgument(1));
+    }
+
+    @Test
+    void mapCompanies_throwsBadRequest_whenNetworkParticipantAlreadyMappedToSameCommercialEntity() {
+        CommercialEntity commercialEntity = new CommercialEntity();
+        commercialEntity.setId(77);
+
+        NetworkParticipant participant = new NetworkParticipant();
+        participant.setId(101);
+        commercialEntity.setNetworkParticipants(Arrays.asList(participant));
+
+        CommercialEntity existingEntity = new CommercialEntity();
+        when(commercialEntityDao.getCommercialEntity(77)).thenReturn(existingEntity);
+
+        NetworkParticipant activeParticipant = new NetworkParticipant();
+        activeParticipant.setId(101);
+        activeParticipant.setStatus("ACTIVE");
+        when(mercuryCompanyService.getNetworkParticipantById(101)).thenReturn(activeParticipant);
+        when(commercialEntityDao.getMappedCommercialEntityIdsByNetworkParticipantId(101)).thenReturn(Arrays.asList(77));
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeMapCompanies(77, commercialEntity, inttraPrincipal));
+
+        assertEquals(400, exception.getResponse().getStatus());
+        assertTrue(exception.getMessage().contains("already mapped to the same commercial entity"));
+        verify(commercialEntityDao, never()).mapCompanies(any(), any(), any());
+    }
+
+    @Test
+    void mapCompanies_throwsBadRequest_whenNetworkParticipantMappedToAnotherCommercialEntity() {
+        CommercialEntity commercialEntity = new CommercialEntity();
+        commercialEntity.setId(77);
+
+        NetworkParticipant participant = new NetworkParticipant();
+        participant.setId(101);
+        commercialEntity.setNetworkParticipants(Arrays.asList(participant));
+
+        CommercialEntity existingEntity = new CommercialEntity();
+        when(commercialEntityDao.getCommercialEntity(77)).thenReturn(existingEntity);
+
+        NetworkParticipant activeParticipant = new NetworkParticipant();
+        activeParticipant.setId(101);
+        activeParticipant.setStatus("ACTIVE");
+        when(mercuryCompanyService.getNetworkParticipantById(101)).thenReturn(activeParticipant);
+        when(commercialEntityDao.getMappedCommercialEntityIdsByNetworkParticipantId(101)).thenReturn(Arrays.asList(88, 99));
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeMapCompanies(77, commercialEntity, inttraPrincipal));
+
+        assertEquals(400, exception.getResponse().getStatus());
+        assertTrue(exception.getMessage().contains("already mapped to a different commercial entity"));
+        verify(commercialEntityDao, never()).mapCompanies(any(), any(), any());
+    }
+
+    @Test
+    void demapCompanies_delegatesCommercialEntityIdAndNetworkParticipantIdToDao() {
+        CommercialEntity existingEntity = new CommercialEntity();
+        existingEntity.setId(77);
+        when(commercialEntityDao.getCommercialEntity(77)).thenReturn(existingEntity);
+        when(commercialEntityDao.getMappedCommercialEntityIdsByNetworkParticipantId(1001))
+            .thenReturn(Arrays.asList(77));
+
+        invokeDemapCompanies(77, 1001);
+
+        Invocation invocation = findInvocationByMethodName(commercialEntityDao, "demapCompanies");
+        assertNotNull(invocation,
+                "Expected CommercialEntityDao.demapCompanies(Integer, Integer) to be invoked");
+        assertEquals(Integer.valueOf(77), invocation.getArgument(0));
+        assertEquals(Integer.valueOf(1001), invocation.getArgument(1));
+    }
+
+    @Test
+    void demapCompanies_throwsBadRequest_whenNetworkParticipantNotMappedToCommercialEntity() {
+        CommercialEntity existingEntity = new CommercialEntity();
+        existingEntity.setId(77);
+        when(commercialEntityDao.getCommercialEntity(77)).thenReturn(existingEntity);
+        when(commercialEntityDao.getMappedCommercialEntityIdsByNetworkParticipantId(1001))
+                .thenReturn(Arrays.asList(88, 99));
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeDemapCompanies(77, 1001));
+
+        assertEquals(400, exception.getResponse().getStatus());
+        assertTrue(exception.getMessage().contains("is not mapped to the commercial entity"));
+        verify(commercialEntityDao, never()).demapCompanies(any(), any());
+    }
+
+    @Test
+    void searchCommercialEntity_returnsDaoResult() {
+        List<CommercialEntity> expected = Arrays.asList(new CommercialEntity(), new CommercialEntity());
+        when(commercialEntityDao.searchCommercialEntity(1000, "Acme", "US", "Oakland")).thenReturn(expected);
+
+        List<CommercialEntity> actual = invokeSearchCommercialEntity(1000, "Acme", "US", "Oakland");
+
+        assertSame(expected, actual);
+    }
+
+    @Test
+    void mapCompanies_throwsBadRequest_whenNetworkParticipantNotFound() {
+        CommercialEntity commercialEntity = new CommercialEntity();
+        commercialEntity.setId(77);
+        NetworkParticipant participant = new NetworkParticipant();
+        participant.setId(101);
+        commercialEntity.setNetworkParticipants(Arrays.asList(participant));
+
+        when(mercuryCompanyService.getNetworkParticipantById(101)).thenReturn(null);
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeMapCompanies(77, commercialEntity, inttraPrincipal));
+
+        assertEquals(400, exception.getResponse().getStatus());
+        assertTrue(exception.getMessage().contains("Invalid network participant: 101"));
+        verify(commercialEntityDao, never()).mapCompanies(any(), any(), any());
+    }
+
+    @Test
+    void mapCompanies_throwsBadRequest_whenNetworkParticipantIsNotActive() {
+        CommercialEntity commercialEntity = new CommercialEntity();
+        commercialEntity.setId(77);
+        NetworkParticipant participant = new NetworkParticipant();
+        participant.setId(101);
+        commercialEntity.setNetworkParticipants(Arrays.asList(participant));
+
+        NetworkParticipant inactiveParticipant = new NetworkParticipant();
+        inactiveParticipant.setId(101);
+        inactiveParticipant.setStatus("INACTIVE");
+        when(mercuryCompanyService.getNetworkParticipantById(101)).thenReturn(inactiveParticipant);
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeMapCompanies(77, commercialEntity, inttraPrincipal));
+
+        assertEquals(400, exception.getResponse().getStatus());
+        assertTrue(exception.getMessage().contains("Network participant is not active: 101"));
+        verify(commercialEntityDao, never()).mapCompanies(any(), any(), any());
+    }
+
+    @Test
+    void mapCompanies_throwsBadRequest_whenCommercialEntityNotFound() {
+        CommercialEntity commercialEntity = new CommercialEntity();
+        commercialEntity.setId(77);
+        NetworkParticipant participant = new NetworkParticipant();
+        participant.setId(101);
+        commercialEntity.setNetworkParticipants(Arrays.asList(participant));
+
+        NetworkParticipant activeParticipant = new NetworkParticipant();
+        activeParticipant.setId(101);
+        activeParticipant.setStatus("ACTIVE");
+        when(mercuryCompanyService.getNetworkParticipantById(101)).thenReturn(activeParticipant);
+        when(commercialEntityDao.getCommercialEntity(77)).thenReturn(null);
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeMapCompanies(77, commercialEntity, inttraPrincipal));
+
+        assertEquals(400, exception.getResponse().getStatus());
+        assertTrue(exception.getMessage().contains("Commercial entity not found for id: 77"));
+        verify(commercialEntityDao, never()).mapCompanies(any(), any(), any());
+    }
+
+    @Test
+    void mapCompanies_returnsUpdatedCommercialEntity() {
+        CommercialEntity commercialEntity = new CommercialEntity();
+        commercialEntity.setId(77);
+        NetworkParticipant participant = new NetworkParticipant();
+        participant.setId(101);
+        commercialEntity.setNetworkParticipants(Arrays.asList(participant));
+
+        CommercialEntity existingEntity = new CommercialEntity();
+        CommercialEntity updatedEntity = new CommercialEntity();
+        updatedEntity.setId(77);
+        when(commercialEntityDao.getCommercialEntity(77)).thenReturn(existingEntity, updatedEntity);
+
+        NetworkParticipant activeParticipant = new NetworkParticipant();
+        activeParticipant.setId(101);
+        activeParticipant.setStatus("ACTIVE");
+        when(mercuryCompanyService.getNetworkParticipantById(101)).thenReturn(activeParticipant);
+        when(commercialEntityDao.getMappedCommercialEntityIdsByNetworkParticipantId(101)).thenReturn(null);
+
+        CommercialEntity actual = invokeMapCompanies(77, commercialEntity, inttraPrincipal);
+
+        assertSame(updatedEntity, actual);
+        verify(commercialEntityDao).mapCompanies(eq(77), eq(commercialEntity), eq("Test User"));
+    }
+
+    @Test
+    void demapCompanies_throwsBadRequest_whenCommercialEntityNotFound() {
+        when(commercialEntityDao.getCommercialEntity(77)).thenReturn(null);
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeDemapCompanies(77, 1001));
+
+        assertEquals(400, exception.getResponse().getStatus());
+        assertTrue(exception.getMessage().contains("Commercial entity not found for id: 77"));
+        verify(commercialEntityDao, never()).demapCompanies(any(), any());
+    }
+
+    @Test
+    void demapCompanies_throwsBadRequest_whenMappedListIsNull() {
+        CommercialEntity existingEntity = new CommercialEntity();
+        existingEntity.setId(77);
+        when(commercialEntityDao.getCommercialEntity(77)).thenReturn(existingEntity);
+        when(commercialEntityDao.getMappedCommercialEntityIdsByNetworkParticipantId(1001)).thenReturn(null);
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeDemapCompanies(77, 1001));
+
+        assertEquals(400, exception.getResponse().getStatus());
+        assertTrue(exception.getMessage().contains("is not mapped to the commercial entity"));
+        verify(commercialEntityDao, never()).demapCompanies(any(), any());
+    }
+
+    @Test
+    void demapCompanies_throwsBadRequest_whenMappedListIsEmpty() {
+        CommercialEntity existingEntity = new CommercialEntity();
+        existingEntity.setId(77);
+        when(commercialEntityDao.getCommercialEntity(77)).thenReturn(existingEntity);
+        when(commercialEntityDao.getMappedCommercialEntityIdsByNetworkParticipantId(1001))
+                .thenReturn(Collections.emptyList());
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeDemapCompanies(77, 1001));
+
+        assertEquals(400, exception.getResponse().getStatus());
+        assertTrue(exception.getMessage().contains("is not mapped to the commercial entity"));
+        verify(commercialEntityDao, never()).demapCompanies(any(), any());
+    }
+
+    @Test
+    void demapCompanies_returnsUpdatedCommercialEntity() {
+        CommercialEntity existingEntity = new CommercialEntity();
+        existingEntity.setId(77);
+        CommercialEntity updatedEntity = new CommercialEntity();
+        updatedEntity.setId(77);
+        when(commercialEntityDao.getCommercialEntity(77)).thenReturn(existingEntity, updatedEntity);
+        when(commercialEntityDao.getMappedCommercialEntityIdsByNetworkParticipantId(1001))
+                .thenReturn(Arrays.asList(77));
+
+        CommercialEntity actual = invokeDemapCompanies(77, 1001);
+
+        assertSame(updatedEntity, actual);
+        verify(commercialEntityDao).demapCompanies(77, 1001);
     }
 
     private static CommercialEntity buildCommercialEntityWithChildren() {
@@ -190,14 +454,15 @@ class CommercialEntityServiceTest {
         return entity;
     }
 
-    private void invokeMapCompanies(Integer commercialEntityId, CommercialEntity commercialEntity) {
+    private CommercialEntity invokeMapCompanies(Integer commercialEntityId, CommercialEntity commercialEntity,
+            InttraPrincipal inttraPrincipal) {
         try {
             Method method = CommercialEntityService.class.getMethod("mapCompanies", Integer.class,
-                    CommercialEntity.class);
-            method.invoke(service, commercialEntityId, commercialEntity);
+                    CommercialEntity.class, InttraPrincipal.class);
+            return (CommercialEntity) method.invoke(service, commercialEntityId, commercialEntity, inttraPrincipal);
         } catch (NoSuchMethodException e) {
             throw new AssertionError(
-                    "Expected CommercialEntityService.mapCompanies(Integer, CommercialEntity) to exist", e);
+                    "Expected CommercialEntityService.mapCompanies(Integer, CommercialEntity, InttraPrincipal) to exist", e);
         } catch (IllegalAccessException e) {
             throw new AssertionError("Unable to access CommercialEntityService.mapCompanies", e);
         } catch (InvocationTargetException e) {
@@ -206,6 +471,24 @@ class CommercialEntityServiceTest {
                 throw runtimeException;
             }
             throw new AssertionError("CommercialEntityService.mapCompanies threw checked exception", cause);
+        }
+    }
+
+    private CommercialEntity invokeDemapCompanies(Integer commercialEntityId, Integer networkParticipantId) {
+        try {
+            Method method = CommercialEntityService.class.getMethod("demapCompanies", Integer.class, Integer.class);
+            return (CommercialEntity) method.invoke(service, commercialEntityId, networkParticipantId);
+        } catch (NoSuchMethodException e) {
+            throw new AssertionError(
+                    "Expected CommercialEntityService.demapCompanies(Integer, Integer) to exist", e);
+        } catch (IllegalAccessException e) {
+            throw new AssertionError("Unable to access CommercialEntityService.demapCompanies", e);
+        } catch (InvocationTargetException e) {
+            Throwable cause = e.getCause();
+            if (cause instanceof RuntimeException runtimeException) {
+                throw runtimeException;
+            }
+            throw new AssertionError("CommercialEntityService.demapCompanies threw checked exception", cause);
         }
     }
 
