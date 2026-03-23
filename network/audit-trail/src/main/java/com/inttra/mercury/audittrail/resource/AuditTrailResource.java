@@ -8,6 +8,7 @@ import jakarta.annotation.security.RolesAllowed;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
@@ -36,7 +37,7 @@ public class AuditTrailResource {
     @Path("/")
     @RolesAllowed({NETWORK_ADMIN_ROLE, COMPANY_USER_ADMIN_ROLE})
     public AuditTrails findAuditTrails(@Valid @NotNull(message = "EntityType can not be null") @QueryParam("entityType") String entityType,
-                                       @Valid @NotEmpty(message = "EntityId can not be empty") @QueryParam("entityId") String entityId,
+                                       @Valid @NotNull(message = "EntityId can not be null") @NotEmpty(message = "EntityId can not be empty") @Pattern(regexp = "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|[1-9][0-9]*)$", message = "EntityId must be a valid UUID or positive integer") @QueryParam("entityId") String entityId,
                                        @QueryParam("batchsize") int batchSize,
                                        @QueryParam("offset") int offset) {
         return auditTrailService.findAuditTrails(EntityType.fromTypeCode(entityType), entityId, batchSize, offset);
