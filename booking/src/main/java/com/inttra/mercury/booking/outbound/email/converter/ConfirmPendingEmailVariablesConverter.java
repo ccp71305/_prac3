@@ -35,7 +35,7 @@ public class ConfirmPendingEmailVariablesConverter {
     public Map<String, Object> convert(ConfirmPendingMessage contract,
                                        Channel channel,
                                        String originalInttraReferenceNumber,
-                                       Integer version) {
+                                       Integer version,boolean sendTotals) {
         Map<String, Object> vars = new HashMap<>();
 
         vars.put("sourceEmail", emailSenderConfig.getSourceEmail());
@@ -65,8 +65,10 @@ public class ConfirmPendingEmailVariablesConverter {
         generateEnumTypeVariables(vars);
 
         // Calculate booking control totals
-        BookingControlTotals totals = BookingControlTotalsCalculator.calculate(contract);
-        vars.put("BookingControlTotals", totals);
+        if(sendTotals) {
+            BookingControlTotals totals = BookingControlTotalsCalculator.calculate(contract);
+            vars.put("BookingControlTotals", totals);
+        }
 
         return vars;
     }

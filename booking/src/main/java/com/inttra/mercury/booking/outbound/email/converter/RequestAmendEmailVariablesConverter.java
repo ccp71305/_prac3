@@ -34,7 +34,7 @@ public class RequestAmendEmailVariablesConverter {
         this.clock = clock;
     }
 
-    public Map<String, Object> convert(BookingRequestContract contract, Channel channel, Integer version, List<TranslatedDiff>  diff) {
+    public Map<String, Object> convert(BookingRequestContract contract, Channel channel, Integer version, List<TranslatedDiff>  diff,boolean sendTotals) {
         Map<String, Object> vars = new HashMap<>();
 
         vars.put("sourceEmail", emailSenderConfig.getSourceEmail());
@@ -70,8 +70,10 @@ public class RequestAmendEmailVariablesConverter {
         }
         
         // Calculate booking totals
-        BookingControlTotals totals = BookingControlTotalsCalculator.calculate(contract);
-        vars.put("BookingControlTotals", totals);
+        if(sendTotals) {
+            BookingControlTotals totals = BookingControlTotalsCalculator.calculate(contract);
+            vars.put("BookingControlTotals", totals);
+        }
         
         return vars;
     }
