@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mockingDetails;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -151,12 +152,12 @@ class CommercialEntityResourceTest {
     void searchContracts_delegatesFiltersToService() {
         when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
 
-        invokeSearchContracts("  Carrier Contract  ", "  CN-1001  ");
+        invokeSearchContracts("  Carrier Contract  ");
 
         Invocation invocation = findInvocationByMethodName(commercialEntityService, "searchContracts");
         assertNotNull(invocation,
-                "Expected CommercialEntityService.searchContracts(String, String) to be invoked");
-        assertEquals(Arrays.asList("Carrier Contract", "CN-1001"), Arrays.asList(invocation.getArguments()));
+            "Expected CommercialEntityService.searchContracts(String) to be invoked");
+        assertEquals(Arrays.asList("Carrier Contract"), Arrays.asList(invocation.getArguments()));
     }
 
     @Test
@@ -164,9 +165,9 @@ class CommercialEntityResourceTest {
         when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
         List<CommercialEntityContract> expected = Arrays.asList(new CommercialEntityContract(),
                 new CommercialEntityContract());
-        when(commercialEntityService.searchContracts(any(), any())).thenReturn(expected);
+        when(commercialEntityService.searchContracts(any())).thenReturn(expected);
 
-        List<CommercialEntityContract> actual = invokeSearchContracts("Carrier", "CN");
+        List<CommercialEntityContract> actual = invokeSearchContracts("Carrier");
 
         assertSame(expected, actual);
     }
@@ -176,10 +177,10 @@ class CommercialEntityResourceTest {
         when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
 
         WebApplicationException exception = assertThrows(WebApplicationException.class,
-                () -> invokeSearchContracts("   ", "   "));
+            () -> invokeSearchContracts("   "));
 
         assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
-        verify(commercialEntityService, never()).searchContracts(any(), any());
+        verify(commercialEntityService, never()).searchContracts(any());
     }
 
     @Test
@@ -301,6 +302,27 @@ class CommercialEntityResourceTest {
         CommercialEntity actual = resource.mapCompanies(securityContext, 77, payload);
 
         assertSame(expected, actual);
+        verify(commercialEntityService).mapCompanies(eq(77), eq(payload), eq(principal));
+    }
+
+    @Test
+    void mapCompanies_deduplicatesNetworkParticipantsById_beforeDelegatingToService() {
+        InttraPrincipal principal = principalWithCompanyId(1000);
+        when(securityContext.getUserPrincipal()).thenReturn(principal);
+
+        CommercialEntity payload = buildCommercialEntityWithDuplicateNetworkParticipants();
+        payload.setId(77);
+        CommercialEntity expected = new CommercialEntity();
+        expected.setId(77);
+        when(commercialEntityService.mapCompanies(eq(77), eq(payload), any(InttraPrincipal.class))).thenReturn(expected);
+
+        CommercialEntity actual = resource.mapCompanies(securityContext, 77, payload);
+
+        assertSame(expected, actual);
+        assertEquals(2, payload.getNetworkParticipants().size());
+        assertEquals(Integer.valueOf(1001), payload.getNetworkParticipants().get(0).getId());
+        assertEquals(Integer.valueOf(1002), payload.getNetworkParticipants().get(1).getId());
+        assertTrue(payload.getNetworkParticipants().stream().map(NetworkParticipant::getId).distinct().count() == 2);
         verify(commercialEntityService).mapCompanies(eq(77), eq(payload), eq(principal));
     }
 
@@ -427,6 +449,26 @@ class CommercialEntityResourceTest {
         assertNotNull(invocation,
                 "Expected CommercialEntityService.mapContracts(Integer, CommercialEntity, InttraPrincipal) to be invoked");
         assertSame(principal, invocation.getArgument(2));
+    }
+
+    @Test
+    void mapContracts_deduplicatesContractsById_beforeDelegatingToService() {
+        InttraPrincipal principal = principalWithCompanyId(1000);
+        when(securityContext.getUserPrincipal()).thenReturn(principal);
+
+        CommercialEntity payload = buildCommercialEntityWithDuplicateContracts();
+        payload.setId(77);
+        CommercialEntity expected = new CommercialEntity();
+        expected.setId(77);
+        when(commercialEntityService.mapContracts(eq(77), eq(payload), any(InttraPrincipal.class))).thenReturn(expected);
+
+        CommercialEntity actual = resource.mapContracts(securityContext, 77, payload);
+
+        assertSame(expected, actual);
+        assertEquals(2, payload.getContracts().size());
+        assertEquals(Integer.valueOf(901), payload.getContracts().get(0).getId());
+        assertEquals(Integer.valueOf(902), payload.getContracts().get(1).getId());
+        verify(commercialEntityService).mapContracts(eq(77), eq(payload), eq(principal));
     }
 
     @Test
@@ -954,6 +996,15 @@ class CommercialEntityResourceTest {
         return commercialEntity;
     }
 
+    private static CommercialEntity buildCommercialEntityWithDuplicateNetworkParticipants() {
+        CommercialEntity commercialEntity = new CommercialEntity();
+        commercialEntity.setNetworkParticipants(Arrays.asList(
+                buildNetworkParticipant(1001),
+                buildNetworkParticipant(1001),
+                buildNetworkParticipant(1002)));
+        return commercialEntity;
+    }
+
     private static CommercialEntityAddress buildAddress(String addressType, boolean isPrimary) {
         CommercialEntityAddress address = new CommercialEntityAddress();
         address.setStreet("123 Main St");
@@ -1095,15 +1146,14 @@ class CommercialEntityResourceTest {
     }
 
     @SuppressWarnings("unchecked")
-    private List<CommercialEntityContract> invokeSearchContracts(String contractName, String contractNumber) {
+        private List<CommercialEntityContract> invokeSearchContracts(String contractNameOrNumber) {
         try {
             Method method = CommercialEntityResource.class.getMethod("searchContracts", SecurityContext.class,
-                    String.class, String.class);
-            return (List<CommercialEntityContract>) method.invoke(resource, securityContext, contractName,
-                    contractNumber);
+                String.class);
+            return (List<CommercialEntityContract>) method.invoke(resource, securityContext, contractNameOrNumber);
         } catch (NoSuchMethodException e) {
             throw new AssertionError(
-                    "Expected CommercialEntityResource.searchContracts(SecurityContext, String, String) to exist",
+                "Expected CommercialEntityResource.searchContracts(SecurityContext, String) to exist",
                     e);
         } catch (IllegalAccessException e) {
             throw new AssertionError("Unable to access CommercialEntityResource.searchContracts", e);
@@ -1138,7 +1188,23 @@ class CommercialEntityResourceTest {
 
     private static CommercialEntity buildCommercialEntityWithContracts() {
         CommercialEntity commercialEntity = new CommercialEntity();
-        commercialEntity.setContracts(Arrays.asList(buildCommercialEntityContract()));
+        CommercialEntityContract contract = buildCommercialEntityContract();
+        contract.setId(901);
+        commercialEntity.setContracts(Arrays.asList(contract));
+        return commercialEntity;
+    }
+
+    private static CommercialEntity buildCommercialEntityWithDuplicateContracts() {
+        CommercialEntity commercialEntity = new CommercialEntity();
+
+        CommercialEntityContract contractOne = buildCommercialEntityContract();
+        contractOne.setId(901);
+        CommercialEntityContract contractOneDuplicate = buildCommercialEntityContract();
+        contractOneDuplicate.setId(901);
+        CommercialEntityContract contractTwo = buildCommercialEntityContract();
+        contractTwo.setId(902);
+
+        commercialEntity.setContracts(Arrays.asList(contractOne, contractOneDuplicate, contractTwo));
         return commercialEntity;
     }
 

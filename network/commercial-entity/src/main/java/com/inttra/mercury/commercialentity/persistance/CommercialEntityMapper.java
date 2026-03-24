@@ -78,13 +78,11 @@ public interface CommercialEntityMapper {
 		    + "SELECT DISTINCT cect.id, cect.contractNumber, cect.contractName, cect.startDate, cect.endDate, cect.contractStatus, cect.createdBy, cect.createdOn, cect.updatedBy, cect.updatedOn "
 		    + "FROM CommercialEntityContract cect "
 		    + "<where>"
-		    + "<if test='contractName != null and contractName != \"\"'>UPPER(cect.contractName) LIKE CONCAT('%', UPPER(#{contractName}), '%') </if>"
-		    + "<if test='contractNumber != null and contractNumber != \"\"'>AND UPPER(cect.contractNumber) LIKE CONCAT('%', UPPER(#{contractNumber}), '%') </if>"
+		    + "<if test='contractNameOrNumber != null and contractNameOrNumber != \"\"'>(UPPER(cect.contractName) LIKE CONCAT('%', UPPER(#{contractNameOrNumber}), '%') OR UPPER(cect.contractNumber) LIKE CONCAT('%', UPPER(#{contractNameOrNumber}), '%')) </if>"
 		    + "</where>"
 		    + "</script>")
 	    @ResultMap("commercialEntityContractResult")
-	    List<CommercialEntityContract> searchContracts(@Param("contractName") String contractName,
-							   @Param("contractNumber") String contractNumber);
+	    List<CommercialEntityContract> searchContracts(@Param("contractNameOrNumber") String contractNameOrNumber);
 
     @Insert({
 	    "INSERT INTO CommercialEntity",

@@ -57,15 +57,14 @@ public class CommercialEntityService {
                 normalizedCity);
     }
 
-    public List<CommercialEntityContract> searchContracts(String contractName, String contractNumber) {
-        String normalizedContractName = StringUtils.trimToNull(contractName);
-        String normalizedContractNumber = StringUtils.trimToNull(contractNumber);
+    public List<CommercialEntityContract> searchContracts(String contractNameOrNumber) {
+        String normalizedContractNameOrNumber = StringUtils.trimToNull(contractNameOrNumber);
 
-        if (normalizedContractName == null && normalizedContractNumber == null) {
-            throw new IllegalArgumentException("At least one search parameter must be provided");
+        if (normalizedContractNameOrNumber == null) {
+            throw new IllegalArgumentException("Search parameter must be provided");
         }
 
-        return commercialEntityDao.searchContracts(normalizedContractName, normalizedContractNumber);
+        return commercialEntityDao.searchContracts(normalizedContractNameOrNumber);
     }
 
     @Transactional

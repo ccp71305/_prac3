@@ -77,12 +77,12 @@ class CommercialEntityDaoTest {
 
     @Test
     void searchContracts_delegatesAllFiltersToMapper() {
-        invokeSearchContracts("Carrier", "CN-1001");
+        invokeSearchContracts("Carrier");
 
         Invocation invocation = findInvocationByMethodName(commercialEntityMapper, "searchContracts");
         assertNotNull(invocation,
-                "Expected CommercialEntityMapper.searchContracts(String, String) to be invoked");
-        assertEquals(Arrays.asList("Carrier", "CN-1001"), Arrays.asList(invocation.getArguments()));
+            "Expected CommercialEntityMapper.searchContracts(String) to be invoked");
+        assertEquals(Arrays.asList("Carrier"), Arrays.asList(invocation.getArguments()));
     }
 
     @Test
@@ -90,12 +90,12 @@ class CommercialEntityDaoTest {
         List<CommercialEntityContract> expected = Arrays.asList(new CommercialEntityContract(),
                 new CommercialEntityContract());
 
-        when(commercialEntityMapper.searchContracts("Carrier", "CN-1001")).thenReturn(expected);
+        when(commercialEntityMapper.searchContracts("Carrier")).thenReturn(expected);
 
-        List<CommercialEntityContract> actual = commercialEntityDao.searchContracts("Carrier", "CN-1001");
+        List<CommercialEntityContract> actual = commercialEntityDao.searchContracts("Carrier");
 
         assertSame(expected, actual);
-        verify(commercialEntityMapper).searchContracts("Carrier", "CN-1001");
+        verify(commercialEntityMapper).searchContracts("Carrier");
     }
 
     @Test
@@ -405,13 +405,13 @@ class CommercialEntityDaoTest {
     }
 
     @SuppressWarnings("unchecked")
-    private List<CommercialEntityContract> invokeSearchContracts(String contractName, String contractNumber) {
+    private List<CommercialEntityContract> invokeSearchContracts(String contractNameOrNumber) {
         try {
-            Method method = CommercialEntityDao.class.getMethod("searchContracts", String.class, String.class);
-            return (List<CommercialEntityContract>) method.invoke(commercialEntityDao, contractName, contractNumber);
+            Method method = CommercialEntityDao.class.getMethod("searchContracts", String.class);
+            return (List<CommercialEntityContract>) method.invoke(commercialEntityDao, contractNameOrNumber);
         } catch (NoSuchMethodException e) {
             throw new AssertionError(
-                    "Expected CommercialEntityDao.searchContracts(String, String) to exist", e);
+                    "Expected CommercialEntityDao.searchContracts(String) to exist", e);
         } catch (IllegalAccessException e) {
             throw new AssertionError("Unable to access CommercialEntityDao.searchContracts", e);
         } catch (InvocationTargetException e) {

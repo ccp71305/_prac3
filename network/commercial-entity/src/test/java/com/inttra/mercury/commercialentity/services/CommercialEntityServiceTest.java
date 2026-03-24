@@ -176,31 +176,31 @@ class CommercialEntityServiceTest {
 
     @Test
     void searchContracts_delegatesAllFiltersToDao() {
-        invokeSearchContracts("Carrier", "CN-1001");
+        invokeSearchContracts("Carrier");
 
         Invocation invocation = findInvocationByMethodName(commercialEntityDao, "searchContracts");
         assertNotNull(invocation,
-                "Expected CommercialEntityDao.searchContracts(String, String) to be invoked");
-        assertEquals(Arrays.asList("Carrier", "CN-1001"), Arrays.asList(invocation.getArguments()));
+            "Expected CommercialEntityDao.searchContracts(String) to be invoked");
+        assertEquals(Arrays.asList("Carrier"), Arrays.asList(invocation.getArguments()));
     }
 
     @Test
     void searchContracts_normalizesBlankFilters_beforeDelegatingToDao() {
         IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-                () -> invokeSearchContracts("   ", "   "));
+                () -> invokeSearchContracts("   "));
 
-        assertEquals("At least one search parameter must be provided", exception.getMessage());
-        verify(commercialEntityDao, never()).searchContracts(any(), any());
+        assertEquals("Search parameter must be provided", exception.getMessage());
+        verify(commercialEntityDao, never()).searchContracts(any());
     }
 
     @Test
-    void searchContracts_normalizesBlankFilters_withAtLeastOneFilter_beforeDelegatingToDao() {
-        invokeSearchContracts("  Carrier Contract  ", "   ");
+    void searchContracts_normalizesBlankFilter_beforeDelegatingToDao() {
+        invokeSearchContracts("  Carrier Contract  ");
 
         Invocation invocation = findInvocationByMethodName(commercialEntityDao, "searchContracts");
         assertNotNull(invocation,
-                "Expected CommercialEntityDao.searchContracts(String, String) to be invoked");
-        assertEquals(Arrays.asList("Carrier Contract", null), Arrays.asList(invocation.getArguments()));
+                "Expected CommercialEntityDao.searchContracts(String) to be invoked");
+        assertEquals(Arrays.asList("Carrier Contract"), Arrays.asList(invocation.getArguments()));
     }
 
     @Test
@@ -327,9 +327,9 @@ class CommercialEntityServiceTest {
     void searchContracts_returnsDaoResult() {
         List<CommercialEntityContract> expected = Arrays.asList(new CommercialEntityContract(),
                 new CommercialEntityContract());
-        when(commercialEntityDao.searchContracts("Carrier", "CN-1001")).thenReturn(expected);
+        when(commercialEntityDao.searchContracts("Carrier")).thenReturn(expected);
 
-        List<CommercialEntityContract> actual = invokeSearchContracts("Carrier", "CN-1001");
+        List<CommercialEntityContract> actual = invokeSearchContracts("Carrier");
 
         assertSame(expected, actual);
     }
@@ -902,13 +902,13 @@ class CommercialEntityServiceTest {
     }
 
     @SuppressWarnings("unchecked")
-    private List<CommercialEntityContract> invokeSearchContracts(String contractName, String contractNumber) {
+    private List<CommercialEntityContract> invokeSearchContracts(String contractNameOrNumber) {
         try {
-            Method method = CommercialEntityService.class.getMethod("searchContracts", String.class, String.class);
-            return (List<CommercialEntityContract>) method.invoke(service, contractName, contractNumber);
+            Method method = CommercialEntityService.class.getMethod("searchContracts", String.class);
+            return (List<CommercialEntityContract>) method.invoke(service, contractNameOrNumber);
         } catch (NoSuchMethodException e) {
             throw new AssertionError(
-                    "Expected CommercialEntityService.searchContracts(String, String) to exist",
+                    "Expected CommercialEntityService.searchContracts(String) to exist",
                     e);
         } catch (IllegalAccessException e) {
             throw new AssertionError("Unable to access CommercialEntityService.searchContracts", e);
