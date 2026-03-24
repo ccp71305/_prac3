@@ -211,7 +211,7 @@ public class LegalTermsEmailTest {
                 .removeNestedEmailFlag(false)
                 .build();
         outboundEmailSender.sendSuccessEmail(requestContract, null, null, Collections.singletonList("xin.wang@inttra.com"), emailContext);
-        Map<String,Object> vars  = requestAmendEmailVariablesConverter.convert(requestContract,channel,3,Collections.emptyList());
+        Map<String,Object> vars  = requestAmendEmailVariablesConverter.convert(requestContract,channel,3,Collections.emptyList(),true);
         vars.put("IsIncludeHTMLAttachment",false);
         vars.put("InttraReference",requestContract.getInttraReference());
         vars.put("Subject", successSubjectGenerator.generateSuccessSubject(vars));
@@ -246,7 +246,7 @@ public class LegalTermsEmailTest {
         outboundEmailSender.sendSuccessEmail(amendContract, null, null,
                 Collections.singletonList("xin.wang@inttra.com"), emailcontext);
         Map<String,Object> vars = new HashMap<String,Object>();
-        vars = requestAmendEmailVariablesConverter.convert(amendContract, channel, 2, Collections.emptyList());
+        vars = requestAmendEmailVariablesConverter.convert(amendContract, channel, 2, Collections.emptyList(),true);
         vars.put("Subject", successSubjectGenerator.generateSuccessSubject(vars));
         vars.put("IsIncludeHTMLAttachment",false);
         vars.put("InttraReference",amendContract.getInttraReference());
@@ -310,7 +310,7 @@ public class LegalTermsEmailTest {
 
         Map<String,Object> vars;
 
-        vars = confirmPendingEmailVariablesConverter.convert(confirm, channel, null, 2);
+        vars = confirmPendingEmailVariablesConverter.convert(confirm, channel, null, 2,true);
         vars.put("Subject", successSubjectGenerator.generateSuccessSubject(vars));
         vars.put("IsIncludeHTMLAttachment",false);
         vars.put("InttraReference",confirm.getInttraReference());
@@ -346,7 +346,7 @@ public class LegalTermsEmailTest {
                 Collections.singletonList("xin.wang@inttra.com"), emailcontext);
 
         Map<String,Object> vars = new HashMap<String,Object>();
-        vars = confirmPendingEmailVariablesConverter.convert(pending, channel, null, 2);
+        vars = confirmPendingEmailVariablesConverter.convert(pending, channel, null, 2,true);
         vars.put("Subject", successSubjectGenerator.generateSuccessSubject(vars));
 
         vars.put("IsIncludeHTMLAttachment",false);
@@ -412,8 +412,8 @@ public class LegalTermsEmailTest {
         String expectedSubject = "Booking Request, Shippers Reference Number=ShipperReferenceNumber_12345_req, Forwarders Reference Number=Number_12345_req";
         BookingRequestContract requestContract = TestSupport.getJsonResource("request_all.json", BookingRequestContract.class);
 
-        String expectedEmailContent = loadExpectedEmailContent("expected_request_email_with_legal_terms.txt");
-        String expectedEmailHtmlContent = loadExpectedEmailContent("expected_request_email_with_legal_terms.html");
+        String expectedEmailContent = loadExpectedEmailContent("expected_push_email_with_legal_terms.txt");
+        String expectedEmailHtmlContent = loadExpectedEmailContent("expected_push_email_with_legal_terms.html");
         EmailContext emailContext = EmailContext.builder()
                 .sendLegalTerms(true)
                 .channel(Channel.WEB)

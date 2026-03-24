@@ -6,19 +6,10 @@ import com.inttra.mercury.booking.carrierrule.model.ValidationType;
 import com.inttra.mercury.booking.exceptions.InternalException;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
-import com.inttra.mercury.booking.model.BookingRequestContract;
-import com.inttra.mercury.booking.model.CancelMessage;
-import com.inttra.mercury.booking.model.Channel;
-import com.inttra.mercury.booking.model.Contract;
-import com.inttra.mercury.booking.model.EmailContext;
+import com.inttra.mercury.booking.model.*;
 import com.inttra.mercury.booking.networkservices.format.model.Format;
 import com.inttra.mercury.booking.networkservices.integrationprofile.IntegrationProfile;
-import com.inttra.mercury.booking.outbound.diffGenerator.model.TranslatedDiff;
-import com.inttra.mercury.booking.outbound.email.converter.CancelEmailVariablesConverter;
-import com.inttra.mercury.booking.outbound.email.converter.ConfirmPendingEmailVariablesConverter;
-import com.inttra.mercury.booking.outbound.email.converter.DeclineReplaceEmailVariablesConverter;
-import com.inttra.mercury.booking.outbound.email.converter.MetadataVariableConverter;
-import com.inttra.mercury.booking.outbound.email.converter.RequestAmendEmailVariablesConverter;
+import com.inttra.mercury.booking.outbound.email.converter.*;
 import com.inttra.mercury.booking.outbound.email.subject.ErrorEmailSubjectGenerator;
 import com.inttra.mercury.booking.outbound.email.subject.SuccessSubjectGenerator;
 import com.inttra.mercury.booking.outbound.model.ValidationMessage;
@@ -28,10 +19,10 @@ import com.inttra.mercury.email.model.EmailSendResult;
 import com.inttra.mercury.email.module.EmailSenderConfig;
 import com.inttra.mercury.email.service.EmailResultCollector;
 import com.inttra.mercury.email.service.TemplateEmailSender;
+import jakarta.ws.rs.core.MultivaluedHashMap;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 
-import jakarta.ws.rs.core.MultivaluedHashMap;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -90,7 +81,7 @@ public class OutboundEmailSender {
         switch (contract.getBookingStateValue()) {
             case REQUEST: case AMEND:
                 BookingRequestContract requestAmend = (BookingRequestContract) contract;
-                vars = requestAmendEmailVariablesConverter.convert(requestAmend, emailContext.getChannel(), emailContext.getBookingVersionNumber(), emailContext.getDiff());
+                vars = requestAmendEmailVariablesConverter.convert(requestAmend, emailContext.getChannel(), emailContext.getBookingVersionNumber(), emailContext.getDiff(),true);
                 vars.put("Subject", successSubjectGenerator.generateSuccessSubject(vars));
                 vars.put("IsIncludeHTMLAttachment",emailContext.isIncludeHTMLAttachment());
                 vars.put("InttraReference",requestAmend.getInttraReference());
@@ -102,7 +93,7 @@ public class OutboundEmailSender {
 
             case PENDING: case CONFIRM:
                 ConfirmPendingMessage pendingConfirm = (ConfirmPendingMessage) contract;
-                vars = confirmPendingEmailVariablesConverter.convert(pendingConfirm, emailContext.getChannel(), emailContext.getOriginalInttraReferenceNumber(), emailContext.getBookingVersionNumber());
+                vars = confirmPendingEmailVariablesConverter.convert(pendingConfirm, emailContext.getChannel(), emailContext.getOriginalInttraReferenceNumber(), emailContext.getBookingVersionNumber(),true);
                 vars.put("Subject", successSubjectGenerator.generateSuccessSubject(vars));
                 vars.put("IsIncludeHTMLAttachment",emailContext.isIncludeHTMLAttachment());
                 vars.put("InttraReference",pendingConfirm.getInttraReference());
@@ -173,7 +164,7 @@ public class OutboundEmailSender {
             case REQUEST: case AMEND:
                 BookingRequestContract requestAmend = (BookingRequestContract) contract;
                 vars = requestAmendEmailVariablesConverter.convert(requestAmend, emailContext.getChannel()
-                        , emailContext.getBookingVersionNumber(), Collections.emptyList());
+                        , emailContext.getBookingVersionNumber(), Collections.emptyList(),false);
                 vars.put("Subject", successSubjectGenerator.generatePushNotificationSubject(vars));
                 vars.put("sendLegalTerms",emailContext.isSendLegalTerms());
                 addWarningsToTemplateIfWarningsArePresent(emailContext.getErrors(), vars);
@@ -183,7 +174,7 @@ public class OutboundEmailSender {
             case PENDING: case CONFIRM:
                 ConfirmPendingMessage pendingConfirm = (ConfirmPendingMessage) contract;
                 vars = confirmPendingEmailVariablesConverter.convert(pendingConfirm, emailContext.getChannel()
-                        , emailContext.getOriginalInttraReferenceNumber(), emailContext.getBookingVersionNumber());
+                        , emailContext.getOriginalInttraReferenceNumber(), emailContext.getBookingVersionNumber(),false);
                 vars.put("Subject", successSubjectGenerator.generatePushNotificationSubject(vars));
                 vars.put("sendLegalTerms",emailContext.isSendLegalTerms());
                 sendResults = templateEmailSender.sendTemplateEmail("PendingConfirmTemplate", recipients, vars);
@@ -237,14 +228,14 @@ public class OutboundEmailSender {
                 case REQUEST:
                 case AMEND:
                     BookingRequestContract requestAmend = (BookingRequestContract) contract;
-                    vars = requestAmendEmailVariablesConverter.convert(requestAmend, null, null, Collections.emptyList());
+                    vars = requestAmendEmailVariablesConverter.convert(requestAmend, null, null, Collections.emptyList(),false);
                     vars.put("subject", errorEmailSubjectGenerator.generateCustomerValidateEmailSubject(requestAmend));
                     vars.put("submitter", requestAmend.getCarrier());
                     break;
                 case PENDING:
                 case CONFIRM:
                     ConfirmPendingMessage confirmPendingMessage = (ConfirmPendingMessage) contract;
-                    vars = confirmPendingEmailVariablesConverter.convert(confirmPendingMessage, null, null, null);
+                    vars = confirmPendingEmailVariablesConverter.convert(confirmPendingMessage, null, null, null,false);
                     vars.put("subject", errorEmailSubjectGenerator.generateCarrierValidateEmailSubject(confirmPendingMessage));
                     vars.put("submitter", confirmPendingMessage.getCarrier());
                     break;
@@ -293,13 +284,13 @@ public class OutboundEmailSender {
                 case REQUEST:
                 case AMEND:
                     BookingRequestContract request = (BookingRequestContract) contract;
-                    vars = requestAmendEmailVariablesConverter.convert(request, Channel.EDI, null, Collections.emptyList());
+                    vars = requestAmendEmailVariablesConverter.convert(request, Channel.EDI, null, Collections.emptyList(),false);
                     vars.put("submitter", contract.getBooker());
                     break;
                 case PENDING:
                 case CONFIRM:
                     ConfirmPendingMessage confirmPendingMessage = (ConfirmPendingMessage) contract;
-                    vars = confirmPendingEmailVariablesConverter.convert(confirmPendingMessage, Channel.EDI, null, null);
+                    vars = confirmPendingEmailVariablesConverter.convert(confirmPendingMessage, Channel.EDI, null, null,false);
                     vars.put("submitter", confirmPendingMessage.getCarrier());
                     break;
                 case REPLACE:
@@ -366,12 +357,12 @@ public class OutboundEmailSender {
         Map<String, Object> subjectVars = new HashMap<>();
 
         if (latestCustomerContract != null) {
-            Map<String, Object> customerSubjectVars = requestAmendEmailVariablesConverter.convert(latestCustomerContract, channel, version, Collections.emptyList());
+            Map<String, Object> customerSubjectVars = requestAmendEmailVariablesConverter.convert(latestCustomerContract, channel, version, Collections.emptyList(),false);
             subjectVars.put("Booker", currentContract.getBooker());
             mergeVars(subjectVars, customerSubjectVars);
         }
         if (latestCarrierContract != null) {
-            Map<String, Object> carrierSubjectVars = confirmPendingEmailVariablesConverter.convert(latestCarrierContract, channel, null, version);
+            Map<String, Object> carrierSubjectVars = confirmPendingEmailVariablesConverter.convert(latestCarrierContract, channel, null, version,false);
             mergeVars(subjectVars, carrierSubjectVars);
         }
 
