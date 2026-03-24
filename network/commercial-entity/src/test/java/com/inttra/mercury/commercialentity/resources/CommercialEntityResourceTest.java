@@ -846,6 +846,155 @@ class CommercialEntityResourceTest {
         verify(commercialEntityService).createCommercialEntityContract(eq(contract), eq(principal));
     }
 
+    // -------------------------------------------------------------------------
+    // updateCommercialEntityContract — Red-phase tests (PUT /contract)
+    // -------------------------------------------------------------------------
+
+    @Test
+    void updateCommercialEntityContract_delegatesPayloadAndPrincipalToService() {
+        InttraPrincipal principal = principalWithCompanyId(1000);
+        when(securityContext.getUserPrincipal()).thenReturn(principal);
+        CommercialEntityContract contract = buildCommercialEntityContract();
+
+        invokeUpdateCommercialEntityContract(contract);
+
+        Invocation invocation = findInvocationByMethodName(commercialEntityService, "updateCommercialEntityContract");
+        assertNotNull(invocation,
+                "Expected CommercialEntityService.updateCommercialEntityContract(CommercialEntityContract, InttraPrincipal) to be invoked");
+        assertSame(contract, invocation.getArgument(0));
+        assertSame(principal, invocation.getArgument(1));
+    }
+
+    @Test
+    void updateCommercialEntityContract_throwsUnauthorized_whenPrincipalIsNotInttraCompany() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(2000));
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeUpdateCommercialEntityContract(buildCommercialEntityContract()));
+
+        assertEquals(Response.Status.UNAUTHORIZED.getStatusCode(), exception.getResponse().getStatus());
+        verifyNoInteractions(commercialEntityService);
+    }
+
+    @Test
+    void updateCommercialEntityContract_throwsBadRequest_whenContractPayloadIsNull() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeUpdateCommercialEntityContract(null));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        verifyNoInteractions(commercialEntityService);
+    }
+
+    @Test
+    void updateCommercialEntityContract_normalizesPayload_whenValid() {
+        InttraPrincipal principal = principalWithCompanyId(1000);
+        when(securityContext.getUserPrincipal()).thenReturn(principal);
+
+        CommercialEntityContract contract = buildCommercialEntityContract();
+        contract.setContractNumber("  CN-2001  ");
+        contract.setContractStatus("inactive");
+        contract.setEndDate(null);
+
+        invokeUpdateCommercialEntityContract(contract);
+
+        Invocation invocation = findInvocationByMethodName(commercialEntityService, "updateCommercialEntityContract");
+        assertNotNull(invocation,
+                "Expected CommercialEntityService.updateCommercialEntityContract(CommercialEntityContract, InttraPrincipal) to be invoked");
+        assertSame(contract, invocation.getArgument(0));
+        assertSame(principal, invocation.getArgument(1));
+        assertEquals("CN-2001", contract.getContractNumber());
+        assertEquals("Inactive", contract.getContractStatus());
+    }
+
+    @Test
+    void updateCommercialEntityContract_delegates_whenEndDateIsAfterStartDate() {
+        InttraPrincipal principal = principalWithCompanyId(1000);
+        when(securityContext.getUserPrincipal()).thenReturn(principal);
+
+        CommercialEntityContract contract = buildCommercialEntityContract();
+        Date startDate = new Date();
+        Date endDate = new Date(startDate.getTime() + 86_400_000L);
+        contract.setStartDate(startDate);
+        contract.setEndDate(endDate);
+
+        invokeUpdateCommercialEntityContract(contract);
+
+        Invocation invocation = findInvocationByMethodName(commercialEntityService, "updateCommercialEntityContract");
+        assertNotNull(invocation,
+                "Expected CommercialEntityService.updateCommercialEntityContract(CommercialEntityContract, InttraPrincipal) to be invoked");
+        assertSame(contract, invocation.getArgument(0));
+        assertSame(principal, invocation.getArgument(1));
+    }
+
+    @Test
+    void updateCommercialEntityContract_throwsBadRequest_whenContractStatusIsInvalid() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
+        CommercialEntityContract contract = buildCommercialEntityContract();
+        contract.setContractStatus("Paused");
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeUpdateCommercialEntityContract(contract));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        verifyNoInteractions(commercialEntityService);
+    }
+
+    @Test
+    void updateCommercialEntityContract_throwsBadRequest_whenContractNumberIsBlank() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
+        CommercialEntityContract contract = buildCommercialEntityContract();
+        contract.setContractNumber("   ");
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeUpdateCommercialEntityContract(contract));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        verifyNoInteractions(commercialEntityService);
+    }
+
+    @Test
+    void updateCommercialEntityContract_throwsBadRequest_whenContractNumberLengthExceeds256() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
+        CommercialEntityContract contract = buildCommercialEntityContract();
+        contract.setContractNumber("A".repeat(257));
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeUpdateCommercialEntityContract(contract));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        verifyNoInteractions(commercialEntityService);
+    }
+
+    @Test
+    void updateCommercialEntityContract_throwsBadRequest_whenStartDateIsMissing() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
+        CommercialEntityContract contract = buildCommercialEntityContract();
+        contract.setStartDate(null);
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeUpdateCommercialEntityContract(contract));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        verifyNoInteractions(commercialEntityService);
+    }
+
+    @Test
+    void updateCommercialEntityContract_throwsBadRequest_whenEndDateIsNotGreaterThanStartDate() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
+        CommercialEntityContract contract = buildCommercialEntityContract();
+        Date startDate = new Date();
+        contract.setStartDate(startDate);
+        contract.setEndDate(startDate);
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeUpdateCommercialEntityContract(contract));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        verifyNoInteractions(commercialEntityService);
+    }
+
     @Test
     void createCommercialEntityContract_throwsBadRequest_whenContractStatusIsInvalid() {
         when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
@@ -1119,6 +1268,26 @@ class CommercialEntityResourceTest {
                 throw runtimeException;
             }
             throw new AssertionError("CommercialEntityResource.createCommercialEntityContract threw checked exception", cause);
+        }
+    }
+
+    private CommercialEntityContract invokeUpdateCommercialEntityContract(CommercialEntityContract contract) {
+        try {
+            Method method = CommercialEntityResource.class.getMethod("updateCommercialEntityContract",
+                    SecurityContext.class, CommercialEntityContract.class);
+            return (CommercialEntityContract) method.invoke(resource, securityContext, contract);
+        } catch (NoSuchMethodException e) {
+            throw new AssertionError(
+                    "Expected CommercialEntityResource.updateCommercialEntityContract(SecurityContext, CommercialEntityContract) to exist",
+                    e);
+        } catch (IllegalAccessException e) {
+            throw new AssertionError("Unable to access CommercialEntityResource.updateCommercialEntityContract", e);
+        } catch (InvocationTargetException e) {
+            Throwable cause = e.getCause();
+            if (cause instanceof RuntimeException runtimeException) {
+                throw runtimeException;
+            }
+            throw new AssertionError("CommercialEntityResource.updateCommercialEntityContract threw checked exception", cause);
         }
     }
 
