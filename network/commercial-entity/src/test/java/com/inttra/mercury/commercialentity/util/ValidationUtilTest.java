@@ -91,6 +91,54 @@ class ValidationUtilTest {
         assertEquals("Address field 'city' is mandatory at index 0", exception.getMessage());
         }
 
+    @Test
+    void validateAndNormalizeAddress_throwsBadRequest_whenStreetMissing() {
+        CommercialEntityAddress billing = buildAddress("Billing", true);
+        billing.setStreet("   ");
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> ValidationUtil.validateAndNormalizeAddress(List.of(billing)));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        assertEquals("Address field 'street' is mandatory at index 0", exception.getMessage());
+    }
+
+    @Test
+    void validateAndNormalizeAddress_throwsBadRequest_whenPostalCodeMissing() {
+        CommercialEntityAddress billing = buildAddress("Billing", true);
+        billing.setPostalCode("   ");
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> ValidationUtil.validateAndNormalizeAddress(List.of(billing)));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        assertEquals("Address field 'postalCode' is mandatory at index 0", exception.getMessage());
+    }
+
+    @Test
+    void validateAndNormalizeAddress_throwsBadRequest_whenCountryMissing() {
+        CommercialEntityAddress billing = buildAddress("Billing", true);
+        billing.setCountry("   ");
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> ValidationUtil.validateAndNormalizeAddress(List.of(billing)));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        assertEquals("Address field 'country' is mandatory at index 0", exception.getMessage());
+    }
+
+    @Test
+    void validateAndNormalizeAddress_throwsBadRequest_whenAddressTypeMissing() {
+        CommercialEntityAddress billing = buildAddress("Billing", true);
+        billing.setAddressType("   ");
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> ValidationUtil.validateAndNormalizeAddress(List.of(billing)));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        assertEquals("Address field 'addressType' is mandatory at index 0", exception.getMessage());
+    }
+
         @Test
         void validateAndNormalizeContact_throwsBadRequest_whenContactsIsNull() {
         WebApplicationException exception = assertThrows(WebApplicationException.class,
@@ -138,6 +186,30 @@ class ValidationUtilTest {
 
         assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
         assertEquals("Contact field 'contactName' is mandatory at index 0", exception.getMessage());
+    }
+
+    @Test
+    void validateAndNormalizeContact_throwsBadRequest_whenContactEmailMissing() {
+        CommercialEntityContact business = buildContact("Business", true, "biz@acme.com");
+        business.setContactEmail("   ");
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> ValidationUtil.validateAndNormalizeContact(List.of(business)));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        assertEquals("Contact field 'contactEmail' is mandatory at index 0", exception.getMessage());
+    }
+
+    @Test
+    void validateAndNormalizeContact_throwsBadRequest_whenContactTypeMissing() {
+        CommercialEntityContact business = buildContact("Business", true, "biz@acme.com");
+        business.setContactType("   ");
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> ValidationUtil.validateAndNormalizeContact(List.of(business)));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        assertEquals("Contact field 'contactType' is mandatory at index 0", exception.getMessage());
     }
 
     @Test

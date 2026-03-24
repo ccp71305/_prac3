@@ -175,6 +175,35 @@ class CommercialEntityServiceTest {
     }
 
     @Test
+    void searchContracts_delegatesAllFiltersToDao() {
+        invokeSearchContracts("Carrier", "CN-1001");
+
+        Invocation invocation = findInvocationByMethodName(commercialEntityDao, "searchContracts");
+        assertNotNull(invocation,
+                "Expected CommercialEntityDao.searchContracts(String, String) to be invoked");
+        assertEquals(Arrays.asList("Carrier", "CN-1001"), Arrays.asList(invocation.getArguments()));
+    }
+
+    @Test
+    void searchContracts_normalizesBlankFilters_beforeDelegatingToDao() {
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+                () -> invokeSearchContracts("   ", "   "));
+
+        assertEquals("At least one search parameter must be provided", exception.getMessage());
+        verify(commercialEntityDao, never()).searchContracts(any(), any());
+    }
+
+    @Test
+    void searchContracts_normalizesBlankFilters_withAtLeastOneFilter_beforeDelegatingToDao() {
+        invokeSearchContracts("  Carrier Contract  ", "   ");
+
+        Invocation invocation = findInvocationByMethodName(commercialEntityDao, "searchContracts");
+        assertNotNull(invocation,
+                "Expected CommercialEntityDao.searchContracts(String, String) to be invoked");
+        assertEquals(Arrays.asList("Carrier Contract", null), Arrays.asList(invocation.getArguments()));
+    }
+
+    @Test
     void mapCompanies_delegatesCommercialEntityIdAndPayloadToDao() {
         CommercialEntity commercialEntity = new CommercialEntity();
         commercialEntity.setId(77);
@@ -295,6 +324,17 @@ class CommercialEntityServiceTest {
     }
 
     @Test
+    void searchContracts_returnsDaoResult() {
+        List<CommercialEntityContract> expected = Arrays.asList(new CommercialEntityContract(),
+                new CommercialEntityContract());
+        when(commercialEntityDao.searchContracts("Carrier", "CN-1001")).thenReturn(expected);
+
+        List<CommercialEntityContract> actual = invokeSearchContracts("Carrier", "CN-1001");
+
+        assertSame(expected, actual);
+    }
+
+    @Test
     void mapCompanies_throwsBadRequest_whenNetworkParticipantNotFound() {
         CommercialEntity commercialEntity = new CommercialEntity();
         commercialEntity.setId(77);
@@ -385,6 +425,135 @@ class CommercialEntityServiceTest {
     }
 
     @Test
+    void mapContracts_delegatesCommercialEntityIdAndPayloadToDao() {
+        CommercialEntity commercialEntity = new CommercialEntity();
+        commercialEntity.setId(77);
+
+        CommercialEntityContract contract = new CommercialEntityContract();
+        contract.setId(901);
+        commercialEntity.setContracts(Arrays.asList(contract));
+
+        CommercialEntity existingEntity = new CommercialEntity();
+        when(commercialEntityDao.getCommercialEntity(77)).thenReturn(existingEntity);
+
+        CommercialEntityContract existingContract = new CommercialEntityContract();
+        existingContract.setId(901);
+        existingContract.setContractName("Carrier Contract");
+        existingContract.setContractNumber("CN-1001");
+        when(commercialEntityDao.getCommercialEntityContract(901)).thenReturn(existingContract);
+        when(commercialEntityDao.getMappedCommercialEntityIdsByContractId(901)).thenReturn(null);
+
+        invokeMapContracts(77, commercialEntity, inttraPrincipal);
+
+        Invocation invocation = findInvocationByMethodName(commercialEntityDao, "mapContracts");
+        assertNotNull(invocation,
+                "Expected CommercialEntityDao.mapContracts(Integer, CommercialEntity, String) to be invoked");
+        assertEquals(Integer.valueOf(77), invocation.getArgument(0));
+        assertSame(commercialEntity, invocation.getArgument(1));
+    }
+
+    @Test
+    void mapContracts_throwsBadRequest_whenContractNotFound() {
+        CommercialEntity commercialEntity = new CommercialEntity();
+        commercialEntity.setId(77);
+
+        CommercialEntityContract contract = new CommercialEntityContract();
+        contract.setId(901);
+        commercialEntity.setContracts(Arrays.asList(contract));
+
+        CommercialEntity existingEntity = new CommercialEntity();
+        when(commercialEntityDao.getCommercialEntity(77)).thenReturn(existingEntity);
+        when(commercialEntityDao.getCommercialEntityContract(901)).thenReturn(null);
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeMapContracts(77, commercialEntity, inttraPrincipal));
+
+        assertEquals(400, exception.getResponse().getStatus());
+        assertTrue(exception.getMessage().contains("Invalid contract: 901"));
+        verify(commercialEntityDao, never()).mapContracts(any(), any(), any());
+    }
+
+    @Test
+    void mapContracts_throwsBadRequest_whenContractAlreadyMappedToSameCommercialEntity() {
+        CommercialEntity commercialEntity = new CommercialEntity();
+        commercialEntity.setId(77);
+
+        CommercialEntityContract contract = new CommercialEntityContract();
+        contract.setId(901);
+        commercialEntity.setContracts(Arrays.asList(contract));
+
+        CommercialEntity existingEntity = new CommercialEntity();
+        when(commercialEntityDao.getCommercialEntity(77)).thenReturn(existingEntity);
+
+        CommercialEntityContract existingContract = new CommercialEntityContract();
+        existingContract.setId(901);
+        existingContract.setContractName("Carrier Contract");
+        existingContract.setContractNumber("CN-1001");
+        when(commercialEntityDao.getCommercialEntityContract(901)).thenReturn(existingContract);
+        when(commercialEntityDao.getMappedCommercialEntityIdsByContractId(901)).thenReturn(Arrays.asList(77));
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeMapContracts(77, commercialEntity, inttraPrincipal));
+
+        assertEquals(400, exception.getResponse().getStatus());
+        verify(commercialEntityDao, never()).mapContracts(any(), any(), any());
+    }
+
+    @Test
+    void mapContracts_throwsBadRequest_whenContractMappedToAnotherCommercialEntity() {
+        CommercialEntity commercialEntity = new CommercialEntity();
+        commercialEntity.setId(77);
+
+        CommercialEntityContract contract = new CommercialEntityContract();
+        contract.setId(901);
+        commercialEntity.setContracts(Arrays.asList(contract));
+
+        CommercialEntity existingEntity = new CommercialEntity();
+        when(commercialEntityDao.getCommercialEntity(77)).thenReturn(existingEntity);
+
+        CommercialEntityContract existingContract = new CommercialEntityContract();
+        existingContract.setId(901);
+        existingContract.setContractName("Carrier Contract");
+        existingContract.setContractNumber("CN-1001");
+        when(commercialEntityDao.getCommercialEntityContract(901)).thenReturn(existingContract);
+        when(commercialEntityDao.getMappedCommercialEntityIdsByContractId(901)).thenReturn(Arrays.asList(88, 99));
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeMapContracts(77, commercialEntity, inttraPrincipal));
+
+        assertEquals(400, exception.getResponse().getStatus());
+        verify(commercialEntityDao, never()).mapContracts(any(), any(), any());
+    }
+
+    @Test
+    void mapContracts_returnsUpdatedCommercialEntity() {
+        CommercialEntity commercialEntity = new CommercialEntity();
+        commercialEntity.setId(77);
+        CommercialEntityContract contract = new CommercialEntityContract();
+        contract.setId(901);
+        commercialEntity.setContracts(Arrays.asList(contract));
+
+        CommercialEntity existingEntity = new CommercialEntity();
+        CommercialEntity updatedEntity = new CommercialEntity();
+        updatedEntity.setId(77);
+        when(commercialEntityDao.getCommercialEntity(77)).thenReturn(existingEntity, updatedEntity);
+
+        CommercialEntityContract existingContract = new CommercialEntityContract();
+        existingContract.setId(901);
+        existingContract.setContractName("Carrier Contract");
+        existingContract.setContractNumber("CN-1001");
+        when(commercialEntityDao.getCommercialEntityContract(901)).thenReturn(existingContract);
+        when(commercialEntityDao.getMappedCommercialEntityIdsByContractId(901)).thenReturn(null);
+
+        CommercialEntity actual = invokeMapContracts(77, commercialEntity, inttraPrincipal);
+
+        assertSame(updatedEntity, actual);
+        assertEquals("Carrier Contract", contract.getContractName());
+        assertEquals("CN-1001", contract.getContractNumber());
+        verify(commercialEntityDao).mapContracts(eq(77), eq(commercialEntity), eq("Test User"));
+    }
+
+    @Test
     void demapCompanies_throwsBadRequest_whenCommercialEntityNotFound() {
         when(commercialEntityDao.getCommercialEntity(77)).thenReturn(null);
 
@@ -442,6 +611,98 @@ class CommercialEntityServiceTest {
         assertSame(updatedEntity, actual);
         verify(commercialEntityDao).demapCompanies(77, 1001);
     }
+
+        @Test
+        void demapContracts_delegatesCommercialEntityIdAndContractIdToDao() {
+        CommercialEntity existingEntity = new CommercialEntity();
+        existingEntity.setId(77);
+        when(commercialEntityDao.getCommercialEntity(77)).thenReturn(existingEntity);
+        when(commercialEntityDao.getMappedCommercialEntityIdsByContractId(901))
+            .thenReturn(Arrays.asList(77));
+
+        invokeDemapContracts(77, 901);
+
+        Invocation invocation = findInvocationByMethodName(commercialEntityDao, "demapContracts");
+        assertNotNull(invocation,
+            "Expected CommercialEntityDao.demapContracts(Integer, Integer) to be invoked");
+        assertEquals(Integer.valueOf(77), invocation.getArgument(0));
+        assertEquals(Integer.valueOf(901), invocation.getArgument(1));
+        }
+
+        @Test
+        void demapContracts_throwsBadRequest_whenCommercialEntityNotFound() {
+        when(commercialEntityDao.getCommercialEntity(77)).thenReturn(null);
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+            () -> invokeDemapContracts(77, 901));
+
+        assertEquals(400, exception.getResponse().getStatus());
+        assertTrue(exception.getMessage().contains("Commercial entity not found for id: 77"));
+        verify(commercialEntityDao, never()).demapContracts(any(), any());
+        }
+
+        @Test
+        void demapContracts_throwsBadRequest_whenContractNotMappedToCommercialEntity() {
+        CommercialEntity existingEntity = new CommercialEntity();
+        existingEntity.setId(77);
+        when(commercialEntityDao.getCommercialEntity(77)).thenReturn(existingEntity);
+        when(commercialEntityDao.getMappedCommercialEntityIdsByContractId(901))
+            .thenReturn(Arrays.asList(88, 99));
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+            () -> invokeDemapContracts(77, 901));
+
+        assertEquals(400, exception.getResponse().getStatus());
+        assertTrue(exception.getMessage().contains("is not mapped to the commercial entity"));
+        verify(commercialEntityDao, never()).demapContracts(any(), any());
+        }
+
+        @Test
+        void demapContracts_throwsBadRequest_whenMappedListIsNull() {
+        CommercialEntity existingEntity = new CommercialEntity();
+        existingEntity.setId(77);
+        when(commercialEntityDao.getCommercialEntity(77)).thenReturn(existingEntity);
+        when(commercialEntityDao.getMappedCommercialEntityIdsByContractId(901)).thenReturn(null);
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+            () -> invokeDemapContracts(77, 901));
+
+        assertEquals(400, exception.getResponse().getStatus());
+        assertTrue(exception.getMessage().contains("is not mapped to the commercial entity"));
+        verify(commercialEntityDao, never()).demapContracts(any(), any());
+        }
+
+        @Test
+        void demapContracts_throwsBadRequest_whenMappedListIsEmpty() {
+        CommercialEntity existingEntity = new CommercialEntity();
+        existingEntity.setId(77);
+        when(commercialEntityDao.getCommercialEntity(77)).thenReturn(existingEntity);
+        when(commercialEntityDao.getMappedCommercialEntityIdsByContractId(901))
+            .thenReturn(Collections.emptyList());
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+            () -> invokeDemapContracts(77, 901));
+
+        assertEquals(400, exception.getResponse().getStatus());
+        assertTrue(exception.getMessage().contains("is not mapped to the commercial entity"));
+        verify(commercialEntityDao, never()).demapContracts(any(), any());
+        }
+
+        @Test
+        void demapContracts_returnsUpdatedCommercialEntity() {
+        CommercialEntity existingEntity = new CommercialEntity();
+        existingEntity.setId(77);
+        CommercialEntity updatedEntity = new CommercialEntity();
+        updatedEntity.setId(77);
+        when(commercialEntityDao.getCommercialEntity(77)).thenReturn(existingEntity, updatedEntity);
+        when(commercialEntityDao.getMappedCommercialEntityIdsByContractId(901))
+            .thenReturn(Arrays.asList(77));
+
+        CommercialEntity actual = invokeDemapContracts(77, 901);
+
+        assertSame(updatedEntity, actual);
+        verify(commercialEntityDao).demapContracts(77, 901);
+        }
 
     @Test
     void createCommercialEntityContract_delegatesContractAndPopulatesAuditFields() {
@@ -541,6 +802,26 @@ class CommercialEntityServiceTest {
         }
     }
 
+    private CommercialEntity invokeMapContracts(Integer commercialEntityId, CommercialEntity commercialEntity,
+            InttraPrincipal inttraPrincipal) {
+        try {
+            Method method = CommercialEntityService.class.getMethod("mapContracts", Integer.class,
+                    CommercialEntity.class, InttraPrincipal.class);
+            return (CommercialEntity) method.invoke(service, commercialEntityId, commercialEntity, inttraPrincipal);
+        } catch (NoSuchMethodException e) {
+            throw new AssertionError(
+                    "Expected CommercialEntityService.mapContracts(Integer, CommercialEntity, InttraPrincipal) to exist", e);
+        } catch (IllegalAccessException e) {
+            throw new AssertionError("Unable to access CommercialEntityService.mapContracts", e);
+        } catch (InvocationTargetException e) {
+            Throwable cause = e.getCause();
+            if (cause instanceof RuntimeException runtimeException) {
+                throw runtimeException;
+            }
+            throw new AssertionError("CommercialEntityService.mapContracts threw checked exception", cause);
+        }
+    }
+
     private CommercialEntity invokeDemapCompanies(Integer commercialEntityId, Integer networkParticipantId) {
         try {
             Method method = CommercialEntityService.class.getMethod("demapCompanies", Integer.class, Integer.class);
@@ -556,6 +837,24 @@ class CommercialEntityServiceTest {
                 throw runtimeException;
             }
             throw new AssertionError("CommercialEntityService.demapCompanies threw checked exception", cause);
+        }
+    }
+
+    private CommercialEntity invokeDemapContracts(Integer commercialEntityId, Integer contractId) {
+        try {
+            Method method = CommercialEntityService.class.getMethod("demapContracts", Integer.class, Integer.class);
+            return (CommercialEntity) method.invoke(service, commercialEntityId, contractId);
+        } catch (NoSuchMethodException e) {
+            throw new AssertionError(
+                    "Expected CommercialEntityService.demapContracts(Integer, Integer) to exist", e);
+        } catch (IllegalAccessException e) {
+            throw new AssertionError("Unable to access CommercialEntityService.demapContracts", e);
+        } catch (InvocationTargetException e) {
+            Throwable cause = e.getCause();
+            if (cause instanceof RuntimeException runtimeException) {
+                throw runtimeException;
+            }
+            throw new AssertionError("CommercialEntityService.demapContracts threw checked exception", cause);
         }
     }
 
@@ -599,6 +898,26 @@ class CommercialEntityServiceTest {
                 throw runtimeException;
             }
             throw new AssertionError("CommercialEntityService.searchCommercialEntity threw checked exception", cause);
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private List<CommercialEntityContract> invokeSearchContracts(String contractName, String contractNumber) {
+        try {
+            Method method = CommercialEntityService.class.getMethod("searchContracts", String.class, String.class);
+            return (List<CommercialEntityContract>) method.invoke(service, contractName, contractNumber);
+        } catch (NoSuchMethodException e) {
+            throw new AssertionError(
+                    "Expected CommercialEntityService.searchContracts(String, String) to exist",
+                    e);
+        } catch (IllegalAccessException e) {
+            throw new AssertionError("Unable to access CommercialEntityService.searchContracts", e);
+        } catch (InvocationTargetException e) {
+            Throwable cause = e.getCause();
+            if (cause instanceof RuntimeException runtimeException) {
+                throw runtimeException;
+            }
+            throw new AssertionError("CommercialEntityService.searchContracts threw checked exception", cause);
         }
     }
 

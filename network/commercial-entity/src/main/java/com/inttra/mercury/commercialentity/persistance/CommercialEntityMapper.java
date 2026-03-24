@@ -74,6 +74,18 @@ public interface CommercialEntityMapper {
                                                   @Param("country") String country,
                                                   @Param("city") String city);
 
+	    @Select("<script>"
+		    + "SELECT DISTINCT cect.id, cect.contractNumber, cect.contractName, cect.startDate, cect.endDate, cect.contractStatus, cect.createdBy, cect.createdOn, cect.updatedBy, cect.updatedOn "
+		    + "FROM CommercialEntityContract cect "
+		    + "<where>"
+		    + "<if test='contractName != null and contractName != \"\"'>UPPER(cect.contractName) LIKE CONCAT('%', UPPER(#{contractName}), '%') </if>"
+		    + "<if test='contractNumber != null and contractNumber != \"\"'>AND UPPER(cect.contractNumber) LIKE CONCAT('%', UPPER(#{contractNumber}), '%') </if>"
+		    + "</where>"
+		    + "</script>")
+	    @ResultMap("commercialEntityContractResult")
+	    List<CommercialEntityContract> searchContracts(@Param("contractName") String contractName,
+							   @Param("contractNumber") String contractNumber);
+
     @Insert({
 	    "INSERT INTO CommercialEntity",
 	    "(companyLegalName, enterpriseId, taxId, status, additionalInfo, createdBy, createdOn, updatedBy, updatedOn)",
@@ -142,6 +154,19 @@ public interface CommercialEntityMapper {
     void mapCompanies(@Param("commercialEntityId") Integer commercialEntityId,
 		      @Param("commercialEntity") CommercialEntity commercialEntity, @Param("createdBy") String createdBy, @Param("createdOn") Date createdOn);
 
+    @Insert({
+	    "<script>",
+	    "INSERT INTO CommercialEntityContractMap",
+	    "(commercialEntityId, contractId, createdBy, createdOn)",
+	    "VALUES",
+	    "<foreach item='contract' collection='commercialEntity.contracts' separator=','>",
+	    "(#{commercialEntityId}, #{contract.id}, #{createdBy}, #{createdOn})",
+	    "</foreach>",
+	    "</script>"
+    })
+    void mapContracts(@Param("commercialEntityId") Integer commercialEntityId,
+		      @Param("commercialEntity") CommercialEntity commercialEntity, @Param("createdBy") String createdBy, @Param("createdOn") Date createdOn);
+
     @Delete({
 	    "DELETE FROM CommercialEntityNetworkParticipantMap",
 	    "WHERE commercialEntityId = #{commercialEntityId}",
@@ -150,12 +175,27 @@ public interface CommercialEntityMapper {
     void demapCompanies(@Param("commercialEntityId") Integer commercialEntityId,
 		      @Param("networkParticipantId") Integer networkParticipantId);
 
+    @Delete({
+	    "DELETE FROM CommercialEntityContractMap",
+	    "WHERE commercialEntityId = #{commercialEntityId}",
+	    "AND contractId = #{contractId}"
+    })
+    void demapContracts(@Param("commercialEntityId") Integer commercialEntityId,
+		      @Param("contractId") Integer contractId);
+
     @Select({
 	    "SELECT commercialEntityId",
 	    "FROM CommercialEntityNetworkParticipantMap",
 	    "WHERE networkParticipantId = #{networkParticipantId}"
     })
     List<Integer> getMappedCommercialEntityIdsByNetworkParticipantId(@Param("networkParticipantId") Integer networkParticipantId);
+
+    @Select({
+	    "SELECT commercialEntityId",
+	    "FROM CommercialEntityContractMap",
+	    "WHERE contractId = #{contractId}"
+    })
+    List<Integer> getMappedCommercialEntityIdsByContractId(@Param("contractId") Integer contractId);
 
     @Select({
 	    "SELECT cea.id, cea.street, cea.city, cea.stateProvinceSubdivision, cea.postalCode, cea.country, cea.addressType,",
