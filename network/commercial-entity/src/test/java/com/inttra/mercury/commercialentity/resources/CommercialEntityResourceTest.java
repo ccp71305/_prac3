@@ -9,6 +9,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import java.lang.reflect.InvocationTargetException;
@@ -266,6 +267,131 @@ class CommercialEntityResourceTest {
 
         assertSame(expected, actual);
         verify(commercialEntityService).mapCompanies(eq(77), eq(payload), eq(principal));
+    }
+
+    // -------------------------------------------------------------------------
+    // mapContracts — Red-phase tests (PUT /{commercialEntityId}/mapContracts)
+    // -------------------------------------------------------------------------
+
+    @Test
+    void mapContracts_delegatesCommercialEntityIdAndPayloadToService() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
+        CommercialEntity commercialEntity = buildCommercialEntityWithContracts();
+        commercialEntity.setId(77);
+
+        invokeMapContracts(77, commercialEntity);
+
+        Invocation invocation = findInvocationByMethodName(commercialEntityService, "mapContracts");
+        assertNotNull(invocation,
+                "Expected CommercialEntityService.mapContracts(Integer, CommercialEntity, InttraPrincipal) to be invoked");
+        assertEquals(Integer.valueOf(77), invocation.getArgument(0));
+        assertSame(commercialEntity, invocation.getArgument(1));
+    }
+
+    @Test
+    void mapContracts_throwsUnauthorized_whenPrincipalIsNotInttraCompany() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(2000));
+        CommercialEntity commercialEntity = buildCommercialEntityWithContracts();
+        commercialEntity.setId(77);
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeMapContracts(77, commercialEntity));
+
+        assertEquals(Response.Status.UNAUTHORIZED.getStatusCode(), exception.getResponse().getStatus());
+        verifyNoInteractions(commercialEntityService);
+    }
+
+    @Test
+    void mapContracts_throwsBadRequest_whenCommercialEntityIdIsInvalid() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
+        CommercialEntity commercialEntity = buildCommercialEntityWithContracts();
+        commercialEntity.setId(0);
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeMapContracts(0, commercialEntity));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        verifyNoInteractions(commercialEntityService);
+    }
+
+    @Test
+    void mapContracts_throwsBadRequest_whenCommercialEntityIdIsNull() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
+        CommercialEntity commercialEntity = buildCommercialEntityWithContracts();
+        commercialEntity.setId(77);
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeMapContracts(null, commercialEntity));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        verifyNoInteractions(commercialEntityService);
+    }
+
+    @Test
+    void mapContracts_throwsBadRequest_whenPayloadIsNull() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeMapContracts(77, null));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        verifyNoInteractions(commercialEntityService);
+    }
+
+    @Test
+    void mapContracts_throwsBadRequest_whenPathIdDoesNotMatchPayloadId() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
+        CommercialEntity commercialEntity = buildCommercialEntityWithContracts();
+        commercialEntity.setId(99);
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeMapContracts(77, commercialEntity));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        verifyNoInteractions(commercialEntityService);
+    }
+
+    @Test
+    void mapContracts_throwsBadRequest_whenContractsIsNull() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
+        CommercialEntity commercialEntity = new CommercialEntity();
+        commercialEntity.setId(77);
+        commercialEntity.setContracts(null);
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeMapContracts(77, commercialEntity));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        verifyNoInteractions(commercialEntityService);
+    }
+
+    @Test
+    void mapContracts_throwsBadRequest_whenContractsIsEmpty() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
+        CommercialEntity commercialEntity = new CommercialEntity();
+        commercialEntity.setId(77);
+        commercialEntity.setContracts(Collections.emptyList());
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeMapContracts(77, commercialEntity));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        verifyNoInteractions(commercialEntityService);
+    }
+
+    @Test
+    void mapContracts_forwardsPrincipalToService() {
+        InttraPrincipal principal = principalWithCompanyId(1000);
+        when(securityContext.getUserPrincipal()).thenReturn(principal);
+        CommercialEntity payload = buildCommercialEntityWithContracts();
+        payload.setId(77);
+
+        invokeMapContracts(77, payload);
+
+        Invocation invocation = findInvocationByMethodName(commercialEntityService, "mapContracts");
+        assertNotNull(invocation,
+                "Expected CommercialEntityService.mapContracts(Integer, CommercialEntity, InttraPrincipal) to be invoked");
+        assertSame(principal, invocation.getArgument(2));
     }
 
     @Test
@@ -830,6 +956,32 @@ class CommercialEntityResourceTest {
             }
             throw new AssertionError("CommercialEntityResource.searchCommercialEntity threw checked exception", cause);
         }
+    }
+
+    private CommercialEntity invokeMapContracts(Integer commercialEntityId, CommercialEntity commercialEntity) {
+        try {
+            Method method = CommercialEntityResource.class.getMethod("mapContracts", SecurityContext.class,
+                    Integer.class, CommercialEntity.class);
+            return (CommercialEntity) method.invoke(resource, securityContext, commercialEntityId, commercialEntity);
+        } catch (NoSuchMethodException e) {
+            throw new AssertionError(
+                    "Expected CommercialEntityResource.mapContracts(SecurityContext, Integer, CommercialEntity) to exist",
+                    e);
+        } catch (IllegalAccessException e) {
+            throw new AssertionError("Unable to access CommercialEntityResource.mapContracts", e);
+        } catch (InvocationTargetException e) {
+            Throwable cause = e.getCause();
+            if (cause instanceof RuntimeException runtimeException) {
+                throw runtimeException;
+            }
+            throw new AssertionError("CommercialEntityResource.mapContracts threw checked exception", cause);
+        }
+    }
+
+    private static CommercialEntity buildCommercialEntityWithContracts() {
+        CommercialEntity commercialEntity = new CommercialEntity();
+        commercialEntity.setContracts(Arrays.asList(buildCommercialEntityContract()));
+        return commercialEntity;
     }
 
     private static Invocation findInvocationByMethodName(Object mock, String methodName) {
