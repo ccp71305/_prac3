@@ -2,6 +2,7 @@ package com.inttra.mercury.commercialentity.persistance;
 
 import com.inttra.mercury.commercialentity.model.CommercialEntity;
 import com.inttra.mercury.commercialentity.model.CommercialEntityAddress;
+import com.inttra.mercury.commercialentity.model.CommercialEntityContract;
 import com.inttra.mercury.commercialentity.model.CommercialEntityContact;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
@@ -52,6 +53,20 @@ public class CommercialEntityDao {
         insertContacts(commercialEntity);
 
         return commercialEntity;
+    }
+
+    @Transactional
+    public CommercialEntityContract insertCommercialEntityContract(CommercialEntityContract commercialEntityContract) {
+        commercialEntityMapper.insertCommercialEntityContract(commercialEntityContract);
+        return commercialEntityContract;
+    }
+
+    public Long countCommercialEntityContractsByContractNumber(String contractNumber) {
+        return commercialEntityMapper.countCommercialEntityContractsByContractNumber(contractNumber);
+    }
+
+    public CommercialEntityContract getCommercialEntityContract(Integer contractId) {
+        return commercialEntityMapper.getCommercialEntityContractById(contractId);
     }
 
     private void insertAddresses(CommercialEntity commercialEntity) {

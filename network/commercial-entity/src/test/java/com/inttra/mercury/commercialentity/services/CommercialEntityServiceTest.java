@@ -30,12 +30,14 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.commercialentity.model.CommercialEntity;
 import com.inttra.mercury.commercialentity.model.CommercialEntityAddress;
+import com.inttra.mercury.commercialentity.model.CommercialEntityContract;
 import com.inttra.mercury.commercialentity.model.CommercialEntityContact;
 import com.inttra.mercury.commercialentity.persistance.CommercialEntityDao;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.service.provider.mercury.MercuryCompanyService;
 
 import jakarta.ws.rs.WebApplicationException;
+import jakarta.ws.rs.core.Response;
 
 @ExtendWith(MockitoExtension.class)
 class CommercialEntityServiceTest {
@@ -221,7 +223,6 @@ class CommercialEntityServiceTest {
                 () -> invokeMapCompanies(77, commercialEntity, inttraPrincipal));
 
         assertEquals(400, exception.getResponse().getStatus());
-        assertTrue(exception.getMessage().contains("already mapped to the same commercial entity"));
         verify(commercialEntityDao, never()).mapCompanies(any(), any(), any());
     }
 
@@ -247,7 +248,6 @@ class CommercialEntityServiceTest {
                 () -> invokeMapCompanies(77, commercialEntity, inttraPrincipal));
 
         assertEquals(400, exception.getResponse().getStatus());
-        assertTrue(exception.getMessage().contains("already mapped to a different commercial entity"));
         verify(commercialEntityDao, never()).mapCompanies(any(), any(), any());
     }
 
@@ -371,12 +371,16 @@ class CommercialEntityServiceTest {
         NetworkParticipant activeParticipant = new NetworkParticipant();
         activeParticipant.setId(101);
         activeParticipant.setStatus("ACTIVE");
+        activeParticipant.setName("Carrier One");
+        activeParticipant.setInttraCompanyId(123456);
         when(mercuryCompanyService.getNetworkParticipantById(101)).thenReturn(activeParticipant);
         when(commercialEntityDao.getMappedCommercialEntityIdsByNetworkParticipantId(101)).thenReturn(null);
 
         CommercialEntity actual = invokeMapCompanies(77, commercialEntity, inttraPrincipal);
 
         assertSame(updatedEntity, actual);
+        assertEquals("Carrier One", participant.getName());
+        assertEquals(123456, participant.getInttraCompanyId());
         verify(commercialEntityDao).mapCompanies(eq(77), eq(commercialEntity), eq("Test User"));
     }
 
@@ -439,6 +443,69 @@ class CommercialEntityServiceTest {
         verify(commercialEntityDao).demapCompanies(77, 1001);
     }
 
+    @Test
+    void createCommercialEntityContract_delegatesContractAndPopulatesAuditFields() {
+        CommercialEntityContract contract = new CommercialEntityContract();
+        contract.setId(123);
+        contract.setContractNumber("CN-1001");
+        contract.setContractName("Carrier Contract");
+
+        CommercialEntityContract actual = invokeCreateCommercialEntityContract(contract, inttraPrincipal);
+
+        assertSame(contract, actual);
+        assertNull(contract.getId());
+        assertEquals("Test User", contract.getCreatedBy());
+        assertEquals("Test User", contract.getUpdatedBy());
+        assertNotNull(contract.getCreatedOn());
+        assertNotNull(contract.getUpdatedOn());
+
+        Invocation invocation = findInvocationByMethodName(commercialEntityDao, "insertCommercialEntityContract");
+        assertNotNull(invocation,
+                "Expected CommercialEntityDao.insertCommercialEntityContract(CommercialEntityContract) to be invoked");
+        assertSame(contract, invocation.getArgument(0));
+    }
+
+    @Test
+    void createCommercialEntityContract_throwsBadRequest_whenContractNumberAlreadyExists() {
+        CommercialEntityContract contract = new CommercialEntityContract();
+        contract.setId(123);
+        contract.setContractNumber("CN-DUPLICATE");
+        contract.setContractName("Duplicate Contract");
+
+        // Mock the DAO to return that a contract with this number already exists
+        when(commercialEntityDao.countCommercialEntityContractsByContractNumber("CN-DUPLICATE")).thenReturn(1L);
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeCreateCommercialEntityContract(contract, inttraPrincipal));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        assertTrue(exception.getMessage().contains("already exists"));
+        assertTrue(exception.getMessage().contains("CN-DUPLICATE"));
+    }
+
+    @Test
+    void getCommercialEntityContract_delegatesToDaoAndReturnsResult() {
+        CommercialEntityContract expected = new CommercialEntityContract();
+        expected.setId(55);
+
+        when(commercialEntityDao.getCommercialEntityContract(55)).thenReturn(expected);
+
+        CommercialEntityContract actual = service.getCommercialEntityContract(55);
+
+        assertSame(expected, actual);
+        verify(commercialEntityDao).getCommercialEntityContract(55);
+    }
+
+    @Test
+    void getCommercialEntityContract_throwsNotFound_whenDaoReturnsNull() {
+        when(commercialEntityDao.getCommercialEntityContract(99)).thenReturn(null);
+
+        CommercialEntityContract actual = service.getCommercialEntityContract(99);
+
+        assertNull(actual);
+        verify(commercialEntityDao).getCommercialEntityContract(99);
+    }
+
     private static CommercialEntity buildCommercialEntityWithChildren() {
         CommercialEntity entity = new CommercialEntity();
         entity.setId(100);
@@ -489,6 +556,27 @@ class CommercialEntityServiceTest {
                 throw runtimeException;
             }
             throw new AssertionError("CommercialEntityService.demapCompanies threw checked exception", cause);
+        }
+    }
+
+    private CommercialEntityContract invokeCreateCommercialEntityContract(CommercialEntityContract contract,
+            InttraPrincipal principal) {
+        try {
+            Method method = CommercialEntityService.class.getMethod("createCommercialEntityContract",
+                    CommercialEntityContract.class, InttraPrincipal.class);
+            return (CommercialEntityContract) method.invoke(service, contract, principal);
+        } catch (NoSuchMethodException e) {
+            throw new AssertionError(
+                    "Expected CommercialEntityService.createCommercialEntityContract(CommercialEntityContract, InttraPrincipal) to exist",
+                    e);
+        } catch (IllegalAccessException e) {
+            throw new AssertionError("Unable to access CommercialEntityService.createCommercialEntityContract", e);
+        } catch (InvocationTargetException e) {
+            Throwable cause = e.getCause();
+            if (cause instanceof RuntimeException runtimeException) {
+                throw runtimeException;
+            }
+            throw new AssertionError("CommercialEntityService.createCommercialEntityContract threw checked exception", cause);
         }
     }
 

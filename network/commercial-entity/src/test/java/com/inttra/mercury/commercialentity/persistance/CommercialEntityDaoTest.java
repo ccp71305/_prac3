@@ -24,6 +24,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.inttra.mercury.commercialentity.model.CommercialEntity;
 import com.inttra.mercury.commercialentity.model.CommercialEntityAddress;
+import com.inttra.mercury.commercialentity.model.CommercialEntityContract;
 import com.inttra.mercury.commercialentity.model.CommercialEntityContact;
 
 @ExtendWith(MockitoExtension.class)
@@ -151,6 +152,62 @@ class CommercialEntityDaoTest {
         verify(commercialEntityMapper, never()).insertCommercialEntityContactMap(any(), any(), any(), any());
     }
 
+    @Test
+    void insertCommercialEntityContract_delegatesContractToMapper() {
+        CommercialEntityContract contract = new CommercialEntityContract();
+        contract.setContractNumber("CN-1001");
+
+        invokeInsertCommercialEntityContract(contract);
+
+        Invocation invocation = findInvocationByMethodName(commercialEntityMapper, "insertCommercialEntityContract");
+        assertNotNull(invocation,
+                "Expected CommercialEntityMapper.insertCommercialEntityContract(CommercialEntityContract) to be invoked");
+        assertSame(contract, invocation.getArgument(0));
+    }
+
+    @Test
+    void countCommercialEntityContractsByContractNumber_delegatesCallToMapper() {
+        when(commercialEntityMapper.countCommercialEntityContractsByContractNumber("CN-UNIQUE")).thenReturn(0L);
+
+        Long result = commercialEntityDao.countCommercialEntityContractsByContractNumber("CN-UNIQUE");
+
+        assertEquals(0L, result);
+        verify(commercialEntityMapper).countCommercialEntityContractsByContractNumber("CN-UNIQUE");
+    }
+
+    @Test
+    void countCommercialEntityContractsByContractNumber_returnsCountWhenContractExists() {
+        when(commercialEntityMapper.countCommercialEntityContractsByContractNumber("CN-DUPLICATE")).thenReturn(1L);
+
+        Long result = commercialEntityDao.countCommercialEntityContractsByContractNumber("CN-DUPLICATE");
+
+        assertEquals(1L, result);
+        verify(commercialEntityMapper).countCommercialEntityContractsByContractNumber("CN-DUPLICATE");
+    }
+
+    @Test
+    void getCommercialEntityContract_delegatesCallToMapperWithCorrectId() {
+        CommercialEntityContract expected = new CommercialEntityContract();
+        expected.setId(99);
+
+        when(commercialEntityMapper.getCommercialEntityContractById(99)).thenReturn(expected);
+
+        CommercialEntityContract actual = commercialEntityDao.getCommercialEntityContract(99);
+
+        assertSame(expected, actual);
+        verify(commercialEntityMapper).getCommercialEntityContractById(99);
+    }
+
+    @Test
+    void getCommercialEntityContract_returnsNullWhenMapperReturnsNull() {
+        when(commercialEntityMapper.getCommercialEntityContractById(99)).thenReturn(null);
+
+        CommercialEntityContract actual = commercialEntityDao.getCommercialEntityContract(99);
+
+        assertEquals(null, actual);
+        verify(commercialEntityMapper).getCommercialEntityContractById(99);
+    }
+
     private static CommercialEntity buildCommercialEntityWithChildren() {
         CommercialEntity commercialEntity = new CommercialEntity();
         commercialEntity.setId(77);
@@ -204,6 +261,26 @@ class CommercialEntityDaoTest {
                 throw runtimeException;
             }
             throw new AssertionError("CommercialEntityDao.demapCompanies threw checked exception", cause);
+        }
+    }
+
+    private CommercialEntityContract invokeInsertCommercialEntityContract(CommercialEntityContract contract) {
+        try {
+            Method method = CommercialEntityDao.class.getMethod("insertCommercialEntityContract",
+                    CommercialEntityContract.class);
+            return (CommercialEntityContract) method.invoke(commercialEntityDao, contract);
+        } catch (NoSuchMethodException e) {
+            throw new AssertionError(
+                    "Expected CommercialEntityDao.insertCommercialEntityContract(CommercialEntityContract) to exist",
+                    e);
+        } catch (IllegalAccessException e) {
+            throw new AssertionError("Unable to access CommercialEntityDao.insertCommercialEntityContract", e);
+        } catch (InvocationTargetException e) {
+            Throwable cause = e.getCause();
+            if (cause instanceof RuntimeException runtimeException) {
+                throw runtimeException;
+            }
+            throw new AssertionError("CommercialEntityDao.insertCommercialEntityContract threw checked exception", cause);
         }
     }
 

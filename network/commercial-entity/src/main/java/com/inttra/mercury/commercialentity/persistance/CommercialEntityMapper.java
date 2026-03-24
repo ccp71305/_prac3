@@ -100,6 +100,15 @@ public interface CommercialEntityMapper {
     @Options(useGeneratedKeys = true, keyProperty = "id")
     void insertCommercialEntityContact(CommercialEntityContact contact);
 
+	@Insert({
+	    "INSERT INTO CommercialEntityContract",
+	    "(contractNumber, contractName, startDate, endDate, contractStatus, createdBy, createdOn, updatedBy, updatedOn)",
+	    "VALUES (#{contractNumber}, #{contractName}, #{startDate}, #{endDate}, #{contractStatus},",
+	    "#{createdBy}, #{createdOn}, #{updatedBy}, #{updatedOn})"
+	})
+	@Options(useGeneratedKeys = true, keyProperty = "id")
+	void insertCommercialEntityContract(CommercialEntityContract contract);
+
     @Insert({
 	    "INSERT INTO CommercialEntityAddressMap",
 	    "(commercialEntityId, addressId, createdBy, createdOn)",
@@ -262,5 +271,19 @@ public interface CommercialEntityMapper {
 	    @Result(column = "updatedOn", property = "updatedOn")
     })
     List<CommercialEntityContract> getCommercialEntityContracts(@Param("commercialEntityId") Integer commercialEntityId);
+
+    @Select({
+	    "SELECT COUNT(*) FROM CommercialEntityContract",
+	    "WHERE UPPER(contractNumber) = UPPER(#{contractNumber})"
+    })
+    Long countCommercialEntityContractsByContractNumber(@Param("contractNumber") String contractNumber);
+
+    @Select({
+	    "SELECT cect.id, cect.contractNumber, cect.contractName, cect.startDate, cect.endDate, cect.contractStatus, cect.createdBy, cect.createdOn, cect.updatedBy, cect.updatedOn",
+	    "FROM CommercialEntityContract cect",
+	    "WHERE cect.id = #{id}"
+    })
+    @ResultMap("commercialEntityContractResult")
+    CommercialEntityContract getCommercialEntityContractById(@Param("id") Integer id);
 
 }
