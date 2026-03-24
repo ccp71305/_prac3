@@ -243,6 +243,23 @@ public class CommercialEntityResource {
         return commercialEntityService.createCommercialEntityContract(commercialEntityContract, inttraPrincipal);
     }
 
+    @PUT
+    @Path("/contract")
+    @RolesAllowed({ "NETWORK_ADMIN" })
+    public CommercialEntityContract updateCommercialEntityContract(@Context SecurityContext securityContext,
+            CommercialEntityContract commercialEntityContract) {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        if (!INTTRA_COMPANY_ID.equalsIgnoreCase(inttraPrincipal.getCompanyId().toString())) {
+            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+        }
+
+        validateContract(commercialEntityContract);
+        if(commercialEntityContract.getId() == null || commercialEntityContract.getId() <= 0){   
+            throw new WebApplicationException("contractId must be provided for update", Response.Status.BAD_REQUEST);
+        }
+        return commercialEntityService.updateCommercialEntityContract(commercialEntityContract, inttraPrincipal);
+    }
+
     @GET
     @Path("/contract/{contractId}")
     public CommercialEntityContract getCommercialEntityContract(@Context SecurityContext securityContext,

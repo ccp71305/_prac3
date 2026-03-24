@@ -98,6 +98,30 @@ public class CommercialEntityService {
     }
 
     @Transactional
+    public CommercialEntityContract updateCommercialEntityContract(CommercialEntityContract commercialEntityContract,
+            InttraPrincipal inttraPrincipal) {
+        CommercialEntityContract existingContract = commercialEntityDao.getCommercialEntityContract(commercialEntityContract.getId());
+        if(existingContract == null){
+            throw new WebApplicationException("Contract with id : '" + commercialEntityContract.getId()
+                    + "' does not exist", Response.Status.BAD_REQUEST);
+        }
+
+        Long existingContractCount = commercialEntityDao.countCommercialEntityContractsByContractNumberExcludingId(
+            commercialEntityContract.getContractNumber(), commercialEntityContract.getId());
+        if (existingContractCount > 0) {
+            throw new WebApplicationException("Another Contract with number : '" + commercialEntityContract.getContractNumber()
+                + "' already exists", Response.Status.BAD_REQUEST);
+        }
+        
+        Date currentDate = new Date();
+        commercialEntityContract.setUpdatedBy(inttraPrincipal.calcFullName());
+        commercialEntityContract.setUpdatedOn(currentDate);
+
+        commercialEntityDao.updateCommercialEntityContract(commercialEntityContract);
+        return commercialEntityDao.getCommercialEntityContract(commercialEntityContract.getId());
+    }
+
+    @Transactional
     public CommercialEntity mapCompanies(Integer commercialEntityId, CommercialEntity commercialEntity,
             InttraPrincipal inttraPrincipal) {
         validateNetworkParticipants(commercialEntity.getNetworkParticipants());

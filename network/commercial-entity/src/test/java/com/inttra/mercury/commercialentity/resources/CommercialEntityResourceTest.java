@@ -996,6 +996,32 @@ class CommercialEntityResourceTest {
     }
 
     @Test
+    void updateCommercialEntityContract_throwsBadRequest_whenContractIdIsNull() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
+        CommercialEntityContract contract = buildCommercialEntityContract();
+        contract.setId(null);
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeUpdateCommercialEntityContract(contract));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        verifyNoInteractions(commercialEntityService);
+    }
+
+    @Test
+    void updateCommercialEntityContract_throwsBadRequest_whenContractIdIsNotPositive() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
+        CommercialEntityContract contract = buildCommercialEntityContract();
+        contract.setId(0);
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeUpdateCommercialEntityContract(contract));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        verifyNoInteractions(commercialEntityService);
+    }
+
+    @Test
     void createCommercialEntityContract_throwsBadRequest_whenContractStatusIsInvalid() {
         when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
         CommercialEntityContract contract = buildCommercialEntityContract();
@@ -1183,6 +1209,7 @@ class CommercialEntityResourceTest {
 
     private static CommercialEntityContract buildCommercialEntityContract() {
         CommercialEntityContract contract = new CommercialEntityContract();
+        contract.setId(999);
         contract.setContractNumber("CN-1001");
         contract.setContractName("Carrier Contract");
         contract.setContractStatus("ACTIVE");

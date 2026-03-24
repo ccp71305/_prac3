@@ -20,6 +20,7 @@ import org.apache.ibatis.annotations.Result;
 import org.apache.ibatis.annotations.ResultMap;
 import org.apache.ibatis.annotations.Results;
 import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Update;
 
 @Mapper
 public interface CommercialEntityMapper {
@@ -118,6 +119,19 @@ public interface CommercialEntityMapper {
 	})
 	@Options(useGeneratedKeys = true, keyProperty = "id")
 	void insertCommercialEntityContract(CommercialEntityContract contract);
+
+	@Update({
+	    "UPDATE CommercialEntityContract",
+	    "SET contractNumber = #{contractNumber},",
+	    "contractName = #{contractName},",
+	    "startDate = #{startDate},",
+	    "endDate = #{endDate},",
+	    "contractStatus = #{contractStatus},",
+	    "updatedBy = #{updatedBy},",
+	    "updatedOn = #{updatedOn}",
+	    "WHERE id = #{id}"
+	})
+	void updateCommercialEntityContract(CommercialEntityContract contract);
 
     @Insert({
 	    "INSERT INTO CommercialEntityAddressMap",
@@ -315,6 +329,14 @@ public interface CommercialEntityMapper {
 	    "WHERE UPPER(contractNumber) = UPPER(#{contractNumber})"
     })
     Long countCommercialEntityContractsByContractNumber(@Param("contractNumber") String contractNumber);
+
+    @Select({
+	    "SELECT COUNT(*) FROM CommercialEntityContract",
+	    "WHERE UPPER(contractNumber) = UPPER(#{contractNumber})",
+	    "AND id != #{contractId}"
+    })
+    Long countCommercialEntityContractsByContractNumberExcludingId(@Param("contractNumber") String contractNumber,
+	    @Param("contractId") Integer contractId);
 
     @Select({
 	    "SELECT cect.id, cect.contractNumber, cect.contractName, cect.startDate, cect.endDate, cect.contractStatus, cect.createdBy, cect.createdOn, cect.updatedBy, cect.updatedOn",
