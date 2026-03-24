@@ -30,6 +30,7 @@ import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
@@ -71,7 +72,7 @@ class RequestAmendEmailVariablesConverterTest {
         when(mockContract.getBookingStateValue()).thenReturn(mockBookingState); // Mock BookingState
         when(mockBookingState.getEmailSubject()).thenReturn("Test Subject"); // Mock EmailSubject
 
-        Map<String, Object> result = converter.convert(mockContract, mockChannel, 1, mockDiff);
+        Map<String, Object> result = converter.convert(mockContract, mockChannel, 1, mockDiff,false);
 
         assertNotNull(result);
         assertEquals("test@example.com", result.get("sourceEmail"));
@@ -89,7 +90,7 @@ class RequestAmendEmailVariablesConverterTest {
         when(mockContract.getBookingStateValue()).thenReturn(mockBookingState); // Mock BookingState
         when(mockBookingState.getEmailSubject()).thenReturn("Test Subject"); // Mock EmailSubject
 
-        Map<String, Object> result = converter.convert(mockContract, mockChannel, 1, new ArrayList<>());
+        Map<String, Object> result = converter.convert(mockContract, mockChannel, 1, new ArrayList<>(),false);
 
         assertNotNull(result);
         assertTrue(result.containsKey("SubjectTitle"));
@@ -108,7 +109,7 @@ class RequestAmendEmailVariablesConverterTest {
         when(mockContract.getBookingStateValue()).thenReturn(mockBookingState); // Mock BookingState
         when(mockBookingState.getEmailSubject()).thenReturn("Test Subject"); // Mock EmailSubject
 
-        Map<String, Object> result = converter.convert(mockContract, mockChannel, 1, new ArrayList<>());
+        Map<String, Object> result = converter.convert(mockContract, mockChannel, 1, new ArrayList<>(),false);
 
         assertNotNull(result);
         assertEquals(mockLeg, result.get("FirstMainCarriage"));
@@ -128,7 +129,7 @@ class RequestAmendEmailVariablesConverterTest {
         when(mockReference.getReferenceValue()).thenReturn("123");
         when(mockContract.getReferences()).thenReturn(List.of(mockReference));
 
-        Map<String, Object> result = converter.convert(mockContract, null, null, null);
+        Map<String, Object> result = converter.convert(mockContract, null, null, null,false);
 
         assertNotNull(result);
         assertTrue(result.containsKey("BillOfLadingNumber"));
@@ -143,7 +144,7 @@ class RequestAmendEmailVariablesConverterTest {
         List<TranslatedDiff> diff = new ArrayList<>();
 
         // When
-        Map<String, Object> vars = converter.convert(contract, channel, 1, diff);
+        Map<String, Object> vars = converter.convert(contract, channel, 1, diff,true);
 
         // Then
         assertTrue(vars.containsKey("BookingControlTotals"), "Vars should contain BookingControlTotals");
@@ -169,7 +170,7 @@ class RequestAmendEmailVariablesConverterTest {
         Channel channel = Channel.EDI;
 
         // When
-        Map<String, Object> vars = converter.convert(contract, channel, 1, new ArrayList<>());
+        Map<String, Object> vars = converter.convert(contract, channel, 1, new ArrayList<>(),true);
         BookingControlTotals totals = (BookingControlTotals) vars.get("BookingControlTotals");
 
         // Then
@@ -198,7 +199,7 @@ class RequestAmendEmailVariablesConverterTest {
         Channel channel = Channel.API;
 
         // When
-        Map<String, Object> vars = converter.convert(contract, channel, 1, new ArrayList<>());
+        Map<String, Object> vars = converter.convert(contract, channel, 1, new ArrayList<>(),true);
         BookingControlTotals totals = (BookingControlTotals) vars.get("BookingControlTotals");
 
         // Then
@@ -226,7 +227,7 @@ class RequestAmendEmailVariablesConverterTest {
         Channel channel = Channel.WEB;
 
         // When
-        Map<String, Object> vars = converter.convert(contract, channel, 1, new ArrayList<>());
+        Map<String, Object> vars = converter.convert(contract, channel, 1, new ArrayList<>(),true);
         BookingControlTotals totals = (BookingControlTotals) vars.get("BookingControlTotals");
 
         // Then
@@ -255,7 +256,7 @@ class RequestAmendEmailVariablesConverterTest {
         Channel channel = Channel.WEB;
 
         // When
-        Map<String, Object> vars = converter.convert(contract, channel, 1, new ArrayList<>());
+        Map<String, Object> vars = converter.convert(contract, channel, 1, new ArrayList<>(),true);
         BookingControlTotals totals = (BookingControlTotals) vars.get("BookingControlTotals");
 
         // Then
@@ -271,7 +272,7 @@ class RequestAmendEmailVariablesConverterTest {
         Channel channel = Channel.API;
 
         // When
-        Map<String, Object> vars = converter.convert(contract, channel, 1, new ArrayList<>());
+        Map<String, Object> vars = converter.convert(contract, channel, 1, new ArrayList<>(),true);
         BookingControlTotals totals = (BookingControlTotals) vars.get("BookingControlTotals");
 
         // Then
@@ -282,6 +283,56 @@ class RequestAmendEmailVariablesConverterTest {
         assertEquals("KGM", totals.getTotalWeightUnit());
         assertEquals("0.0000", totals.getTotalVolume());
         assertEquals("MTQ", totals.getTotalVolumeUnit());
+    }
+
+    @Test
+    void testConvert_BookingControlTotalsNotIncludedWhenSendTotalsFalse() {
+        // Given
+        BookingRequestContract contract = createRealContract();
+        Channel channel = Channel.EDI;
+        List<TranslatedDiff> diff = new ArrayList<>();
+
+        // When
+        Map<String, Object> vars = converter.convert(contract, channel, 1, diff, false);
+
+        // Then - BookingControlTotals must be absent when sendTotals is false
+        assertFalse(vars.containsKey("BookingControlTotals"),
+                "BookingControlTotals should not be present in vars when sendTotals is false");
+    }
+
+    @Test
+    void testConvert_BookingControlTotalsIncludedWhenSendTotalsTrue() {
+        // Given
+        BookingRequestContract contract = createRealContract();
+        Channel channel = Channel.EDI;
+        List<TranslatedDiff> diff = new ArrayList<>();
+
+        // When
+        Map<String, Object> vars = converter.convert(contract, channel, 1, diff, true);
+
+        // Then - BookingControlTotals must be present when sendTotals is true
+        assertTrue(vars.containsKey("BookingControlTotals"),
+                "BookingControlTotals should be present in vars when sendTotals is true");
+        assertNotNull(vars.get("BookingControlTotals"),
+                "BookingControlTotals should not be null when sendTotals is true");
+    }
+
+    @Test
+    void testConvert_OtherVarsStillPopulatedWhenSendTotalsFalse() {
+        // Given
+        BookingRequestContract contract = createRealContract();
+        Channel channel = Channel.WEB;
+        List<TranslatedDiff> diff = new ArrayList<>();
+
+        // When
+        Map<String, Object> vars = converter.convert(contract, channel, 2, diff, false);
+
+        // Then - other variables should still be populated regardless of sendTotals
+        assertFalse(vars.containsKey("BookingControlTotals"),
+                "BookingControlTotals should not be present when sendTotals is false");
+        assertTrue(vars.containsKey("Contract"), "Contract should always be present");
+        assertTrue(vars.containsKey("Channel"), "Channel should always be present");
+        assertEquals(2, vars.get("Version"));
     }
 
     // Helper methods

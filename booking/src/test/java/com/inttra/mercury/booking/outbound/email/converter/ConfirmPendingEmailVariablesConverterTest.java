@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.when;
@@ -52,7 +53,7 @@ class ConfirmPendingEmailVariablesConverterTest {
         Channel channel = Channel.EDI;
 
         // When
-        Map<String, Object> vars = converter.convert(contract, channel, "ORIG-REF-001", 1);
+        Map<String, Object> vars = converter.convert(contract, channel, "ORIG-REF-001", 1,true);
 
         // Then
         assertTrue(vars.containsKey("BookingControlTotals"), "Vars should contain BookingControlTotals");
@@ -79,7 +80,7 @@ class ConfirmPendingEmailVariablesConverterTest {
         Channel channel = Channel.EDI;
 
         // When
-        Map<String, Object> vars = converter.convert(contract, channel, "ORIG-REF-002", 1);
+        Map<String, Object> vars = converter.convert(contract, channel, "ORIG-REF-002", 1,true);
         BookingControlTotals totals = (BookingControlTotals) vars.get("BookingControlTotals");
 
         // Then
@@ -107,7 +108,7 @@ class ConfirmPendingEmailVariablesConverterTest {
         Channel channel = Channel.API;
 
         // When
-        Map<String, Object> vars = converter.convert(contract, channel, "ORIG-REF-003", 1);
+        Map<String, Object> vars = converter.convert(contract, channel, "ORIG-REF-003", 1,true);
         BookingControlTotals totals = (BookingControlTotals) vars.get("BookingControlTotals");
 
         // Then
@@ -135,7 +136,7 @@ class ConfirmPendingEmailVariablesConverterTest {
         Channel channel = Channel.WEB;
 
         // When
-        Map<String, Object> vars = converter.convert(contract, channel, "ORIG-REF-004", 1);
+        Map<String, Object> vars = converter.convert(contract, channel, "ORIG-REF-004", 1,true);
         BookingControlTotals totals = (BookingControlTotals) vars.get("BookingControlTotals");
 
         // Then
@@ -164,7 +165,7 @@ class ConfirmPendingEmailVariablesConverterTest {
         Channel channel = Channel.WEB;
 
         // When
-        Map<String, Object> vars = converter.convert(contract, channel, "ORIG-REF-005", 1);
+        Map<String, Object> vars = converter.convert(contract, channel, "ORIG-REF-005", 1,true);
         BookingControlTotals totals = (BookingControlTotals) vars.get("BookingControlTotals");
 
         // Then
@@ -180,7 +181,7 @@ class ConfirmPendingEmailVariablesConverterTest {
         Channel channel = Channel.API;
 
         // When
-        Map<String, Object> vars = converter.convert(contract, channel, "ORIG-REF-006", 1);
+        Map<String, Object> vars = converter.convert(contract, channel, "ORIG-REF-006", 1,true);
         BookingControlTotals totals = (BookingControlTotals) vars.get("BookingControlTotals");
 
         // Then
@@ -203,7 +204,7 @@ class ConfirmPendingEmailVariablesConverterTest {
         Channel channel = Channel.EDI;
 
         // When
-        Map<String, Object> vars = converter.convert(contract, channel, "ORIG-REF-007", 1);
+        Map<String, Object> vars = converter.convert(contract, channel, "ORIG-REF-007", 1,true);
 
         // Then - BookingControlTotals key should still be present (with null value when neither flag is set)
         assertTrue(vars.containsKey("BookingControlTotals"),
@@ -227,12 +228,60 @@ class ConfirmPendingEmailVariablesConverterTest {
         Channel channel = Channel.WEB;
 
         // When
-        Map<String, Object> vars = converter.convert(contract, channel, "ORIG-REF-008", 1);
+        Map<String, Object> vars = converter.convert(contract, channel, "ORIG-REF-008", 1,true);
         BookingControlTotals totals = (BookingControlTotals) vars.get("BookingControlTotals");
 
         // Then
         assertNotNull(totals);
         assertEquals(2, totals.getTotalContainerCount());
+    }
+
+    @Test
+    void testConvert_BookingControlTotalsNotIncludedWhenSendTotalsFalse() {
+        // Given
+        ConfirmPendingMessage contract = createRealContract();
+        Channel channel = Channel.EDI;
+
+        // When
+        Map<String, Object> vars = converter.convert(contract, channel, "ORIG-REF-010", 1, false);
+
+        // Then - BookingControlTotals must be absent when sendTotals is false
+        assertFalse(vars.containsKey("BookingControlTotals"),
+                "BookingControlTotals should not be present in vars when sendTotals is false");
+    }
+
+    @Test
+    void testConvert_BookingControlTotalsIncludedWhenSendTotalsTrue() {
+        // Given
+        ConfirmPendingMessage contract = createRealContract();
+        Channel channel = Channel.EDI;
+
+        // When
+        Map<String, Object> vars = converter.convert(contract, channel, "ORIG-REF-011", 1, true);
+
+        // Then - BookingControlTotals must be present when sendTotals is true
+        assertTrue(vars.containsKey("BookingControlTotals"),
+                "BookingControlTotals should be present in vars when sendTotals is true");
+        assertNotNull(vars.get("BookingControlTotals"),
+                "BookingControlTotals should not be null when sendTotals is true");
+    }
+
+    @Test
+    void testConvert_OtherVarsStillPopulatedWhenSendTotalsFalse() {
+        // Given
+        ConfirmPendingMessage contract = createRealContract();
+        Channel channel = Channel.WEB;
+
+        // When
+        Map<String, Object> vars = converter.convert(contract, channel, "ORIG-REF-012", 2, false);
+
+        // Then - other variables should still be populated regardless of sendTotals
+        assertFalse(vars.containsKey("BookingControlTotals"),
+                "BookingControlTotals should not be present when sendTotals is false");
+        assertTrue(vars.containsKey("Contract"), "Contract should always be present");
+        assertTrue(vars.containsKey("Channel"), "Channel should always be present");
+        assertEquals("ORIG-REF-012", vars.get("OriginalInttraReferenceNumber"));
+        assertEquals(2, vars.get("Version"));
     }
 
     // Helper methods
