@@ -1126,9 +1126,23 @@ CHARGE ACKNOWLEDGEMENTS
 {{/if ~}}
 {{~else }}
    Not Provided
-{{~/each ~}}
+{{/each}}
 
-{{!-- Clean line break --}}
+{{~#if BookingControlTotals }}
+--------------------------------------------------
+9. CONTROL TOTALS:
+--------------------------------------------------
+   Total Container Count:  {{BookingControlTotals.totalContainerCount}}
+   Total Package Count:  {{BookingControlTotals.totalPackageCount}}
+   {{~#if BookingControlTotals.totalWeight }}
+   Total Weight:  {{BookingControlTotals.totalWeight}} {{BookingControlTotals.totalWeightUnit}}
+   {{~/if ~}}
+   {{~#if BookingControlTotals.totalVolume }}
+   Total Volume:  {{BookingControlTotals.totalVolume}} {{BookingControlTotals.totalVolumeUnit}}
+   {{~/if}}
+
+   Note: Weight, Volume and Package Count Control Totals are system calculated approximate values based on the cargo information (outer package only) provided in the booking.
+{{/if }}
 CARRIER TERMS AND CONDITIONS
 --------------------------------------------------
 {{#each Contract.carrierTermsAndConditions }}{{ this }}
