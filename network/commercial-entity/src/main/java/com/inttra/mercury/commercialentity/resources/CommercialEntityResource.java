@@ -27,8 +27,12 @@ import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.SecurityContext;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import static com.inttra.mercury.user.utils.Constants.INTTRA_COMPANY_ID;
 
 @Singleton
@@ -64,18 +68,16 @@ public class CommercialEntityResource {
     @GET
     @Path("/contract/search")
     public List<CommercialEntityContract> searchContracts(@Context SecurityContext securityContext,
-            @QueryParam("contractName") String contractName,
-            @QueryParam("contractNumber") String contractNumber) {
+            @QueryParam("contractNameOrNumber") String contractNameOrNumber) {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
 
-        String normalizedContractName = StringUtils.trimToNull(contractName);
-        String normalizedContractNumber = StringUtils.trimToNull(contractNumber);
-        if (normalizedContractName == null && normalizedContractNumber == null) {
-            throw new WebApplicationException("At least one search parameter must be provided",
+        String normalizedContractNameOrNumber = StringUtils.trimToNull(contractNameOrNumber);
+        if (normalizedContractNameOrNumber == null) {
+            throw new WebApplicationException("Search parameter must be provided",
                     Response.Status.BAD_REQUEST);
         }
 
-        return commercialEntityService.searchContracts(normalizedContractName, normalizedContractNumber);
+        return commercialEntityService.searchContracts(normalizedContractNameOrNumber);
     }
 
     @GET
@@ -126,7 +128,19 @@ public class CommercialEntityResource {
                     Response.Status.BAD_REQUEST);
         }
 
+        commercialEntity.setNetworkParticipants(getUniqueNetworkParticipantsById(commercialEntity.getNetworkParticipants()));
+
         return commercialEntityService.mapCompanies(commercialEntityId, commercialEntity,inttraPrincipal);
+    }
+
+    private List<NetworkParticipant> getUniqueNetworkParticipantsById(List<NetworkParticipant> networkParticipants) {
+        Map<Integer, NetworkParticipant> uniqueById = new LinkedHashMap<>();
+        for (NetworkParticipant participant : networkParticipants) {
+            if (!uniqueById.containsKey(participant.getId())) {
+                uniqueById.put(participant.getId(), participant);
+            }
+        }
+        return new ArrayList<>(uniqueById.values());
     }
 
     @PUT
@@ -158,7 +172,19 @@ public class CommercialEntityResource {
                     Response.Status.BAD_REQUEST);
         }
 
+        commercialEntity.setContracts(getUniqueContractsById(commercialEntity.getContracts()));
+
         return commercialEntityService.mapContracts(commercialEntityId, commercialEntity,inttraPrincipal);
+    }
+
+    private List<CommercialEntityContract> getUniqueContractsById(List<CommercialEntityContract> contracts) {
+        Map<Integer, CommercialEntityContract> uniqueById = new LinkedHashMap<>();
+        for (CommercialEntityContract contract : contracts) {
+            if (!uniqueById.containsKey(contract.getId())) {
+                uniqueById.put(contract.getId(), contract);
+            }
+        }
+        return new ArrayList<>(uniqueById.values());
     }
 
     @DELETE
