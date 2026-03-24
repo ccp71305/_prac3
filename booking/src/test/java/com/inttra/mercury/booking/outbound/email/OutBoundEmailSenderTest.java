@@ -1546,4 +1546,42 @@ public class OutBoundEmailSenderTest {
                "SH=PARTYNAME_eXVJEU, BP=PARTYNAME_eXVJEU", expectedEmailHtmlContent, expectedEmailContent),vars);
     }
 
+    @Test
+    public void testConfirmEmailWithControlTotals() throws Exception {
+        // expected
+        Channel channel = Channel.WEB;
+        String expectedEmailContent = loadExpectedEmailContent("expected_confirm_email_with_control_totals.txt");
+        String expectedEmailHtmlContent = loadExpectedEmailContent("expected_confirm_email_with_control_totals.html");
+
+        // Send email
+        EmailContext emailcontext = EmailContext.builder()
+                .channel(channel)
+                .bookingVersionNumber(2)
+                .diff(Collections.emptyList())
+                .includeHTMLAttachment(false)
+                .errors(null)
+                .removeNestedEmailFlag(false)
+                .build();
+        ConfirmPendingMessage confirm = TestSupport.getJsonResource("confirm.json", ConfirmPendingMessage.class);
+        confirm.setCargoRoRoIndicator(true);
+        outboundEmailSender.sendSuccessEmail(confirm, null, null,
+                Collections.singletonList("xin.wang@inttra.com"), emailcontext);
+
+        Map<String,Object> vars;
+
+        vars = confirmPendingEmailVariablesConverter.convert(confirm, channel, null, 2);
+        vars.put("Subject", successSubjectGenerator.generateSuccessSubject(vars));
+        vars.put("IsIncludeHTMLAttachment",false);
+        vars.put("InttraReference",confirm.getInttraReference());
+        vars.put(REMOVE_NESTED_EMAIL_TAG, false);
+        vars.put("sendLegalTerms",false);
+
+        // verify
+        verify(rawEmailSender).sendEmail(new EmailContent(new String[]{"xin.wang@inttra.com"},
+                "no-reply@booking-alpha.inttra.com", "Your Booking Confirmed, IR=16282-161441519-358590514, REV=2, " +
+                "CARR=888999, BN=CARRIERREFERENCENUMBER_QGQjpmJMj, BM=LadingNumber_12345_conf, SID=ShipmentId1, SR=ShipperReferenceNumber_12345_conf, " +
+                "FFR=Number_12345_conf, BPC=999999, POL=CNSHA, POD=USSAV, VE...",
+                expectedEmailHtmlContent, expectedEmailContent),vars);
+    }
+
 }

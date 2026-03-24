@@ -8,6 +8,8 @@ import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
+import com.inttra.mercury.booking.model.BookingControlTotals;
+import com.inttra.mercury.booking.util.BookingControlTotalsCalculator;
 import com.inttra.mercury.email.module.EmailSenderConfig;
 
 import java.time.Clock;
@@ -61,6 +63,10 @@ public class ConfirmPendingEmailVariablesConverter {
         HaulagePointsSortUtil.sortHaulagePoints(contract.getEquipments());
 
         generateEnumTypeVariables(vars);
+
+        // Calculate booking control totals
+        BookingControlTotals totals = BookingControlTotalsCalculator.calculate(contract);
+        vars.put("BookingControlTotals", totals);
 
         return vars;
     }

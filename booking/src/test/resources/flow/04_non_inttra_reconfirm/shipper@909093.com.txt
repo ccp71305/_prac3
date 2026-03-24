@@ -278,6 +278,7 @@ SHIPPER
 
 CHARGE ACKNOWLEDGEMENTS
    Not Provided
+
 CARRIER TERMS AND CONDITIONS
 --------------------------------------------------
 Not Provided
