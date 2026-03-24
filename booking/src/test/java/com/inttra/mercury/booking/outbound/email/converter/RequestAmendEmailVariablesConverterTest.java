@@ -233,7 +233,7 @@ class RequestAmendEmailVariablesConverterTest {
         // Then
         assertNotNull(totals);
         assertEquals("1000.000", totals.getTotalWeight());
-        assertEquals("KGM", totals.getTotalWeightUnit());
+        assertEquals("Kilograms", totals.getTotalWeightUnit());
     }
 
     @Test
@@ -262,7 +262,7 @@ class RequestAmendEmailVariablesConverterTest {
         // Then
         assertNotNull(totals);
         assertEquals("31.2500", totals.getTotalVolume());
-        assertEquals("MTQ", totals.getTotalVolumeUnit());
+        assertEquals("Cubic Meters", totals.getTotalVolumeUnit());
     }
 
     @Test
@@ -280,9 +280,9 @@ class RequestAmendEmailVariablesConverterTest {
         assertEquals(0, totals.getTotalContainerCount());
         assertEquals(0, totals.getTotalPackageCount());
         assertEquals("0.000", totals.getTotalWeight());
-        assertEquals("KGM", totals.getTotalWeightUnit());
+        assertEquals("Kilograms", totals.getTotalWeightUnit());
         assertEquals("0.0000", totals.getTotalVolume());
-        assertEquals("MTQ", totals.getTotalVolumeUnit());
+        assertEquals("Cubic Meters", totals.getTotalVolumeUnit());
     }
 
     @Test
