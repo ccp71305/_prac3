@@ -57,6 +57,17 @@ public class CommercialEntityService {
                 normalizedCity);
     }
 
+    public List<CommercialEntityContract> searchContracts(String contractName, String contractNumber) {
+        String normalizedContractName = StringUtils.trimToNull(contractName);
+        String normalizedContractNumber = StringUtils.trimToNull(contractNumber);
+
+        if (normalizedContractName == null && normalizedContractNumber == null) {
+            throw new IllegalArgumentException("At least one search parameter must be provided");
+        }
+
+        return commercialEntityDao.searchContracts(normalizedContractName, normalizedContractNumber);
+    }
+
     @Transactional
     public CommercialEntity createCommercialEntity(CommercialEntity commercialEntity, InttraPrincipal inttraPrincipal) {
 
@@ -99,6 +110,52 @@ public class CommercialEntityService {
     }
 
     @Transactional
+    public CommercialEntity mapContracts(Integer commercialEntityId, CommercialEntity commercialEntity,
+            InttraPrincipal inttraPrincipal) {
+        validateCommercialEntity(commercialEntity);
+        validateContracts(commercialEntity.getContracts());
+        validateCommercialEntityContractMapping(commercialEntityId, commercialEntity.getContracts());
+        commercialEntityDao.mapContracts(commercialEntityId, commercialEntity, inttraPrincipal.calcFullName());
+        return commercialEntityDao.getCommercialEntity(commercialEntityId);
+    }
+
+    private void validateCommercialEntityContractMapping(Integer commercialEntityId,
+            List<CommercialEntityContract> contracts) {
+        for (CommercialEntityContract contract : contracts) {
+            List<Integer> mappedCommercialEntityIds = commercialEntityDao
+                    .getMappedCommercialEntityIdsByContractId(contract.getId());
+            if (mappedCommercialEntityIds == null || mappedCommercialEntityIds.isEmpty()) {
+                continue;
+            }
+
+            if (mappedCommercialEntityIds.contains(commercialEntityId)) {
+                throw new WebApplicationException(
+                        "Contract  :  " +
+                                contract.getContractName() + " (" + contract.getContractNumber() + ") is already mapped to this Commercial Entity",
+                        Response.Status.BAD_REQUEST);
+            }
+
+            throw new WebApplicationException(
+                    "Contract  : " + contract.getContractName() + " (" + contract.getContractNumber()
+                            + ") is already mapped to another Commercial Entity",
+                    Response.Status.BAD_REQUEST);
+        }
+    }
+
+    private void validateContracts(List<CommercialEntityContract> contracts) {
+        for (CommercialEntityContract contract : contracts) {
+            CommercialEntityContract existingContract = commercialEntityDao.getCommercialEntityContract(contract.getId());
+            if (existingContract == null) {
+                throw new WebApplicationException("Invalid contract: " + contract.getId(),
+                        Response.Status.BAD_REQUEST);
+            }
+
+            contract.setContractNumber(existingContract.getContractNumber());
+            contract.setContractName(existingContract.getContractName());
+        }
+    }
+
+    @Transactional
     public CommercialEntity demapCompanies(Integer commercialEntityId, Integer networkParticipantId) {
         CommercialEntity existingCommercialEntity = commercialEntityDao.getCommercialEntity(commercialEntityId);
         if (existingCommercialEntity == null) {
@@ -116,6 +173,28 @@ public class CommercialEntityService {
                     Response.Status.BAD_REQUEST);
         }
         commercialEntityDao.demapCompanies(commercialEntityId, networkParticipantId);
+        return commercialEntityDao.getCommercialEntity(commercialEntityId);
+    }
+
+    @Transactional
+    public CommercialEntity demapContracts(Integer commercialEntityId, Integer contractId) {
+        CommercialEntity existingCommercialEntity = commercialEntityDao.getCommercialEntity(commercialEntityId);
+        if (existingCommercialEntity == null) {
+            throw new WebApplicationException("Commercial entity not found for id: " + commercialEntityId,
+                    Response.Status.BAD_REQUEST);
+        }
+
+        List<Integer> mappedCommercialEntityIds = commercialEntityDao
+                .getMappedCommercialEntityIdsByContractId(contractId);
+        if (mappedCommercialEntityIds == null || mappedCommercialEntityIds.isEmpty()
+                || !mappedCommercialEntityIds.contains(commercialEntityId)) {
+            throw new WebApplicationException(
+                    "Contract : " + contractId + " is not mapped to the commercial entity: "
+                            + existingCommercialEntity.getCompanyLegalName() + " with id: " + commercialEntityId,
+                    Response.Status.BAD_REQUEST);
+        }
+
+        commercialEntityDao.demapContracts(commercialEntityId, contractId);
         return commercialEntityDao.getCommercialEntity(commercialEntityId);
     }
 

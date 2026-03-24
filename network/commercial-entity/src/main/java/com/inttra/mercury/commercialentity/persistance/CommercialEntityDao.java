@@ -30,6 +30,10 @@ public class CommercialEntityDao {
         return commercialEntityMapper.searchCommercialEntity(inttraCompanyId, companyLegalName, country, city);
     }
 
+    public List<CommercialEntityContract> searchContracts(String contractName, String contractNumber) {
+        return commercialEntityMapper.searchContracts(contractName, contractNumber);
+    }
+
     public List<Integer> getMappedCommercialEntityIdsByNetworkParticipantId(Integer networkParticipantId) {
         return commercialEntityMapper.getMappedCommercialEntityIdsByNetworkParticipantId(networkParticipantId);
     }
@@ -40,8 +44,22 @@ public class CommercialEntityDao {
     }
 
     @Transactional
+    public void mapContracts(Integer commercialEntityId, CommercialEntity commercialEntity, String createdBy) {
+        commercialEntityMapper.mapContracts(commercialEntityId, commercialEntity, createdBy, new java.util.Date());
+    }
+
+    @Transactional
     public void demapCompanies(Integer commercialEntityId, Integer networkParticipantId) {
         commercialEntityMapper.demapCompanies(commercialEntityId, networkParticipantId);
+    }
+
+    @Transactional
+    public void demapContracts(Integer commercialEntityId, Integer contractId) {
+        commercialEntityMapper.demapContracts(commercialEntityId, contractId);
+    }
+
+    public List<Integer> getMappedCommercialEntityIdsByContractId(Integer contractId) {
+        return commercialEntityMapper.getMappedCommercialEntityIdsByContractId(contractId);
     }
 
     @Transactional

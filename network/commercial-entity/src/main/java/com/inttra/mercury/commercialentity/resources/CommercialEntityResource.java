@@ -62,6 +62,23 @@ public class CommercialEntityResource {
     }
 
     @GET
+    @Path("/contract/search")
+    public List<CommercialEntityContract> searchContracts(@Context SecurityContext securityContext,
+            @QueryParam("contractName") String contractName,
+            @QueryParam("contractNumber") String contractNumber) {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+
+        String normalizedContractName = StringUtils.trimToNull(contractName);
+        String normalizedContractNumber = StringUtils.trimToNull(contractNumber);
+        if (normalizedContractName == null && normalizedContractNumber == null) {
+            throw new WebApplicationException("At least one search parameter must be provided",
+                    Response.Status.BAD_REQUEST);
+        }
+
+        return commercialEntityService.searchContracts(normalizedContractName, normalizedContractNumber);
+    }
+
+    @GET
     @Path("/{commercialEntityId}")
     public CommercialEntity getCommercialEntity(@Context SecurityContext securityContext,
             @PathParam("commercialEntityId") Integer commercialEntityId) {
@@ -112,6 +129,38 @@ public class CommercialEntityResource {
         return commercialEntityService.mapCompanies(commercialEntityId, commercialEntity,inttraPrincipal);
     }
 
+    @PUT
+    @Path("/{commercialEntityId}/mapContracts")
+    @RolesAllowed({ "NETWORK_ADMIN" })
+    public CommercialEntity mapContracts(@Context SecurityContext securityContext,
+            @PathParam("commercialEntityId") Integer commercialEntityId,
+            CommercialEntity commercialEntity) {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        if (!INTTRA_COMPANY_ID.equalsIgnoreCase(inttraPrincipal.getCompanyId().toString())) {
+            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+        }
+        if (commercialEntityId == null || commercialEntityId <= 0) {
+            throw new WebApplicationException("commercialEntityId must be provided", Response.Status.BAD_REQUEST);
+        }
+        
+        if (commercialEntity == null) {
+            throw new WebApplicationException("CommercialEntity payload must be provided", Response.Status.BAD_REQUEST);
+        }
+
+        if(!commercialEntityId.equals(commercialEntity.getId())) {
+            throw new WebApplicationException("Path parameter commercialEntityId does not match payload commercialEntity id",
+                    Response.Status.BAD_REQUEST);
+
+        }
+        if (commercialEntity.getContracts() == null
+                || commercialEntity.getContracts().isEmpty()) {
+            throw new WebApplicationException("At least one contract must be provided",
+                    Response.Status.BAD_REQUEST);
+        }
+
+        return commercialEntityService.mapContracts(commercialEntityId, commercialEntity,inttraPrincipal);
+    }
+
     @DELETE
     @Path("/{commercialEntityId}/demapCompanies")
     @RolesAllowed({ "NETWORK_ADMIN" })
@@ -130,6 +179,26 @@ public class CommercialEntityResource {
         }
 
         return commercialEntityService.demapCompanies(commercialEntityId, networkParticipantId);
+    }
+
+    @DELETE
+    @Path("/{commercialEntityId}/demapContracts")
+    @RolesAllowed({ "NETWORK_ADMIN" })
+    public CommercialEntity demapContracts(@Context SecurityContext securityContext,
+            @PathParam("commercialEntityId") Integer commercialEntityId,
+            @QueryParam("contractId") Integer contractId) {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        if (!INTTRA_COMPANY_ID.equalsIgnoreCase(inttraPrincipal.getCompanyId().toString())) {
+            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+        }
+        if (commercialEntityId == null || commercialEntityId <= 0) {
+            throw new WebApplicationException("commercialEntityId must be provided", Response.Status.BAD_REQUEST);
+        }
+        if (contractId == null || contractId <= 0) {
+            throw new WebApplicationException("contractId must be provided", Response.Status.BAD_REQUEST);
+        }
+
+        return commercialEntityService.demapContracts(commercialEntityId, contractId);
     }
 
     @POST
