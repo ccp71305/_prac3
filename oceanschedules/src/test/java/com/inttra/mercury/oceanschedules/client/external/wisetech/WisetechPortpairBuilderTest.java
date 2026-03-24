@@ -10,6 +10,7 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class WisetechPortpairBuilderTest {
@@ -52,7 +53,7 @@ public class WisetechPortpairBuilderTest {
         List<String> scacs = builder.getScacs();
 
         assertNotNull(scacs);
-        assertEquals(12, scacs.size());
+        assertEquals(13, scacs.size());
         assertTrue(scacs.contains("OOLU"));
         assertTrue(scacs.contains("ECUW"));
         assertTrue(scacs.contains("WAIC"));
@@ -65,6 +66,37 @@ public class WisetechPortpairBuilderTest {
         assertTrue(scacs.contains("GETU"));
         assertTrue(scacs.contains("TRBR"));
         assertTrue(scacs.contains("SLSD"));
+        assertTrue(scacs.contains("SMLU"));
+    }
+
+    @Test
+    public void testGetScacs_ContainsNewlyAddedSmlu() {
+        List<String> scacs = builder.getScacs();
+
+        assertNotNull(scacs);
+        assertTrue(scacs.contains("SMLU"), "SMLU should be included as a supported carrier SCAC");
+    }
+
+    @Test
+    public void testGetScacs_IsImmutable() {
+        List<String> scacs = builder.getScacs();
+
+        assertNotNull(scacs);
+        assertThrows(UnsupportedOperationException.class, () -> scacs.add("TEST"));
+    }
+
+    @Test
+    public void testBuildRequestFromPortPair_MapKeysAreCorrect() {
+        PortPair portPair = new PortPair();
+        portPair.setLoadPortUnCode("SGSIN");
+        portPair.setDestinationPortUnCode("DEHAM");
+
+        Map<String, Object> result = builder.buildRequestFromPortPair(portPair);
+
+        assertNotNull(result);
+        assertTrue(result.containsKey("LoadPort"), "Request map must contain 'LoadPort' key");
+        assertTrue(result.containsKey("DischargePort"), "Request map must contain 'DischargePort' key");
+        assertEquals(2, result.size(), "Request map must contain exactly 2 keys");
     }
 
     @Test
