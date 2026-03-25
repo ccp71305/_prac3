@@ -71,6 +71,8 @@ public class TransformationHelper {
             });
         }
 
+        messageBuilder.setEnableLocationTracking(subscription.isEnableLocationTracking());
+
         // Set carrier name only if not null
         if (subscription.getCarrierName() != null) {
             messageBuilder.setCarrierName(subscription.getCarrierName());

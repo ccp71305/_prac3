@@ -1,4 +1,4 @@
-﻿package com.inttra.mercury.visibility.wm.processor;
+package com.inttra.mercury.visibility.wm.processor;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Inject;
