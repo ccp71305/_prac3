@@ -1404,6 +1404,210 @@ class CommercialEntityResourceTest {
         return commercialEntity;
     }
 
+    // =========================================================================
+    // editCommercialEntity — Red-phase tests (PUT /{commercialEntityId})
+    // =========================================================================
+
+    @Test
+    void editCommercialEntity_throwsUnauthorized_whenPrincipalIsNotInttraCompany() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(2000));
+
+        CommercialEntity payload = buildValidCommercialEntity();
+        payload.setId(77);
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeEditCommercialEntity(77, payload));
+
+        assertEquals(Response.Status.UNAUTHORIZED.getStatusCode(), exception.getResponse().getStatus());
+        verifyNoInteractions(commercialEntityService);
+    }
+
+    @Test
+    void editCommercialEntity_throwsBadRequest_whenCommercialEntityIdIsNull() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
+
+        CommercialEntity payload = buildValidCommercialEntity();
+        payload.setId(77);
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeEditCommercialEntity(null, payload));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        verifyNoInteractions(commercialEntityService);
+    }
+
+    @Test
+    void editCommercialEntity_throwsBadRequest_whenCommercialEntityIdIsLessThanOne() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
+
+        CommercialEntity payload = buildValidCommercialEntity();
+        payload.setId(0);
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeEditCommercialEntity(0, payload));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        verifyNoInteractions(commercialEntityService);
+    }
+
+    @Test
+    void editCommercialEntity_throwsBadRequest_whenPathIdDoesNotMatchPayloadId() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
+
+        CommercialEntity payload = buildValidCommercialEntity();
+        payload.setId(99);
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeEditCommercialEntity(77, payload));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        verifyNoInteractions(commercialEntityService);
+    }
+
+    @Test
+    void editCommercialEntity_throwsBadRequest_whenPayloadIsNull() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeEditCommercialEntity(77, null));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        verifyNoInteractions(commercialEntityService);
+    }
+
+    @Test
+    void editCommercialEntity_throwsBadRequest_whenAddressesIsNull() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
+
+        CommercialEntity payload = buildValidCommercialEntity();
+        payload.setId(77);
+        payload.setAddresses(null);
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeEditCommercialEntity(77, payload));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        verifyNoInteractions(commercialEntityService);
+    }
+
+    @Test
+    void editCommercialEntity_throwsBadRequest_whenAddressesIsEmpty() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
+
+        CommercialEntity payload = buildValidCommercialEntity();
+        payload.setId(77);
+        payload.setAddresses(Collections.emptyList());
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeEditCommercialEntity(77, payload));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        verifyNoInteractions(commercialEntityService);
+    }
+
+    @Test
+    void editCommercialEntity_throwsBadRequest_whenContactsIsNull() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
+
+        CommercialEntity payload = buildValidCommercialEntity();
+        payload.setId(77);
+        payload.setContacts(null);
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeEditCommercialEntity(77, payload));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        verifyNoInteractions(commercialEntityService);
+    }
+
+    @Test
+    void editCommercialEntity_throwsBadRequest_whenContactsIsEmpty() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
+
+        CommercialEntity payload = buildValidCommercialEntity();
+        payload.setId(77);
+        payload.setContacts(Collections.emptyList());
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeEditCommercialEntity(77, payload));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        verifyNoInteractions(commercialEntityService);
+    }
+
+    @Test
+    void editCommercialEntity_delegatesToService_withAddressInsertAndUpdate() {
+        InttraPrincipal principal = principalWithCompanyId(1000);
+        when(securityContext.getUserPrincipal()).thenReturn(principal);
+
+        CommercialEntity payload = buildValidCommercialEntity();
+        payload.setId(77);
+        payload.getAddresses().get(0).setId(null);       // Insert
+        payload.getAddresses().get(1).setId(1002);       // Update
+
+        invokeEditCommercialEntity(77, payload);
+
+        verify(commercialEntityService).editCommercialEntity(eq(77), eq(payload), eq(principal));
+    }
+
+    @Test
+    void editCommercialEntity_delegatesToService_withContactInsertAndUpdate() {
+        InttraPrincipal principal = principalWithCompanyId(1000);
+        when(securityContext.getUserPrincipal()).thenReturn(principal);
+
+        CommercialEntity payload = buildValidCommercialEntity();
+        payload.setId(77);
+        CommercialEntityContact newContact = buildContact("Technical", false, "tech@acme.com");
+        newContact.setId(null);
+        CommercialEntityContact existingContact = buildContact("Business", true, "business@acme.com");
+        existingContact.setId(2001);
+        payload.setContacts(Arrays.asList(newContact, existingContact));
+
+        invokeEditCommercialEntity(77, payload);
+
+        verify(commercialEntityService).editCommercialEntity(eq(77), eq(payload), eq(principal));
+    }
+
+    @Test
+    void editCommercialEntity_returnsServiceResult() {
+        InttraPrincipal principal = principalWithCompanyId(1000);
+        when(securityContext.getUserPrincipal()).thenReturn(principal);
+
+        CommercialEntity payload = buildValidCommercialEntity();
+        payload.setId(77);
+
+        CommercialEntity expected = buildValidCommercialEntity();
+        expected.setId(77);
+        expected.setCompanyLegalName("Updated Acme Corp");
+        when(commercialEntityService.editCommercialEntity(eq(77), eq(payload), eq(principal))).thenReturn(expected);
+
+        CommercialEntity actual = invokeEditCommercialEntity(77, payload);
+
+        assertSame(expected, actual);
+        assertEquals("Updated Acme Corp", actual.getCompanyLegalName());
+        verify(commercialEntityService).editCommercialEntity(eq(77), eq(payload), eq(principal));
+    }
+
+    private CommercialEntity invokeEditCommercialEntity(Integer commercialEntityId, CommercialEntity commercialEntity) {
+        try {
+            Method method = CommercialEntityResource.class.getMethod("editCommercialEntity",
+                    SecurityContext.class, Integer.class, CommercialEntity.class);
+            return (CommercialEntity) method.invoke(resource, securityContext, commercialEntityId, commercialEntity);
+        } catch (NoSuchMethodException e) {
+            throw new AssertionError(
+                    "Expected CommercialEntityResource.editCommercialEntity(SecurityContext, Integer, CommercialEntity) to exist",
+                    e);
+        } catch (IllegalAccessException e) {
+            throw new AssertionError("Unable to access CommercialEntityResource.editCommercialEntity", e);
+        } catch (InvocationTargetException e) {
+            Throwable cause = e.getCause();
+            if (cause instanceof RuntimeException runtimeException) {
+                throw runtimeException;
+            }
+            throw new AssertionError("CommercialEntityResource.editCommercialEntity threw checked exception", cause);
+        }
+    }
+
     private static Invocation findInvocationByMethodName(Object mock, String methodName) {
         return mockingDetails(mock).getInvocations().stream()
                 .filter(invocation -> invocation.getMethod().getName().equals(methodName))

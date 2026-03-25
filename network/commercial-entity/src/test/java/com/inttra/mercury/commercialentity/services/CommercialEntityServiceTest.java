@@ -1088,6 +1088,222 @@ class CommercialEntityServiceTest {
         }
     }
 
+    // =========================================================================
+    // editCommercialEntity — Red-phase tests
+    // =========================================================================
+
+    @Test
+    void editCommercialEntity_throwsBadRequest_whenEntityDoesNotExist() {
+        CommercialEntity payload = buildValidCommercialEntity();
+        payload.setId(999);
+
+        when(commercialEntityDao.getCommercialEntity(999)).thenReturn(null);
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeEditCommercialEntity(payload, inttraPrincipal));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        verify(commercialEntityDao, never()).insertCommercialEntityAddress(any());
+        verify(commercialEntityDao, never()).updateCommercialEntityAddress(any());
+        verify(commercialEntityDao, never()).deleteCommercialEntityAddress(any());
+    }
+
+    @Test
+    void editCommercialEntity_updatesBaseEntityFields() {
+        CommercialEntity payload = buildValidCommercialEntity();
+        payload.setId(77);
+        payload.setCompanyLegalName("Updated Name");
+
+        CommercialEntity existing = buildValidCommercialEntity();
+        existing.setId(77);
+        when(commercialEntityDao.getCommercialEntity(77)).thenReturn(existing);
+        when(commercialEntityDao.getCommercialEntity(77)).thenReturn(payload);
+
+        invokeEditCommercialEntity(payload, inttraPrincipal);
+
+        assertEquals("Test User", payload.getUpdatedBy());
+        assertNotNull(payload.getUpdatedOn());
+        assertTrue(payload.getUpdatedOn() instanceof Date);
+    }
+
+    @Test
+    void editCommercialEntity_insertsNewAddress_whenAddressHasNoId() {
+        CommercialEntity payload = buildValidCommercialEntity();
+        payload.setId(77);
+        payload.getAddresses().get(0).setId(null);  // No ID = insert
+
+        CommercialEntity existing = buildValidCommercialEntity();
+        existing.setId(77);
+        when(commercialEntityDao.getCommercialEntity(77)).thenReturn(existing).thenReturn(payload);
+
+        invokeEditCommercialEntity(payload, inttraPrincipal);
+
+        verify(commercialEntityDao).insertCommercialEntityAddress(any(CommercialEntityAddress.class));
+    }
+
+    @Test
+    void editCommercialEntity_updatesExistingAddress_whenAddressHasId() {
+        CommercialEntity payload = buildValidCommercialEntity();
+        payload.setId(77);
+        payload.getAddresses().get(0).setId(1001);  // Has ID = update
+
+        CommercialEntity existing = buildValidCommercialEntity();
+        existing.setId(77);
+        existing.getAddresses().get(0).setId(1001);
+        when(commercialEntityDao.getCommercialEntity(77)).thenReturn(existing).thenReturn(payload);
+
+        invokeEditCommercialEntity(payload, inttraPrincipal);
+
+        verify(commercialEntityDao).updateCommercialEntityAddress(any(CommercialEntityAddress.class));
+    }
+
+    @Test
+    void editCommercialEntity_deletesAddressNotInPayload() {
+        CommercialEntity payload = buildValidCommercialEntity();
+        payload.setId(77);
+        // Only keep first address in payload
+        payload.setAddresses(Collections.singletonList(payload.getAddresses().get(0)));
+
+        CommercialEntity existing = buildValidCommercialEntity();
+        existing.setId(77);
+        existing.getAddresses().get(0).setId(1001);
+        existing.getAddresses().get(1).setId(1002);  // This one is NOT in payload = delete
+        when(commercialEntityDao.getCommercialEntity(77)).thenReturn(existing).thenReturn(payload);
+
+        invokeEditCommercialEntity(payload, inttraPrincipal);
+
+        verify(commercialEntityDao).deleteCommercialEntityAddress(1002);
+    }
+
+    @Test
+    void editCommercialEntity_insertsNewContact_whenContactHasNoId() {
+        CommercialEntity payload = buildValidCommercialEntity();
+        payload.setId(77);
+        payload.getContacts().get(0).setId(null);  // No ID = insert
+
+        CommercialEntity existing = buildValidCommercialEntity();
+        existing.setId(77);
+        when(commercialEntityDao.getCommercialEntity(77)).thenReturn(existing).thenReturn(payload);
+
+        invokeEditCommercialEntity(payload, inttraPrincipal);
+
+        verify(commercialEntityDao).insertCommercialEntityContact(any(CommercialEntityContact.class));
+    }
+
+    @Test
+    void editCommercialEntity_updatesExistingContact_whenContactHasId() {
+        CommercialEntity payload = buildValidCommercialEntity();
+        payload.setId(77);
+        payload.getContacts().get(0).setId(2001);  // Has ID = update
+
+        CommercialEntity existing = buildValidCommercialEntity();
+        existing.setId(77);
+        existing.getContacts().get(0).setId(2001);
+        when(commercialEntityDao.getCommercialEntity(77)).thenReturn(existing).thenReturn(payload);
+
+        invokeEditCommercialEntity(payload, inttraPrincipal);
+
+        verify(commercialEntityDao).updateCommercialEntityContact(any(CommercialEntityContact.class));
+    }
+
+    @Test
+    void editCommercialEntity_deletesContactNotInPayload() {
+        CommercialEntity payload = buildValidCommercialEntity();
+        payload.setId(77);
+
+        CommercialEntity existing = buildValidCommercialEntity();
+        existing.setId(77);
+        CommercialEntityContact contact1 = buildContact("Business", true, "business@acme.com");
+        contact1.setId(2001);
+        CommercialEntityContact contact2 = buildContact("Support", false, "support@acme.com");
+        contact2.setId(2002);
+        existing.setContacts(Arrays.asList(contact1, contact2));
+        // Payload only has one contact = delete the other
+        payload.setContacts(Collections.singletonList(contact1));
+        when(commercialEntityDao.getCommercialEntity(77)).thenReturn(existing).thenReturn(payload);
+
+        invokeEditCommercialEntity(payload, inttraPrincipal);
+
+        verify(commercialEntityDao).deleteCommercialEntityContact(2002);
+    }
+
+    @Test
+    void editCommercialEntity_returnsUpdatedEntity() {
+        CommercialEntity payload = buildValidCommercialEntity();
+        payload.setId(77);
+
+        CommercialEntity existing = buildValidCommercialEntity();
+        existing.setId(77);
+        when(commercialEntityDao.getCommercialEntity(77)).thenReturn(existing);
+
+        CommercialEntity updated = buildValidCommercialEntity();
+        updated.setId(77);
+        updated.setCompanyLegalName("Updated Acme Corp");
+        when(commercialEntityDao.getCommercialEntity(77)).thenReturn(updated);
+
+        CommercialEntity actual = invokeEditCommercialEntity(payload, inttraPrincipal);
+
+        assertSame(updated, actual);
+        assertEquals("Updated Acme Corp", actual.getCompanyLegalName());
+    }
+
+    private CommercialEntity invokeEditCommercialEntity(CommercialEntity commercialEntity,
+            InttraPrincipal principal) {
+        try {
+            Method method = CommercialEntityService.class.getMethod("editCommercialEntity",
+                    Integer.class, CommercialEntity.class, InttraPrincipal.class);
+            return (CommercialEntity) method.invoke(service, commercialEntity.getId(), commercialEntity, principal);
+        } catch (NoSuchMethodException e) {
+            throw new AssertionError(
+                    "Expected CommercialEntityService.editCommercialEntity(Integer, CommercialEntity, InttraPrincipal) to exist",
+                    e);
+        } catch (IllegalAccessException e) {
+            throw new AssertionError("Unable to access CommercialEntityService.editCommercialEntity", e);
+        } catch (InvocationTargetException e) {
+            Throwable cause = e.getCause();
+            if (cause instanceof RuntimeException runtimeException) {
+                throw runtimeException;
+            }
+            throw new AssertionError("CommercialEntityService.editCommercialEntity threw checked exception", cause);
+        }
+    }
+
+    private static CommercialEntityAddress buildAddress(String addressType, boolean isPrimary) {
+        CommercialEntityAddress address = new CommercialEntityAddress();
+        address.setStreet("123 Main St");
+        address.setCity("Oakland");
+        address.setStateProvinceSubdivision("CA");
+        address.setPostalCode("94607");
+        address.setCountry("US");
+        address.setAddressType(addressType);
+        address.setPrimary(isPrimary);
+        return address;
+    }
+
+    private static CommercialEntityContact buildContact(String contactType, boolean isPrimary, String email) {
+        CommercialEntityContact contact = new CommercialEntityContact();
+        contact.setContactName("Jane Doe");
+        contact.setContactEmail(email);
+        contact.setContactType(contactType);
+        contact.setPrimary(isPrimary);
+        return contact;
+    }
+
+    private static CommercialEntity buildValidCommercialEntity() {
+        CommercialEntity commercialEntity = new CommercialEntity();
+        commercialEntity.setCompanyLegalName("Acme Corp");
+        commercialEntity.setStatus("Active");
+
+        commercialEntity.setAddresses(Arrays.asList(
+                buildAddress("Billing", true),
+                buildAddress("Ship_To", false)));
+
+        commercialEntity.setContacts(Collections.singletonList(
+                buildContact("Business", true, "business@acme.com")));
+
+        return commercialEntity;
+    }
+
     private static Invocation findInvocationByMethodName(Object mock, String methodName) {
         return mockingDetails(mock).getInvocations().stream()
                 .filter(invocation -> invocation.getMethod().getName().equals(methodName))

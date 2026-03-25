@@ -461,6 +461,229 @@ class CommercialEntityDaoTest {
         }
     }
 
+    // =========================================================================
+    // Address Delta Operations — Red-phase tests
+    // =========================================================================
+
+    @Test
+    void insertCommercialEntityAddress_delegatesToMapper() {
+        CommercialEntityAddress address = buildAddress("Billing", true);
+        address.setId(null);
+
+        invokeInsertCommercialEntityAddress(address);
+
+        Invocation invocation = findInvocationByMethodName(mapper, "insertCommercialEntityAddress");
+        assertNotNull(invocation,
+                "Expected mapper.insertCommercialEntityAddress(CommercialEntityAddress) to be invoked");
+        assertSame(address, invocation.getArgument(0));
+    }
+
+    @Test
+    void updateCommercialEntityAddress_delegatesToMapper() {
+        CommercialEntityAddress address = buildAddress("Billing", true);
+        address.setId(1001);
+
+        invokeUpdateCommercialEntityAddress(address);
+
+        Invocation invocation = findInvocationByMethodName(mapper, "updateCommercialEntityAddress");
+        assertNotNull(invocation,
+                "Expected mapper.updateCommercialEntityAddress(CommercialEntityAddress) to be invoked");
+        assertSame(address, invocation.getArgument(0));
+    }
+
+    @Test
+    void deleteCommercialEntityAddress_delegatesToMapper() {
+        invokeDeleteCommercialEntityAddress(1001);
+
+        Invocation invocation = findInvocationByMethodName(mapper, "deleteCommercialEntityAddress");
+        assertNotNull(invocation,
+                "Expected mapper.deleteCommercialEntityAddress(Integer) to be invoked");
+        assertEquals(1001, invocation.getArgument(0));
+    }
+
+    // =========================================================================
+    // Contact Delta Operations — Red-phase tests
+    // =========================================================================
+
+    @Test
+    void insertCommercialEntityContact_delegatesToMapper() {
+        CommercialEntityContact contact = buildContact("Business", true, "business@acme.com");
+        contact.setId(null);
+
+        invokeInsertCommercialEntityContact(contact);
+
+        Invocation invocation = findInvocationByMethodName(mapper, "insertCommercialEntityContact");
+        assertNotNull(invocation,
+                "Expected mapper.insertCommercialEntityContact(CommercialEntityContact) to be invoked");
+        assertSame(contact, invocation.getArgument(0));
+    }
+
+    @Test
+    void updateCommercialEntityContact_delegatesToMapper() {
+        CommercialEntityContact contact = buildContact("Business", true, "business@acme.com");
+        contact.setId(2001);
+
+        invokeUpdateCommercialEntityContact(contact);
+
+        Invocation invocation = findInvocationByMethodName(mapper, "updateCommercialEntityContact");
+        assertNotNull(invocation,
+                "Expected mapper.updateCommercialEntityContact(CommercialEntityContact) to be invoked");
+        assertSame(contact, invocation.getArgument(0));
+    }
+
+    @Test
+    void deleteCommercialEntityContact_delegatesToMapper() {
+        invokeDeleteCommercialEntityContact(2001);
+
+        Invocation invocation = findInvocationByMethodName(mapper, "deleteCommercialEntityContact");
+        assertNotNull(invocation,
+                "Expected mapper.deleteCommercialEntityContact(Integer) to be invoked");
+        assertEquals(2001, invocation.getArgument(0));
+    }
+
+    // =========================================================================
+    // Helper Methods
+    // =========================================================================
+
+    private void invokeInsertCommercialEntityAddress(CommercialEntityAddress address) {
+        try {
+            Method method = CommercialEntityDao.class.getMethod("insertCommercialEntityAddress",
+                    CommercialEntityAddress.class);
+            method.invoke(dao, address);
+        } catch (NoSuchMethodException e) {
+            throw new AssertionError(
+                    "Expected CommercialEntityDao.insertCommercialEntityAddress(CommercialEntityAddress) to exist",
+                    e);
+        } catch (IllegalAccessException e) {
+            throw new AssertionError("Unable to access CommercialEntityDao.insertCommercialEntityAddress", e);
+        } catch (InvocationTargetException e) {
+            Throwable cause = e.getCause();
+            if (cause instanceof RuntimeException runtimeException) {
+                throw runtimeException;
+            }
+            throw new AssertionError("CommercialEntityDao.insertCommercialEntityAddress threw checked exception", cause);
+        }
+    }
+
+    private void invokeUpdateCommercialEntityAddress(CommercialEntityAddress address) {
+        try {
+            Method method = CommercialEntityDao.class.getMethod("updateCommercialEntityAddress",
+                    CommercialEntityAddress.class);
+            method.invoke(dao, address);
+        } catch (NoSuchMethodException e) {
+            throw new AssertionError(
+                    "Expected CommercialEntityDao.updateCommercialEntityAddress(CommercialEntityAddress) to exist",
+                    e);
+        } catch (IllegalAccessException e) {
+            throw new AssertionError("Unable to access CommercialEntityDao.updateCommercialEntityAddress", e);
+        } catch (InvocationTargetException e) {
+            Throwable cause = e.getCause();
+            if (cause instanceof RuntimeException runtimeException) {
+                throw runtimeException;
+            }
+            throw new AssertionError("CommercialEntityDao.updateCommercialEntityAddress threw checked exception", cause);
+        }
+    }
+
+    private void invokeDeleteCommercialEntityAddress(Integer addressId) {
+        try {
+            Method method = CommercialEntityDao.class.getMethod("deleteCommercialEntityAddress", Integer.class);
+            method.invoke(dao, addressId);
+        } catch (NoSuchMethodException e) {
+            throw new AssertionError(
+                    "Expected CommercialEntityDao.deleteCommercialEntityAddress(Integer) to exist",
+                    e);
+        } catch (IllegalAccessException e) {
+            throw new AssertionError("Unable to access CommercialEntityDao.deleteCommercialEntityAddress", e);
+        } catch (InvocationTargetException e) {
+            Throwable cause = e.getCause();
+            if (cause instanceof RuntimeException runtimeException) {
+                throw runtimeException;
+            }
+            throw new AssertionError("CommercialEntityDao.deleteCommercialEntityAddress threw checked exception", cause);
+        }
+    }
+
+    private void invokeInsertCommercialEntityContact(CommercialEntityContact contact) {
+        try {
+            Method method = CommercialEntityDao.class.getMethod("insertCommercialEntityContact",
+                    CommercialEntityContact.class);
+            method.invoke(dao, contact);
+        } catch (NoSuchMethodException e) {
+            throw new AssertionError(
+                    "Expected CommercialEntityDao.insertCommercialEntityContact(CommercialEntityContact) to exist",
+                    e);
+        } catch (IllegalAccessException e) {
+            throw new AssertionError("Unable to access CommercialEntityDao.insertCommercialEntityContact", e);
+        } catch (InvocationTargetException e) {
+            Throwable cause = e.getCause();
+            if (cause instanceof RuntimeException runtimeException) {
+                throw runtimeException;
+            }
+            throw new AssertionError("CommercialEntityDao.insertCommercialEntityContact threw checked exception", cause);
+        }
+    }
+
+    private void invokeUpdateCommercialEntityContact(CommercialEntityContact contact) {
+        try {
+            Method method = CommercialEntityDao.class.getMethod("updateCommercialEntityContact",
+                    CommercialEntityContact.class);
+            method.invoke(dao, contact);
+        } catch (NoSuchMethodException e) {
+            throw new AssertionError(
+                    "Expected CommercialEntityDao.updateCommercialEntityContact(CommercialEntityContact) to exist",
+                    e);
+        } catch (IllegalAccessException e) {
+            throw new AssertionError("Unable to access CommercialEntityDao.updateCommercialEntityContact", e);
+        } catch (InvocationTargetException e) {
+            Throwable cause = e.getCause();
+            if (cause instanceof RuntimeException runtimeException) {
+                throw runtimeException;
+            }
+            throw new AssertionError("CommercialEntityDao.updateCommercialEntityContact threw checked exception", cause);
+        }
+    }
+
+    private void invokeDeleteCommercialEntityContact(Integer contactId) {
+        try {
+            Method method = CommercialEntityDao.class.getMethod("deleteCommercialEntityContact", Integer.class);
+            method.invoke(dao, contactId);
+        } catch (NoSuchMethodException e) {
+            throw new AssertionError(
+                    "Expected CommercialEntityDao.deleteCommercialEntityContact(Integer) to exist",
+                    e);
+        } catch (IllegalAccessException e) {
+            throw new AssertionError("Unable to access CommercialEntityDao.deleteCommercialEntityContact", e);
+        } catch (InvocationTargetException e) {
+            Throwable cause = e.getCause();
+            if (cause instanceof RuntimeException runtimeException) {
+                throw runtimeException;
+            }
+            throw new AssertionError("CommercialEntityDao.deleteCommercialEntityContact threw checked exception", cause);
+        }
+    }
+
+    private static CommercialEntityAddress buildAddress(String addressType, boolean isPrimary) {
+        CommercialEntityAddress address = new CommercialEntityAddress();
+        address.setStreet("123 Main St");
+        address.setCity("Oakland");
+        address.setStateProvinceSubdivision("CA");
+        address.setPostalCode("94607");
+        address.setCountry("US");
+        address.setAddressType(addressType);
+        address.setPrimary(isPrimary);
+        return address;
+    }
+
+    private static CommercialEntityContact buildContact(String contactType, boolean isPrimary, String email) {
+        CommercialEntityContact contact = new CommercialEntityContact();
+        contact.setContactName("Jane Doe");
+        contact.setContactEmail(email);
+        contact.setContactType(contactType);
+        contact.setPrimary(isPrimary);
+        return contact;
+    }
+
     private static Invocation findInvocationByMethodName(Object mock, String methodName) {
         return mockingDetails(mock).getInvocations().stream()
                 .filter(invocation -> invocation.getMethod().getName().equals(methodName))
