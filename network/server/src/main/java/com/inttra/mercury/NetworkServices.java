@@ -27,6 +27,7 @@ import com.inttra.mercury.carrierservice.resources.TradeLaneResource;
 import com.inttra.mercury.commercialentity.model.CommercialEntity;
 import com.inttra.mercury.commercialentity.persistance.CommercialEntityMapper;
 import com.inttra.mercury.commercialentity.resources.CommercialEntityResource;
+import com.inttra.mercury.commercialentity.services.CommercialEntityService;
 import com.inttra.mercury.compliance.resources.ComplianceScreeningResource;
 import com.inttra.mercury.configurationservice.persistence.aurora.UIConfigurationMapper;
 import com.inttra.mercury.configurationservice.resources.UIConfigurationResource;
@@ -141,6 +142,7 @@ import com.inttra.mercury.paymentterms.persistence.PaymentTermsMapper;
 import com.inttra.mercury.paymentterms.resources.PaymentTermsResource;
 import com.inttra.mercury.participantaddon.persistence.ParticipantAddOnsMapper;
 import com.inttra.mercury.participantaddon.resources.ParticipantAddOnsResource;
+import com.inttra.mercury.participantaddon.service.ParticipantAddOnsService;
 import com.inttra.mercury.providers.common.persistance.ProviderConfigurationMapper;
 import com.inttra.mercury.providers.common.persistance.ProviderInvocationMapper;
 import com.inttra.mercury.providers.common.resource.ProviderConfigurationResource;
@@ -358,7 +360,9 @@ public class NetworkServices {
                                 CarrierConnectionRequestsMigrationService.class, 
                                 CarrierEBLProviderConnectionService.class,
                                 EBLProviderService.class,
-                                StatusService.class);
+                                StatusService.class,
+                                ParticipantAddOnsService.class,
+                                CommercialEntityService.class);
 
                 List<Class<?>> transactionalServiceForInttraDB = Arrays.asList(
                                 com.inttra.mercury.networkparticipant.service.provider.inttra.InttraCompanyService.class,

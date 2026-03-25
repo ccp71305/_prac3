@@ -19,7 +19,8 @@ public enum EntityType {
     EBLProvider("EBLProvider"),
     User("User"),
     ParticipantAddOn("ParticipantAddOn"),
-    Subscription("Subscription");
+    Subscription("Subscription"),
+    CommercialEntity("CommercialEntity");
 
     @Getter
     private String typeCode;
