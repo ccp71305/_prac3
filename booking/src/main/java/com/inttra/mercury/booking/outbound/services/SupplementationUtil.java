@@ -8,8 +8,11 @@ import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.CancelMessage;
+import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.EquipmentReference;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.EquipmentReferenceType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.EquipmentSizeCodeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import org.apache.commons.lang3.StringUtils;
@@ -203,7 +206,102 @@ public class SupplementationUtil {
             }
         }
     }
+
+    public static void supplementContainerLoadReference(Contract contract, Booking booking) {
+
+        if (contract.getBookingStateValue().isCarrierStatus() && contract.getBookingStateValue().isActive()) {
+            
+            BookingRequestContract latestCustomerContract = booking.getLatestCustomerContract();
+            if (latestCustomerContract != null && latestCustomerContract.getBookingStateValue().isActive()) {
+                
+                List<Equipment> customerEquipments = latestCustomerContract.calcEquipment();
+                ConfirmPendingMessage carrierContract = (ConfirmPendingMessage) contract;
+                List<Equipment> carrierEquipments = carrierContract.getEquipments();
+                
+                if (customerEquipments != null && !customerEquipments.isEmpty() && carrierEquipments != null && !carrierEquipments.isEmpty()) {
+                    Set<Integer> mappedCustomerEquipIndices = new HashSet<>();
+                    Set<Integer> usedCarrierEquipIndices = new HashSet<>();
+
+                    mapByContainerType(customerEquipments, carrierEquipments, mappedCustomerEquipIndices, usedCarrierEquipIndices);
+
+                    mapByIndex(customerEquipments, carrierEquipments, mappedCustomerEquipIndices, usedCarrierEquipIndices);
+                }
+            }
+        }
+    }
     
+    private static void mapByContainerType(List<Equipment> customerEquipments, List<Equipment> carrierEquipments, 
+                                            Set<Integer> mappedCustomerEquipIndices, Set<Integer> usedCarrierEquipIndices) {
+        
+        for (int customerEquipIndex = 0; customerEquipIndex < customerEquipments.size(); customerEquipIndex++)  {
+            Equipment customerEquip = customerEquipments.get(customerEquipIndex);
+            if (hasCustomerLoadReference(customerEquip)) {
+
+                String customerEquipSizeCode = getSizeCodeValue(customerEquip);
+                for (int carrierEquipIndex = 0; carrierEquipIndex < carrierEquipments.size(); carrierEquipIndex++) {
+                    if (!usedCarrierEquipIndices.contains(carrierEquipIndex)) {
+
+                        Equipment carrierEquip = carrierEquipments.get(carrierEquipIndex);
+                        String carrierSizeCode = getSizeCodeValue(carrierEquip);
+                        if (customerEquipSizeCode != null && customerEquipSizeCode.equals(carrierSizeCode)) {
+                            if (!hasCustomerLoadReference(carrierEquip)) {
+                                copyCustomerLoadReferences(customerEquip, carrierEquip);
+                            }
+                            mappedCustomerEquipIndices.add(customerEquipIndex);
+                            usedCarrierEquipIndices.add(carrierEquipIndex);
+                            break; 
+                        }
+                    }
+                } 
+            }
+        }
+    } 
+    
+    private static void mapByIndex(List<Equipment> customerEquipments, List<Equipment> carrierEquipments, 
+                                    Set<Integer> mappedCustomerEquipIndices, Set<Integer> usedCarrierEquipIndices) {
+
+        for (int customerEquipIndex = 0; customerEquipIndex < customerEquipments.size(); customerEquipIndex++) {
+            if (!mappedCustomerEquipIndices.contains(customerEquipIndex)) {
+
+                Equipment customerEquip = customerEquipments.get(customerEquipIndex);
+                if (hasCustomerLoadReference(customerEquip)) { 
+
+                    for (int carrierEquipIndex = 0; carrierEquipIndex < carrierEquipments.size(); carrierEquipIndex++) { 
+
+                        Equipment carrierEquip = carrierEquipments.get(carrierEquipIndex);
+                        if (!hasCustomerLoadReference(carrierEquip)) {
+                            copyCustomerLoadReferences(customerEquip, carrierEquip); 
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private static boolean hasCustomerLoadReference(Equipment equipment) {
+        return equipment.getReferences() != null
+                && equipment.getReferences().stream()
+                .anyMatch(r -> EquipmentReferenceType.CustomerLoadReference.name()
+                        .equals(r.getEquipmentReferenceType()));
+    }
+
+    private static void copyCustomerLoadReferences(Equipment source, Equipment target) {
+        if (source.getReferences() != null && !source.getReferences().isEmpty()) {
+           
+            if (target.getReferences() == null) target.setReferences(new ArrayList<>());
+            source.getReferences().stream()
+                .filter(r -> EquipmentReferenceType.CustomerLoadReference.name().equals(r.getEquipmentReferenceType()))
+                .forEach(r -> target.getReferences().add(new EquipmentReference(r.getEquipmentReferenceType(), r.getEquipmentReferenceValue())));
+        }
+    }
+
+    private static String getSizeCodeValue(Equipment equipment) {
+        return equipment.getEquipmentSizeCode() != null
+                ? equipment.getEquipmentSizeCode().getSizeCodeValue()
+                : null;
+    }
+
     public static void supplementEquipmentResponsibleAgencyCode(Contract contract){
 
         contract.calcEquipment().stream()

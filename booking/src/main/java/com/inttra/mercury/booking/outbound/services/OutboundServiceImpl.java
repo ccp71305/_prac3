@@ -506,6 +506,9 @@ public class OutboundServiceImpl implements OutboundService {
                     try {
                         Contract copyOfContract = Json.fromJsonString(Json.toJsonString(inputContract), inputContract.getClass());
 
+                        // ION-14761: Supplement Container Load Reference at equipment level if preference is enabled
+                        serviceHelper.supplementContainerLoadReference(copyOfContract, booking, subscription);
+                        
                         Map<String, Object> vars = checkSubscriptionPreferences(subscription, copyOfContract,Booking.getWorkflowId(metaData));
                         /**
                          * the checkSubscriptionPreferences processes all the preferences that are part of the subscription.
