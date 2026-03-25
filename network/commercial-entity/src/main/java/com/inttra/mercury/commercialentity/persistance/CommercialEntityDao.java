@@ -79,8 +79,17 @@ public class CommercialEntityDao {
         return commercialEntityContract;
     }
 
+    @Transactional
+    public void updateCommercialEntityContract(CommercialEntityContract commercialEntityContract) {
+        commercialEntityMapper.updateCommercialEntityContract(commercialEntityContract);
+    }
+
     public Long countCommercialEntityContractsByContractNumber(String contractNumber) {
         return commercialEntityMapper.countCommercialEntityContractsByContractNumber(contractNumber);
+    }
+
+    public Long countCommercialEntityContractsByContractNumberExcludingId(String contractNumber, Integer contractId) {
+        return commercialEntityMapper.countCommercialEntityContractsByContractNumberExcludingId(contractNumber, contractId);
     }
 
     public CommercialEntityContract getCommercialEntityContract(Integer contractId) {

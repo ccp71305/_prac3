@@ -214,6 +214,23 @@ class CommercialEntityDaoTest {
     }
 
     @Test
+    void insertCommercialEntity_skipsAddressAndContactInserts_whenAddressesNullAndContactsEmpty() {
+        CommercialEntity commercialEntity = new CommercialEntity();
+        commercialEntity.setId(77);
+        commercialEntity.setAddresses(null);
+        commercialEntity.setContacts(Collections.emptyList());
+
+        CommercialEntity actual = commercialEntityDao.insertCommercialEntity(commercialEntity);
+
+        assertSame(commercialEntity, actual);
+        verify(commercialEntityMapper).insertCommercialEntity(commercialEntity);
+        verify(commercialEntityMapper, never()).insertCommercialEntityAddress(any());
+        verify(commercialEntityMapper, never()).insertCommercialEntityAddressMap(any(), any(), any(), any());
+        verify(commercialEntityMapper, never()).insertCommercialEntityContact(any());
+        verify(commercialEntityMapper, never()).insertCommercialEntityContactMap(any(), any(), any(), any());
+    }
+
+    @Test
     void insertCommercialEntityContract_delegatesContractToMapper() {
         CommercialEntityContract contract = new CommercialEntityContract();
         contract.setContractNumber("CN-1001");
@@ -244,6 +261,27 @@ class CommercialEntityDaoTest {
 
         assertEquals(1L, result);
         verify(commercialEntityMapper).countCommercialEntityContractsByContractNumber("CN-DUPLICATE");
+    }
+
+    @Test
+    void updateCommercialEntityContract_delegatesContractToMapper() {
+        CommercialEntityContract contract = new CommercialEntityContract();
+        contract.setId(123);
+
+        commercialEntityDao.updateCommercialEntityContract(contract);
+
+        verify(commercialEntityMapper).updateCommercialEntityContract(contract);
+    }
+
+    @Test
+    void countCommercialEntityContractsByContractNumberExcludingId_delegatesCallToMapper() {
+        when(commercialEntityMapper.countCommercialEntityContractsByContractNumberExcludingId("CN-1001", 123))
+                .thenReturn(0L);
+
+        Long result = commercialEntityDao.countCommercialEntityContractsByContractNumberExcludingId("CN-1001", 123);
+
+        assertEquals(0L, result);
+        verify(commercialEntityMapper).countCommercialEntityContractsByContractNumberExcludingId("CN-1001", 123);
     }
 
     @Test
