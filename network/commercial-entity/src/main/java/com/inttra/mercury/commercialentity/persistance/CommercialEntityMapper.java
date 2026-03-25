@@ -94,6 +94,19 @@ public interface CommercialEntityMapper {
     @Options(useGeneratedKeys = true, keyProperty = "id")
     void insertCommercialEntity(CommercialEntity commercialEntity);
 
+    @Update({
+	    "UPDATE CommercialEntity",
+	    "SET companyLegalName = #{companyLegalName},",
+	    "enterpriseId = #{enterpriseId},",
+	    "taxId = #{taxId},",
+	    "status = #{status},",
+	    "additionalInfo = #{additionalInfo},",
+	    "updatedBy = #{updatedBy},",
+	    "updatedOn = #{updatedOn}",
+	    "WHERE id = #{id}"
+    })
+    void updateCommercialEntity(CommercialEntity commercialEntity);
+
     @Insert({
 	    "INSERT INTO CommercialEntityAddress",
 	    "(street, city, stateProvinceSubdivision, postalCode, country, addressType, isPrimary, createdBy, createdOn, updatedBy, updatedOn)",
@@ -152,6 +165,16 @@ public interface CommercialEntityMapper {
 					  @Param("contactId") Integer contactId,
 					  @Param("createdBy") String createdBy,
                       @Param("createdOn") Date createdOn);
+
+	@Delete({
+	    "DELETE FROM CommercialEntityAddressMap WHERE commercialEntityId = #{commercialEntityId} AND addressId = #{addressId}"
+	})
+	void deleteCommercialEntityAddressMap(@Param("commercialEntityId") Integer commercialEntityId, @Param("addressId") Integer addressId);
+
+	@Delete({
+	    "DELETE FROM CommercialEntityContactMap WHERE commercialEntityId = #{commercialEntityId} AND contactId = #{contactId}"
+	})
+	void deleteCommercialEntityContactMap(@Param("commercialEntityId") Integer commercialEntityId, @Param("contactId") Integer contactId);
 
     @Insert({
 	    "<script>",
@@ -345,5 +368,42 @@ public interface CommercialEntityMapper {
     })
     @ResultMap("commercialEntityContractResult")
     CommercialEntityContract getCommercialEntityContractById(@Param("id") Integer id);
+
+    @Update({
+	    "UPDATE CommercialEntityAddress",
+	    "SET street = #{street},",
+	    "city = #{city},",
+	    "stateProvinceSubdivision = #{stateProvinceSubdivision},",
+	    "postalCode = #{postalCode},",
+	    "country = #{country},",
+	    "addressType = #{addressType},",
+	    "isPrimary = #{isPrimary},",
+	    "updatedBy = #{updatedBy},",
+	    "updatedOn = #{updatedOn}",
+	    "WHERE id = #{id}"
+    })
+    void updateCommercialEntityAddress(CommercialEntityAddress address);
+
+    @Delete({
+	    "DELETE FROM CommercialEntityAddress WHERE id = #{id}"
+    })
+    void deleteCommercialEntityAddress(@Param("id") Integer addressId);
+
+    @Update({
+	    "UPDATE CommercialEntityContact",
+	    "SET contactName = #{contactName},",
+	    "contactEmail = #{contactEmail},",
+	    "contactType = #{contactType},",
+	    "isPrimary = #{isPrimary},",
+	    "updatedBy = #{updatedBy},",
+	    "updatedOn = #{updatedOn}",
+	    "WHERE id = #{id}"
+    })
+    void updateCommercialEntityContact(CommercialEntityContact contact);
+
+    @Delete({
+	    "DELETE FROM CommercialEntityContact WHERE id = #{id}"
+    })
+    void deleteCommercialEntityContact(@Param("id") Integer contactId);
 
 }

@@ -16,6 +16,9 @@ import jakarta.ws.rs.core.Response;
 
 public final class ValidationUtil {
 
+	private static final int MAX_ADDRESS_FIELD_LENGTH = 256;
+	private static final int MAX_CONTACT_FIELD_LENGTH = 256;
+
 	private static final Pattern GENERIC_EMAIL_PATTERN = Pattern
 			.compile("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$");
 
@@ -46,7 +49,15 @@ public final class ValidationUtil {
 			validateRequiredField(postalCodeValue, "postalCode", "Address", addressIndex);
 			validateRequiredField(countryValue, "country", "Address", addressIndex);
 			validateRequiredField(addressTypeValue, "addressType", "Address", addressIndex);
+			validateMaxLength(streetValue, "street", "Address", addressIndex, MAX_ADDRESS_FIELD_LENGTH);
+			validateMaxLength(cityValue, "city", "Address", addressIndex, MAX_ADDRESS_FIELD_LENGTH);
+			validateMaxLength(stateProvinceSubdivisionValue, "stateProvinceSubdivision", "Address", addressIndex,
+					MAX_ADDRESS_FIELD_LENGTH);
+			validateMaxLength(postalCodeValue, "postalCode", "Address", addressIndex, MAX_ADDRESS_FIELD_LENGTH);
+			validateMaxLength(countryValue, "country", "Address", addressIndex, MAX_ADDRESS_FIELD_LENGTH);
+			validateMaxLength(addressTypeValue, "addressType", "Address", addressIndex, MAX_ADDRESS_FIELD_LENGTH);
 
+			
 			address.setStreet(streetValue);
 			address.setCity(cityValue);
 			address.setStateProvinceSubdivision(stateProvinceSubdivisionValue);
@@ -88,6 +99,16 @@ public final class ValidationUtil {
 		}
 	}
 
+	private static void validateMaxLength(String value, String fieldName, String entityName, int index,
+			int maxLength) {
+		if (value != null && value.length() > maxLength) {
+			throw new WebApplicationException(
+					entityName + " field '" + fieldName + "' must not exceed " + maxLength + " characters at index "
+							+ index,
+					Response.Status.BAD_REQUEST);
+		}
+	}
+
 	private static void validateEmailFormat(String email, int contactIndex) {
 		if (!GENERIC_EMAIL_PATTERN.matcher(email).matches()) {
 			throw new WebApplicationException(
@@ -115,7 +136,11 @@ public final class ValidationUtil {
 			validateRequiredField(contactNameValue, "contactName", "Contact", contactIndex);
 			validateRequiredField(contactEmailValue, "contactEmail", "Contact", contactIndex);
 			validateRequiredField(contactTypeValue, "contactType", "Contact", contactIndex);
+			validateMaxLength(contactNameValue, "contactName", "Contact", contactIndex, MAX_CONTACT_FIELD_LENGTH);
+			validateMaxLength(contactEmailValue, "contactEmail", "Contact", contactIndex, MAX_CONTACT_FIELD_LENGTH);
+			
 			validateEmailFormat(contactEmailValue, contactIndex);
+
 
 			contact.setContactName(contactNameValue);
 			contact.setContactEmail(contactEmailValue);

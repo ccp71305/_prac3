@@ -139,6 +139,89 @@ class ValidationUtilTest {
         assertEquals("Address field 'addressType' is mandatory at index 0", exception.getMessage());
     }
 
+    @Test
+    void validateAndNormalizeAddress_normalizesWhitespaceOnlyStateToNull_whenValid() {
+        CommercialEntityAddress billing = buildAddress("Billing", true);
+        billing.setStateProvinceSubdivision("   ");
+
+        ValidationUtil.validateAndNormalizeAddress(List.of(billing));
+
+        assertEquals(null, billing.getStateProvinceSubdivision());
+    }
+
+    @Test
+    void validateAndNormalizeAddress_throwsBadRequest_whenStreetLengthExceeds256() {
+        CommercialEntityAddress billing = buildAddress("Billing", true);
+        billing.setStreet("S".repeat(257));
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> ValidationUtil.validateAndNormalizeAddress(List.of(billing)));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        assertEquals("Address field 'street' must not exceed 256 characters at index 0", exception.getMessage());
+    }
+
+    @Test
+    void validateAndNormalizeAddress_throwsBadRequest_whenCityLengthExceeds256() {
+        CommercialEntityAddress billing = buildAddress("Billing", true);
+        billing.setCity("C".repeat(257));
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> ValidationUtil.validateAndNormalizeAddress(List.of(billing)));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        assertEquals("Address field 'city' must not exceed 256 characters at index 0", exception.getMessage());
+    }
+
+    @Test
+    void validateAndNormalizeAddress_throwsBadRequest_whenStateLengthExceeds256() {
+        CommercialEntityAddress billing = buildAddress("Billing", true);
+        billing.setStateProvinceSubdivision("C".repeat(257));
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> ValidationUtil.validateAndNormalizeAddress(List.of(billing)));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        assertEquals("Address field 'stateProvinceSubdivision' must not exceed 256 characters at index 0",
+                exception.getMessage());
+    }
+
+    @Test
+    void validateAndNormalizeAddress_throwsBadRequest_whenPostalCodeLengthExceeds256() {
+        CommercialEntityAddress billing = buildAddress("Billing", true);
+        billing.setPostalCode("P".repeat(257));
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> ValidationUtil.validateAndNormalizeAddress(List.of(billing)));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        assertEquals("Address field 'postalCode' must not exceed 256 characters at index 0", exception.getMessage());
+    }
+
+    @Test
+    void validateAndNormalizeAddress_throwsBadRequest_whenCountryLengthExceeds256() {
+        CommercialEntityAddress billing = buildAddress("Billing", true);
+        billing.setCountry("U".repeat(257));
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> ValidationUtil.validateAndNormalizeAddress(List.of(billing)));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        assertEquals("Address field 'country' must not exceed 256 characters at index 0", exception.getMessage());
+    }
+
+    @Test
+    void validateAndNormalizeAddress_throwsBadRequest_whenAddressTypeLengthExceeds256() {
+        CommercialEntityAddress billing = buildAddress("Billing", true);
+        billing.setAddressType("B".repeat(257));
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> ValidationUtil.validateAndNormalizeAddress(List.of(billing)));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        assertEquals("Address field 'addressType' must not exceed 256 characters at index 0", exception.getMessage());
+    }
+
         @Test
         void validateAndNormalizeContact_throwsBadRequest_whenContactsIsNull() {
         WebApplicationException exception = assertThrows(WebApplicationException.class,
@@ -222,6 +305,30 @@ class ValidationUtilTest {
         assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
         assertEquals("Invalid email format at index 0: bad-email", exception.getMessage());
         }
+
+    @Test
+    void validateAndNormalizeContact_throwsBadRequest_whenContactNameLengthExceeds256() {
+        CommercialEntityContact business = buildContact("Business", true, "biz@acme.com");
+        business.setContactName("A".repeat(257));
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> ValidationUtil.validateAndNormalizeContact(List.of(business)));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        assertEquals("Contact field 'contactName' must not exceed 256 characters at index 0", exception.getMessage());
+    }
+
+    @Test
+    void validateAndNormalizeContact_throwsBadRequest_whenContactEmailLengthExceeds256() {
+        CommercialEntityContact business = buildContact("Business", true, "biz@acme.com");
+        business.setContactEmail("a".repeat(251) + "@b.com");
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> ValidationUtil.validateAndNormalizeContact(List.of(business)));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        assertEquals("Contact field 'contactEmail' must not exceed 256 characters at index 0", exception.getMessage());
+    }
 
         @Test
         void validateAndNormalizeContact_throwsBadRequest_whenContactTypeInvalid() {

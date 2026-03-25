@@ -42,6 +42,9 @@ import static com.inttra.mercury.user.utils.Constants.INTTRA_COMPANY_ID;
 @Slf4j
 public class CommercialEntityResource {
 
+    private static final int MAX_STANDARD_FIELD_LENGTH = 256;
+    private static final int MAX_ADDITIONAL_INFO_LENGTH = 1024;
+
     private final CommercialEntityService commercialEntityService;
 
     @Inject
@@ -97,6 +100,37 @@ public class CommercialEntityResource {
         }
 
         return commercialEntity;
+    }
+
+    @PUT
+    @Path("/{commercialEntityId}")
+    @RolesAllowed({"NETWORK_ADMIN"})
+    public CommercialEntity editCommercialEntity(@Context SecurityContext securityContext,
+            @PathParam("commercialEntityId") Integer commercialEntityId,
+            CommercialEntity commercialEntity) {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        
+        if (!INTTRA_COMPANY_ID.equalsIgnoreCase(inttraPrincipal.getCompanyId().toString())) {
+            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+        }
+        
+        if (commercialEntityId == null || commercialEntityId <= 0) {
+            throw new WebApplicationException("commercialEntityId must be greater than 0", Response.Status.BAD_REQUEST);
+        }
+        
+        if (commercialEntity == null) {
+            throw new WebApplicationException("CommercialEntity payload must be provided", Response.Status.BAD_REQUEST);
+        }
+        
+        if (!commercialEntityId.equals(commercialEntity.getId())) {
+            throw new WebApplicationException("Path parameter commercialEntityId does not match payload commercialEntity id",
+                    Response.Status.BAD_REQUEST);
+        }
+        
+        validateCommercialEntity(commercialEntity);
+
+
+        return commercialEntityService.editCommercialEntity(commercialEntityId, commercialEntity, inttraPrincipal);
     }
 
     @PUT
@@ -332,9 +366,16 @@ public class CommercialEntityResource {
             throw new WebApplicationException("Commercial Entity cannot be null", Response.Status.BAD_REQUEST);
         }
 
+        normalizeCommercialEntityFields(commercialEntity);
+
         if (StringUtils.isBlank(commercialEntity.getCompanyLegalName())) {
             throw new WebApplicationException("Commercial Entity name is required", Response.Status.BAD_REQUEST);
         }
+
+        validateMaxLength(commercialEntity.getCompanyLegalName(), "companyLegalName", MAX_STANDARD_FIELD_LENGTH);
+        validateMaxLength(commercialEntity.getEnterpriseId(), "enterpriseId", MAX_STANDARD_FIELD_LENGTH);
+        validateMaxLength(commercialEntity.getTaxId(), "taxId", MAX_STANDARD_FIELD_LENGTH);
+        validateMaxLength(commercialEntity.getAdditionalInfo(), "additionalInfo", MAX_ADDITIONAL_INFO_LENGTH);
 
         if (!CommericalEntityStatusType.isValid(commercialEntity.getStatus())) {
             throw new WebApplicationException("Invalid commercial entity status: " + commercialEntity.getStatus(),
@@ -351,6 +392,8 @@ public class CommercialEntityResource {
             throw new WebApplicationException("Business contact is required", Response.Status.BAD_REQUEST);
         }
 
+        
+
         ValidationUtil.validateAndNormalizeAddress(commercialEntity.getAddresses());
         ValidationUtil.validatePrimaryAddressByType(commercialEntity.getAddresses());
 
@@ -358,5 +401,21 @@ public class CommercialEntityResource {
         ValidationUtil.validatePrimaryContactByType(commercialEntity.getContacts());
 
         log.info("Commercial Entity validated successfully: {}", commercialEntity);
+    }
+
+    private void normalizeCommercialEntityFields(CommercialEntity commercialEntity) {
+        commercialEntity.setCompanyLegalName(StringUtils.trimToNull(commercialEntity.getCompanyLegalName()));
+        commercialEntity.setEnterpriseId(StringUtils.trimToNull(commercialEntity.getEnterpriseId()));
+        commercialEntity.setTaxId(StringUtils.trimToNull(commercialEntity.getTaxId()));
+        commercialEntity.setStatus(StringUtils.trimToNull(commercialEntity.getStatus()));
+        commercialEntity.setAdditionalInfo(StringUtils.trimToNull(commercialEntity.getAdditionalInfo()));
+    }
+
+    private void validateMaxLength(String value, String fieldName, int maxLength) {
+        if (value != null && value.length() > maxLength) {
+            throw new WebApplicationException(
+                    fieldName + " must not exceed " + maxLength + " characters",
+                    Response.Status.BAD_REQUEST);
+        }
     }
 }

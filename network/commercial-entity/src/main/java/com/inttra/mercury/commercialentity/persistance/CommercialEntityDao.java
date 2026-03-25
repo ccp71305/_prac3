@@ -74,6 +74,11 @@ public class CommercialEntityDao {
     }
 
     @Transactional
+    public void updateCommercialEntity(CommercialEntity commercialEntity) {
+        commercialEntityMapper.updateCommercialEntity(commercialEntity);
+    }
+
+    @Transactional
     public CommercialEntityContract insertCommercialEntityContract(CommercialEntityContract commercialEntityContract) {
         commercialEntityMapper.insertCommercialEntityContract(commercialEntityContract);
         return commercialEntityContract;
@@ -128,6 +133,58 @@ public class CommercialEntityDao {
                     contact.getCreatedBy(),
                     contact.getCreatedOn());
         }
+    }
+
+    @Transactional
+    public void insertCommercialEntityAddress(CommercialEntityAddress address) {
+        commercialEntityMapper.insertCommercialEntityAddress(address);
+    }
+
+    @Transactional
+    public void insertCommercialEntityAddressAndMap(Integer commercialEntityId, CommercialEntityAddress address) {
+        commercialEntityMapper.insertCommercialEntityAddress(address);
+        commercialEntityMapper.insertCommercialEntityAddressMap(
+                commercialEntityId,
+                address.getId(),
+                address.getCreatedBy(),
+                address.getCreatedOn());
+    }
+
+    @Transactional
+    public void updateCommercialEntityAddress(CommercialEntityAddress address) {
+        commercialEntityMapper.updateCommercialEntityAddress(address);
+    }
+
+    @Transactional
+    public void deleteCommercialEntityAddressAndMap(Integer commercialEntityId, Integer addressId) {
+        commercialEntityMapper.deleteCommercialEntityAddressMap(commercialEntityId, addressId);
+        commercialEntityMapper.deleteCommercialEntityAddress(addressId);
+    }
+
+    @Transactional
+    public void insertCommercialEntityContact(CommercialEntityContact contact) {
+        commercialEntityMapper.insertCommercialEntityContact(contact);
+    }
+
+    @Transactional
+    public void insertCommercialEntityContactAndMap(Integer commercialEntityId, CommercialEntityContact contact) {
+        commercialEntityMapper.insertCommercialEntityContact(contact);
+        commercialEntityMapper.insertCommercialEntityContactMap(
+                commercialEntityId,
+                contact.getId(),
+                contact.getCreatedBy(),
+                contact.getCreatedOn());
+    }
+
+    @Transactional
+    public void updateCommercialEntityContact(CommercialEntityContact contact) {
+        commercialEntityMapper.updateCommercialEntityContact(contact);
+    }
+
+    @Transactional
+    public void deleteCommercialEntityContactAndMap(Integer commercialEntityId, Integer contactId) {
+        commercialEntityMapper.deleteCommercialEntityContactMap(commercialEntityId, contactId);
+        commercialEntityMapper.deleteCommercialEntityContact(contactId);
     }
 
 }
