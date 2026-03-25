@@ -25,8 +25,6 @@ public class BookingControlTotalsCalculator {
     private static final BigDecimal GAL_TO_MTQ = new BigDecimal("0.00378541");
     private static final BigDecimal LTR_TO_MTQ = new BigDecimal("0.001");
 
-    private static final String BASE_WEIGHT_UNIT = "Kilograms";
-    private static final String BASE_VOLUME_UNIT = "Cubic Meter";
     private static final String DEFAULT_WEIGHT_VALUE = "0.000";
     private static final String DEFAULT_VOLUME_VALUE = "0.0000";
     private static final int WEIGHT_SCALE = 3;

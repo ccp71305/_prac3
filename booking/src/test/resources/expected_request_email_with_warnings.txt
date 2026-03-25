@@ -580,8 +580,8 @@ SHIPPER
 --------------------------------------------------
    Total Container Count:  2
    Total Package Count:  8578
-   Total Weight:  769.413 LBR
-   Total Volume:  712.4208 FTQ
+   Total Weight:  769.413 Pounds
+   Total Volume:  712.4208 Cubic Feet
 
    Note: Weight, Volume and Package Count Control Totals are system calculated approximate values based on the cargo information (outer package only) provided in the booking.
 
