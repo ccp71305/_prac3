@@ -1103,9 +1103,9 @@ class CommercialEntityServiceTest {
                 () -> invokeEditCommercialEntity(payload, inttraPrincipal));
 
         assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
-        verify(commercialEntityDao, never()).insertCommercialEntityAddress(any());
+        verify(commercialEntityDao, never()).insertCommercialEntityAddressAndMap(any(), any());
         verify(commercialEntityDao, never()).updateCommercialEntityAddress(any());
-        verify(commercialEntityDao, never()).deleteCommercialEntityAddress(any());
+        verify(commercialEntityDao, never()).deleteCommercialEntityAddressAndMap(any(), any());
     }
 
     @Test
@@ -1127,6 +1127,42 @@ class CommercialEntityServiceTest {
     }
 
     @Test
+    void editCommercialEntity_handlesNullExistingAddresses_whenExistingEntityHasNoAddresses() {
+        CommercialEntity payload = buildValidCommercialEntity();
+        payload.setId(77);
+        // incoming addresses have no IDs, so they will all be inserted
+        payload.getAddresses().forEach(a -> a.setId(null));
+
+        CommercialEntity existing = buildValidCommercialEntity();
+        existing.setId(77);
+        existing.setAddresses(null); // null triggers the emptyList() fallback
+        when(commercialEntityDao.getCommercialEntity(77)).thenReturn(existing).thenReturn(payload);
+
+        invokeEditCommercialEntity(payload, inttraPrincipal);
+
+        // All incoming addresses were inserted; no deletions
+        verify(commercialEntityDao, never()).deleteCommercialEntityAddressAndMap(any(), any());
+    }
+
+    @Test
+    void editCommercialEntity_handlesNullExistingContacts_whenExistingEntityHasNoContacts() {
+        CommercialEntity payload = buildValidCommercialEntity();
+        payload.setId(77);
+        // incoming contacts have no IDs, so they will all be inserted
+        payload.getContacts().forEach(c -> c.setId(null));
+
+        CommercialEntity existing = buildValidCommercialEntity();
+        existing.setId(77);
+        existing.setContacts(null); // null triggers the emptyList() fallback
+        when(commercialEntityDao.getCommercialEntity(77)).thenReturn(existing).thenReturn(payload);
+
+        invokeEditCommercialEntity(payload, inttraPrincipal);
+
+        // All incoming contacts were inserted; no deletions
+        verify(commercialEntityDao, never()).deleteCommercialEntityContactAndMap(any(), any());
+    }
+
+    @Test
     void editCommercialEntity_insertsNewAddress_whenAddressHasNoId() {
         CommercialEntity payload = buildValidCommercialEntity();
         payload.setId(77);
@@ -1134,11 +1170,13 @@ class CommercialEntityServiceTest {
 
         CommercialEntity existing = buildValidCommercialEntity();
         existing.setId(77);
+        existing.setAddresses(Arrays.asList(buildAddress("Billing", true)));  // Single address
+        payload.setAddresses(Arrays.asList(buildAddress("Billing", true)));    // Single address
         when(commercialEntityDao.getCommercialEntity(77)).thenReturn(existing).thenReturn(payload);
 
         invokeEditCommercialEntity(payload, inttraPrincipal);
 
-        verify(commercialEntityDao).insertCommercialEntityAddress(any(CommercialEntityAddress.class));
+        verify(commercialEntityDao).insertCommercialEntityAddressAndMap(eq(77), any(CommercialEntityAddress.class));
     }
 
     @Test
@@ -1158,6 +1196,25 @@ class CommercialEntityServiceTest {
     }
 
     @Test
+    void editCommercialEntity_throwsBadRequest_whenIncomingAddressIdNotMappedToEntity() {
+        CommercialEntity payload = buildValidCommercialEntity();
+        payload.setId(77);
+        payload.getAddresses().get(0).setId(9999);
+
+        CommercialEntity existing = buildValidCommercialEntity();
+        existing.setId(77);
+        existing.getAddresses().get(0).setId(1001);
+        existing.getAddresses().get(1).setId(1002);
+        when(commercialEntityDao.getCommercialEntity(77)).thenReturn(existing);
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeEditCommercialEntity(payload, inttraPrincipal));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        verify(commercialEntityDao, never()).updateCommercialEntityAddress(any(CommercialEntityAddress.class));
+    }
+
+    @Test
     void editCommercialEntity_deletesAddressNotInPayload() {
         CommercialEntity payload = buildValidCommercialEntity();
         payload.setId(77);
@@ -1172,7 +1229,7 @@ class CommercialEntityServiceTest {
 
         invokeEditCommercialEntity(payload, inttraPrincipal);
 
-        verify(commercialEntityDao).deleteCommercialEntityAddress(1002);
+        verify(commercialEntityDao).deleteCommercialEntityAddressAndMap(77, 1002);
     }
 
     @Test
@@ -1187,7 +1244,7 @@ class CommercialEntityServiceTest {
 
         invokeEditCommercialEntity(payload, inttraPrincipal);
 
-        verify(commercialEntityDao).insertCommercialEntityContact(any(CommercialEntityContact.class));
+        verify(commercialEntityDao).insertCommercialEntityContactAndMap(eq(77), any(CommercialEntityContact.class));
     }
 
     @Test
@@ -1204,6 +1261,26 @@ class CommercialEntityServiceTest {
         invokeEditCommercialEntity(payload, inttraPrincipal);
 
         verify(commercialEntityDao).updateCommercialEntityContact(any(CommercialEntityContact.class));
+    }
+
+    @Test
+    void editCommercialEntity_throwsBadRequest_whenIncomingContactIdNotMappedToEntity() {
+        CommercialEntity payload = buildValidCommercialEntity();
+        payload.setId(77);
+        payload.getContacts().get(0).setId(9999);
+
+        CommercialEntity existing = buildValidCommercialEntity();
+        existing.setId(77);
+        CommercialEntityContact existingContact = buildContact("Business", true, "business@acme.com");
+        existingContact.setId(2001);
+        existing.setContacts(Collections.singletonList(existingContact));
+        when(commercialEntityDao.getCommercialEntity(77)).thenReturn(existing);
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeEditCommercialEntity(payload, inttraPrincipal));
+
+        assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
+        verify(commercialEntityDao, never()).updateCommercialEntityContact(any(CommercialEntityContact.class));
     }
 
     @Test
@@ -1224,7 +1301,7 @@ class CommercialEntityServiceTest {
 
         invokeEditCommercialEntity(payload, inttraPrincipal);
 
-        verify(commercialEntityDao).deleteCommercialEntityContact(2002);
+        verify(commercialEntityDao).deleteCommercialEntityContactAndMap(77, 2002);
     }
 
     @Test

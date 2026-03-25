@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mockingDetails;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -19,6 +20,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
+import org.mockito.InOrder;
 import org.mockito.invocation.Invocation;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -228,6 +230,16 @@ class CommercialEntityDaoTest {
         verify(commercialEntityMapper, never()).insertCommercialEntityAddressMap(any(), any(), any(), any());
         verify(commercialEntityMapper, never()).insertCommercialEntityContact(any());
         verify(commercialEntityMapper, never()).insertCommercialEntityContactMap(any(), any(), any(), any());
+    }
+
+    @Test
+    void updateCommercialEntity_delegatesEntityToMapper() {
+        CommercialEntity entity = new CommercialEntity();
+        entity.setId(77);
+
+        commercialEntityDao.updateCommercialEntity(entity);
+
+        verify(commercialEntityMapper).updateCommercialEntity(entity);
     }
 
     @Test
@@ -472,10 +484,28 @@ class CommercialEntityDaoTest {
 
         invokeInsertCommercialEntityAddress(address);
 
-        Invocation invocation = findInvocationByMethodName(mapper, "insertCommercialEntityAddress");
+        Invocation invocation = findInvocationByMethodName(commercialEntityMapper, "insertCommercialEntityAddress");
         assertNotNull(invocation,
                 "Expected mapper.insertCommercialEntityAddress(CommercialEntityAddress) to be invoked");
         assertSame(address, invocation.getArgument(0));
+    }
+
+    @Test
+    void insertCommercialEntityAddressAndMap_withCommercialEntityId_insertsAddressAndMap() {
+        CommercialEntityAddress address = buildAddress("Billing", true);
+        address.setId(1001);
+        address.setCreatedBy("creator");
+        address.setCreatedOn(new java.util.Date());
+
+        invokeInsertCommercialEntityAddressAndMap(77, address);
+
+        InOrder inOrder = inOrder(commercialEntityMapper);
+        inOrder.verify(commercialEntityMapper).insertCommercialEntityAddress(address);
+        inOrder.verify(commercialEntityMapper).insertCommercialEntityAddressMap(
+                77,
+                1001,
+                "creator",
+                address.getCreatedOn());
     }
 
     @Test
@@ -485,20 +515,19 @@ class CommercialEntityDaoTest {
 
         invokeUpdateCommercialEntityAddress(address);
 
-        Invocation invocation = findInvocationByMethodName(mapper, "updateCommercialEntityAddress");
+        Invocation invocation = findInvocationByMethodName(commercialEntityMapper, "updateCommercialEntityAddress");
         assertNotNull(invocation,
                 "Expected mapper.updateCommercialEntityAddress(CommercialEntityAddress) to be invoked");
         assertSame(address, invocation.getArgument(0));
     }
 
     @Test
-    void deleteCommercialEntityAddress_delegatesToMapper() {
-        invokeDeleteCommercialEntityAddress(1001);
+    void deleteCommercialEntityAddressAndMap_delegatesToMapper() {
+        invokeDeleteCommercialEntityAddressAndMap(77, 1001);
 
-        Invocation invocation = findInvocationByMethodName(mapper, "deleteCommercialEntityAddress");
-        assertNotNull(invocation,
-                "Expected mapper.deleteCommercialEntityAddress(Integer) to be invoked");
-        assertEquals(1001, invocation.getArgument(0));
+        InOrder inOrder = inOrder(commercialEntityMapper);
+        inOrder.verify(commercialEntityMapper).deleteCommercialEntityAddressMap(77, 1001);
+        inOrder.verify(commercialEntityMapper).deleteCommercialEntityAddress(1001);
     }
 
     // =========================================================================
@@ -512,10 +541,28 @@ class CommercialEntityDaoTest {
 
         invokeInsertCommercialEntityContact(contact);
 
-        Invocation invocation = findInvocationByMethodName(mapper, "insertCommercialEntityContact");
+        Invocation invocation = findInvocationByMethodName(commercialEntityMapper, "insertCommercialEntityContact");
         assertNotNull(invocation,
                 "Expected mapper.insertCommercialEntityContact(CommercialEntityContact) to be invoked");
         assertSame(contact, invocation.getArgument(0));
+    }
+
+    @Test
+    void insertCommercialEntityContactAndMap_withCommercialEntityId_insertsContactAndMap() {
+        CommercialEntityContact contact = buildContact("Business", true, "business@acme.com");
+        contact.setId(2001);
+        contact.setCreatedBy("creator");
+        contact.setCreatedOn(new java.util.Date());
+
+        invokeInsertCommercialEntityContactAndMap(77, contact);
+
+        InOrder inOrder = inOrder(commercialEntityMapper);
+        inOrder.verify(commercialEntityMapper).insertCommercialEntityContact(contact);
+        inOrder.verify(commercialEntityMapper).insertCommercialEntityContactMap(
+                77,
+                2001,
+                "creator",
+                contact.getCreatedOn());
     }
 
     @Test
@@ -525,20 +572,19 @@ class CommercialEntityDaoTest {
 
         invokeUpdateCommercialEntityContact(contact);
 
-        Invocation invocation = findInvocationByMethodName(mapper, "updateCommercialEntityContact");
+        Invocation invocation = findInvocationByMethodName(commercialEntityMapper, "updateCommercialEntityContact");
         assertNotNull(invocation,
                 "Expected mapper.updateCommercialEntityContact(CommercialEntityContact) to be invoked");
         assertSame(contact, invocation.getArgument(0));
     }
 
     @Test
-    void deleteCommercialEntityContact_delegatesToMapper() {
-        invokeDeleteCommercialEntityContact(2001);
+    void deleteCommercialEntityContactAndMap_delegatesToMapper() {
+        invokeDeleteCommercialEntityContactAndMap(77, 2001);
 
-        Invocation invocation = findInvocationByMethodName(mapper, "deleteCommercialEntityContact");
-        assertNotNull(invocation,
-                "Expected mapper.deleteCommercialEntityContact(Integer) to be invoked");
-        assertEquals(2001, invocation.getArgument(0));
+        InOrder inOrder = inOrder(commercialEntityMapper);
+        inOrder.verify(commercialEntityMapper).deleteCommercialEntityContactMap(77, 2001);
+        inOrder.verify(commercialEntityMapper).deleteCommercialEntityContact(2001);
     }
 
     // =========================================================================
@@ -549,7 +595,7 @@ class CommercialEntityDaoTest {
         try {
             Method method = CommercialEntityDao.class.getMethod("insertCommercialEntityAddress",
                     CommercialEntityAddress.class);
-            method.invoke(dao, address);
+            method.invoke(commercialEntityDao, address);
         } catch (NoSuchMethodException e) {
             throw new AssertionError(
                     "Expected CommercialEntityDao.insertCommercialEntityAddress(CommercialEntityAddress) to exist",
@@ -565,11 +611,31 @@ class CommercialEntityDaoTest {
         }
     }
 
+    private void invokeInsertCommercialEntityAddressAndMap(Integer commercialEntityId, CommercialEntityAddress address) {
+        try {
+            Method method = CommercialEntityDao.class.getMethod("insertCommercialEntityAddressAndMap",
+                    Integer.class, CommercialEntityAddress.class);
+            method.invoke(commercialEntityDao, commercialEntityId, address);
+        } catch (NoSuchMethodException e) {
+            throw new AssertionError(
+                    "Expected CommercialEntityDao.insertCommercialEntityAddressAndMap(Integer, CommercialEntityAddress) to exist",
+                    e);
+        } catch (IllegalAccessException e) {
+            throw new AssertionError("Unable to access CommercialEntityDao.insertCommercialEntityAddressAndMap", e);
+        } catch (InvocationTargetException e) {
+            Throwable cause = e.getCause();
+            if (cause instanceof RuntimeException runtimeException) {
+                throw runtimeException;
+            }
+            throw new AssertionError("CommercialEntityDao.insertCommercialEntityAddressAndMap threw checked exception", cause);
+        }
+    }
+
     private void invokeUpdateCommercialEntityAddress(CommercialEntityAddress address) {
         try {
             Method method = CommercialEntityDao.class.getMethod("updateCommercialEntityAddress",
                     CommercialEntityAddress.class);
-            method.invoke(dao, address);
+            method.invoke(commercialEntityDao, address);
         } catch (NoSuchMethodException e) {
             throw new AssertionError(
                     "Expected CommercialEntityDao.updateCommercialEntityAddress(CommercialEntityAddress) to exist",
@@ -585,22 +651,22 @@ class CommercialEntityDaoTest {
         }
     }
 
-    private void invokeDeleteCommercialEntityAddress(Integer addressId) {
+    private void invokeDeleteCommercialEntityAddressAndMap(Integer commercialEntityId, Integer addressId) {
         try {
-            Method method = CommercialEntityDao.class.getMethod("deleteCommercialEntityAddress", Integer.class);
-            method.invoke(dao, addressId);
+            Method method = CommercialEntityDao.class.getMethod("deleteCommercialEntityAddressAndMap", Integer.class, Integer.class);
+            method.invoke(commercialEntityDao, commercialEntityId, addressId);
         } catch (NoSuchMethodException e) {
             throw new AssertionError(
-                    "Expected CommercialEntityDao.deleteCommercialEntityAddress(Integer) to exist",
+                    "Expected CommercialEntityDao.deleteCommercialEntityAddressAndMap(Integer, Integer) to exist",
                     e);
         } catch (IllegalAccessException e) {
-            throw new AssertionError("Unable to access CommercialEntityDao.deleteCommercialEntityAddress", e);
+            throw new AssertionError("Unable to access CommercialEntityDao.deleteCommercialEntityAddressAndMap", e);
         } catch (InvocationTargetException e) {
             Throwable cause = e.getCause();
             if (cause instanceof RuntimeException runtimeException) {
                 throw runtimeException;
             }
-            throw new AssertionError("CommercialEntityDao.deleteCommercialEntityAddress threw checked exception", cause);
+            throw new AssertionError("CommercialEntityDao.deleteCommercialEntityAddressAndMap threw checked exception", cause);
         }
     }
 
@@ -608,7 +674,7 @@ class CommercialEntityDaoTest {
         try {
             Method method = CommercialEntityDao.class.getMethod("insertCommercialEntityContact",
                     CommercialEntityContact.class);
-            method.invoke(dao, contact);
+            method.invoke(commercialEntityDao, contact);
         } catch (NoSuchMethodException e) {
             throw new AssertionError(
                     "Expected CommercialEntityDao.insertCommercialEntityContact(CommercialEntityContact) to exist",
@@ -624,11 +690,31 @@ class CommercialEntityDaoTest {
         }
     }
 
+    private void invokeInsertCommercialEntityContactAndMap(Integer commercialEntityId, CommercialEntityContact contact) {
+        try {
+            Method method = CommercialEntityDao.class.getMethod("insertCommercialEntityContactAndMap",
+                    Integer.class, CommercialEntityContact.class);
+            method.invoke(commercialEntityDao, commercialEntityId, contact);
+        } catch (NoSuchMethodException e) {
+            throw new AssertionError(
+                    "Expected CommercialEntityDao.insertCommercialEntityContactAndMap(Integer, CommercialEntityContact) to exist",
+                    e);
+        } catch (IllegalAccessException e) {
+            throw new AssertionError("Unable to access CommercialEntityDao.insertCommercialEntityContactAndMap", e);
+        } catch (InvocationTargetException e) {
+            Throwable cause = e.getCause();
+            if (cause instanceof RuntimeException runtimeException) {
+                throw runtimeException;
+            }
+            throw new AssertionError("CommercialEntityDao.insertCommercialEntityContactAndMap threw checked exception", cause);
+        }
+    }
+
     private void invokeUpdateCommercialEntityContact(CommercialEntityContact contact) {
         try {
             Method method = CommercialEntityDao.class.getMethod("updateCommercialEntityContact",
                     CommercialEntityContact.class);
-            method.invoke(dao, contact);
+            method.invoke(commercialEntityDao, contact);
         } catch (NoSuchMethodException e) {
             throw new AssertionError(
                     "Expected CommercialEntityDao.updateCommercialEntityContact(CommercialEntityContact) to exist",
@@ -644,22 +730,22 @@ class CommercialEntityDaoTest {
         }
     }
 
-    private void invokeDeleteCommercialEntityContact(Integer contactId) {
+    private void invokeDeleteCommercialEntityContactAndMap(Integer commercialEntityId, Integer contactId) {
         try {
-            Method method = CommercialEntityDao.class.getMethod("deleteCommercialEntityContact", Integer.class);
-            method.invoke(dao, contactId);
+            Method method = CommercialEntityDao.class.getMethod("deleteCommercialEntityContactAndMap", Integer.class, Integer.class);
+            method.invoke(commercialEntityDao, commercialEntityId, contactId);
         } catch (NoSuchMethodException e) {
             throw new AssertionError(
-                    "Expected CommercialEntityDao.deleteCommercialEntityContact(Integer) to exist",
+                    "Expected CommercialEntityDao.deleteCommercialEntityContactAndMap(Integer, Integer) to exist",
                     e);
         } catch (IllegalAccessException e) {
-            throw new AssertionError("Unable to access CommercialEntityDao.deleteCommercialEntityContact", e);
+            throw new AssertionError("Unable to access CommercialEntityDao.deleteCommercialEntityContactAndMap", e);
         } catch (InvocationTargetException e) {
             Throwable cause = e.getCause();
             if (cause instanceof RuntimeException runtimeException) {
                 throw runtimeException;
             }
-            throw new AssertionError("CommercialEntityDao.deleteCommercialEntityContact threw checked exception", cause);
+            throw new AssertionError("CommercialEntityDao.deleteCommercialEntityContactAndMap threw checked exception", cause);
         }
     }
 

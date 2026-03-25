@@ -2,6 +2,8 @@ package com.inttra.mercury.commercialentity.services;
 
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.commercialentity.model.CommercialEntity;
+import com.inttra.mercury.commercialentity.model.CommercialEntityAddress;
+import com.inttra.mercury.commercialentity.model.CommercialEntityContact;
 import com.inttra.mercury.commercialentity.model.CommercialEntityContract;
 import com.inttra.mercury.commercialentity.persistance.CommercialEntityDao;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
@@ -13,6 +15,7 @@ import jakarta.inject.Singleton;
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.Response;
 
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 
@@ -119,6 +122,138 @@ public class CommercialEntityService {
 
         commercialEntityDao.updateCommercialEntityContract(commercialEntityContract);
         return commercialEntityDao.getCommercialEntityContract(commercialEntityContract.getId());
+    }
+
+    @Transactional
+    public CommercialEntity editCommercialEntity(Integer commercialEntityId, CommercialEntity commercialEntity,
+            InttraPrincipal inttraPrincipal) {
+        // Verify entity exists
+        CommercialEntity existingEntity = commercialEntityDao.getCommercialEntity(commercialEntityId);
+        if (existingEntity == null) {
+            throw new WebApplicationException("Commercial Entity not found for id: " + commercialEntityId,
+                    Response.Status.BAD_REQUEST);
+        }
+
+         Date currentDate = new Date();
+      
+        // Handle addresses: insert new, update existing, delete missing ones
+        List<CommercialEntityAddress> existingAddresses = existingEntity.getAddresses() != null 
+            ? existingEntity.getAddresses() 
+            : Collections.emptyList();
+        List<CommercialEntityAddress> incomingAddresses = commercialEntity.getAddresses();
+
+        java.util.Set<Integer> existingAddressIds = new java.util.HashSet<>();
+        for (CommercialEntityAddress existingAddress : existingAddresses) {
+            if (existingAddress.getId() != null) {
+                existingAddressIds.add(existingAddress.getId());
+            }
+        }
+
+        // Collect Address IDs from incoming payload
+        java.util.Set<Integer> incomingAddressIds = new java.util.HashSet<>();
+        for (CommercialEntityAddress addr : incomingAddresses) {
+            if (addr.getId() != null) {
+                if (!existingAddressIds.contains(addr.getId())) {
+                    throw new WebApplicationException(
+                            "Address id " + addr.getId() + " does not exist or is not mapped to commercialEntityId "
+                                    + commercialEntityId,
+                            Response.Status.BAD_REQUEST);
+                }
+                incomingAddressIds.add(addr.getId());
+            }
+        }
+
+        // Collect Contact IDs from incoming payload
+        java.util.Set<Integer> existingContactIds = new java.util.HashSet<>();
+
+                // Handle contacts: insert new, update existing, delete missing ones
+        List<CommercialEntityContact> existingContacts = existingEntity.getContacts() != null 
+            ? existingEntity.getContacts() 
+            : Collections.emptyList();
+
+        for (CommercialEntityContact existingContact : existingContacts) {
+            if (existingContact.getId() != null) {
+                existingContactIds.add(existingContact.getId());
+            }
+        }
+        List<CommercialEntityContact> incomingContacts = commercialEntity.getContacts();
+        java.util.Set<Integer> incomingContactIds = new java.util.HashSet<>();
+        for (CommercialEntityContact contact : incomingContacts) {
+            if (contact.getId() != null) {
+                if (!existingContactIds.contains(contact.getId())) {
+                    throw new WebApplicationException(
+                            "Contact id " + contact.getId() + " does not exist or is not mapped to commercialEntityId "
+                                    + commercialEntityId,
+                            Response.Status.BAD_REQUEST);
+                }
+                incomingContactIds.add(contact.getId());
+            }
+        }
+
+
+
+        // Insert new addresses (no ID)
+        for (CommercialEntityAddress addr : incomingAddresses) {
+            if (addr.getId() == null) {
+                addr.setCreatedBy(inttraPrincipal.calcFullName());
+                addr.setUpdatedBy(inttraPrincipal.calcFullName());
+                addr.setCreatedOn(currentDate);
+                addr.setUpdatedOn(currentDate);
+                commercialEntityDao.insertCommercialEntityAddressAndMap(commercialEntityId, addr);
+            }
+        }
+
+        // Update existing addresses (has ID)
+        for (CommercialEntityAddress addr : incomingAddresses) {
+            if (addr.getId() != null) {
+                addr.setUpdatedBy(inttraPrincipal.calcFullName());
+                addr.setUpdatedOn(currentDate);
+                commercialEntityDao.updateCommercialEntityAddress(addr);
+            }
+        }
+
+        // Delete addresses not in incoming payload
+        for (CommercialEntityAddress addr : existingAddresses) {
+            if (!incomingAddressIds.contains(addr.getId())) {
+                commercialEntityDao.deleteCommercialEntityAddressAndMap(commercialEntityId, addr.getId());
+            }
+        }
+
+
+  
+
+        // Insert new contacts (no ID)
+        for (CommercialEntityContact contact : incomingContacts) {
+            if (contact.getId() == null) {
+                contact.setCreatedBy(inttraPrincipal.calcFullName());
+                contact.setUpdatedBy(inttraPrincipal.calcFullName());
+                contact.setCreatedOn(currentDate);
+                contact.setUpdatedOn(currentDate);
+                commercialEntityDao.insertCommercialEntityContactAndMap(commercialEntityId, contact);
+            }
+        }
+
+        // Update existing contacts (has ID)
+        for (CommercialEntityContact contact : incomingContacts) {
+            if (contact.getId() != null) {
+                contact.setUpdatedBy(inttraPrincipal.calcFullName());
+                contact.setUpdatedOn(currentDate);
+                commercialEntityDao.updateCommercialEntityContact(contact);
+            }
+        }
+
+        // Delete contacts not in incoming payload
+        for (CommercialEntityContact contact : existingContacts) {
+            if (!incomingContactIds.contains(contact.getId())) {
+                commercialEntityDao.deleteCommercialEntityContactAndMap(commercialEntityId, contact.getId());
+            }
+        }
+
+        // Update the base commercial entity
+        commercialEntity.setUpdatedBy(inttraPrincipal.calcFullName());
+        commercialEntity.setUpdatedOn(currentDate);
+        commercialEntityDao.updateCommercialEntity(commercialEntity);
+        return commercialEntityDao.getCommercialEntity(commercialEntityId);
     }
 
     @Transactional
