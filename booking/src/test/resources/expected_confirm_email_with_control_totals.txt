@@ -567,8 +567,8 @@ CHARGE ACKNOWLEDGEMENTS
 --------------------------------------------------
    Total Container Count:  2
    Total Package Count:  0
-   Total Weight:  0.000 KGM
-   Total Volume:  0.0000 MTQ
+   Total Weight:  0.000 Kilograms
+   Total Volume:  0.0000 Cubic Meters
 
    Note: Weight, Volume and Package Count Control Totals are system calculated approximate values based on the cargo information (outer package only) provided in the booking.
 

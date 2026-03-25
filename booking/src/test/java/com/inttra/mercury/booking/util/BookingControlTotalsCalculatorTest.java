@@ -220,7 +220,7 @@ class BookingControlTotalsCalculatorTest {
         BookingControlTotals result = calculator.calculate(contract);
 
         assertEquals("0.000", result.getTotalWeight());
-        assertEquals("KGM", result.getTotalWeightUnit());
+        assertEquals("Kilograms", result.getTotalWeightUnit());
     }
 
     @Test
@@ -235,7 +235,7 @@ class BookingControlTotalsCalculatorTest {
         BookingControlTotals result = calculator.calculate(contract);
 
         assertEquals("0.000", result.getTotalWeight());
-        assertEquals("KGM", result.getTotalWeightUnit());
+        assertEquals("Kilograms", result.getTotalWeightUnit());
     }
 
     @Test
@@ -252,7 +252,7 @@ class BookingControlTotalsCalculatorTest {
         BookingControlTotals result = calculator.calculate(contract);
 
         assertEquals("0.000", result.getTotalWeight());
-        assertEquals("KGM", result.getTotalWeightUnit());
+        assertEquals("Kilograms", result.getTotalWeightUnit());
     }
 
     @Test
@@ -273,7 +273,7 @@ class BookingControlTotalsCalculatorTest {
         BookingControlTotals result = calculator.calculate(contract);
 
         assertEquals("300.500", result.getTotalWeight());
-        assertEquals("KGM", result.getTotalWeightUnit());
+        assertEquals("Kilograms", result.getTotalWeightUnit());
     }
 
     @Test
@@ -295,7 +295,7 @@ class BookingControlTotalsCalculatorTest {
         BookingControlTotals result = calculator.calculate(contract);
 
         assertEquals("3.500", result.getTotalWeight());
-        assertEquals("TNE", result.getTotalWeightUnit());
+        assertEquals("Tonne", result.getTotalWeightUnit());
     }
 
     @Test
@@ -317,7 +317,7 @@ class BookingControlTotalsCalculatorTest {
         BookingControlTotals result = calculator.calculate(contract);
 
         assertEquals("1100.000", result.getTotalWeight());
-        assertEquals("KGM", result.getTotalWeightUnit());
+        assertEquals("Kilograms", result.getTotalWeightUnit());
     }
 
     @Test
@@ -339,7 +339,7 @@ class BookingControlTotalsCalculatorTest {
         BookingControlTotals result = calculator.calculate(contract);
 
         assertEquals("145.359", result.getTotalWeight());
-        assertEquals("KGM", result.getTotalWeightUnit());
+        assertEquals("Kilograms", result.getTotalWeightUnit());
     }
 
     @Test
@@ -365,7 +365,7 @@ class BookingControlTotalsCalculatorTest {
         BookingControlTotals result = calculator.calculate(contract);
 
         assertEquals("50145.369", result.getTotalWeight());
-        assertEquals("KGM", result.getTotalWeightUnit());
+        assertEquals("Kilograms", result.getTotalWeightUnit());
     }
 
     @Test
@@ -387,7 +387,7 @@ class BookingControlTotalsCalculatorTest {
         BookingControlTotals result = calculator.calculate(contract);
 
         assertEquals("100.000", result.getTotalWeight());
-        assertEquals("KGM", result.getTotalWeightUnit());
+        assertEquals("Kilograms", result.getTotalWeightUnit());
     }
 
     // -------------------------------------------------------------------------
@@ -402,7 +402,7 @@ class BookingControlTotalsCalculatorTest {
         BookingControlTotals result = calculator.calculate(contract);
 
         assertEquals("0.0000", result.getTotalVolume());
-        assertEquals("MTQ", result.getTotalVolumeUnit());
+        assertEquals("Cubic Meters", result.getTotalVolumeUnit());
     }
 
     @Test
@@ -417,7 +417,7 @@ class BookingControlTotalsCalculatorTest {
         BookingControlTotals result = calculator.calculate(contract);
 
         assertEquals("0.0000", result.getTotalVolume());
-        assertEquals("MTQ", result.getTotalVolumeUnit());
+        assertEquals("Cubic Meters", result.getTotalVolumeUnit());
     }
 
     @Test
@@ -434,7 +434,7 @@ class BookingControlTotalsCalculatorTest {
         BookingControlTotals result = calculator.calculate(contract);
 
         assertEquals("0.0000", result.getTotalVolume());
-        assertEquals("MTQ", result.getTotalVolumeUnit());
+        assertEquals("Cubic Meters", result.getTotalVolumeUnit());
     }
 
     @Test
@@ -455,7 +455,7 @@ class BookingControlTotalsCalculatorTest {
         BookingControlTotals result = calculator.calculate(contract);
 
         assertEquals("15.5000", result.getTotalVolume());
-        assertEquals("MTQ", result.getTotalVolumeUnit());
+        assertEquals("Cubic Meters", result.getTotalVolumeUnit());
     }
 
     @Test
@@ -477,7 +477,7 @@ class BookingControlTotalsCalculatorTest {
         BookingControlTotals result = calculator.calculate(contract);
 
         assertEquals("15.0000", result.getTotalVolume());
-        assertEquals("FTQ", result.getTotalVolumeUnit());
+        assertEquals("Cubic Feet", result.getTotalVolumeUnit());
     }
 
     @Test
@@ -499,7 +499,7 @@ class BookingControlTotalsCalculatorTest {
         BookingControlTotals result = calculator.calculate(contract);
 
         assertEquals("1.0283", result.getTotalVolume());
-        assertEquals("MTQ", result.getTotalVolumeUnit());
+        assertEquals("Cubic Meters", result.getTotalVolumeUnit());
     }
 
     @Test
@@ -521,7 +521,7 @@ class BookingControlTotalsCalculatorTest {
         BookingControlTotals result = calculator.calculate(contract);
 
         assertEquals("10.0000", result.getTotalVolume());
-        assertEquals("MTQ", result.getTotalVolumeUnit());
+        assertEquals("Cubic Meters", result.getTotalVolumeUnit());
     }
 
     // -------------------------------------------------------------------------
@@ -542,7 +542,7 @@ class BookingControlTotalsCalculatorTest {
         BookingControlTotals result = calculator.calculate(contract);
 
         assertEquals("100.000", result.getTotalWeight());
-        assertEquals("KGM", result.getTotalWeightUnit());
+        assertEquals("Kilograms", result.getTotalWeightUnit());
     }
 
     @Test
@@ -559,7 +559,7 @@ class BookingControlTotalsCalculatorTest {
         BookingControlTotals result = calculator.calculate(contract);
 
         assertEquals("100.500", result.getTotalWeight());
-        assertEquals("KGM", result.getTotalWeightUnit());
+        assertEquals("Kilograms", result.getTotalWeightUnit());
     }
 
     @Test
@@ -576,7 +576,7 @@ class BookingControlTotalsCalculatorTest {
         BookingControlTotals result = calculator.calculate(contract);
 
         assertEquals("10.0000", result.getTotalVolume());
-        assertEquals("MTQ", result.getTotalVolumeUnit());
+        assertEquals("Cubic Meters", result.getTotalVolumeUnit());
     }
 
     @Test
@@ -593,7 +593,7 @@ class BookingControlTotalsCalculatorTest {
         BookingControlTotals result = calculator.calculate(contract);
 
         assertEquals("10.5000", result.getTotalVolume());
-        assertEquals("MTQ", result.getTotalVolumeUnit());
+        assertEquals("Cubic Meters", result.getTotalVolumeUnit());
     }
 
     // -------------------------------------------------------------------------
@@ -615,7 +615,7 @@ class BookingControlTotalsCalculatorTest {
         BookingControlTotals result = calculator.calculate(contract);
 
         assertEquals("0.000", result.getTotalWeight());
-        assertEquals("KGM", result.getTotalWeightUnit());
+        assertEquals("Kilograms", result.getTotalWeightUnit());
     }
 
     @Test
@@ -633,7 +633,7 @@ class BookingControlTotalsCalculatorTest {
         BookingControlTotals result = calculator.calculate(contract);
 
         assertEquals("0.0000", result.getTotalVolume());
-        assertEquals("MTQ", result.getTotalVolumeUnit());
+        assertEquals("Cubic Meters", result.getTotalVolumeUnit());
     }
 
     // -------------------------------------------------------------------------
@@ -661,7 +661,7 @@ class BookingControlTotalsCalculatorTest {
         BookingControlTotals result = calculator.calculate(contract);
 
         assertEquals("150.000", result.getTotalWeight());
-        assertEquals("KGM", result.getTotalWeightUnit());
+        assertEquals("Kilograms", result.getTotalWeightUnit());
     }
 
     @Test
@@ -685,7 +685,7 @@ class BookingControlTotalsCalculatorTest {
         BookingControlTotals result = calculator.calculate(contract);
 
         assertEquals("15.0000", result.getTotalVolume());
-        assertEquals("MTQ", result.getTotalVolumeUnit());
+        assertEquals("Cubic Meters", result.getTotalVolumeUnit());
     }
 
     // -------------------------------------------------------------------------
@@ -712,7 +712,7 @@ class BookingControlTotalsCalculatorTest {
         BookingControlTotals result = calculator.calculate(contract);
 
         assertEquals("1.3785", result.getTotalVolume());
-        assertEquals("MTQ", result.getTotalVolumeUnit());
+        assertEquals("Cubic Meters", result.getTotalVolumeUnit());
     }
 
     @Test
@@ -735,6 +735,6 @@ class BookingControlTotalsCalculatorTest {
         BookingControlTotals result = calculator.calculate(contract);
 
         assertEquals("1.1000", result.getTotalVolume());
-        assertEquals("MTQ", result.getTotalVolumeUnit());
+        assertEquals("Cubic Meters", result.getTotalVolumeUnit());
     }
 }

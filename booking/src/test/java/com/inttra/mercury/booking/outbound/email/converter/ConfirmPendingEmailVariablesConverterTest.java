@@ -142,7 +142,7 @@ class ConfirmPendingEmailVariablesConverterTest {
         // Then
         assertNotNull(totals);
         assertEquals("800.000", totals.getTotalWeight());
-        assertEquals("KGM", totals.getTotalWeightUnit());
+        assertEquals("Kilograms", totals.getTotalWeightUnit());
     }
 
     @Test
@@ -171,7 +171,7 @@ class ConfirmPendingEmailVariablesConverterTest {
         // Then
         assertNotNull(totals);
         assertEquals("15.7500", totals.getTotalVolume());
-        assertEquals("MTQ", totals.getTotalVolumeUnit());
+        assertEquals("Cubic Meters", totals.getTotalVolumeUnit());
     }
 
     @Test
@@ -189,9 +189,9 @@ class ConfirmPendingEmailVariablesConverterTest {
         assertEquals(0, totals.getTotalContainerCount());
         assertEquals(0, totals.getTotalPackageCount());
         assertEquals("0.000", totals.getTotalWeight());
-        assertEquals("KGM", totals.getTotalWeightUnit());
+        assertEquals("Kilograms", totals.getTotalWeightUnit());
         assertEquals("0.0000", totals.getTotalVolume());
-        assertEquals("MTQ", totals.getTotalVolumeUnit());
+        assertEquals("Cubic Meters", totals.getTotalVolumeUnit());
     }
 
     @Test

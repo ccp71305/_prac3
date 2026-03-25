@@ -25,8 +25,6 @@ public class BookingControlTotalsCalculator {
     private static final BigDecimal GAL_TO_MTQ = new BigDecimal("0.00378541");
     private static final BigDecimal LTR_TO_MTQ = new BigDecimal("0.001");
 
-    private static final String BASE_WEIGHT_UNIT = "KGM";
-    private static final String BASE_VOLUME_UNIT = "MTQ";
     private static final String DEFAULT_WEIGHT_VALUE = "0.000";
     private static final String DEFAULT_VOLUME_VALUE = "0.0000";
     private static final int WEIGHT_SCALE = 3;
@@ -93,7 +91,7 @@ public class BookingControlTotalsCalculator {
                 .collect(Collectors.toList());
 
         if (validWeights.isEmpty()) {
-            return new TotalMeasurement(DEFAULT_WEIGHT_VALUE, BASE_WEIGHT_UNIT);
+            return new TotalMeasurement(DEFAULT_WEIGHT_VALUE, WeightType.KGM.getDescription());
         }
 
         Set<WeightType> uoms = validWeights.stream()
@@ -106,7 +104,7 @@ public class BookingControlTotalsCalculator {
                     .reduce(BigDecimal.ZERO, BigDecimal::add);
             return new TotalMeasurement(
                     sum.setScale(WEIGHT_SCALE, RoundingMode.HALF_UP).toPlainString(),
-                    uoms.iterator().next().name());
+                    uoms.iterator().next().getDescription());
         }
 
         BigDecimal sum = validWeights.stream()
@@ -114,7 +112,7 @@ public class BookingControlTotalsCalculator {
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
         return new TotalMeasurement(
                 sum.setScale(WEIGHT_SCALE, RoundingMode.HALF_UP).toPlainString(),
-                BASE_WEIGHT_UNIT);
+                WeightType.KGM.getDescription());
     }
 
     private static TotalMeasurement calculateVolumeTotal(List<PackageDetails> packages) {
@@ -124,7 +122,7 @@ public class BookingControlTotalsCalculator {
                 .collect(Collectors.toList());
 
         if (validVolumes.isEmpty()) {
-            return new TotalMeasurement(DEFAULT_VOLUME_VALUE, BASE_VOLUME_UNIT);
+            return new TotalMeasurement(DEFAULT_VOLUME_VALUE, VolumeType.MTQ.getDescription());
         }
 
         Set<VolumeType> uoms = validVolumes.stream()
@@ -137,7 +135,7 @@ public class BookingControlTotalsCalculator {
                     .reduce(BigDecimal.ZERO, BigDecimal::add);
             return new TotalMeasurement(
                     sum.setScale(VOLUME_SCALE, RoundingMode.HALF_UP).toPlainString(),
-                    uoms.iterator().next().name());
+                    uoms.iterator().next().getDescription());
         }
 
         BigDecimal sum = validVolumes.stream()
@@ -145,7 +143,7 @@ public class BookingControlTotalsCalculator {
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
         return new TotalMeasurement(
                 sum.setScale(VOLUME_SCALE, RoundingMode.HALF_UP).toPlainString(),
-                BASE_VOLUME_UNIT);
+                VolumeType.MTQ.getDescription());
     }
 
     private static BigDecimal toKgm(BigDecimal value, WeightType type) {
