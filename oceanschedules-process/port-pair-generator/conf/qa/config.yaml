@@ -131,6 +131,7 @@ portPairGeneratorConfig:
         - GETU
         - TRBR
         - SLSD
+        - SMLU
   dynamoConfig:
     dynamoTable: inttra2_qa_schedules_pro_staging
     region: us-east-1

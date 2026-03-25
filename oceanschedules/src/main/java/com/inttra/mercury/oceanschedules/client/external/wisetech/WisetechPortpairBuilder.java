@@ -20,7 +20,7 @@ public class WisetechPortpairBuilder implements PortPairRequestBuilder {
 
     @Override
     public List<String> getScacs() {
-        return List.of("OOLU", "ECUW", "WAIC", "NAQA", "WECC", "NCLU", "SMLM", "LMCU", "BGFU", "GETU", "TRBR", "SLSD");
+        return List.of("OOLU", "ECUW", "WAIC", "NAQA", "WECC", "NCLU", "SMLM", "LMCU", "BGFU", "GETU", "TRBR", "SLSD", "SMLU");
     }
 
     @Override
