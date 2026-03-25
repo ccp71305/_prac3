@@ -28,6 +28,7 @@ import org.mockito.Mock;
 import org.mockito.invocation.Invocation;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import com.inttra.mercury.audittrail.service.AuditTrailService;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.commercialentity.model.CommercialEntity;
 import com.inttra.mercury.commercialentity.model.CommercialEntityAddress;
@@ -52,11 +53,14 @@ class CommercialEntityServiceTest {
     @Mock
     private MercuryCompanyService mercuryCompanyService;
 
+    @Mock
+    private AuditTrailService auditTrailService;
+
     private CommercialEntityService service;
 
     @BeforeEach
     void setUp() {
-        service = new CommercialEntityService(commercialEntityDao, mercuryCompanyService);
+        service = new CommercialEntityService(commercialEntityDao, mercuryCompanyService, auditTrailService);
         lenient().when(inttraPrincipal.calcFullName()).thenReturn("Test User");
     }
 
@@ -109,6 +113,7 @@ class CommercialEntityServiceTest {
         assertEquals(contact.getCreatedOn(), contact.getUpdatedOn());
 
         verify(commercialEntityDao).insertCommercialEntity(entity);
+        verify(auditTrailService).addAuditTrails(any());
     }
 
     @Test
@@ -453,6 +458,7 @@ class CommercialEntityServiceTest {
         assertEquals("Carrier One", participant.getName());
         assertEquals(123456, participant.getInttraCompanyId());
         verify(commercialEntityDao).mapCompanies(eq(77), eq(commercialEntity), eq("Test User"));
+        verify(auditTrailService).addAuditTrails(any());
     }
 
     @Test
@@ -582,6 +588,7 @@ class CommercialEntityServiceTest {
         assertEquals("Carrier Contract", contract.getContractName());
         assertEquals("CN-1001", contract.getContractNumber());
         verify(commercialEntityDao).mapContracts(eq(77), eq(commercialEntity), eq("Test User"));
+        verify(auditTrailService).addAuditTrails(any());
     }
 
     @Test
@@ -641,6 +648,7 @@ class CommercialEntityServiceTest {
 
         assertSame(updatedEntity, actual);
         verify(commercialEntityDao).demapCompanies(77, 1001);
+        verify(auditTrailService).addAuditTrails(any());
     }
 
         @Test
@@ -733,6 +741,7 @@ class CommercialEntityServiceTest {
 
         assertSame(updatedEntity, actual);
         verify(commercialEntityDao).demapContracts(77, 901);
+        verify(auditTrailService).addAuditTrails(any());
         }
 
     @Test
@@ -970,11 +979,12 @@ class CommercialEntityServiceTest {
 
     private CommercialEntity invokeDemapCompanies(Integer commercialEntityId, Integer networkParticipantId) {
         try {
-            Method method = CommercialEntityService.class.getMethod("demapCompanies", Integer.class, Integer.class);
-            return (CommercialEntity) method.invoke(service, commercialEntityId, networkParticipantId);
+            Method method = CommercialEntityService.class.getMethod("demapCompanies", Integer.class, Integer.class,
+                    InttraPrincipal.class);
+            return (CommercialEntity) method.invoke(service, commercialEntityId, networkParticipantId, inttraPrincipal);
         } catch (NoSuchMethodException e) {
             throw new AssertionError(
-                    "Expected CommercialEntityService.demapCompanies(Integer, Integer) to exist", e);
+                    "Expected CommercialEntityService.demapCompanies(Integer, Integer, InttraPrincipal) to exist", e);
         } catch (IllegalAccessException e) {
             throw new AssertionError("Unable to access CommercialEntityService.demapCompanies", e);
         } catch (InvocationTargetException e) {
@@ -988,11 +998,12 @@ class CommercialEntityServiceTest {
 
     private CommercialEntity invokeDemapContracts(Integer commercialEntityId, Integer contractId) {
         try {
-            Method method = CommercialEntityService.class.getMethod("demapContracts", Integer.class, Integer.class);
-            return (CommercialEntity) method.invoke(service, commercialEntityId, contractId);
+            Method method = CommercialEntityService.class.getMethod("demapContracts", Integer.class, Integer.class,
+                    InttraPrincipal.class);
+            return (CommercialEntity) method.invoke(service, commercialEntityId, contractId, inttraPrincipal);
         } catch (NoSuchMethodException e) {
             throw new AssertionError(
-                    "Expected CommercialEntityService.demapContracts(Integer, Integer) to exist", e);
+                    "Expected CommercialEntityService.demapContracts(Integer, Integer, InttraPrincipal) to exist", e);
         } catch (IllegalAccessException e) {
             throw new AssertionError("Unable to access CommercialEntityService.demapContracts", e);
         } catch (InvocationTargetException e) {
@@ -1322,6 +1333,7 @@ class CommercialEntityServiceTest {
 
         assertSame(updated, actual);
         assertEquals("Updated Acme Corp", actual.getCompanyLegalName());
+        verify(auditTrailService).addAuditTrails(any());
     }
 
     private CommercialEntity invokeEditCommercialEntity(CommercialEntity commercialEntity,
