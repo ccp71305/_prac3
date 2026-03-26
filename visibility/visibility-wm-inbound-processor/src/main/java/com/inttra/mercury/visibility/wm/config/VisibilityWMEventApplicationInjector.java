@@ -77,7 +77,10 @@ public class VisibilityWMEventApplicationInjector extends VisibilityApplicationI
         ));
 
         processors.add(new CargoVisibilityEventProcessor(
-                objectMapper
+                objectMapper,
+                containerEventValidator,
+                containerEventDao,
+                subscriptionDao
         ));
 
         return processors;

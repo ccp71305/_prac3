@@ -14,7 +14,9 @@
         <version>1.0</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
-
+    <properties>
+        <sonar.coverage.exclusions>**/model/**</sonar.coverage.exclusions>
+    </properties>
     <dependencies>
         <dependency>
             <groupId>com.inttra.mercury</groupId>
