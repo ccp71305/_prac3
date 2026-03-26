@@ -6,14 +6,17 @@ import com.inttra.mercury.messaging.sqs.SQSClient;
 import com.inttra.mercury.visibility.common.config.SQSConfig;
 import com.inttra.mercury.visibility.common.config.ThreadPoolConfig;
 import com.inttra.mercury.visibility.common.logging.EventLogHandler;
+import com.inttra.mercury.visibility.common.processor.ProcessingConstants;
 import com.inttra.mercury.visibility.common.processor.exception.ProcessingException;
 import com.inttra.mercury.visibility.common.service.S3WorkspaceService;
 import com.inttra.mercury.visibility.wm.config.WMEventProcessorConfig;
+import com.inttra.mercury.visibility.wm.model.InvalidEventCodeException;
 import com.inttra.mercury.visibility.wm.model.WatermillMessageType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -23,14 +26,9 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.assertj.core.api.AssertionsForInterfaceTypes.assertThat;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("WMEventProcessor Tests - Delegation Logic")
@@ -282,6 +280,77 @@ class WMEventProcessorTest {
 
         // Then - Should not throw NPE
         verify(eventLogHandler).logEvent(any(MetaData.class), anyString(), anyString(), eq(true), any(Map.class), eq(null));
+    }
+
+    @Test
+    @DisplayName("Should handle InvalidEventCodeException and populate tokens with event code and payload")
+    void shouldHandleInvalidEventCodeExceptionWithEventCode() throws Exception {
+        // Given
+        Message message = mock(Message.class);
+        String metadataString = createMetadataJson("bucket-name", "file.json", "ShippeoContainerEvent");
+        when(message.getBody()).thenReturn(metadataString);
+
+        String payload = "{\"eventCode\": \"UNKNOWN_CODE\"}";
+        when(s3WorkspaceService.getContent("bucket-name", "file.json", StandardCharsets.UTF_8))
+                .thenReturn(payload);
+
+        String unknownEventCode = "UNKNOWN_CODE";
+        InvalidEventCodeException invalidEventCodeException =
+                new InvalidEventCodeException("Unknown event code", unknownEventCode);
+        doThrow(invalidEventCodeException).when(mockProcessor1).transformAndProcess(anyString(), any(MetaData.class));
+
+        // When
+        eventProcessor.process(message);
+
+        // Then
+        ArgumentCaptor<Map> tokensCaptor = ArgumentCaptor.forClass(Map.class);
+        verify(eventLogHandler).logEvent(
+                any(MetaData.class),
+                anyString(),
+                eq("visibility-wm-inbound-processor"),
+                eq(false),
+                tokensCaptor.capture(),
+                eq(invalidEventCodeException)
+        );
+
+        Map<String, String> capturedTokens = tokensCaptor.getValue();
+        assertThat(capturedTokens).containsEntry(ProcessingConstants.STATUS_EVENT_CODE, unknownEventCode);
+        assertThat(capturedTokens).containsEntry(WMEventProcessor.CARGOWISE_PAYLOAD, payload);
+    }
+
+    @Test
+    @DisplayName("Should handle InvalidEventCodeException with null event code using empty string fallback")
+    void shouldHandleInvalidEventCodeExceptionWithNullEventCode() throws Exception {
+        // Given
+        Message message = mock(Message.class);
+        String metadataString = createMetadataJson("bucket-name", "file.json", "ShippeoContainerEvent");
+        when(message.getBody()).thenReturn(metadataString);
+
+        String payload = "{\"test\": \"data\"}";
+        when(s3WorkspaceService.getContent("bucket-name", "file.json", StandardCharsets.UTF_8))
+                .thenReturn(payload);
+
+        // InvalidEventCodeException with no event code (null)
+        InvalidEventCodeException invalidEventCodeException = new InvalidEventCodeException();
+        doThrow(invalidEventCodeException).when(mockProcessor1).transformAndProcess(anyString(), any(MetaData.class));
+
+        // When
+        eventProcessor.process(message);
+
+        // Then - STATUS_EVENT_CODE defaults to empty string when eventCode is null
+        ArgumentCaptor<Map> tokensCaptor = ArgumentCaptor.forClass(Map.class);
+        verify(eventLogHandler).logEvent(
+                any(MetaData.class),
+                anyString(),
+                eq("visibility-wm-inbound-processor"),
+                eq(false),
+                tokensCaptor.capture(),
+                eq(invalidEventCodeException)
+        );
+
+        Map<String, String> capturedTokens = tokensCaptor.getValue();
+        assertThat(capturedTokens).containsEntry(ProcessingConstants.STATUS_EVENT_CODE, "");
+        assertThat(capturedTokens).containsEntry(WMEventProcessor.CARGOWISE_PAYLOAD, payload);
     }
 
     private String createMetadataJson(String bucket, String fileName, String messageType) {

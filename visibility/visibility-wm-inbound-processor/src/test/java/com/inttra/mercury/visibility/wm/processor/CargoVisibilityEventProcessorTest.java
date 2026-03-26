@@ -380,7 +380,9 @@ class CargoVisibilityEventProcessorTest {
                 + "\"equipmentDetails\":{\"equipmentReference\":\"" + EQUIPMENT_REFERENCE + "\","
                 +   "\"equipmentSizeTypeCode\":\"45G1\","
                 +   "\"emptyIndicatorCode\":\"EMPTY_INDICATOR_CODE_LADEN\","
-                +   "\"sealNumbers\":[]}"
+                +   "\"sealNumbers\":[]},"
+                + "\"provider\":{\"type\":\"PROVIDER_TYPE_LOGISTIC_VISIBILITY_VENDOR\","
+                + "               \"name\":\"CargoWise\"}"
                 + "}";
     }
     private String createCargoVisibilityEventPayloadWithNullPrimaryKey() {
@@ -394,7 +396,9 @@ class CargoVisibilityEventProcessorTest {
                 +   "\"equipmentSizeTypeCode\":\"45G1\","
                 +   "\"emptyIndicatorCode\":\"EMPTY_INDICATOR_CODE_LADEN\","
                 +   "\"sealNumbers\":[]},"
-                + "\"sourceMetaData\":{}"
+                + "\"sourceMetaData\":{},"
+                + "\"provider\":{\"type\":\"PROVIDER_TYPE_LOGISTIC_VISIBILITY_VENDOR\"," +
+                "               \"name\":\"CargoWise\"}"
                 + "}";
     }
 }

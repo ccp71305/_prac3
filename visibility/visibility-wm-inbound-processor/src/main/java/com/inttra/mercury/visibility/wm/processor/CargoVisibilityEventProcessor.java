@@ -6,6 +6,7 @@ import com.inttra.mercury.cargo.visibility.model.CargoVisibilitySubscription;
 import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.visibility.common.model.Date;
 import com.inttra.mercury.visibility.common.model.DateFormat;
+import com.inttra.mercury.visibility.common.model.containerEvent.Channel;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventSubmission;
 import com.inttra.mercury.visibility.common.model.containerEvent.EmptyIndicatorCode;
@@ -18,8 +19,10 @@ import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
 import com.inttra.mercury.visibility.common.processor.ProcessingConstants;
 import com.inttra.mercury.visibility.inbound.processor.validator.ContainerEventValidator;
 import com.inttra.mercury.visibility.wm.dao.CargoVisibilitySubscriptionDao;
+import com.inttra.mercury.visibility.wm.model.InvalidEventCodeException;
 import com.inttra.mercury.visibility.wm.model.WatermillMessageType;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 
 import java.util.HashSet;
 import java.util.Map;
@@ -30,6 +33,7 @@ import java.util.stream.Collectors;
 @Slf4j
 public class CargoVisibilityEventProcessor implements MessageTypeProcessor {
 
+    public static final String EVENT_CODE_IGNORE = "IGNORE";
     private final ObjectMapper objectMapper;
     private final ContainerEventValidator containerEventValidator;
     private final ContainerEventDao containerEventDao;
@@ -84,10 +88,16 @@ public class CargoVisibilityEventProcessor implements MessageTypeProcessor {
     }
 
     private ContainerEventSubmission mapToContainerEventSubmission(
-            com.inttra.mercury.visibility.wm.model.ContainerEvent wmContainerEvent) {
+            com.inttra.mercury.visibility.wm.model.ContainerEvent wmContainerEvent) throws Exception {
         ContainerEventSubmission submission = new ContainerEventSubmission();
+        if (StringUtils.isBlank(wmContainerEvent.getEventTypeCode()) ||
+                EVENT_CODE_IGNORE.equalsIgnoreCase(wmContainerEvent.getEventTypeCode())) {
+            throw new InvalidEventCodeException("Invalid or missing eventTypeCode: "
+                    + wmContainerEvent.getEventTypeCode(), wmContainerEvent.getEventTypeCode());
+        }
         submission.setCarrierScac(wmContainerEvent.getCarrierScac());
         submission.setEventTypeCode(wmContainerEvent.getEventTypeCode());
+        mapEventMetaData(wmContainerEvent, submission);
         mapEventDateTime(wmContainerEvent, submission);
         mapEventLocation(wmContainerEvent, submission);
         mapEquipmentDetails(wmContainerEvent, submission);
@@ -95,6 +105,13 @@ public class CargoVisibilityEventProcessor implements MessageTypeProcessor {
         mapComments(wmContainerEvent, submission);
         mapProvider(wmContainerEvent, submission);
         return submission;
+    }
+
+    private static void mapEventMetaData(com.inttra.mercury.visibility.wm.model.ContainerEvent wmContainerEvent, ContainerEventSubmission submission) {
+        submission.setChannel(Channel.WATERMILL);
+        submission.setCarrierScac(wmContainerEvent.getCarrierScac());
+        submission.setProvider(wmContainerEvent.getProvider().getName());
+        submission.setPremiumEvent(wmContainerEvent.getTransactionCategoryType() == com.inttra.mercury.visibility.wm.model.ContainerEvent.TransactionCategoryType.TRANSACTION_CATEGORY_TYPE_PREMIUM);
     }
 
     private void mapEventDateTime(
