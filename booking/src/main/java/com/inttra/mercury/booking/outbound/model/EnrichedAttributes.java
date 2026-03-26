@@ -73,9 +73,9 @@ public class EnrichedAttributes {
                 && compareEnumForNull(location.getIdentifierType(), locationAdditionalInfo.getLocationIdentifierType())
                 && Strings.nullToEmpty(location.getIdentifierValue()).equals(Strings.nullToEmpty(locationAdditionalInfo.getIdentifierValue()));
             // if Country is present, check country
-            if(result && location.getCountry() != null) {
+            /*if(result && location.getCountry() != null && location.getCountry().getCountryCodeValue() != null ) {
                 result = result && Strings.nullToEmpty(location.getCountry().getCountryCodeValue()).equals(Strings.nullToEmpty(locationAdditionalInfo.getCountryIdentifierValue()));
-            }
+            }*/
         }
         return result;
     }
