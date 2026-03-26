@@ -238,7 +238,7 @@ public class CommercialEntityResource {
             throw new WebApplicationException("networkParticipantId must be provided", Response.Status.BAD_REQUEST);
         }
 
-        return commercialEntityService.demapCompanies(commercialEntityId, networkParticipantId);
+        return commercialEntityService.demapCompanies(commercialEntityId, networkParticipantId, inttraPrincipal);
     }
 
     @DELETE
@@ -258,7 +258,7 @@ public class CommercialEntityResource {
             throw new WebApplicationException("contractId must be provided", Response.Status.BAD_REQUEST);
         }
 
-        return commercialEntityService.demapContracts(commercialEntityId, contractId);
+        return commercialEntityService.demapContracts(commercialEntityId, contractId, inttraPrincipal);
     }
 
     @POST

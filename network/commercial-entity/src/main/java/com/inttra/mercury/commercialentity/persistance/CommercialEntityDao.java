@@ -38,22 +38,18 @@ public class CommercialEntityDao {
         return commercialEntityMapper.getMappedCommercialEntityIdsByNetworkParticipantId(networkParticipantId);
     }
 
-    @Transactional
     public void mapCompanies(Integer commercialEntityId, CommercialEntity commercialEntity, String createdBy) {
         commercialEntityMapper.mapCompanies(commercialEntityId, commercialEntity,createdBy,new java.util.Date());
     }
 
-    @Transactional
     public void mapContracts(Integer commercialEntityId, CommercialEntity commercialEntity, String createdBy) {
         commercialEntityMapper.mapContracts(commercialEntityId, commercialEntity, createdBy, new java.util.Date());
     }
 
-    @Transactional
     public void demapCompanies(Integer commercialEntityId, Integer networkParticipantId) {
         commercialEntityMapper.demapCompanies(commercialEntityId, networkParticipantId);
     }
 
-    @Transactional
     public void demapContracts(Integer commercialEntityId, Integer contractId) {
         commercialEntityMapper.demapContracts(commercialEntityId, contractId);
     }
@@ -62,7 +58,6 @@ public class CommercialEntityDao {
         return commercialEntityMapper.getMappedCommercialEntityIdsByContractId(contractId);
     }
 
-    @Transactional
     public CommercialEntity insertCommercialEntity(CommercialEntity commercialEntity) {
 
         commercialEntityMapper.insertCommercialEntity(commercialEntity);
@@ -73,18 +68,15 @@ public class CommercialEntityDao {
         return commercialEntity;
     }
 
-    @Transactional
     public void updateCommercialEntity(CommercialEntity commercialEntity) {
         commercialEntityMapper.updateCommercialEntity(commercialEntity);
     }
 
-    @Transactional
     public CommercialEntityContract insertCommercialEntityContract(CommercialEntityContract commercialEntityContract) {
         commercialEntityMapper.insertCommercialEntityContract(commercialEntityContract);
         return commercialEntityContract;
     }
 
-    @Transactional
     public void updateCommercialEntityContract(CommercialEntityContract commercialEntityContract) {
         commercialEntityMapper.updateCommercialEntityContract(commercialEntityContract);
     }
@@ -135,12 +127,10 @@ public class CommercialEntityDao {
         }
     }
 
-    @Transactional
     public void insertCommercialEntityAddress(CommercialEntityAddress address) {
         commercialEntityMapper.insertCommercialEntityAddress(address);
     }
 
-    @Transactional
     public void insertCommercialEntityAddressAndMap(Integer commercialEntityId, CommercialEntityAddress address) {
         commercialEntityMapper.insertCommercialEntityAddress(address);
         commercialEntityMapper.insertCommercialEntityAddressMap(
@@ -150,23 +140,19 @@ public class CommercialEntityDao {
                 address.getCreatedOn());
     }
 
-    @Transactional
     public void updateCommercialEntityAddress(CommercialEntityAddress address) {
         commercialEntityMapper.updateCommercialEntityAddress(address);
     }
 
-    @Transactional
     public void deleteCommercialEntityAddressAndMap(Integer commercialEntityId, Integer addressId) {
         commercialEntityMapper.deleteCommercialEntityAddressMap(commercialEntityId, addressId);
         commercialEntityMapper.deleteCommercialEntityAddress(addressId);
     }
 
-    @Transactional
     public void insertCommercialEntityContact(CommercialEntityContact contact) {
         commercialEntityMapper.insertCommercialEntityContact(contact);
     }
 
-    @Transactional
     public void insertCommercialEntityContactAndMap(Integer commercialEntityId, CommercialEntityContact contact) {
         commercialEntityMapper.insertCommercialEntityContact(contact);
         commercialEntityMapper.insertCommercialEntityContactMap(
@@ -176,12 +162,10 @@ public class CommercialEntityDao {
                 contact.getCreatedOn());
     }
 
-    @Transactional
     public void updateCommercialEntityContact(CommercialEntityContact contact) {
         commercialEntityMapper.updateCommercialEntityContact(contact);
     }
 
-    @Transactional
     public void deleteCommercialEntityContactAndMap(Integer commercialEntityId, Integer contactId) {
         commercialEntityMapper.deleteCommercialEntityContactMap(commercialEntityId, contactId);
         commercialEntityMapper.deleteCommercialEntityContact(contactId);

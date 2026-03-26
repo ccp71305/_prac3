@@ -473,15 +473,17 @@ class CommercialEntityResourceTest {
 
     @Test
     void demapCompanies_delegatesCommercialEntityIdAndNetworkParticipantIdToService() {
-        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
+        InttraPrincipal principal = principalWithCompanyId(1000);
+        when(securityContext.getUserPrincipal()).thenReturn(principal);
 
         invokeDemapCompanies(77, 1001);
 
         Invocation invocation = findInvocationByMethodName(commercialEntityService, "demapCompanies");
         assertNotNull(invocation,
-                "Expected CommercialEntityService.demapCompanies(Integer, Integer) to be invoked");
+            "Expected CommercialEntityService.demapCompanies(Integer, Integer, InttraPrincipal) to be invoked");
         assertEquals(Integer.valueOf(77), invocation.getArgument(0));
         assertEquals(Integer.valueOf(1001), invocation.getArgument(1));
+        assertSame(principal, invocation.getArgument(2));
     }
 
     @Test
@@ -492,7 +494,7 @@ class CommercialEntityResourceTest {
                 () -> invokeDemapCompanies(77, 1001));
 
         assertEquals(Response.Status.UNAUTHORIZED.getStatusCode(), exception.getResponse().getStatus());
-        verify(commercialEntityService, never()).demapCompanies(any(), any());
+        verify(commercialEntityService, never()).demapCompanies(any(), any(), any());
     }
 
     @Test
@@ -503,7 +505,7 @@ class CommercialEntityResourceTest {
                 () -> invokeDemapCompanies(0, 1001));
 
         assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
-        verify(commercialEntityService, never()).demapCompanies(any(), any());
+        verify(commercialEntityService, never()).demapCompanies(any(), any(), any());
     }
 
     @Test
@@ -514,7 +516,7 @@ class CommercialEntityResourceTest {
                 () -> invokeDemapCompanies(null, 1001));
 
         assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
-        verify(commercialEntityService, never()).demapCompanies(any(), any());
+        verify(commercialEntityService, never()).demapCompanies(any(), any(), any());
     }
 
     @Test
@@ -525,7 +527,7 @@ class CommercialEntityResourceTest {
                 () -> invokeDemapCompanies(77, 0));
 
         assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
-        verify(commercialEntityService, never()).demapCompanies(any(), any());
+        verify(commercialEntityService, never()).demapCompanies(any(), any(), any());
     }
 
     @Test
@@ -536,33 +538,36 @@ class CommercialEntityResourceTest {
                 () -> invokeDemapCompanies(77, null));
 
         assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
-        verify(commercialEntityService, never()).demapCompanies(any(), any());
+        verify(commercialEntityService, never()).demapCompanies(any(), any(), any());
     }
 
     @Test
     void demapCompanies_returnsServiceResult() {
-        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
+        InttraPrincipal principal = principalWithCompanyId(1000);
+        when(securityContext.getUserPrincipal()).thenReturn(principal);
         CommercialEntity expected = new CommercialEntity();
         expected.setId(77);
-        when(commercialEntityService.demapCompanies(77, 1001)).thenReturn(expected);
+        when(commercialEntityService.demapCompanies(77, 1001, principal)).thenReturn(expected);
 
         CommercialEntity actual = invokeDemapCompanies(77, 1001);
 
         assertSame(expected, actual);
-        verify(commercialEntityService).demapCompanies(77, 1001);
+        verify(commercialEntityService).demapCompanies(77, 1001, principal);
     }
 
     @Test
     void demapContracts_delegatesCommercialEntityIdAndContractIdToService() {
-        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
+        InttraPrincipal principal = principalWithCompanyId(1000);
+        when(securityContext.getUserPrincipal()).thenReturn(principal);
 
         invokeDemapContracts(77, 901);
 
         Invocation invocation = findInvocationByMethodName(commercialEntityService, "demapContracts");
         assertNotNull(invocation,
-                "Expected CommercialEntityService.demapContracts(Integer, Integer) to be invoked");
+            "Expected CommercialEntityService.demapContracts(Integer, Integer, InttraPrincipal) to be invoked");
         assertEquals(Integer.valueOf(77), invocation.getArgument(0));
         assertEquals(Integer.valueOf(901), invocation.getArgument(1));
+        assertSame(principal, invocation.getArgument(2));
     }
 
     @Test
@@ -573,7 +578,7 @@ class CommercialEntityResourceTest {
                 () -> invokeDemapContracts(77, 901));
 
         assertEquals(Response.Status.UNAUTHORIZED.getStatusCode(), exception.getResponse().getStatus());
-        verify(commercialEntityService, never()).demapContracts(any(), any());
+        verify(commercialEntityService, never()).demapContracts(any(), any(), any());
     }
 
     @Test
@@ -584,7 +589,7 @@ class CommercialEntityResourceTest {
                 () -> invokeDemapContracts(0, 901));
 
         assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
-        verify(commercialEntityService, never()).demapContracts(any(), any());
+        verify(commercialEntityService, never()).demapContracts(any(), any(), any());
     }
 
     @Test
@@ -595,7 +600,7 @@ class CommercialEntityResourceTest {
                 () -> invokeDemapContracts(null, 901));
 
         assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
-        verify(commercialEntityService, never()).demapContracts(any(), any());
+        verify(commercialEntityService, never()).demapContracts(any(), any(), any());
     }
 
     @Test
@@ -606,7 +611,7 @@ class CommercialEntityResourceTest {
                 () -> invokeDemapContracts(77, 0));
 
         assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
-        verify(commercialEntityService, never()).demapContracts(any(), any());
+        verify(commercialEntityService, never()).demapContracts(any(), any(), any());
     }
 
     @Test
@@ -617,20 +622,21 @@ class CommercialEntityResourceTest {
                 () -> invokeDemapContracts(77, null));
 
         assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
-        verify(commercialEntityService, never()).demapContracts(any(), any());
+        verify(commercialEntityService, never()).demapContracts(any(), any(), any());
     }
 
     @Test
     void demapContracts_returnsServiceResult() {
-        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
+        InttraPrincipal principal = principalWithCompanyId(1000);
+        when(securityContext.getUserPrincipal()).thenReturn(principal);
         CommercialEntity expected = new CommercialEntity();
         expected.setId(77);
-        when(commercialEntityService.demapContracts(77, 901)).thenReturn(expected);
+        when(commercialEntityService.demapContracts(77, 901, principal)).thenReturn(expected);
 
         CommercialEntity actual = invokeDemapContracts(77, 901);
 
         assertSame(expected, actual);
-        verify(commercialEntityService).demapContracts(77, 901);
+        verify(commercialEntityService).demapContracts(77, 901, principal);
     }
 
     @Test

@@ -1,5 +1,6 @@
 package com.inttra.mercury.commercialentity.services;
 
+import com.inttra.mercury.audittrail.service.AuditTrailService;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.commercialentity.model.CommercialEntity;
 import com.inttra.mercury.commercialentity.model.CommercialEntityAddress;
@@ -26,12 +27,15 @@ public class CommercialEntityService {
 
     private final CommercialEntityDao commercialEntityDao;
     private final MercuryCompanyService mercuryCompanyService;
+    private final AuditTrailService auditTrailService;
 
     @Inject
     public CommercialEntityService(CommercialEntityDao commercialEntityDao,
-            MercuryCompanyService mercuryCompanyService) {
+            MercuryCompanyService mercuryCompanyService,
+            AuditTrailService auditTrailService) {
         this.commercialEntityDao = commercialEntityDao;
         this.mercuryCompanyService = mercuryCompanyService;
+        this.auditTrailService = auditTrailService;
     }
 
     public CommercialEntity getCommercialEntity(Integer commercialEntityId) {
@@ -74,7 +78,9 @@ public class CommercialEntityService {
     public CommercialEntity createCommercialEntity(CommercialEntity commercialEntity, InttraPrincipal inttraPrincipal) {
 
         buildCommercialEntity(commercialEntity, inttraPrincipal);
-        return commercialEntityDao.insertCommercialEntity(commercialEntity);
+        CommercialEntity createdCommercialEntity = commercialEntityDao.insertCommercialEntity(commercialEntity);
+        auditTrailService.addAuditTrails(createdCommercialEntity.getAuditTrailsOnCreation(inttraPrincipal));
+        return createdCommercialEntity;
     }
 
     @Transactional
@@ -253,28 +259,34 @@ public class CommercialEntityService {
         commercialEntity.setUpdatedBy(inttraPrincipal.calcFullName());
         commercialEntity.setUpdatedOn(currentDate);
         commercialEntityDao.updateCommercialEntity(commercialEntity);
-        return commercialEntityDao.getCommercialEntity(commercialEntityId);
+        CommercialEntity updatedCommercialEntity = commercialEntityDao.getCommercialEntity(commercialEntityId);
+        auditTrailService.addAuditTrails(existingEntity.getAuditTrailsOnUpdate(inttraPrincipal, updatedCommercialEntity));
+        return updatedCommercialEntity;
     }
 
     @Transactional
     public CommercialEntity mapCompanies(Integer commercialEntityId, CommercialEntity commercialEntity,
             InttraPrincipal inttraPrincipal) {
         validateNetworkParticipants(commercialEntity.getNetworkParticipants());
-        validateCommercialEntity(commercialEntity);
+        CommercialEntity existingCommercialEntity = validateCommercialEntity(commercialEntity);
         validateCommercialEntityNetworkParticipantMapping(commercialEntityId,
                 commercialEntity.getNetworkParticipants());
         commercialEntityDao.mapCompanies(commercialEntityId, commercialEntity, inttraPrincipal.calcFullName());
-        return commercialEntityDao.getCommercialEntity(commercialEntityId);
+        CommercialEntity updatedCommercialEntity = commercialEntityDao.getCommercialEntity(commercialEntityId);
+        auditTrailService.addAuditTrails(existingCommercialEntity.getAuditTrailsOnUpdate(inttraPrincipal, updatedCommercialEntity));
+        return updatedCommercialEntity;
     }
 
     @Transactional
     public CommercialEntity mapContracts(Integer commercialEntityId, CommercialEntity commercialEntity,
             InttraPrincipal inttraPrincipal) {
-        validateCommercialEntity(commercialEntity);
+        CommercialEntity existingCommercialEntity = validateCommercialEntity(commercialEntity);
         validateContracts(commercialEntity.getContracts());
         validateCommercialEntityContractMapping(commercialEntityId, commercialEntity.getContracts());
         commercialEntityDao.mapContracts(commercialEntityId, commercialEntity, inttraPrincipal.calcFullName());
-        return commercialEntityDao.getCommercialEntity(commercialEntityId);
+        CommercialEntity updatedCommercialEntity = commercialEntityDao.getCommercialEntity(commercialEntityId);
+        auditTrailService.addAuditTrails(existingCommercialEntity.getAuditTrailsOnUpdate(inttraPrincipal, updatedCommercialEntity));
+        return updatedCommercialEntity;
     }
 
     private void validateCommercialEntityContractMapping(Integer commercialEntityId,
@@ -314,7 +326,8 @@ public class CommercialEntityService {
     }
 
     @Transactional
-    public CommercialEntity demapCompanies(Integer commercialEntityId, Integer networkParticipantId) {
+        public CommercialEntity demapCompanies(Integer commercialEntityId, Integer networkParticipantId,
+            InttraPrincipal inttraPrincipal) {
         CommercialEntity existingCommercialEntity = commercialEntityDao.getCommercialEntity(commercialEntityId);
         if (existingCommercialEntity == null) {
             throw new WebApplicationException("Commercial entity not found for id: " + commercialEntityId,
@@ -331,11 +344,14 @@ public class CommercialEntityService {
                     Response.Status.BAD_REQUEST);
         }
         commercialEntityDao.demapCompanies(commercialEntityId, networkParticipantId);
-        return commercialEntityDao.getCommercialEntity(commercialEntityId);
+        CommercialEntity updatedCommercialEntity = commercialEntityDao.getCommercialEntity(commercialEntityId);
+        auditTrailService.addAuditTrails(existingCommercialEntity.getAuditTrailsOnUpdate(inttraPrincipal, updatedCommercialEntity));
+        return updatedCommercialEntity;
     }
 
     @Transactional
-    public CommercialEntity demapContracts(Integer commercialEntityId, Integer contractId) {
+        public CommercialEntity demapContracts(Integer commercialEntityId, Integer contractId,
+            InttraPrincipal inttraPrincipal) {
         CommercialEntity existingCommercialEntity = commercialEntityDao.getCommercialEntity(commercialEntityId);
         if (existingCommercialEntity == null) {
             throw new WebApplicationException("Commercial entity not found for id: " + commercialEntityId,
@@ -353,7 +369,9 @@ public class CommercialEntityService {
         }
 
         commercialEntityDao.demapContracts(commercialEntityId, contractId);
-        return commercialEntityDao.getCommercialEntity(commercialEntityId);
+        CommercialEntity updatedCommercialEntity = commercialEntityDao.getCommercialEntity(commercialEntityId);
+        auditTrailService.addAuditTrails(existingCommercialEntity.getAuditTrailsOnUpdate(inttraPrincipal, updatedCommercialEntity));
+        return updatedCommercialEntity;
     }
 
     private void validateCommercialEntityNetworkParticipantMapping(Integer commercialEntityId,
@@ -379,7 +397,7 @@ public class CommercialEntityService {
         }
     }
 
-    private void validateCommercialEntity(CommercialEntity commercialEntity) {
+    private CommercialEntity validateCommercialEntity(CommercialEntity commercialEntity) {
         CommercialEntity existingCommercialEntity = commercialEntityDao.getCommercialEntity(commercialEntity.getId());
         if (existingCommercialEntity == null) {
             throw new WebApplicationException("Commercial entity not found for id: " + commercialEntity.getId(),
@@ -387,7 +405,8 @@ public class CommercialEntityService {
         }else{
             commercialEntity.setCompanyLegalName(existingCommercialEntity.getCompanyLegalName());
         }
-            
+
+        return existingCommercialEntity;
     }
 
     private void validateNetworkParticipants(List<NetworkParticipant> networkParticipants) {
