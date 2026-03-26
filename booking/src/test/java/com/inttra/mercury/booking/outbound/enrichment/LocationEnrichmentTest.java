@@ -442,4 +442,229 @@ public class LocationEnrichmentTest {
         assertThat(contract.getTransportLegs().get(0).getEndLocation()).isNotNull();
         assertThat(contract.getTransportLegs().get(0).getEndLocation().getLocationResolvedAlias()).isNullOrEmpty();
     }
+
+    // -----------------------------------------------------------------------
+    // Tests for location enrichment when booking location has country name only
+    // -----------------------------------------------------------------------
+
+    /**
+     * Verifies that alias resolution (and UNLOC override) is performed correctly for a
+     * MainCarriage PlaceOfLoad location that carries <em>only</em> a country name with no
+     * {@code countryCodeValue}. This replicates the Denmark scenario from the sample booking where:
+     * <pre>
+     *   "country": { "countryName": "DENMARK" }
+     * </pre>
+     * After the fix that removed the country-code guard from {@code EnrichedAttributes.isMatch},
+     * the {@link LocationAdditionalInfo} must be found and the location enriched normally.
+     */
+    @Test
+    public void testEnrichTransportLegLocations_WhenPlaceOfLoadHasCountryNameOnly_AliasIsResolved() {
+        String startLocationIdentifier = TestSupport.genRandomString("DK2NK_");
+
+        BookingRequestContract bookingContract = new BookingRequestContract();
+        bookingContract.setBookingState(BookingState.REQUEST);
+
+        // PlaceOfLoad with country name only — no countryCodeValue
+        Location startLocation = Location.builder()
+                .locationType(LocationType.PlaceOfLoad)
+                .identifierType(LocationIdentifierType.UNLOC)
+                .identifierValue(startLocationIdentifier)
+                .city("Refsvindinge")
+                .subdivision("Syddanmark")
+                .country(com.inttra.mercury.booking.model.Common.Artifacts.Country.builder()
+                        .countryName("DENMARK")
+                        .build())
+                .build();
+
+        Location endLocation = getNamedLocation(TestSupport.genRandomString("AUWFD_"), LocationType.PlaceOfDischarge);
+
+        Leg transportLeg = Leg.builder()
+                .startLocation(startLocation)
+                .endLocation(endLocation)
+                .build();
+        bookingContract.getTransportLegs().add(transportLeg);
+
+        int localOwnerId = 88888;
+        int localLocationId = 99999;
+        String expectedUnlocode = "DK2NK_RESOLVED";
+
+        Geography resolvedGeography = Geography.builder()
+                .locationId(localLocationId)
+                .unLocode(expectedUnlocode)
+                .locationName("Refsvindinge")
+                .build();
+
+        // LocationAdditionalInfo with no countryIdentifierValue — mirrors DB state
+        LocationAdditionalInfo startLocationAdditionalInfo = LocationAdditionalInfo.builder()
+                .geography(resolvedGeography)
+                .identifierValue(startLocationIdentifier)
+                .locationIdentifierType(LocationIdentifierType.UNLOC)
+                .locationType(LocationType.PlaceOfLoad)
+                .countryIdentifierValue(null)
+                .build();
+
+        Alias localAlias = new Alias();
+        localAlias.setAlias("DK2NK_ALIAS");
+        localAlias.setId(localLocationId);
+        localAlias.setOwnerId(localOwnerId);
+        localAlias.setPrime(true);
+
+        EnrichedAttributes enrichedAttributes = new EnrichedAttributes();
+        enrichedAttributes.addTransactionLocationInfo(startLocationAdditionalInfo);
+
+        GeographyService geographyService = Mockito.mock(GeographyService.class);
+        Mockito.when(geographyService.findAlias(Mockito.eq(localLocationId), Mockito.eq(localOwnerId)))
+                .thenReturn(Optional.of(localAlias));
+
+        LocationEnrichment locationEnrichment = new LocationEnrichment(geographyService);
+        locationEnrichment.enrichTransportLegLocations(bookingContract, enrichedAttributes, localOwnerId, true);
+
+        Location enrichedStart = bookingContract.getTransportLegs().get(0).getStartLocation();
+        Assertions.assertNotNull(enrichedStart, "Start location must not be null after enrichment");
+        Assertions.assertEquals(LocationIdentifierType.UNLOC, enrichedStart.getIdentifierType(),
+                "Identifier type must be overridden to UNLOC after enrichment");
+        Assertions.assertEquals(expectedUnlocode, enrichedStart.getIdentifierValue(),
+                "Identifier value must be overridden to the resolved UNLOC");
+        Assertions.assertNotNull(enrichedStart.getLocationResolvedAlias(),
+                "Location resolved alias must be set when alias is prime and present");
+        Assertions.assertEquals("DK2NK_ALIAS", enrichedStart.getLocationResolvedAlias(),
+                "Location resolved alias must match the alias from geography service");
+    }
+
+    /**
+     * Verifies that a transaction location (PlaceOfReceipt) with a {@code PartnerAlias} identifier
+     * and country name only is correctly enriched to a UNLOC after the country-code guard removal.
+     * This replicates the Switzerland PlaceOfReceipt in the sample booking.
+     */
+    @Test
+    public void testEnrichTransactionLocations_WhenPlaceOfReceiptHasCountryNameOnlyWithAlias_IsEnriched() {
+        String aliasIdentifier = "obalias_swiitzerland";
+        String resolvedUnlocode = "CHZRH";
+        int localOwnerId = 77777;
+        int localLocationId = 12345;
+
+        BookingRequestContract bookingContract = new BookingRequestContract();
+        bookingContract.setBookingState(BookingState.REQUEST);
+
+        Location placeOfReceipt = Location.builder()
+                .locationType(LocationType.PlaceOfReceipt)
+                .identifierType(LocationIdentifierType.PartnerAlias)
+                .identifierValue(aliasIdentifier)
+                .country(com.inttra.mercury.booking.model.Common.Artifacts.Country.builder()
+                        .countryName("Switzerland")
+                        .build())
+                .build();
+
+        bookingContract.getTransactionLocations().add(placeOfReceipt);
+
+        Geography resolvedGeography = Geography.builder()
+                .locationId(localLocationId)
+                .unLocode(resolvedUnlocode)
+                .locationName("Zurich")
+                .build();
+
+        LocationAdditionalInfo porInfo = LocationAdditionalInfo.builder()
+                .locationType(LocationType.PlaceOfReceipt)
+                .locationIdentifierType(LocationIdentifierType.PartnerAlias)
+                .identifierValue(aliasIdentifier)
+                .geography(resolvedGeography)
+                .countryIdentifierValue(null)
+                .build();
+
+        Alias localAlias = new Alias();
+        localAlias.setAlias("CH_ALIAS");
+        localAlias.setId(localLocationId);
+        localAlias.setOwnerId(localOwnerId);
+        localAlias.setPrime(true);
+
+        EnrichedAttributes enrichedAttributes = new EnrichedAttributes();
+        enrichedAttributes.addTransactionLocationInfo(porInfo);
+
+        GeographyService geographyService = Mockito.mock(GeographyService.class);
+        Mockito.when(geographyService.findAlias(Mockito.eq(localLocationId), Mockito.eq(localOwnerId)))
+                .thenReturn(Optional.of(localAlias));
+
+        LocationEnrichment locationEnrichment = new LocationEnrichment(geographyService);
+        locationEnrichment.enrichTransactionLocations(bookingContract, enrichedAttributes, localOwnerId, true);
+
+        Assertions.assertEquals(1, bookingContract.getTransactionLocations().size());
+        Location enrichedLoc = bookingContract.getTransactionLocations().get(0);
+        Assertions.assertEquals(LocationIdentifierType.UNLOC, enrichedLoc.getIdentifierType(),
+                "PlaceOfReceipt identifier type must be overridden to UNLOC after alias resolution");
+        Assertions.assertEquals(resolvedUnlocode, enrichedLoc.getIdentifierValue(),
+                "PlaceOfReceipt identifier value must be the resolved UNLOC");
+        Assertions.assertEquals("CH_ALIAS", enrichedLoc.getLocationResolvedAlias(),
+                "Location resolved alias must be set for the resolved PlaceOfReceipt");
+    }
+
+    /**
+     * Confirms that when a location has a {@code countryCodeValue} set (e.g. "AU") but the
+     * {@link LocationAdditionalInfo#getCountryIdentifierValue()} is {@code null}, enrichment still
+     * proceeds — matching purely on identifier fields. Under the old country-code guard this lookup
+     * would have failed silently.
+     */
+    @Test
+    public void testEnrichTransportLegLocations_WhenCountryCodePresentButAbsentInInfo_StillEnriches() {
+        String identifierValue = TestSupport.genRandomString("AUWFD_");
+        int localOwnerId = 88888;
+        int localLocationId = 55555;
+        String expectedUnlocode = "AUWFD_RESOLVED";
+
+        BookingRequestContract bookingContract = new BookingRequestContract();
+        bookingContract.setBookingState(BookingState.REQUEST);
+
+        // Location has both countryCodeValue and countryName
+        Location placeOfLoadWithCountryCode = Location.builder()
+                .locationType(LocationType.PlaceOfLoad)
+                .identifierType(LocationIdentifierType.UNLOC)
+                .identifierValue(identifierValue)
+                .country(com.inttra.mercury.booking.model.Common.Artifacts.Country.builder()
+                        .countryCodeType(com.inttra.mercury.booking.model.Common.Types.CountryCodeType.ISO)
+                        .countryCodeValue("AU")
+                        .countryName("AUSTRALIA")
+                        .build())
+                .build();
+
+        Leg leg = Leg.builder()
+                .startLocation(placeOfLoadWithCountryCode)
+                .endLocation(getNamedLocation(TestSupport.genRandomString("END_"), LocationType.PlaceOfDischarge))
+                .build();
+        bookingContract.getTransportLegs().add(leg);
+
+        Geography resolvedGeography = Geography.builder()
+                .locationId(localLocationId)
+                .unLocode(expectedUnlocode)
+                .build();
+
+        // countryIdentifierValue is null — simulates DB record without stored country code
+        LocationAdditionalInfo info = LocationAdditionalInfo.builder()
+                .locationType(LocationType.PlaceOfLoad)
+                .locationIdentifierType(LocationIdentifierType.UNLOC)
+                .identifierValue(identifierValue)
+                .geography(resolvedGeography)
+                .countryIdentifierValue(null)
+                .build();
+
+        EnrichedAttributes enrichedAttributes = new EnrichedAttributes();
+        enrichedAttributes.addTransactionLocationInfo(info);
+
+        Alias localAlias = new Alias();
+        localAlias.setAlias("AU_ALIAS");
+        localAlias.setId(localLocationId);
+        localAlias.setOwnerId(localOwnerId);
+        localAlias.setPrime(true);
+
+        GeographyService geographyService = Mockito.mock(GeographyService.class);
+        Mockito.when(geographyService.findAlias(Mockito.eq(localLocationId), Mockito.eq(localOwnerId)))
+                .thenReturn(Optional.of(localAlias));
+
+        LocationEnrichment locationEnrichment = new LocationEnrichment(geographyService);
+        locationEnrichment.enrichTransportLegLocations(bookingContract, enrichedAttributes, localOwnerId, true);
+
+        Location enrichedStart = bookingContract.getTransportLegs().get(0).getStartLocation();
+        Assertions.assertEquals(expectedUnlocode, enrichedStart.getIdentifierValue(),
+                "Location must be enriched even when countryCodeValue is present in location but absent in stored info");
+        Assertions.assertEquals("AU_ALIAS", enrichedStart.getLocationResolvedAlias(),
+                "Alias must be resolved after enrichment");
+    }
 }
