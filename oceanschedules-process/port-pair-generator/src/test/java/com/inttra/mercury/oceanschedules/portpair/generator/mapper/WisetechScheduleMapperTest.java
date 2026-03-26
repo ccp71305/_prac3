@@ -271,6 +271,81 @@ public class WisetechScheduleMapperTest {
         assertEquals("TBD", schedule.getVoyageNumber());
     }
 
+    @Test
+    public void testScacReplacementFromSlsdToSblf() {
+        String jsonResponse = "[{" +
+                "\"Carrier\":{\"Code\":\"SLSD\",\"Name\":\"Some Carrier\"}," +
+                "\"Legs\":[{" +
+                "\"Voyage\":{\"Code\":\"001W\",\"Vessel\":{\"ImoNumber\":\"9123456\",\"VesselName\":\"TEST VESSEL\"}}," +
+                "\"LoadPort\":{\"Unloco\":\"CNSHA\",\"Name\":\"Shanghai\"}," +
+                "\"Etd\":\"2025-10-20T08:00:00\"," +
+                "\"DischargePort\":{\"Unloco\":\"USNYC\",\"Name\":\"New York\"}," +
+                "\"Eta\":\"2025-11-15T14:30:00\"," +
+                "\"LegType\":\"Sea\"" +
+                "}]}]";
+
+        ExternalAPIResponse externalAPIResponse = new ExternalAPIResponse();
+        externalAPIResponse.setCarrierAPIResponse(jsonResponse);
+
+        Set<InttraSchedule> schedules = wisetechScheduleMapper.createInttraSchedules(externalAPIResponse);
+
+        assertNotNull(schedules);
+        assertEquals(1, schedules.size());
+
+        InttraSchedule schedule = schedules.iterator().next();
+        assertEquals("SBLF", schedule.getScac(), "SLSD carrier code should be replaced with SBLF");
+    }
+
+    @Test
+    public void testScacNotReplacedForUnmappedCode() {
+        String jsonResponse = "[{" +
+                "\"Carrier\":{\"Code\":\"OOLU\",\"Name\":\"Some Carrier\"}," +
+                "\"Legs\":[{" +
+                "\"Voyage\":{\"Code\":\"001W\",\"Vessel\":{\"ImoNumber\":\"9123456\",\"VesselName\":\"TEST VESSEL\"}}," +
+                "\"LoadPort\":{\"Unloco\":\"CNSHA\",\"Name\":\"Shanghai\"}," +
+                "\"Etd\":\"2025-10-20T08:00:00\"," +
+                "\"DischargePort\":{\"Unloco\":\"USNYC\",\"Name\":\"New York\"}," +
+                "\"Eta\":\"2025-11-15T14:30:00\"," +
+                "\"LegType\":\"Sea\"" +
+                "}]}]";
+
+        ExternalAPIResponse externalAPIResponse = new ExternalAPIResponse();
+        externalAPIResponse.setCarrierAPIResponse(jsonResponse);
+
+        Set<InttraSchedule> schedules = wisetechScheduleMapper.createInttraSchedules(externalAPIResponse);
+
+        assertNotNull(schedules);
+        assertEquals(1, schedules.size());
+
+        InttraSchedule schedule = schedules.iterator().next();
+        assertEquals("OOLU", schedule.getScac(), "Carrier code not in replacement map should remain unchanged");
+    }
+
+    @Test
+    public void testScacIsNullWhenCarrierIsNull() {
+        String jsonResponse = "[{" +
+                "\"Carrier\":null," +
+                "\"Legs\":[{" +
+                "\"Voyage\":{\"Code\":\"001W\",\"Vessel\":{\"ImoNumber\":\"9123456\",\"VesselName\":\"TEST VESSEL\"}}," +
+                "\"LoadPort\":{\"Unloco\":\"CNSHA\",\"Name\":\"Shanghai\"}," +
+                "\"Etd\":\"2025-10-20T08:00:00\"," +
+                "\"DischargePort\":{\"Unloco\":\"USNYC\",\"Name\":\"New York\"}," +
+                "\"Eta\":\"2025-11-15T14:30:00\"," +
+                "\"LegType\":\"Sea\"" +
+                "}]}]";
+
+        ExternalAPIResponse externalAPIResponse = new ExternalAPIResponse();
+        externalAPIResponse.setCarrierAPIResponse(jsonResponse);
+
+        Set<InttraSchedule> schedules = wisetechScheduleMapper.createInttraSchedules(externalAPIResponse);
+
+        assertNotNull(schedules);
+        assertEquals(1, schedules.size());
+
+        InttraSchedule schedule = schedules.iterator().next();
+        assertNull(schedule.getScac(), "SCAC should be null when carrier is null");
+    }
+
     private String loadResource(String fileName) throws IOException {
         String resourcePath = "src/test/resources/" + fileName;
         return new String(Files.readAllBytes(Paths.get(resourcePath)));

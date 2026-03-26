@@ -53,7 +53,7 @@ public class WisetechPortpairBuilderTest {
         List<String> scacs = builder.getScacs();
 
         assertNotNull(scacs);
-        assertEquals(13, scacs.size());
+        assertEquals(14, scacs.size());
         assertTrue(scacs.contains("OOLU"));
         assertTrue(scacs.contains("ECUW"));
         assertTrue(scacs.contains("WAIC"));
@@ -67,6 +67,7 @@ public class WisetechPortpairBuilderTest {
         assertTrue(scacs.contains("TRBR"));
         assertTrue(scacs.contains("SLSD"));
         assertTrue(scacs.contains("SMLU"));
+        assertTrue(scacs.contains("SBLF"));
     }
 
     @Test
@@ -75,6 +76,14 @@ public class WisetechPortpairBuilderTest {
 
         assertNotNull(scacs);
         assertTrue(scacs.contains("SMLU"), "SMLU should be included as a supported carrier SCAC");
+    }
+
+    @Test
+    public void testGetScacs_ContainsNewlyAddedSblf() {
+        List<String> scacs = builder.getScacs();
+
+        assertNotNull(scacs);
+        assertTrue(scacs.contains("SBLF"), "SBLF should be included as a supported carrier SCAC");
     }
 
     @Test
