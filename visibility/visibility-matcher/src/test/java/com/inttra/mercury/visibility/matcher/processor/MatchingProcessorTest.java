@@ -461,7 +461,7 @@ public class MatchingProcessorTest {
     }
 
     @Test
-    public void testFilterSubscriptions() {
+    public void testFilterSubscriptionsForPremiumShippeoVisibility() {
         Map<String,String> readOnlyConfigs = new HashMap<>();
         readOnlyConfigs.put(MatchingProcessor.PREMIUM_VISIBILITY,"True");
         Subscription subscription1 = Subscription.builder().hashKey("1").activeFlag(true).readOnlyConfigurations(readOnlyConfigs).build();
@@ -474,7 +474,8 @@ public class MatchingProcessorTest {
 
         ContainerEvent containerEvent = createContainerEvent("ce:1");
         containerEvent.getContainerEventSubmission().setPremiumEvent(true);
-        subscriptions = matchingProcessor.filterSubscriptionsForPremiumVisibility(containerEvent, subscriptions);
+        containerEvent.getContainerEventSubmission().setProvider("Shippeo");
+        subscriptions = matchingProcessor.filterSubscriptionsForPremiumVisibilityPrograms(containerEvent, subscriptions);
         assertThat(subscriptions.size()).isNotNull().isNotZero().isEqualTo(1);
         assertThat(subscriptions).allMatch(subscription -> "true".equalsIgnoreCase(subscription.getReadOnlyConfigurations().get(MatchingProcessor.PREMIUM_VISIBILITY)));
 
@@ -483,7 +484,37 @@ public class MatchingProcessorTest {
         subscriptions.add(subscription2);
         subscriptions.add(subscription3);
         containerEvent.getContainerEventSubmission().setPremiumEvent(false);
-        subscriptions =  matchingProcessor.filterSubscriptionsForPremiumVisibility(containerEvent, subscriptions);
+        subscriptions =  matchingProcessor.filterSubscriptionsForPremiumVisibilityPrograms(containerEvent, subscriptions);
+        assertThat(subscriptions.size()).isNotNull().isNotZero().isEqualTo(2);
+        assertThat(subscriptions).allMatch(subscription -> null == subscription.getReadOnlyConfigurations());
+
+    }
+
+    @Test
+    public void testFilterSubscriptionsForPremiumCargoVisibility() {
+        Map<String,String> readOnlyConfigs = new HashMap<>();
+        readOnlyConfigs.put(MatchingProcessor.CARGO_VISIBILITY,"True");
+        Subscription subscription1 = Subscription.builder().hashKey("1").activeFlag(true).readOnlyConfigurations(readOnlyConfigs).build();
+        Subscription subscription2 = Subscription.builder().hashKey("2").activeFlag(true).readOnlyConfigurations(null).build();
+        Subscription subscription3 = Subscription.builder().hashKey("3").activeFlag(true).readOnlyConfigurations(null).build();
+        Set<Subscription> subscriptions = new HashSet<>();
+        subscriptions.add(subscription1);
+        subscriptions.add(subscription2);
+        subscriptions.add(subscription3);
+
+        ContainerEvent containerEvent = createContainerEvent("ce:1");
+        containerEvent.getContainerEventSubmission().setPremiumEvent(true);
+        containerEvent.getContainerEventSubmission().setProvider("CargoWise");
+        subscriptions = matchingProcessor.filterSubscriptionsForPremiumVisibilityPrograms(containerEvent, subscriptions);
+        assertThat(subscriptions.size()).isNotNull().isNotZero().isEqualTo(1);
+        assertThat(subscriptions).allMatch(subscription -> "true".equalsIgnoreCase(subscription.getReadOnlyConfigurations().get(MatchingProcessor.CARGO_VISIBILITY)));
+
+        subscriptions = new HashSet<>();
+        subscriptions.add(subscription1);
+        subscriptions.add(subscription2);
+        subscriptions.add(subscription3);
+        containerEvent.getContainerEventSubmission().setPremiumEvent(false);
+        subscriptions =  matchingProcessor.filterSubscriptionsForPremiumVisibilityPrograms(containerEvent, subscriptions);
         assertThat(subscriptions.size()).isNotNull().isNotZero().isEqualTo(2);
         assertThat(subscriptions).allMatch(subscription -> null == subscription.getReadOnlyConfigurations());
 
