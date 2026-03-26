@@ -38,6 +38,8 @@ import java.util.stream.Collectors;
 @Slf4j
 public abstract class AbstractMatcher {
 
+    public static final String PROVIDER_SHIPPEO = "SHIPPEO";
+    public static final String PROVIDER_CARGOWISE = "CargoWise";
     protected final SQSClient sqsClient;
     protected final TransactionSearchService transactionSearchService;
     protected final IntegrationSubscriptionService integrationSubscriptionService;
@@ -164,9 +166,9 @@ public abstract class AbstractMatcher {
     }
 
     protected MetaData createMetaData(ContainerEvent containerEvent, boolean exitStatus) {
-        String rootWorkflowId = null;
-        String workflowId = null;
-        Map<String, String> projections = null;
+        String rootWorkflowId;
+        String workflowId;
+        Map<String, String> projections;
         if (containerEvent != null && containerEvent.getMetaData() != null) {
             rootWorkflowId = containerEvent.getMetaData().getRootWorkflowId();
             workflowId = containerEvent.getMetaData().getWorkflowId();
@@ -215,43 +217,34 @@ public abstract class AbstractMatcher {
      *         is {@code null} or empty
      */
     public Set<Subscription> filterSubscriptionsForPremiumVisibilityPrograms(final ContainerEvent containerEvent, Set<Subscription> subscriptions) {
-        if (subscriptions != null && !subscriptions.isEmpty()) {
-            if ("SHIPPEO".equalsIgnoreCase(containerEvent.getContainerEventSubmission().getProvider())) {
-                return subscriptions.stream().filter(subscription ->
-                        (isPremiumEvent(containerEvent) && isPremiumVisibilitySubscriber(subscription))
-                                || (!isPremiumEvent(containerEvent) && !isPremiumVisibilitySubscriber(subscription))
-                ).collect(Collectors.toSet());
-            } else if ("CargoWise".equalsIgnoreCase(containerEvent.getContainerEventSubmission().getProvider())) {
-                return subscriptions.stream().filter(subscription ->
-                        (isPremiumEvent(containerEvent) && isCargoVisibilitySubscriber(subscription))
-                                || (!isPremiumEvent(containerEvent) && !isCargoVisibilitySubscriber(subscription))
-                ).collect(Collectors.toSet());
-            } else {
-                return subscriptions;
-            }
+        if (subscriptions == null || subscriptions.isEmpty()) {
+            return Collections.emptySet();
         }
-        return Collections.emptySet();
+
+        String provider = containerEvent.getContainerEventSubmission().getProvider();
+        String configKey;
+        if (PROVIDER_SHIPPEO.equalsIgnoreCase(provider)) {
+            configKey = PREMIUM_VISIBILITY;
+        } else if (PROVIDER_CARGOWISE.equalsIgnoreCase(provider)) {
+            configKey = CARGO_VISIBILITY;
+        } else {
+            return subscriptions;
+        }
+
+        boolean premium = isPremiumEvent(containerEvent);
+        return subscriptions.stream()
+                .filter(subscription -> premium == hasVisibilityConfig(subscription, configKey))
+                .collect(Collectors.toSet());
     }
 
     private boolean isPremiumEvent(ContainerEvent containerEvent) {
         return Boolean.TRUE.equals(containerEvent.getContainerEventSubmission().getPremiumEvent());
     }
 
-    private boolean isPremiumVisibilitySubscriber(Subscription subscription) {
-        boolean hasPremiumVisibility = false;
-        if (subscription != null && subscription.getReadOnlyConfigurations() != null) {
-            hasPremiumVisibility = subscription.getReadOnlyConfigurations().get(PREMIUM_VISIBILITY) != null &&
-                    Boolean.TRUE.equals(Boolean.parseBoolean(subscription.getReadOnlyConfigurations().get(PREMIUM_VISIBILITY)));
-        }
-        return hasPremiumVisibility;
-    }
-
-    private boolean isCargoVisibilitySubscriber(Subscription subscription) {
-        boolean hasPremiumCargoVisibility = false;
-        if (subscription != null && subscription.getReadOnlyConfigurations() != null) {
-            hasPremiumCargoVisibility = subscription.getReadOnlyConfigurations().get(CARGO_VISIBILITY) != null &&
-                    Boolean.TRUE.equals(Boolean.parseBoolean(subscription.getReadOnlyConfigurations().get(CARGO_VISIBILITY)));
-        }
-        return hasPremiumCargoVisibility;
+    private boolean hasVisibilityConfig(Subscription subscription, String configKey) {
+        return subscription != null
+                && subscription.getReadOnlyConfigurations() != null
+                && subscription.getReadOnlyConfigurations().get(configKey) != null
+                && Boolean.parseBoolean(subscription.getReadOnlyConfigurations().get(configKey));
     }
 }

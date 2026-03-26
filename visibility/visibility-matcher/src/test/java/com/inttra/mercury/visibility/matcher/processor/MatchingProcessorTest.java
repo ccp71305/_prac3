@@ -34,7 +34,6 @@ import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundDa
 import com.inttra.mercury.visibility.common.persistence.ContainerEventPendingDao;
 import com.inttra.mercury.visibility.common.processor.ProcessingConstants;
 import com.inttra.mercury.visibility.common.processor.exception.ProcessingException;
-import com.inttra.mercury.visibility.common.processor.sqs.SqsMessageHandler;
 import com.inttra.mercury.visibility.matcher.config.MatcherProcessorConfig;
 import com.inttra.mercury.visibility.matcher.processor.elasticsearch.TransactionSearchService;
 import jakarta.ws.rs.WebApplicationException;
@@ -81,15 +80,11 @@ public class MatchingProcessorTest {
     @Mock
     private ContainerEventOutboundDao containerEventOutboundDao;
     @Mock
-    private SqsMessageHandler sqsMessageHandler;
-    @Mock
     private FormatService formatService;
     @Mock
     private ContainerEventPendingDao containerEventPendingDao;
     @Mock
     EventLogHandler eventLogHandler;
-    @Mock
-    ProcessingConstants processingConstants;
     @Mock
     IntegrationProfileFormatService integrationProfileFormatService;
 
@@ -97,17 +92,18 @@ public class MatchingProcessorTest {
     private MatcherProcessorConfig config;
     private MatchingProcessor matchingProcessor;
     private ThreadPoolConfig threadPoolConfig;
-    private String SNS_MESSAGE_BODY = "{\n" +
-            "  \"Type\": \"Notification\",\n" +
-            "  \"MessageId\": \"1e210eca-3ac7-5d88-acd4-56442c5efe8d\",\n" +
-            "  \"TopicArn\": \"arn:aws:sns:us-east-1:081020446316:inttra_int_sns_pi_statusevents\",\n" +
-            "  \"Message\": \"{\\\"eventID\\\":\\\"0b7290b3e21c34d20fd7cd91dde28784\\\",\\\"eventName\\\":\\\"INSERT\\\",\\\"eventVersion\\\":\\\"1.1\\\",\\\"eventSource\\\":\\\"aws:dynamodb\\\",\\\"awsRegion\\\":\\\"us-east-1\\\",\\\"dynamodb\\\":{\\\"approximateCreationDateTime\\\":1611928656000,\\\"keys\\\":{\\\"id\\\":{\\\"s\\\":\\\"a62ead6f-b8f4-4e7f-b4b1-93a173971bcd\\\",\\\"n\\\":null,\\\"b\\\":null,\\\"m\\\":null,\\\"l\\\":null,\\\"null\\\":null,\\\"bool\\\":null,\\\"ss\\\":null,\\\"ns\\\":null,\\\"bs\\\":null}},\\\"newImage\\\":null,\\\"oldImage\\\":null,\\\"sequenceNumber\\\":\\\"2674449100000000005460356065\\\",\\\"sizeBytes\\\":38,\\\"streamViewType\\\":\\\"KEYS_ONLY\\\"},\\\"userIdentity\\\":null,\\\"eventSourceARN\\\":\\\"arn:aws:dynamodb:us-east-1:081020446316:table/inttra_int_container_events/stream/2019-07-17T18:25:50.295\\\"}\",\n" +
-            "  \"Timestamp\": \"2021-01-29T13:57:45.666Z\",\n" +
-            "  \"SignatureVersion\": \"1\",\n" +
-            "  \"Signature\": \"b1NY071IC5grW83EvCXgvmbuhBzSI3qr1FWiHgQ8ls9FvqjTRt1PFnTV8EtFpSSBtZuzurwpPMyYoVwIpktpYEfXCZMyOOahJjZrWrAQzoqZU2qyfy5SQl61DSTFFzkvHkBTH333t6ZhGyqJqR8gPVHxPnoK+ex6zPKna36LxRdw6FZoe+VpZ4ffrwsZFBwOkIRUeYuKuDIBVkPktlvEsWK1CdZa22zEIVY9MBR0Gq64WAh5NvqG4OfWL23RWSXFbxEOqKkOU7bj/wqIr3vX9+NevUWMjxsz3SqpAqvxa1s4eHxKOksBdjCZz4e1FtPLHiYNFRRbNwbcCfO56Mnubw==\",\n" +
-            "  \"SigningCertURL\": \"https://sns.us-east-1.amazonaws.com/SimpleNotificationService-010a507c1833636cd94bdb98bd93083a.pem\",\n" +
-            "  \"UnsubscribeURL\": \"https://sns.us-east-1.amazonaws.com/?Action=Unsubscribe&SubscriptionArn=arn:aws:sns:us-east-1:081020446316:inttra_int_sns_pi_statusevents:af8ce1f1-e848-4272-a4b6-ce03538b5d13\"\n" +
-            "}";
+    private final String SNS_MESSAGE_BODY = """
+            {
+              "Type": "Notification",
+              "MessageId": "1e210eca-3ac7-5d88-acd4-56442c5efe8d",
+              "TopicArn": "arn:aws:sns:us-east-1:081020446316:inttra_int_sns_pi_statusevents",
+              "Message": "{\\"eventID\\":\\"0b7290b3e21c34d20fd7cd91dde28784\\",\\"eventName\\":\\"INSERT\\",\\"eventVersion\\":\\"1.1\\",\\"eventSource\\":\\"aws:dynamodb\\",\\"awsRegion\\":\\"us-east-1\\",\\"dynamodb\\":{\\"approximateCreationDateTime\\":1611928656000,\\"keys\\":{\\"id\\":{\\"s\\":\\"a62ead6f-b8f4-4e7f-b4b1-93a173971bcd\\",\\"n\\":null,\\"b\\":null,\\"m\\":null,\\"l\\":null,\\"null\\":null,\\"bool\\":null,\\"ss\\":null,\\"ns\\":null,\\"bs\\":null}},\\"newImage\\":null,\\"oldImage\\":null,\\"sequenceNumber\\":\\"2674449100000000005460356065\\",\\"sizeBytes\\":38,\\"streamViewType\\":\\"KEYS_ONLY\\"},\\"userIdentity\\":null,\\"eventSourceARN\\":\\"arn:aws:dynamodb:us-east-1:081020446316:table/inttra_int_container_events/stream/2019-07-17T18:25:50.295\\"}",
+              "Timestamp": "2021-01-29T13:57:45.666Z",
+              "SignatureVersion": "1",
+              "Signature": "b1NY071IC5grW83EvCXgvmbuhBzSI3qr1FWiHgQ8ls9FvqjTRt1PFnTV8EtFpSSBtZuzurwpPMyYoVwIpktpYEfXCZMyOOahJjZrWrAQzoqZU2qyfy5SQl61DSTFFzkvHkBTH333t6ZhGyqJqR8gPVHxPnoK+ex6zPKna36LxRdw6FZoe+VpZ4ffrwsZFBwOkIRUeYuKuDIBVkPktlvEsWK1CdZa22zEIVY9MBR0Gq64WAh5NvqG4OfWL23RWSXFbxEOqKkOU7bj/wqIr3vX9+NevUWMjxsz3SqpAqvxa1s4eHxKOksBdjCZz4e1FtPLHiYNFRRbNwbcCfO56Mnubw==",
+              "SigningCertURL": "https://sns.us-east-1.amazonaws.com/SimpleNotificationService-010a507c1833636cd94bdb98bd93083a.pem",
+              "UnsubscribeURL": "https://sns.us-east-1.amazonaws.com/?Action=Unsubscribe&SubscriptionArn=arn:aws:sns:us-east-1:081020446316:inttra_int_sns_pi_statusevents:af8ce1f1-e848-4272-a4b6-ce03538b5d13"
+            }""";
     @BeforeEach
     public void setup() {
         sqsConfig = new SQSConfig();
@@ -184,7 +180,7 @@ public class MatchingProcessorTest {
         ContainerEvent containerEvent = createContainerEvent("1");
         Message message = createMessage(SNS_MESSAGE_BODY);
         doReturn(containerEvent).when(containerEventDao).getSingleById(anyString());
-        doReturn(true).when(transactionSearchService).findMatchingTransactions(any());;
+        doReturn(true).when(transactionSearchService).findMatchingTransactions(any());
         doReturn(containerEvent).when(containerEventDao).save(any(ContainerEvent.class));
         when(integrationSubscriptionService.getOutboundSubscriptionsByCompanyId(any())).thenReturn(Collections.emptySet());
         matchingProcessor.process(message);
@@ -226,7 +222,7 @@ public class MatchingProcessorTest {
                 .sequenceNumber("1620073435_ce:1" )
                 .build();
         doReturn(containerEvent).when(containerEventDao).getSingleById(anyString());
-        doReturn(true).when(transactionSearchService).findMatchingTransactions(any());;
+        doReturn(true).when(transactionSearchService).findMatchingTransactions(any());
         doReturn(containerEvent).when(containerEventDao).save(any(ContainerEvent.class));
         doReturn(new HashSet<>()).when(integrationSubscriptionService).getOutboundSubscriptionsByParticipant(null);
         doReturn(subscriptions).when(integrationSubscriptionService).getOutboundSubscriptionsByCompanyId(any());
@@ -271,7 +267,7 @@ public class MatchingProcessorTest {
                 .sequenceNumber("1620073435")
                 .build();
         doReturn(containerEvent).when(containerEventDao).getSingleById(anyString());
-        doReturn(true).when(transactionSearchService).findMatchingTransactions(any());;
+        doReturn(true).when(transactionSearchService).findMatchingTransactions(any());
         doReturn(containerEvent).when(containerEventDao).save(any(ContainerEvent.class));
         doReturn(new HashSet<>()).when(integrationSubscriptionService).getOutboundSubscriptionsByParticipant(null);
         doReturn(subscriptions).when(integrationSubscriptionService).getOutboundSubscriptionsByCompanyId(any());
@@ -315,7 +311,7 @@ public class MatchingProcessorTest {
     }
 
     @Test
-    public void createOutboundRuntimeException() throws Exception {
+    public void createOutboundRuntimeException() {
         ContainerEvent containerEvent = createContainerEvent("1");
         List<Condition> conditionList = new ArrayList<>();
         Condition condition = Condition.builder().targetType(TargetType.EVENT_CODE).valueType(ValueType.EVENT_CODE).operator(Operator.IN).values(Arrays.asList("EE", "I")).build();
@@ -348,7 +344,7 @@ public class MatchingProcessorTest {
                 .sequenceNumber("1620073435")
                 .build();
         doReturn(containerEvent).when(containerEventDao).getSingleById(anyString());
-        doReturn(true).when(transactionSearchService).findMatchingTransactions(any());;
+        doReturn(true).when(transactionSearchService).findMatchingTransactions(any());
         doReturn(containerEvent).when(containerEventDao).save(any(ContainerEvent.class));
         doReturn(new HashSet<>()).when(integrationSubscriptionService).getOutboundSubscriptionsByParticipant(null);
         doReturn(subscriptions).when(integrationSubscriptionService).getOutboundSubscriptionsByCompanyId(any());
@@ -392,7 +388,7 @@ public class MatchingProcessorTest {
                 .sequenceNumber("1620073435")
                 .build();
         doReturn(containerEvent).when(containerEventDao).getSingleById(anyString());
-        doReturn(true).when(transactionSearchService).findMatchingTransactions(any());;
+        doReturn(true).when(transactionSearchService).findMatchingTransactions(any());
         doReturn(containerEvent).when(containerEventDao).save(any(ContainerEvent.class));
         doReturn(new HashSet<>()).when(integrationSubscriptionService).getOutboundSubscriptionsByParticipant(null);
         doReturn(subscriptions).when(integrationSubscriptionService).getOutboundSubscriptionsByCompanyId(any());
@@ -437,7 +433,7 @@ public class MatchingProcessorTest {
                 .sequenceNumber("1620073435")
                 .build();
         doReturn(containerEvent).when(containerEventDao).getSingleById(anyString());
-        doReturn(true).when(transactionSearchService).findMatchingTransactions(any());;
+        doReturn(true).when(transactionSearchService).findMatchingTransactions(any());
         doReturn(containerEvent).when(containerEventDao).save(any(ContainerEvent.class));
         doReturn(new HashSet<>()).when(integrationSubscriptionService).getOutboundSubscriptionsByParticipant(null);
         doReturn(subscriptions).when(integrationSubscriptionService).getOutboundSubscriptionsByCompanyId(any());
