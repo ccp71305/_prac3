@@ -433,4 +433,300 @@ public class SubscriptionConditionEvaluatorTest {
         assertEquals(Collections.singletonList("ID2"), result.get("TRANSACTION_PARTY_INTTRA_COMPANY_ID"));
     }
 
+    // -----------------------------------------------------------------------
+    // PORT_OF_LOAD subscription evaluation — country name only in booking
+    // -----------------------------------------------------------------------
+
+    /**
+     * Verifies that when the booking's MainCarriage start location has <em>only</em> a country name
+     * (no {@code countryCodeValue}), the {@link EnrichedAttributes#getLocationAdditionalInfoForLocation}
+     * still resolves the {@link Geography} and the PORT_OF_LOAD UNLOC value is correctly populated,
+     * so that a matching subscription is returned.
+     *
+     * <p>This test uses a <strong>real</strong> {@link EnrichedAttributes} instance — not a mock —
+     * so that the actual {@code isMatch} logic is exercised end-to-end.
+     */
+    @Test
+    public void testPortOfLoad_SubscriptionMatches_WhenPlaceOfLoadHasCountryNameOnly() {
+        // Booking state
+        when(booking.calcState()).thenReturn(BookingState.REQUEST);
+        when(booking.hasDangerousGoods()).thenReturn(false);
+        when(booking.isNonInttraBooking()).thenReturn(false);
+        when(booking.getBookerId()).thenReturn(null);
+        when(booking.isCoreBooking()).thenReturn(false);
+        when(booking.calcAllHeaderPartiesFromEnrichedAttributes()).thenReturn(Collections.emptyList());
+
+        // PlaceOfLoad location with country name only (no countryCodeValue) — mirrors sample booking
+        Location placeOfLoadLocation = Location.builder()
+                .locationType(LocationType.PlaceOfLoad)
+                .identifierType(LocationIdentifierType.UNLOC)
+                .identifierValue("DK2NK")
+                .city("Refsvindinge")
+                .subdivision("Syddanmark")
+                .country(com.inttra.mercury.booking.model.Common.Artifacts.Country.builder()
+                        .countryName("DENMARK")
+                        .build())
+                .build();
+
+        // Geography returned when the subscription evaluator looks up the matched info
+        Geography polGeography = Geography.builder()
+                .locationId(1001)
+                .unLocode("DK2NK")
+                .countryId(45)
+                .locationName("Refsvindinge")
+                .build();
+
+        // Real EnrichedAttributes so isMatch logic runs; countryIdentifierValue intentionally null
+        LocationAdditionalInfo polInfo = LocationAdditionalInfo.builder()
+                .locationType(LocationType.PlaceOfLoad)
+                .locationIdentifierType(LocationIdentifierType.UNLOC)
+                .identifierValue("DK2NK")
+                .geography(polGeography)
+                .countryIdentifierValue(null)
+                .build();
+
+        EnrichedAttributes realEnrichedAttributes = new EnrichedAttributes();
+        realEnrichedAttributes.addTransactionLocationInfo(polInfo);
+
+        // Build contract with a MainCarriage transport leg
+        Contract contract = mock(Contract.class);
+        Leg mainCarriageLeg = Leg.builder()
+                .stage(TransportStageType.MainCarriage)
+                .startLocation(placeOfLoadLocation)
+                .build();
+        when(contract.calcTrasnportLegs()).thenReturn(Collections.singletonList(mainCarriageLeg));
+
+        // Booking detail with real enriched attributes
+        BookingDetail detail = mock(BookingDetail.class);
+        when(detail.getState()).thenReturn(BookingState.REQUEST);
+        when(detail.getPayload()).thenReturn(contract);
+        when(detail.getEnrichedAttributes()).thenReturn(realEnrichedAttributes);
+        when(booking.getDetails()).thenReturn(Collections.singletonList(detail));
+
+        // Country geography mock for country-code resolution (returns null identifiers → empty string)
+        when(geographyService.getCountryById(45)).thenReturn(Optional.empty());
+
+        // Subscription with PORT_OF_LOAD IN ["DK2NK"]
+        Condition contextConditionReq = getCondition(TargetType.CONTEXT_CODE, Operator.EQ,
+                ValueType.CONTEXT_CODE, Collections.singletonList("requestBooking"));
+        Condition polCondition = getCondition(TargetType.PORT_OF_LOAD, Operator.IN,
+                ValueType.UNLOC, Collections.singletonList("DK2NK"));
+        Subscription subscription = Subscription.builder()
+                .conditions(Arrays.asList(contextConditionReq, polCondition))
+                .conditionOperator(com.inttra.mercury.condition.ConditionOperator.AND)
+                .actions(Collections.emptyList())
+                .build();
+
+        List<Subscription> matched = subscriptionConditionEvaluator
+                .evaluateSubscriptionConditions(Collections.singletonList(subscription), booking, a -> true);
+
+        Assert.assertNotNull(matched);
+        assertEquals(matched.size(), 1,
+                "Subscription with PORT_OF_LOAD IN [DK2NK] should match when booking location has country name only");
+    }
+
+    /**
+     * When the subscription PORT_OF_LOAD condition references a UNLOC that does NOT match the
+     * MainCarriage start-location identifier, the subscription must NOT be returned.
+     */
+    @Test
+    public void testPortOfLoad_SubscriptionDoesNotMatch_WhenPortOfLoadUnlocDiffers() {
+        when(booking.calcState()).thenReturn(BookingState.REQUEST);
+        when(booking.hasDangerousGoods()).thenReturn(false);
+        when(booking.isNonInttraBooking()).thenReturn(false);
+        when(booking.getBookerId()).thenReturn(null);
+        when(booking.isCoreBooking()).thenReturn(false);
+        when(booking.calcAllHeaderPartiesFromEnrichedAttributes()).thenReturn(Collections.emptyList());
+
+        Location placeOfLoadLocation = Location.builder()
+                .locationType(LocationType.PlaceOfLoad)
+                .identifierType(LocationIdentifierType.UNLOC)
+                .identifierValue("DK2NK")
+                .country(com.inttra.mercury.booking.model.Common.Artifacts.Country.builder()
+                        .countryName("DENMARK")
+                        .build())
+                .build();
+
+        Geography polGeography = Geography.builder()
+                .locationId(1001)
+                .unLocode("DK2NK")
+                .countryId(45)
+                .build();
+
+        LocationAdditionalInfo polInfo = LocationAdditionalInfo.builder()
+                .locationType(LocationType.PlaceOfLoad)
+                .locationIdentifierType(LocationIdentifierType.UNLOC)
+                .identifierValue("DK2NK")
+                .geography(polGeography)
+                .countryIdentifierValue(null)
+                .build();
+
+        EnrichedAttributes realEnrichedAttributes = new EnrichedAttributes();
+        realEnrichedAttributes.addTransactionLocationInfo(polInfo);
+
+        Contract contract = mock(Contract.class);
+        Leg mainCarriageLeg = Leg.builder()
+                .stage(TransportStageType.MainCarriage)
+                .startLocation(placeOfLoadLocation)
+                .build();
+        when(contract.calcTrasnportLegs()).thenReturn(Collections.singletonList(mainCarriageLeg));
+
+        BookingDetail detail = mock(BookingDetail.class);
+        when(detail.getState()).thenReturn(BookingState.REQUEST);
+        when(detail.getPayload()).thenReturn(contract);
+        when(detail.getEnrichedAttributes()).thenReturn(realEnrichedAttributes);
+        when(booking.getDetails()).thenReturn(Collections.singletonList(detail));
+
+        when(geographyService.getCountryById(45)).thenReturn(Optional.empty());
+
+        // Subscription expects DEHAM but booking has DK2NK → must NOT match
+        Condition contextConditionReq = getCondition(TargetType.CONTEXT_CODE, Operator.EQ,
+                ValueType.CONTEXT_CODE, Collections.singletonList("requestBooking"));
+        Condition polCondition = getCondition(TargetType.PORT_OF_LOAD, Operator.IN,
+                ValueType.UNLOC, Collections.singletonList("DEHAM"));
+        Subscription subscription = Subscription.builder()
+                .conditions(Arrays.asList(contextConditionReq, polCondition))
+                .conditionOperator(com.inttra.mercury.condition.ConditionOperator.AND)
+                .actions(Collections.emptyList())
+                .build();
+
+        List<Subscription> matched = subscriptionConditionEvaluator
+                .evaluateSubscriptionConditions(Collections.singletonList(subscription), booking, a -> true);
+
+        Assert.assertNotNull(matched);
+        assertEquals(matched.size(), 0,
+                "Subscription with PORT_OF_LOAD IN [DEHAM] should not match when booking location is DK2NK");
+    }
+
+    /**
+     * End-to-end test verifying that the PORT_OF_LOAD_UNLOC condition value is correctly resolved
+     * from {@link EnrichedAttributes} for a booking whose MainCarriage start location carries only
+     * a country name with no country code value.
+     *
+     * <p>Specifically validates that the removal of the country-code guard in
+     * {@code EnrichedAttributes.isMatch} allows the geography to be found and the UNLOC to be
+     * returned via {@code getValuesForConditionEvaluation}.
+     */
+    @Test
+    public void testGetValuesForConditionEvaluation_PortOfLoadUnlocPopulated_WhenCountryNameOnlyInLocation() {
+        when(booking.calcState()).thenReturn(BookingState.REQUEST);
+        when(booking.hasDangerousGoods()).thenReturn(false);
+        when(booking.isNonInttraBooking()).thenReturn(false);
+        when(booking.getBookerId()).thenReturn(null);
+        when(booking.isCoreBooking()).thenReturn(false);
+        when(booking.calcAllHeaderPartiesFromEnrichedAttributes()).thenReturn(Collections.emptyList());
+
+        // PlaceOfLoad: country name only — no countryCodeValue
+        Location placeOfLoadLocation = Location.builder()
+                .locationType(LocationType.PlaceOfLoad)
+                .identifierType(LocationIdentifierType.UNLOC)
+                .identifierValue("DK2NK")
+                .country(com.inttra.mercury.booking.model.Common.Artifacts.Country.builder()
+                        .countryName("DENMARK")
+                        .build())
+                .build();
+
+        Geography polGeography = Geography.builder()
+                .locationId(1001)
+                .unLocode("DK2NK")
+                .countryId(45)
+                .build();
+
+        // Real EnrichedAttributes — no countryIdentifierValue
+        LocationAdditionalInfo polInfo = LocationAdditionalInfo.builder()
+                .locationType(LocationType.PlaceOfLoad)
+                .locationIdentifierType(LocationIdentifierType.UNLOC)
+                .identifierValue("DK2NK")
+                .geography(polGeography)
+                .countryIdentifierValue(null)
+                .build();
+
+        EnrichedAttributes realEnrichedAttributes = new EnrichedAttributes();
+        realEnrichedAttributes.addTransactionLocationInfo(polInfo);
+
+        Contract contract = mock(Contract.class);
+        Leg mainCarriageLeg = Leg.builder()
+                .stage(TransportStageType.MainCarriage)
+                .startLocation(placeOfLoadLocation)
+                .build();
+        when(contract.calcTrasnportLegs()).thenReturn(Collections.singletonList(mainCarriageLeg));
+
+        BookingDetail detail = mock(BookingDetail.class);
+        when(detail.getState()).thenReturn(BookingState.REQUEST);
+        when(detail.getPayload()).thenReturn(contract);
+        when(detail.getEnrichedAttributes()).thenReturn(realEnrichedAttributes);
+        when(booking.getDetails()).thenReturn(Collections.singletonList(detail));
+
+        when(geographyService.getCountryById(45)).thenReturn(Optional.empty());
+
+        Map<String, Object> values = subscriptionConditionEvaluator.getValuesForConditionEvaluation(booking);
+
+        assertEquals("DK2NK", values.get("PORT_OF_LOAD_UNLOC"),
+                "PORT_OF_LOAD_UNLOC must be resolved via EnrichedAttributes even when location carries country name only");
+    }
+
+    /**
+     * Verifies that when a location has a {@code countryCodeValue} present but the stored
+     * {@link LocationAdditionalInfo#getCountryIdentifierValue()} is {@code null}, the geography
+     * is still resolved (old guard would have broken this and returned empty PORT_OF_LOAD_UNLOC).
+     */
+    @Test
+    public void testGetValuesForConditionEvaluation_PortOfLoadUnlocPopulated_WhenCountryCodeInLocationButAbsentInInfo() {
+        when(booking.calcState()).thenReturn(BookingState.REQUEST);
+        when(booking.hasDangerousGoods()).thenReturn(false);
+        when(booking.isNonInttraBooking()).thenReturn(false);
+        when(booking.getBookerId()).thenReturn(null);
+        when(booking.isCoreBooking()).thenReturn(false);
+        when(booking.calcAllHeaderPartiesFromEnrichedAttributes()).thenReturn(Collections.emptyList());
+
+        // Location has a countryCodeValue; but stored info has no countryIdentifierValue
+        Location placeOfLoadLocation = Location.builder()
+                .locationType(LocationType.PlaceOfLoad)
+                .identifierType(LocationIdentifierType.UNLOC)
+                .identifierValue("AUWFD")
+                .country(com.inttra.mercury.booking.model.Common.Artifacts.Country.builder()
+                        .countryCodeType(com.inttra.mercury.booking.model.Common.Types.CountryCodeType.ISO)
+                        .countryCodeValue("AU")
+                        .countryName("AUSTRALIA")
+                        .build())
+                .build();
+
+        Geography podGeography = Geography.builder()
+                .locationId(2002)
+                .unLocode("AUWFD")
+                .countryId(36)
+                .build();
+
+        LocationAdditionalInfo podInfo = LocationAdditionalInfo.builder()
+                .locationType(LocationType.PlaceOfLoad)
+                .locationIdentifierType(LocationIdentifierType.UNLOC)
+                .identifierValue("AUWFD")
+                .geography(podGeography)
+                .countryIdentifierValue(null) // absent — this was causing the old guard to return false
+                .build();
+
+        EnrichedAttributes realEnrichedAttributes = new EnrichedAttributes();
+        realEnrichedAttributes.addTransactionLocationInfo(podInfo);
+
+        Contract contract = mock(Contract.class);
+        Leg mainCarriageLeg = Leg.builder()
+                .stage(TransportStageType.MainCarriage)
+                .startLocation(placeOfLoadLocation)
+                .build();
+        when(contract.calcTrasnportLegs()).thenReturn(Collections.singletonList(mainCarriageLeg));
+
+        BookingDetail detail = mock(BookingDetail.class);
+        when(detail.getState()).thenReturn(BookingState.REQUEST);
+        when(detail.getPayload()).thenReturn(contract);
+        when(detail.getEnrichedAttributes()).thenReturn(realEnrichedAttributes);
+        when(booking.getDetails()).thenReturn(Collections.singletonList(detail));
+
+        when(geographyService.getCountryById(36)).thenReturn(Optional.empty());
+
+        Map<String, Object> values = subscriptionConditionEvaluator.getValuesForConditionEvaluation(booking);
+
+        assertEquals("AUWFD", values.get("PORT_OF_LOAD_UNLOC"),
+                "PORT_OF_LOAD_UNLOC must be resolved even when countryCodeValue is present in location but absent in stored LocationAdditionalInfo");
+    }
+
 }
