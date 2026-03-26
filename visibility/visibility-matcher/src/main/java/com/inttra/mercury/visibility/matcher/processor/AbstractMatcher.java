@@ -50,6 +50,7 @@ public abstract class AbstractMatcher {
     protected final ContainerEventPendingDao containerEventPendingDao;
     protected final IntegrationProfileFormatService integrationProfileFormatService;
     public static final String PREMIUM_VISIBILITY = "PremiumVisibility";
+    public static final String CARGO_VISIBILITY = "CargoVisibility";
 
 
     @Inject
@@ -90,7 +91,7 @@ public abstract class AbstractMatcher {
                                    Set<Subscription> subscriptions,
                                    MetaData metaData,
                                    Map<String, String> inboundTokens) {
-        subscriptions = filterSubscriptionsForPremiumVisibility(containerEvent, subscriptions);
+        subscriptions = filterSubscriptionsForPremiumVisibilityPrograms(containerEvent, subscriptions);
         log.debug("Subscriptions for Container Event id : {} before filtering {}", containerEvent.getHashKey(),
                 subscriptions.stream().map(subscription -> subscription.getInttraCompanyId() + " " + subscription.getHashKey()).collect(Collectors.toSet()));
         subscriptions = SubscriptionHelper.filterSubscriptions(containerEvent, subscriptions, integrationProfileFormatService);
@@ -188,11 +189,46 @@ public abstract class AbstractMatcher {
                 .build();
     }
 
-    public Set<Subscription> filterSubscriptionsForPremiumVisibility(final ContainerEvent containerEvent, Set<Subscription> subscriptions) {
-        if (subscriptions != null && !subscriptions.isEmpty()) {
-            return subscriptions.stream().filter(subscription -> (isPremiumEvent(containerEvent) && isPremiumVisibilitySubscriber(subscription))
-                    || (!isPremiumEvent(containerEvent) && !isPremiumVisibilitySubscriber(subscription))).collect(Collectors.toSet());
 
+    /**
+     * Filters a set of subscriptions based on the container event's provider and premium event status,
+     * ensuring that only subscriptions whose visibility program enrollment aligns with the event's
+     * premium classification are retained.
+     *
+     * <p>The filtering strategy is determined by the event's provider:</p>
+     * <ul>
+     *   <li><b>SHIPPEO</b> — retains subscriptions where the {@code PremiumVisibility} read-only
+     *       configuration matches the event's premium status (both true or both false).</li>
+     *   <li><b>CargoWise</b> — retains subscriptions where the {@code CargoVisibility} read-only
+     *       configuration matches the event's premium status (both true or both false).</li>
+     *   <li><b>Any other provider</b> — returns all subscriptions unfiltered.</li>
+     * </ul>
+     *
+     * <p>If the input set is {@code null} or empty, an empty set is returned immediately.</p>
+     *
+     * @param containerEvent the inbound container event whose provider and
+     *                       {@link com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventSubmission#getPremiumEvent() premiumEvent}
+     *                       flag drive the filtering logic
+     * @param subscriptions  the candidate set of subscriptions to filter
+     * @return a filtered set containing only the subscriptions that match the event's premium
+     *         classification for the given provider, or {@link Collections#emptySet()} if the input
+     *         is {@code null} or empty
+     */
+    public Set<Subscription> filterSubscriptionsForPremiumVisibilityPrograms(final ContainerEvent containerEvent, Set<Subscription> subscriptions) {
+        if (subscriptions != null && !subscriptions.isEmpty()) {
+            if ("SHIPPEO".equalsIgnoreCase(containerEvent.getContainerEventSubmission().getProvider())) {
+                return subscriptions.stream().filter(subscription ->
+                        (isPremiumEvent(containerEvent) && isPremiumVisibilitySubscriber(subscription))
+                                || (!isPremiumEvent(containerEvent) && !isPremiumVisibilitySubscriber(subscription))
+                ).collect(Collectors.toSet());
+            } else if ("CargoWise".equalsIgnoreCase(containerEvent.getContainerEventSubmission().getProvider())) {
+                return subscriptions.stream().filter(subscription ->
+                        (isPremiumEvent(containerEvent) && isCargoVisibilitySubscriber(subscription))
+                                || (!isPremiumEvent(containerEvent) && !isCargoVisibilitySubscriber(subscription))
+                ).collect(Collectors.toSet());
+            } else {
+                return subscriptions;
+            }
         }
         return Collections.emptySet();
     }
@@ -208,5 +244,14 @@ public abstract class AbstractMatcher {
                     Boolean.TRUE.equals(Boolean.parseBoolean(subscription.getReadOnlyConfigurations().get(PREMIUM_VISIBILITY)));
         }
         return hasPremiumVisibility;
+    }
+
+    private boolean isCargoVisibilitySubscriber(Subscription subscription) {
+        boolean hasPremiumCargoVisibility = false;
+        if (subscription != null && subscription.getReadOnlyConfigurations() != null) {
+            hasPremiumCargoVisibility = subscription.getReadOnlyConfigurations().get(CARGO_VISIBILITY) != null &&
+                    Boolean.TRUE.equals(Boolean.parseBoolean(subscription.getReadOnlyConfigurations().get(CARGO_VISIBILITY)));
+        }
+        return hasPremiumCargoVisibility;
     }
 }
