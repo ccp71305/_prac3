@@ -38,6 +38,8 @@ import java.util.stream.Collectors;
 @Slf4j
 public abstract class AbstractMatcher {
 
+    public static final String PROVIDER_SHIPPEO = "SHIPPEO";
+    public static final String PROVIDER_CARGOWISE = "CargoWise";
     protected final SQSClient sqsClient;
     protected final TransactionSearchService transactionSearchService;
     protected final IntegrationSubscriptionService integrationSubscriptionService;
@@ -50,6 +52,7 @@ public abstract class AbstractMatcher {
     protected final ContainerEventPendingDao containerEventPendingDao;
     protected final IntegrationProfileFormatService integrationProfileFormatService;
     public static final String PREMIUM_VISIBILITY = "PremiumVisibility";
+    public static final String CARGO_VISIBILITY = "CargoVisibility";
 
 
     @Inject
@@ -90,7 +93,7 @@ public abstract class AbstractMatcher {
                                    Set<Subscription> subscriptions,
                                    MetaData metaData,
                                    Map<String, String> inboundTokens) {
-        subscriptions = filterSubscriptionsForPremiumVisibility(containerEvent, subscriptions);
+        subscriptions = filterSubscriptionsForPremiumVisibilityPrograms(containerEvent, subscriptions);
         log.debug("Subscriptions for Container Event id : {} before filtering {}", containerEvent.getHashKey(),
                 subscriptions.stream().map(subscription -> subscription.getInttraCompanyId() + " " + subscription.getHashKey()).collect(Collectors.toSet()));
         subscriptions = SubscriptionHelper.filterSubscriptions(containerEvent, subscriptions, integrationProfileFormatService);
@@ -163,9 +166,9 @@ public abstract class AbstractMatcher {
     }
 
     protected MetaData createMetaData(ContainerEvent containerEvent, boolean exitStatus) {
-        String rootWorkflowId = null;
-        String workflowId = null;
-        Map<String, String> projections = null;
+        String rootWorkflowId;
+        String workflowId;
+        Map<String, String> projections;
         if (containerEvent != null && containerEvent.getMetaData() != null) {
             rootWorkflowId = containerEvent.getMetaData().getRootWorkflowId();
             workflowId = containerEvent.getMetaData().getWorkflowId();
@@ -188,25 +191,60 @@ public abstract class AbstractMatcher {
                 .build();
     }
 
-    public Set<Subscription> filterSubscriptionsForPremiumVisibility(final ContainerEvent containerEvent, Set<Subscription> subscriptions) {
-        if (subscriptions != null && !subscriptions.isEmpty()) {
-            return subscriptions.stream().filter(subscription -> (isPremiumEvent(containerEvent) && isPremiumVisibilitySubscriber(subscription))
-                    || (!isPremiumEvent(containerEvent) && !isPremiumVisibilitySubscriber(subscription))).collect(Collectors.toSet());
 
+    /**
+     * Filters a set of subscriptions based on the container event's provider and premium event status,
+     * ensuring that only subscriptions whose visibility program enrollment aligns with the event's
+     * premium classification are retained.
+     *
+     * <p>The filtering strategy is determined by the event's provider:</p>
+     * <ul>
+     *   <li><b>SHIPPEO</b> — retains subscriptions where the {@code PremiumVisibility} read-only
+     *       configuration matches the event's premium status (both true or both false).</li>
+     *   <li><b>CargoWise</b> — retains subscriptions where the {@code CargoVisibility} read-only
+     *       configuration matches the event's premium status (both true or both false).</li>
+     *   <li><b>Any other provider</b> — returns all subscriptions unfiltered.</li>
+     * </ul>
+     *
+     * <p>If the input set is {@code null} or empty, an empty set is returned immediately.</p>
+     *
+     * @param containerEvent the inbound container event whose provider and
+     *                       {@link com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventSubmission#getPremiumEvent() premiumEvent}
+     *                       flag drive the filtering logic
+     * @param subscriptions  the candidate set of subscriptions to filter
+     * @return a filtered set containing only the subscriptions that match the event's premium
+     *         classification for the given provider, or {@link Collections#emptySet()} if the input
+     *         is {@code null} or empty
+     */
+    public Set<Subscription> filterSubscriptionsForPremiumVisibilityPrograms(final ContainerEvent containerEvent, Set<Subscription> subscriptions) {
+        if (subscriptions == null || subscriptions.isEmpty()) {
+            return Collections.emptySet();
         }
-        return Collections.emptySet();
+
+        String provider = containerEvent.getContainerEventSubmission().getProvider();
+        String configKey;
+        if (PROVIDER_SHIPPEO.equalsIgnoreCase(provider)) {
+            configKey = PREMIUM_VISIBILITY;
+        } else if (PROVIDER_CARGOWISE.equalsIgnoreCase(provider)) {
+            configKey = CARGO_VISIBILITY;
+        } else {
+            return subscriptions;
+        }
+
+        boolean premium = isPremiumEvent(containerEvent);
+        return subscriptions.stream()
+                .filter(subscription -> premium == hasVisibilityConfig(subscription, configKey))
+                .collect(Collectors.toSet());
     }
 
     private boolean isPremiumEvent(ContainerEvent containerEvent) {
         return Boolean.TRUE.equals(containerEvent.getContainerEventSubmission().getPremiumEvent());
     }
 
-    private boolean isPremiumVisibilitySubscriber(Subscription subscription) {
-        boolean hasPremiumVisibility = false;
-        if (subscription != null && subscription.getReadOnlyConfigurations() != null) {
-            hasPremiumVisibility = subscription.getReadOnlyConfigurations().get(PREMIUM_VISIBILITY) != null &&
-                    Boolean.TRUE.equals(Boolean.parseBoolean(subscription.getReadOnlyConfigurations().get(PREMIUM_VISIBILITY)));
-        }
-        return hasPremiumVisibility;
+    private boolean hasVisibilityConfig(Subscription subscription, String configKey) {
+        return subscription != null
+                && subscription.getReadOnlyConfigurations() != null
+                && subscription.getReadOnlyConfigurations().get(configKey) != null
+                && Boolean.parseBoolean(subscription.getReadOnlyConfigurations().get(configKey));
     }
 }
