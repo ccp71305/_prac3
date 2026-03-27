@@ -21,23 +21,23 @@ class PreferenceBasedEnhancementsTest {
     }
 
     @Test
-    @DisplayName("Should include SUPPLEMENT_CONTAINER_LOAD_REFERENCE enhancement")
-    void shouldContainSupplementContainerLoadReference() {
+    @DisplayName("Should include SUPPLEMENT_CUSTOMER_LOAD_REFERENCE enhancement")
+    void shouldContainSupplementCustomerLoadReference() {
         PreferenceBasedEnhancements[] enhancements = PreferenceBasedEnhancements.values();
 
-        boolean hasSupplementContainerLoadReference = Arrays.stream(enhancements)
-                .anyMatch(e -> e == PreferenceBasedEnhancements.SUPPLEMENT_CONTAINER_LOAD_REFERENCE);
+        boolean hasSupplementCustomerLoadReference = Arrays.stream(enhancements)
+                .anyMatch(e -> e == PreferenceBasedEnhancements.SUPPLEMENT_CUSTOMER_LOAD_REFERENCE);
 
-        Assertions.assertTrue(hasSupplementContainerLoadReference,
-                "SUPPLEMENT_CONTAINER_LOAD_REFERENCE enhancement should be present");
+        Assertions.assertTrue(hasSupplementCustomerLoadReference,
+                "SUPPLEMENT_CUSTOMER_LOAD_REFERENCE enhancement should be present");
     }
 
     @Test
-    @DisplayName("Should match code for SUPPLEMENT_CONTAINER_LOAD_REFERENCE")
-    void shouldMatchCodeForSupplementContainerLoadReference() {
-        Assertions.assertEquals("Supplement Container Load Reference",
-                PreferenceBasedEnhancements.SUPPLEMENT_CONTAINER_LOAD_REFERENCE.getCode(),
-                "SUPPLEMENT_CONTAINER_LOAD_REFERENCE should have 'Supplement Container Load Reference'");
+    @DisplayName("Should match code for SUPPLEMENT_CUSTOMER_LOAD_REFERENCE")
+    void shouldMatchCodeForSupplementCustomerLoadReference() {
+        Assertions.assertEquals("Supplement Customer Load Reference",
+                PreferenceBasedEnhancements.SUPPLEMENT_CUSTOMER_LOAD_REFERENCE.getCode(),
+                "SUPPLEMENT_CUSTOMER_LOAD_REFERENCE should have 'Supplement Customer Load Reference'");
     }
     
     @ParameterizedTest
@@ -79,6 +79,6 @@ class PreferenceBasedEnhancementsTest {
         Assertions.assertTrue(all.contains(PreferenceBasedEnhancements.DGS_VARIANT));
         Assertions.assertTrue(all.contains(PreferenceBasedEnhancements.HAULAGE_PARTY_ADDRESS_CITY));
         Assertions.assertTrue(all.contains(PreferenceBasedEnhancements.FORMAT_PSN));
-        Assertions.assertTrue(all.contains(PreferenceBasedEnhancements.SUPPLEMENT_CONTAINER_LOAD_REFERENCE));
+        Assertions.assertTrue(all.contains(PreferenceBasedEnhancements.SUPPLEMENT_CUSTOMER_LOAD_REFERENCE));
     }
 }
