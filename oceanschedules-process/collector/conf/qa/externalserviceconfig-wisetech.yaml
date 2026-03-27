@@ -19,4 +19,5 @@ externalServiceDefinition:
      - TRBR
      - SLSD
      - SMLU
+     - SBLF
   jobIntervalMinutes: 10 # How often to run the job in minutes
