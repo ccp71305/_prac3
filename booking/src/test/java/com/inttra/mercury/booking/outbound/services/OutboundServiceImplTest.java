@@ -348,7 +348,7 @@ class OutboundServiceImplTest {
 
         // Subscription with CLR preference enabled
         List<String> enhancements = new ArrayList<>();
-        enhancements.add(PreferenceBasedEnhancements.SUPPLEMENT_CONTAINER_LOAD_REFERENCE.getCode());
+        enhancements.add(PreferenceBasedEnhancements.SUPPLEMENT_CUSTOMER_LOAD_REFERENCE.getCode());
         when(subscription.getPreferenceMultiSelectValues(SubscriptionPreferences.BK_INCLUDE_BOOKINGENHANCEMENTS)).thenReturn(enhancements);
         when(subscription.getHashKey()).thenReturn("SUB-123");
         when(subscription.getActions()).thenReturn(Collections.singletonList(new Action()));

@@ -121,7 +121,7 @@ public class ServiceHelper {
     public void supplementContainerLoadReference(Contract copyOfContract, Booking booking, Subscription subscription) {
         List<String> includeEnhancements = subscription.getPreferenceMultiSelectValues(BK_INCLUDE_BOOKINGENHANCEMENTS);
                         
-        if( includeEnhancements != null && includeEnhancements.contains(PreferenceBasedEnhancements.SUPPLEMENT_CONTAINER_LOAD_REFERENCE.getCode())) {    
+        if( includeEnhancements != null && includeEnhancements.contains(PreferenceBasedEnhancements.SUPPLEMENT_CUSTOMER_LOAD_REFERENCE.getCode())) {    
             SupplementationUtil.supplementContainerLoadReference(copyOfContract, booking);
         }
        

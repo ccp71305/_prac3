@@ -137,7 +137,7 @@ public class CustomerLoadReferenceSupplementationTest {
         Subscription subscription = new Subscription();
         Map<String, String> preferences = new HashMap<>();
         preferences.put(SubscriptionPreferences.BK_INCLUDE_BOOKINGENHANCEMENTS.getCode(),
-                PreferenceBasedEnhancements.SUPPLEMENT_CONTAINER_LOAD_REFERENCE.getCode());
+                PreferenceBasedEnhancements.SUPPLEMENT_CUSTOMER_LOAD_REFERENCE.getCode());
         subscription.setPreferences(preferences);
 
         ServiceHelper serviceHelper = new ServiceHelper(null, null);
