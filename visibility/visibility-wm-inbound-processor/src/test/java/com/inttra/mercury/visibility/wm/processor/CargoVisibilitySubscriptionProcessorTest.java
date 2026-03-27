@@ -230,7 +230,7 @@ class CargoVisibilitySubscriptionProcessorTest {
     }
 
     @Test
-    @DisplayName("Should handle null client reference")
+    @DisplayName("Should handle null client reference by falling back to subscriptionReference lookup")
     void shouldHandleNullClientReference() throws Exception {
         // Given
         CargoVisibilitySubscriptionResponse response = CargoVisibilitySubscriptionResponse.builder()
@@ -243,14 +243,20 @@ class CargoVisibilitySubscriptionProcessorTest {
 
         String payload = objectMapper.writeValueAsString(response);
 
+        when(subscriptionDao.findBySubscriptionReference("sub-ref")).thenReturn(Optional.empty());
+
         // When
         Map<String, String> tokens = processor.transformAndProcess(payload, metaData);
 
         // Then
         verify(subscriptionDao, never()).findById(anyString());
+        verify(subscriptionDao).findBySubscriptionReference("sub-ref");
         verify(subscriptionDao, never()).save(any(CargoVisibilitySubscription.class));
 
-        assertThat(tokens).isEmpty();
+        assertThat(tokens)
+                .containsEntry("messageType", WatermillMessageType.CARGO_VISIBILITY_SUBSCRIPTION.getDescription())
+                .containsEntry("subscriptionReference", "sub-ref")
+                .containsKey("clientReference");
     }
 
     @Test
@@ -555,5 +561,40 @@ class CargoVisibilitySubscriptionProcessorTest {
         // Then
         verify(subscriptionDao).save(subscriptionCaptor.capture());
         assertThat(subscriptionCaptor.getValue().getSubscriptionReference()).isEqualTo(newSubRef);
+    }
+
+    @Test
+    @DisplayName("Should normalize subscription reference to lowercase when saving")
+    void shouldNormalizeSubscriptionReferenceToLowercaseWhenSaving() throws Exception {
+        // Given
+        String clientReference = "client-ref-case-norm";
+        String mixedCaseSubRef = "SUB-Ref-MiXeD-789";
+
+        CargoVisibilitySubscriptionResponse response = CargoVisibilitySubscriptionResponse.builder()
+                .type("MESSAGE_TYPE_SUBSCRIPTION_RESPONSE_ACKNOWLEDGED")
+                .clientReference(clientReference)
+                .subscriptionReference(mixedCaseSubRef)
+                .references(new ArrayList<>())
+                .responseReason(new ArrayList<>())
+                .build();
+
+        String payload = objectMapper.writeValueAsString(response);
+
+        CargoVisibilitySubscription existingSubscription = CargoVisibilitySubscription.builder()
+                .hashKey(clientReference)
+                .subscriptionReference("old-ref")
+                .state(SubscriptionState.CANCELLED)
+                .build();
+
+        when(subscriptionDao.findById(clientReference)).thenReturn(Optional.of(existingSubscription));
+
+        // When
+        Map<String, String> tokens = processor.transformAndProcess(payload, metaData);
+
+        // Then
+        verify(subscriptionDao).save(subscriptionCaptor.capture());
+        assertThat(subscriptionCaptor.getValue().getSubscriptionReference())
+                .isEqualTo("sub-ref-mixed-789")
+                .isEqualTo(mixedCaseSubRef.toLowerCase());
     }
 }
