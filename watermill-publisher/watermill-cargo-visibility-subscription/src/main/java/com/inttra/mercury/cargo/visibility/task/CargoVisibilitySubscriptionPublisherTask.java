@@ -486,7 +486,7 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
      */
     protected CargoVisibilitySubscription buildNewSubscription(String bookingNumber, String billOfLadingNumber,
                                                                Set<String> eligibleRecipients) {
-        String id = UUID.randomUUID().toString();
+        String id = UUID.randomUUID().toString().toLowerCase();
         Date now = new Date();
 
         CargoVisibilitySubscription subscription = new CargoVisibilitySubscription();
