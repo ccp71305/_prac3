@@ -30,8 +30,8 @@ import java.util.stream.Collectors;
  * Test cases for Customer Load Reference (CLR) supplementation at equipment/container level.
  *
  * Covers:
- * - SupplementationUtil.supplementContainerLoadReference (main logic)
- * - ServiceHelper.supplementContainerLoadReference (delegation)
+ * - SupplementationUtil.supplementCustomerLoadReference (main logic)
+ * - ServiceHelper.supplementCustomerLoadReference (delegation)
  *
  * Rules:
  * 1. If preference disabled -> send as-is, no supplementation.
@@ -116,13 +116,13 @@ public class CustomerLoadReferenceSupplementationTest {
     }
 
     private void supplementCLR(ConfirmPendingMessage outbound, Booking booking) {
-        SupplementationUtil.supplementContainerLoadReference(outbound, booking);
+        SupplementationUtil.supplementCustomerLoadReference(outbound, booking);
     }
 
     // ─── ServiceHelper delegation tests ──────────────────────────────────────────
 
     @Test
-    @DisplayName("ServiceHelper.supplementContainerLoadReference delegates to SupplementationUtil")
+    @DisplayName("ServiceHelper.supplementCustomerLoadReference delegates to SupplementationUtil")
     public void serviceHelper_delegatesToSupplementationUtil() {
         Equipment reqEquip = buildEquipment("20GP", 1, Arrays.asList(clrRef("CLR-DELEGATE")));
         BookingRequestContract request = buildRequestContract(BookingState.REQUEST, Arrays.asList(reqEquip));
@@ -137,11 +137,11 @@ public class CustomerLoadReferenceSupplementationTest {
         Subscription subscription = new Subscription();
         Map<String, String> preferences = new HashMap<>();
         preferences.put(SubscriptionPreferences.BK_INCLUDE_BOOKINGENHANCEMENTS.getCode(),
-                PreferenceBasedEnhancements.SUPPLEMENT_CONTAINER_LOAD_REFERENCE.getCode());
+                PreferenceBasedEnhancements.SUPPLEMENT_CUSTOMER_LOAD_REFERENCE.getCode());
         subscription.setPreferences(preferences);
 
         ServiceHelper serviceHelper = new ServiceHelper(null, null);
-        serviceHelper.supplementContainerLoadReference(confirm, booking, subscription);
+        serviceHelper.supplementCustomerLoadReference(confirm, booking, subscription);
 
         Assertions.assertTrue(hasCLR(confirm.getEquipments().get(0)),
                 "ServiceHelper should delegate to SupplementationUtil and CLR should be supplemented");
@@ -920,7 +920,7 @@ public class CustomerLoadReferenceSupplementationTest {
         BookingDetail requestDetail2 = buildDetail(BookingState.REQUEST, request2);
 
         Booking booking = buildBooking(requestDetail, requestDetail2);
-        SupplementationUtil.supplementContainerLoadReference(request2, booking);
+        SupplementationUtil.supplementCustomerLoadReference(request2, booking);
 
         Assertions.assertFalse(hasCLR(request2.getEquipments().get(0)),
                 "REQUEST is not carrier status, supplementation should not happen");
@@ -1145,7 +1145,7 @@ public class CustomerLoadReferenceSupplementationTest {
         BookingDetail amendDetail = buildDetail(BookingState.AMEND, amend);
 
         Booking booking = buildBooking(requestDetail, amendDetail);
-        SupplementationUtil.supplementContainerLoadReference(amend, booking);
+        SupplementationUtil.supplementCustomerLoadReference(amend, booking);
 
         Assertions.assertFalse(hasCLR(amend.getEquipments().get(0)),
                 "AMEND is active but not carrier status, no supplementation expected");
