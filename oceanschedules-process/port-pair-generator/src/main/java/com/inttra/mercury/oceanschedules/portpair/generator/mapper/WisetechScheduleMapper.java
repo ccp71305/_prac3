@@ -34,6 +34,8 @@ public class WisetechScheduleMapper implements InttraSchedulesMapper {
     DateTimeFormatter WISETECH_RESPONSE_DATE_FORMATTER = DateTimeFormatter.ISO_LOCAL_DATE_TIME;
     private static final String LEG_DEPARTURE_DATE_TYPE = "Leg Departure Date";
     private static final String LEG_ARRIVAL_DATE_TYPE = "Leg Arrival Date";
+    private static final Map<String, String> scacReplacementMap = Map.of("SLSD", "SBLF");
+
 
     private final CarrierConfig wisetechCarrierConfig;
     private final EnrichmentService enrichmentService;
@@ -88,9 +90,14 @@ public class WisetechScheduleMapper implements InttraSchedulesMapper {
             InttraLeg firstLeg = inttraLegs.get(0);
             InttraLeg lastLeg = inttraLegs.get(noOfLegs - 1);
             Optional<InttraLeg> linerLeg = getFirstLinerLeg(inttraLegs);
+            
+            String scacCode = wisetechSchedule.getCarrier() != null ? wisetechSchedule.getCarrier().getCode() : null;
+            if (scacCode != null && scacReplacementMap.containsKey(scacCode)) {
+                scacCode = scacReplacementMap.get(scacCode);
+            }
 
             InttraSchedule inttraSchedule = InttraSchedule.builder()
-                    .scac(wisetechSchedule.getCarrier() != null ? wisetechSchedule.getCarrier().getCode() : null)
+                    .scac(scacCode)
                     .vesselName(linerLeg.map(InttraLeg::getTransportName).orElse(null))
                     .serviceName(linerLeg.map(InttraLeg::getServiceName).orElse(null))
                     .imoNumber(linerLeg.map(InttraLeg::getTransportID).orElse(null))

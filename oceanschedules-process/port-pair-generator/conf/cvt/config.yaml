@@ -132,6 +132,7 @@ portPairGeneratorConfig:
         - TRBR
         - SLSD
         - SMLU
+        - SBLF
   dynamoConfig:
     dynamoTable: inttra2_cv_schedules_pro_staging
     region: us-east-1
