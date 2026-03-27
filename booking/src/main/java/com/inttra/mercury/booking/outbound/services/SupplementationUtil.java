@@ -207,7 +207,7 @@ public class SupplementationUtil {
         }
     }
 
-    public static void supplementContainerLoadReference(Contract contract, Booking booking) {
+    public static void supplementCustomerLoadReference(Contract contract, Booking booking) {
 
         if (contract.getBookingStateValue().isCarrierStatus() && contract.getBookingStateValue().isActive()) {
             

@@ -281,7 +281,7 @@ class OutboundServiceImplTest {
     }
 
     @Test
-    void testProcess_WhenCLRPreferenceEnabled_ShouldCallSupplementContainerLoadReference() {
+    void testProcess_WhenCLRPreferenceEnabled_ShouldCallSupplementCustomerLoadReference() {
         // Arrange
         ServiceHelper serviceHelper = mock(ServiceHelper.class);
         EventLogger eventLogger = mock(EventLogger.class);
@@ -361,11 +361,11 @@ class OutboundServiceImplTest {
         service.process(booking, metaData, null, null);
 
         // Assert
-        verify(serviceHelper, times(1)).supplementContainerLoadReference(any(Contract.class), eq(booking), eq(subscription));
+        verify(serviceHelper, times(1)).supplementCustomerLoadReference(any(Contract.class), eq(booking), eq(subscription));
     }
 
     @Test
-    void testProcess_WhenCLRPreferenceNotEnabled_ShouldNotCallSupplementContainerLoadReference() {
+    void testProcess_WhenCLRPreferenceNotEnabled_ShouldNotCallSupplementCustomerLoadReference() {
         // Arrange
         ServiceHelper serviceHelper = mock(ServiceHelper.class);
         EventLogger eventLogger = mock(EventLogger.class);
@@ -441,7 +441,7 @@ class OutboundServiceImplTest {
         service.process(booking, metaData, null, null);
 
         // Assert
-        verify(serviceHelper, never()).supplementContainerLoadReference(any(Contract.class), any(Booking.class), any(Subscription.class));
+        verify(serviceHelper, never()).supplementCustomerLoadReference(any(Contract.class), any(Booking.class), any(Subscription.class));
     }
 
    
