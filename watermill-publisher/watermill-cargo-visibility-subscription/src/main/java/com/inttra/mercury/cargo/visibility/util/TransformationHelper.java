@@ -34,8 +34,8 @@ public class TransformationHelper {
             throw new IllegalArgumentException("CargoVisibilitySubscription cannot be null");
         }
 
-        String messageId = UUID.randomUUID().toString();  // Generate unique message ID for correlation
-        String versionId = UUID.randomUUID().toString();
+        String messageId = UUID.randomUUID().toString().toLowerCase();  // Generate unique message ID for correlation
+        String versionId = UUID.randomUUID().toString().toLowerCase();
         SubscriptionMessage.Builder messageBuilder = buildSubscriptionMessage(subscription);
 
         Instant now = Instant.now();
