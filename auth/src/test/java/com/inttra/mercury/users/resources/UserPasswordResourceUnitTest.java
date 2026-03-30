@@ -190,6 +190,39 @@ public class UserPasswordResourceUnitTest {
     }
 
     @Test
+    public void testResetPassword_UserLookupWebAppExceptionNoFoundStatus_NoOpSuccess() {
+        User userReq = new User();
+        userReq.setLoginName("testuser");
+
+        when(userService.getUserByLogin("testuser"))
+                .thenThrow(new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR));
+
+        resource.resetPassword(null, userReq);
+
+        verify(tokenService, never()).invalidateActiveOTTForUser(anyInt());
+        verify(tokenService, never()).generateOneTimeToken(any(User.class), anyInt());
+        verify(emailSender, never()).sendResetPwdEmail(anyString(), anyString(), anyString(),
+                anyString(), anyString(), anyString(), anyString(), anyString());
+    }
+
+    @Test
+    public void testResetPassword_UserLookupWebAppExceptionNullResponse_NoOpSuccess() {
+        User userReq = new User();
+        userReq.setLoginName("testuser");
+
+        WebApplicationException wae = mock(WebApplicationException.class);
+        when(wae.getResponse()).thenReturn(null);
+        when(userService.getUserByLogin("testuser")).thenThrow(wae);
+
+        resource.resetPassword(null, userReq);
+
+        verify(tokenService, never()).invalidateActiveOTTForUser(anyInt());
+        verify(tokenService, never()).generateOneTimeToken(any(User.class), anyInt());
+        verify(emailSender, never()).sendResetPwdEmail(anyString(), anyString(), anyString(),
+                anyString(), anyString(), anyString(), anyString(), anyString());
+    }
+
+    @Test
     public void testResetPassword_UserLookupRuntimeException_NoOpSuccess() {
         User userReq = new User();
         userReq.setLoginName("testuser");
@@ -200,6 +233,23 @@ public class UserPasswordResourceUnitTest {
         resource.resetPassword(null, userReq);
 
         verify(tokenService, never()).invalidateActiveOTTForUser(anyInt());
+        verify(tokenService, never()).generateOneTimeToken(any(User.class), anyInt());
+        verify(emailSender, never()).sendResetPwdEmail(anyString(), anyString(), anyString(),
+                anyString(), anyString(), anyString(), anyString(), anyString());
+    }
+
+    @Test
+    public void testResetPassword_TokenFlowException_NoOpSuccess() {
+        User userReq = new User();
+        userReq.setLoginName("testuser");
+
+        when(userService.getUserByLogin("testuser")).thenReturn(testUser);
+        doThrow(new RuntimeException("token failure"))
+                .when(tokenService).invalidateActiveOTTForUser(12345);
+
+        resource.resetPassword(null, userReq);
+
+        verify(tokenService).invalidateActiveOTTForUser(12345);
         verify(tokenService, never()).generateOneTimeToken(any(User.class), anyInt());
         verify(emailSender, never()).sendResetPwdEmail(anyString(), anyString(), anyString(),
                 anyString(), anyString(), anyString(), anyString(), anyString());

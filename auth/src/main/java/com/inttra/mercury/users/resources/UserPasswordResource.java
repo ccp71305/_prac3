@@ -104,7 +104,7 @@ public class UserPasswordResource {
                     // Return a generic success response for unknown users to prevent identity enumeration.
                     return;
                 }
-                log.error("Reset password request failed during user lookup", wae);
+                log.warn("Reset password request received for unknown user");
                 // Intentionally mask lookup failures with a generic success response for this endpoint.
                 return;
             } catch (Exception e) {
