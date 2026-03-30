@@ -3,6 +3,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.inttra.mercury.cargo.visibility.model.CargoVisibilitySubscription;
+import com.inttra.mercury.cargo.visibility.model.TransportLeg;
 import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventSubmission;
@@ -23,6 +24,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -30,7 +32,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -400,5 +401,338 @@ class CargoVisibilityEventProcessorTest {
                 + "\"provider\":{\"type\":\"PROVIDER_TYPE_LOGISTIC_VISIBILITY_VENDOR\"," +
                 "               \"name\":\"CargoWise\"}"
                 + "}";
+    }
+    private String createPayloadWithoutEventLocation(String subscriptionPrimaryKey) {
+        return "{"
+                + "\"carrierScac\":\"" + CARRIER_SCAC + "\","
+                + "\"eventTypeCode\":\"" + EVENT_TYPE_CODE + "\","
+                + "\"eventDateTime\":\"2024-01-15T10:30:00Z\","
+                + "\"equipmentDetails\":{\"equipmentReference\":\"" + EQUIPMENT_REFERENCE + "\","
+                +   "\"equipmentSizeTypeCode\":\"45G1\","
+                +   "\"emptyIndicatorCode\":\"EMPTY_INDICATOR_CODE_LADEN\","
+                +   "\"sealNumbers\":[]},"
+                + "\"references\":[{\"referenceType\":\"REFERENCE_TYPE_CARRIER_BOOKING_NUMBER\","
+                +   "\"referenceValue\":\"" + BOOKING_REFERENCE + "\"}],"
+                + "\"provider\":{\"type\":\"PROVIDER_TYPE_CARRIER\",\"name\":\"MAERSK\"},"
+                + "\"sourceMetaData\":{\"primaryKey\":\"" + subscriptionPrimaryKey + "\"}"
+                + "}";
+    }
+    private String createPayloadWithBlankEventLocationIdentifierValue(String subscriptionPrimaryKey) {
+        return "{"
+                + "\"carrierScac\":\"" + CARRIER_SCAC + "\","
+                + "\"eventTypeCode\":\"" + EVENT_TYPE_CODE + "\","
+                + "\"eventDateTime\":\"2024-01-15T10:30:00Z\","
+                + "\"eventLocation\":{\"identifierType\":\"LOCATION_IDENTIFIER_TYPE_UNLOC\","
+                +   "\"identifierValue\":\"\",\"name\":\"New York\"},"
+                + "\"equipmentDetails\":{\"equipmentReference\":\"" + EQUIPMENT_REFERENCE + "\","
+                +   "\"equipmentSizeTypeCode\":\"45G1\","
+                +   "\"emptyIndicatorCode\":\"EMPTY_INDICATOR_CODE_LADEN\","
+                +   "\"sealNumbers\":[]},"
+                + "\"references\":[{\"referenceType\":\"REFERENCE_TYPE_CARRIER_BOOKING_NUMBER\","
+                +   "\"referenceValue\":\"" + BOOKING_REFERENCE + "\"}],"
+                + "\"provider\":{\"type\":\"PROVIDER_TYPE_CARRIER\",\"name\":\"MAERSK\"},"
+                + "\"sourceMetaData\":{\"primaryKey\":\"" + subscriptionPrimaryKey + "\"}"
+                + "}";
+    }
+    // --- supplementEventLocation tests ---
+    @Test
+    @DisplayName("Should NOT supplement eventLocation when UNLOC identifierValue is already present")
+    void shouldNotSupplementEventLocationWhenUnlocAlreadyPresent() throws Exception {
+        // Given - payload already has eventLocation with identifierValue "USNYC"
+        String payload = createCargoVisibilityEventPayload(SUBSCRIPTION_PRIMARY_KEY);
+        CargoVisibilitySubscription subscription = CargoVisibilitySubscription.builder()
+                .hashKey(SUBSCRIPTION_PRIMARY_KEY)
+                .transportLegs(List.of(TransportLeg.builder()
+                        .endLocation(com.inttra.mercury.cargo.visibility.model.Location.builder()
+                                .identifierType(com.inttra.mercury.cargo.visibility.model.LocationIdentifierType.UNLOC)
+                                .identifierValue("DEHAM")
+                                .city("Hamburg")
+                                .build())
+                        .build()))
+                .build();
+        when(subscriptionDao.findById(SUBSCRIPTION_PRIMARY_KEY)).thenReturn(Optional.of(subscription));
+        ContainerEvent validatedEvent = new ContainerEvent();
+        validatedEvent.setHashKey(CONTAINER_EVENT_ID);
+        validatedEvent.setContainerEventSubmission(new ContainerEventSubmission());
+        when(containerEventValidator.validate(any(ContainerEventSubmission.class))).thenReturn(validatedEvent);
+        when(containerEventDao.save(any(ContainerEvent.class))).thenReturn(validatedEvent);
+        // When
+        processor.transformAndProcess(payload, metaData);
+        // Then - original USNYC should remain, not supplemented with DEHAM
+        verify(containerEventValidator).validate(submissionCaptor.capture());
+        ContainerEventSubmission submission = submissionCaptor.getValue();
+        assertThat(submission.getEventLocation().getIdentifierValue()).isEqualTo("USNYC");
+        assertThat(submission.getEventLocation().getName()).isEqualTo("New York");
+    }
+    @Test
+    @DisplayName("Should supplement eventLocation from last transport leg when eventLocation is null")
+    void shouldSupplementEventLocationFromLastTransportLegWhenEventLocationIsNull() throws Exception {
+        // Given - payload has no eventLocation
+        String payload = createPayloadWithoutEventLocation(SUBSCRIPTION_PRIMARY_KEY);
+        CargoVisibilitySubscription subscription = CargoVisibilitySubscription.builder()
+                .hashKey(SUBSCRIPTION_PRIMARY_KEY)
+                .transportLegs(List.of(
+                        TransportLeg.builder()
+                                .sequenceNumber("1")
+                                .endLocation(com.inttra.mercury.cargo.visibility.model.Location.builder()
+                                        .identifierType(com.inttra.mercury.cargo.visibility.model.LocationIdentifierType.UNLOC)
+                                        .identifierValue("GBLON")
+                                        .city("London")
+                                        .build())
+                                .build(),
+                        TransportLeg.builder()
+                                .sequenceNumber("2")
+                                .endLocation(com.inttra.mercury.cargo.visibility.model.Location.builder()
+                                        .identifierType(com.inttra.mercury.cargo.visibility.model.LocationIdentifierType.UNLOC)
+                                        .identifierValue("DEHAM")
+                                        .city("Hamburg")
+                                        .build())
+                                .build()))
+                .build();
+        when(subscriptionDao.findById(SUBSCRIPTION_PRIMARY_KEY)).thenReturn(Optional.of(subscription));
+        ContainerEvent validatedEvent = new ContainerEvent();
+        validatedEvent.setHashKey(CONTAINER_EVENT_ID);
+        validatedEvent.setContainerEventSubmission(new ContainerEventSubmission());
+        when(containerEventValidator.validate(any(ContainerEventSubmission.class))).thenReturn(validatedEvent);
+        when(containerEventDao.save(any(ContainerEvent.class))).thenReturn(validatedEvent);
+        // When
+        processor.transformAndProcess(payload, metaData);
+        // Then - should use last transport leg (DEHAM)
+        verify(containerEventValidator).validate(submissionCaptor.capture());
+        ContainerEventSubmission submission = submissionCaptor.getValue();
+        assertThat(submission.getEventLocation()).isNotNull();
+        assertThat(submission.getEventLocation().getIdentifierType()).isEqualTo(LocationIdentifierType.UNLOC);
+        assertThat(submission.getEventLocation().getIdentifierValue()).isEqualTo("DEHAM");
+        assertThat(submission.getEventLocation().getName()).isEqualTo("Hamburg");
+    }
+    @Test
+    @DisplayName("Should supplement eventLocation when identifierValue is blank")
+    void shouldSupplementEventLocationWhenIdentifierValueIsBlank() throws Exception {
+        // Given - payload has eventLocation with blank identifierValue
+        String payload = createPayloadWithBlankEventLocationIdentifierValue(SUBSCRIPTION_PRIMARY_KEY);
+        CargoVisibilitySubscription subscription = CargoVisibilitySubscription.builder()
+                .hashKey(SUBSCRIPTION_PRIMARY_KEY)
+                .transportLegs(List.of(TransportLeg.builder()
+                        .endLocation(com.inttra.mercury.cargo.visibility.model.Location.builder()
+                                .identifierType(com.inttra.mercury.cargo.visibility.model.LocationIdentifierType.UNLOC)
+                                .identifierValue("SGSIN")
+                                .city("Singapore")
+                                .build())
+                        .build()))
+                .build();
+        when(subscriptionDao.findById(SUBSCRIPTION_PRIMARY_KEY)).thenReturn(Optional.of(subscription));
+        ContainerEvent validatedEvent = new ContainerEvent();
+        validatedEvent.setHashKey(CONTAINER_EVENT_ID);
+        validatedEvent.setContainerEventSubmission(new ContainerEventSubmission());
+        when(containerEventValidator.validate(any(ContainerEventSubmission.class))).thenReturn(validatedEvent);
+        when(containerEventDao.save(any(ContainerEvent.class))).thenReturn(validatedEvent);
+        // When
+        processor.transformAndProcess(payload, metaData);
+        // Then
+        verify(containerEventValidator).validate(submissionCaptor.capture());
+        ContainerEventSubmission submission = submissionCaptor.getValue();
+        assertThat(submission.getEventLocation().getIdentifierValue()).isEqualTo("SGSIN");
+        assertThat(submission.getEventLocation().getName()).isEqualTo("Singapore");
+    }
+    @Test
+    @DisplayName("Should not supplement eventLocation when subscription is empty")
+    void shouldNotSupplementEventLocationWhenSubscriptionIsEmpty() throws Exception {
+        // Given - no eventLocation and no subscription
+        String payload = createPayloadWithoutEventLocation(SUBSCRIPTION_PRIMARY_KEY);
+        when(subscriptionDao.findById(SUBSCRIPTION_PRIMARY_KEY)).thenReturn(Optional.empty());
+        ContainerEvent validatedEvent = new ContainerEvent();
+        validatedEvent.setHashKey(CONTAINER_EVENT_ID);
+        validatedEvent.setContainerEventSubmission(new ContainerEventSubmission());
+        when(containerEventValidator.validate(any(ContainerEventSubmission.class))).thenReturn(validatedEvent);
+        when(containerEventDao.save(any(ContainerEvent.class))).thenReturn(validatedEvent);
+        // When
+        processor.transformAndProcess(payload, metaData);
+        // Then
+        verify(containerEventValidator).validate(submissionCaptor.capture());
+        assertThat(submissionCaptor.getValue().getEventLocation()).isNull();
+    }
+    @Test
+    @DisplayName("Should not supplement eventLocation when subscription has null transportLegs")
+    void shouldNotSupplementEventLocationWhenTransportLegsAreNull() throws Exception {
+        // Given
+        String payload = createPayloadWithoutEventLocation(SUBSCRIPTION_PRIMARY_KEY);
+        CargoVisibilitySubscription subscription = CargoVisibilitySubscription.builder()
+                .hashKey(SUBSCRIPTION_PRIMARY_KEY)
+                .transportLegs(null)
+                .build();
+        when(subscriptionDao.findById(SUBSCRIPTION_PRIMARY_KEY)).thenReturn(Optional.of(subscription));
+        ContainerEvent validatedEvent = new ContainerEvent();
+        validatedEvent.setHashKey(CONTAINER_EVENT_ID);
+        validatedEvent.setContainerEventSubmission(new ContainerEventSubmission());
+        when(containerEventValidator.validate(any(ContainerEventSubmission.class))).thenReturn(validatedEvent);
+        when(containerEventDao.save(any(ContainerEvent.class))).thenReturn(validatedEvent);
+        // When
+        processor.transformAndProcess(payload, metaData);
+        // Then
+        verify(containerEventValidator).validate(submissionCaptor.capture());
+        assertThat(submissionCaptor.getValue().getEventLocation()).isNull();
+    }
+    @Test
+    @DisplayName("Should not supplement eventLocation when subscription has empty transportLegs")
+    void shouldNotSupplementEventLocationWhenTransportLegsAreEmpty() throws Exception {
+        // Given
+        String payload = createPayloadWithoutEventLocation(SUBSCRIPTION_PRIMARY_KEY);
+        CargoVisibilitySubscription subscription = CargoVisibilitySubscription.builder()
+                .hashKey(SUBSCRIPTION_PRIMARY_KEY)
+                .transportLegs(Collections.emptyList())
+                .build();
+        when(subscriptionDao.findById(SUBSCRIPTION_PRIMARY_KEY)).thenReturn(Optional.of(subscription));
+        ContainerEvent validatedEvent = new ContainerEvent();
+        validatedEvent.setHashKey(CONTAINER_EVENT_ID);
+        validatedEvent.setContainerEventSubmission(new ContainerEventSubmission());
+        when(containerEventValidator.validate(any(ContainerEventSubmission.class))).thenReturn(validatedEvent);
+        when(containerEventDao.save(any(ContainerEvent.class))).thenReturn(validatedEvent);
+        // When
+        processor.transformAndProcess(payload, metaData);
+        // Then
+        verify(containerEventValidator).validate(submissionCaptor.capture());
+        assertThat(submissionCaptor.getValue().getEventLocation()).isNull();
+    }
+    @Test
+    @DisplayName("Should not supplement eventLocation when last transport leg has null endLocation")
+    void shouldNotSupplementEventLocationWhenLastLegHasNullEndLocation() throws Exception {
+        // Given
+        String payload = createPayloadWithoutEventLocation(SUBSCRIPTION_PRIMARY_KEY);
+        CargoVisibilitySubscription subscription = CargoVisibilitySubscription.builder()
+                .hashKey(SUBSCRIPTION_PRIMARY_KEY)
+                .transportLegs(List.of(TransportLeg.builder()
+                        .sequenceNumber("1")
+                        .endLocation(null)
+                        .build()))
+                .build();
+        when(subscriptionDao.findById(SUBSCRIPTION_PRIMARY_KEY)).thenReturn(Optional.of(subscription));
+        ContainerEvent validatedEvent = new ContainerEvent();
+        validatedEvent.setHashKey(CONTAINER_EVENT_ID);
+        validatedEvent.setContainerEventSubmission(new ContainerEventSubmission());
+        when(containerEventValidator.validate(any(ContainerEventSubmission.class))).thenReturn(validatedEvent);
+        when(containerEventDao.save(any(ContainerEvent.class))).thenReturn(validatedEvent);
+        // When
+        processor.transformAndProcess(payload, metaData);
+        // Then
+        verify(containerEventValidator).validate(submissionCaptor.capture());
+        assertThat(submissionCaptor.getValue().getEventLocation()).isNull();
+    }
+    @Test
+    @DisplayName("Should not supplement eventLocation when last transport leg endLocation has blank identifierValue")
+    void shouldNotSupplementEventLocationWhenEndLocationHasBlankIdentifierValue() throws Exception {
+        // Given
+        String payload = createPayloadWithoutEventLocation(SUBSCRIPTION_PRIMARY_KEY);
+        CargoVisibilitySubscription subscription = CargoVisibilitySubscription.builder()
+                .hashKey(SUBSCRIPTION_PRIMARY_KEY)
+                .transportLegs(List.of(TransportLeg.builder()
+                        .endLocation(com.inttra.mercury.cargo.visibility.model.Location.builder()
+                                .identifierType(com.inttra.mercury.cargo.visibility.model.LocationIdentifierType.UNLOC)
+                                .identifierValue("")
+                                .city("Unknown")
+                                .build())
+                        .build()))
+                .build();
+        when(subscriptionDao.findById(SUBSCRIPTION_PRIMARY_KEY)).thenReturn(Optional.of(subscription));
+        ContainerEvent validatedEvent = new ContainerEvent();
+        validatedEvent.setHashKey(CONTAINER_EVENT_ID);
+        validatedEvent.setContainerEventSubmission(new ContainerEventSubmission());
+        when(containerEventValidator.validate(any(ContainerEventSubmission.class))).thenReturn(validatedEvent);
+        when(containerEventDao.save(any(ContainerEvent.class))).thenReturn(validatedEvent);
+        // When
+        processor.transformAndProcess(payload, metaData);
+        // Then
+        verify(containerEventValidator).validate(submissionCaptor.capture());
+        assertThat(submissionCaptor.getValue().getEventLocation()).isNull();
+    }
+    @Test
+    @DisplayName("Should map PartnerAlias identifier type to Alias when supplementing eventLocation")
+    void shouldMapPartnerAliasIdentifierTypeToAlias() throws Exception {
+        // Given
+        String payload = createPayloadWithoutEventLocation(SUBSCRIPTION_PRIMARY_KEY);
+        CargoVisibilitySubscription subscription = CargoVisibilitySubscription.builder()
+                .hashKey(SUBSCRIPTION_PRIMARY_KEY)
+                .transportLegs(List.of(TransportLeg.builder()
+                        .endLocation(com.inttra.mercury.cargo.visibility.model.Location.builder()
+                                .identifierType(com.inttra.mercury.cargo.visibility.model.LocationIdentifierType.PartnerAlias)
+                                .identifierValue("CUSTOM_PORT")
+                                .city("Custom Port City")
+                                .build())
+                        .build()))
+                .build();
+        when(subscriptionDao.findById(SUBSCRIPTION_PRIMARY_KEY)).thenReturn(Optional.of(subscription));
+        ContainerEvent validatedEvent = new ContainerEvent();
+        validatedEvent.setHashKey(CONTAINER_EVENT_ID);
+        validatedEvent.setContainerEventSubmission(new ContainerEventSubmission());
+        when(containerEventValidator.validate(any(ContainerEventSubmission.class))).thenReturn(validatedEvent);
+        when(containerEventDao.save(any(ContainerEvent.class))).thenReturn(validatedEvent);
+        // When
+        processor.transformAndProcess(payload, metaData);
+        // Then
+        verify(containerEventValidator).validate(submissionCaptor.capture());
+        ContainerEventSubmission submission = submissionCaptor.getValue();
+        assertThat(submission.getEventLocation().getIdentifierType())
+                .isEqualTo(LocationIdentifierType.Alias);
+        assertThat(submission.getEventLocation().getIdentifierValue()).isEqualTo("CUSTOM_PORT");
+    }
+    @Test
+    @DisplayName("Should supplement eventLocation with null identifierType when endLocation has null identifierType")
+    void shouldSupplementWithNullIdentifierTypeWhenEndLocationHasNullType() throws Exception {
+        // Given
+        String payload = createPayloadWithoutEventLocation(SUBSCRIPTION_PRIMARY_KEY);
+        CargoVisibilitySubscription subscription = CargoVisibilitySubscription.builder()
+                .hashKey(SUBSCRIPTION_PRIMARY_KEY)
+                .transportLegs(List.of(TransportLeg.builder()
+                        .endLocation(com.inttra.mercury.cargo.visibility.model.Location.builder()
+                                .identifierType(null)
+                                .identifierValue("USNYC")
+                                .city("New York")
+                                .build())
+                        .build()))
+                .build();
+        when(subscriptionDao.findById(SUBSCRIPTION_PRIMARY_KEY)).thenReturn(Optional.of(subscription));
+        ContainerEvent validatedEvent = new ContainerEvent();
+        validatedEvent.setHashKey(CONTAINER_EVENT_ID);
+        validatedEvent.setContainerEventSubmission(new ContainerEventSubmission());
+        when(containerEventValidator.validate(any(ContainerEventSubmission.class))).thenReturn(validatedEvent);
+        when(containerEventDao.save(any(ContainerEvent.class))).thenReturn(validatedEvent);
+        // When
+        processor.transformAndProcess(payload, metaData);
+        // Then
+        verify(containerEventValidator).validate(submissionCaptor.capture());
+        ContainerEventSubmission submission = submissionCaptor.getValue();
+        assertThat(submission.getEventLocation()).isNotNull();
+        assertThat(submission.getEventLocation().getIdentifierType()).isNull();
+        assertThat(submission.getEventLocation().getIdentifierValue()).isEqualTo("USNYC");
+    }
+    @Test
+    @DisplayName("Should use single transport leg endLocation when only one leg exists")
+    void shouldUseSingleTransportLegEndLocation() throws Exception {
+        // Given
+        String payload = createPayloadWithoutEventLocation(SUBSCRIPTION_PRIMARY_KEY);
+        CargoVisibilitySubscription subscription = CargoVisibilitySubscription.builder()
+                .hashKey(SUBSCRIPTION_PRIMARY_KEY)
+                .transportLegs(List.of(TransportLeg.builder()
+                        .sequenceNumber("1")
+                        .endLocation(com.inttra.mercury.cargo.visibility.model.Location.builder()
+                                .identifierType(com.inttra.mercury.cargo.visibility.model.LocationIdentifierType.UNLOC)
+                                .identifierValue("CNSHA")
+                                .city("Shanghai")
+                                .build())
+                        .build()))
+                .build();
+        when(subscriptionDao.findById(SUBSCRIPTION_PRIMARY_KEY)).thenReturn(Optional.of(subscription));
+        ContainerEvent validatedEvent = new ContainerEvent();
+        validatedEvent.setHashKey(CONTAINER_EVENT_ID);
+        validatedEvent.setContainerEventSubmission(new ContainerEventSubmission());
+        when(containerEventValidator.validate(any(ContainerEventSubmission.class))).thenReturn(validatedEvent);
+        when(containerEventDao.save(any(ContainerEvent.class))).thenReturn(validatedEvent);
+        // When
+        processor.transformAndProcess(payload, metaData);
+        // Then
+        verify(containerEventValidator).validate(submissionCaptor.capture());
+        ContainerEventSubmission submission = submissionCaptor.getValue();
+        assertThat(submission.getEventLocation().getIdentifierType()).isEqualTo(LocationIdentifierType.UNLOC);
+        assertThat(submission.getEventLocation().getIdentifierValue()).isEqualTo("CNSHA");
+        assertThat(submission.getEventLocation().getName()).isEqualTo("Shanghai");
     }
 }
