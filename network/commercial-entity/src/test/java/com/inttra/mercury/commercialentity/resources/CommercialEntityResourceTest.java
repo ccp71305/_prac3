@@ -681,7 +681,7 @@ class CommercialEntityResourceTest {
 
         CommercialEntity commercialEntity = buildValidCommercialEntity();
         commercialEntity.setCompanyLegalName("  Acme Corp  ");
-        commercialEntity.setEnterpriseId("  ENT-123  ");
+        commercialEntity.setEnterpriseCode("  ENT-123  ");
         commercialEntity.setTaxId("  TAX-456  ");
         commercialEntity.setStatus("  active  ");
         commercialEntity.setAdditionalInfo("  Some details  ");
@@ -694,7 +694,7 @@ class CommercialEntityResourceTest {
 
         assertSame(expected, actual);
         assertEquals("Acme Corp", commercialEntity.getCompanyLegalName());
-        assertEquals("ENT-123", commercialEntity.getEnterpriseId());
+        assertEquals("ENT-123", commercialEntity.getEnterpriseCode());
         assertEquals("TAX-456", commercialEntity.getTaxId());
         assertEquals("Active", commercialEntity.getStatus());
         assertEquals("Some details", commercialEntity.getAdditionalInfo());
@@ -707,7 +707,7 @@ class CommercialEntityResourceTest {
         when(securityContext.getUserPrincipal()).thenReturn(principal);
 
         CommercialEntity commercialEntity = buildValidCommercialEntity();
-        commercialEntity.setEnterpriseId("   ");
+        commercialEntity.setEnterpriseCode("   ");
         commercialEntity.setTaxId("   ");
         commercialEntity.setAdditionalInfo("   ");
 
@@ -718,7 +718,7 @@ class CommercialEntityResourceTest {
         CommercialEntity actual = resource.createCommercialEntity(securityContext, commercialEntity);
 
         assertSame(expected, actual);
-        assertEquals(null, commercialEntity.getEnterpriseId());
+        assertEquals(null, commercialEntity.getEnterpriseCode());
         assertEquals(null, commercialEntity.getTaxId());
         assertEquals(null, commercialEntity.getAdditionalInfo());
         verify(commercialEntityService).createCommercialEntity(eq(commercialEntity), eq(principal));
@@ -738,10 +738,10 @@ class CommercialEntityResourceTest {
     }
 
     @Test
-    void createCommercialEntity_throwsBadRequest_whenEnterpriseIdLengthExceeds256() {
+    void createCommercialEntity_throwsBadRequest_whenEnterpriseCodeLengthExceeds256() {
         when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
         CommercialEntity commercialEntity = buildValidCommercialEntity();
-        commercialEntity.setEnterpriseId("E".repeat(257));
+        commercialEntity.setEnterpriseCode("E".repeat(257));
 
         WebApplicationException exception = assertThrows(WebApplicationException.class,
                 () -> resource.createCommercialEntity(securityContext, commercialEntity));
@@ -1650,14 +1650,14 @@ class CommercialEntityResourceTest {
 
         CommercialEntity payload = buildValidCommercialEntity();
         payload.setId(77);
-        payload.setEnterpriseId("   ");
+        payload.setEnterpriseCode("   ");
         payload.setTaxId("   ");
         payload.setAdditionalInfo("   ");
         payload.setStatus("  active  ");
 
         invokeEditCommercialEntity(77, payload);
 
-        assertEquals(null, payload.getEnterpriseId());
+        assertEquals(null, payload.getEnterpriseCode());
         assertEquals(null, payload.getTaxId());
         assertEquals(null, payload.getAdditionalInfo());
         assertEquals("Active", payload.getStatus());

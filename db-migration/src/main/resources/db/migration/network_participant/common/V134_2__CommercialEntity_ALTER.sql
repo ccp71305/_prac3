@@ -1,0 +1,1 @@
+ALTER TABLE Network.CommercialEntity RENAME COLUMN enterpriseId TO enterpriseCode;
