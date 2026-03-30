@@ -157,8 +157,8 @@ public class UserPasswordResourceUnitTest {
                 anyString(), anyString(), anyString(), anyString(), anyString());
     }
 
-    @Test(expected = WebApplicationException.class)
-    public void testResetPassword_InactiveUser_ThrowsForbidden() {
+    @Test
+    public void testResetPassword_InactiveUser_NoOpSuccess() {
         testUser.setUserStatus("SUSPENDED");
         User userReq = new User();
         userReq.setLoginName("testuser");
@@ -166,6 +166,43 @@ public class UserPasswordResourceUnitTest {
         when(userService.getUserByLogin("testuser")).thenReturn(testUser);
 
         resource.resetPassword(null, userReq);
+
+        verify(tokenService, never()).invalidateActiveOTTForUser(anyInt());
+        verify(tokenService, never()).generateOneTimeToken(any(User.class), anyInt());
+        verify(emailSender, never()).sendResetPwdEmail(anyString(), anyString(), anyString(),
+                anyString(), anyString(), anyString(), anyString(), anyString());
+    }
+
+    @Test
+    public void testResetPassword_UnknownUser_NoOpSuccess() {
+        User userReq = new User();
+        userReq.setLoginName("unknown-user");
+
+        when(userService.getUserByLogin("unknown-user"))
+                .thenThrow(new WebApplicationException(Response.Status.NOT_FOUND));
+
+        resource.resetPassword(null, userReq);
+
+        verify(tokenService, never()).invalidateActiveOTTForUser(anyInt());
+        verify(tokenService, never()).generateOneTimeToken(any(User.class), anyInt());
+        verify(emailSender, never()).sendResetPwdEmail(anyString(), anyString(), anyString(),
+                anyString(), anyString(), anyString(), anyString(), anyString());
+    }
+
+    @Test
+    public void testResetPassword_UserLookupRuntimeException_NoOpSuccess() {
+        User userReq = new User();
+        userReq.setLoginName("testuser");
+
+        when(userService.getUserByLogin("testuser"))
+                .thenThrow(new RuntimeException("lookup failure"));
+
+        resource.resetPassword(null, userReq);
+
+        verify(tokenService, never()).invalidateActiveOTTForUser(anyInt());
+        verify(tokenService, never()).generateOneTimeToken(any(User.class), anyInt());
+        verify(emailSender, never()).sendResetPwdEmail(anyString(), anyString(), anyString(),
+                anyString(), anyString(), anyString(), anyString(), anyString());
     }
 
     // ==================== POST /change Tests ====================
