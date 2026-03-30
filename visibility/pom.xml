@@ -42,7 +42,7 @@
         <mysql-connector-j.version>9.5.0</mysql-connector-j.version>
         <metrics-guice.version>3.2.2</metrics-guice.version>
         <maven-surefire-plugin.version>3.5.2</maven-surefire-plugin.version>
-        <software.amazon.awssdk.ses.version>2.39.2</software.amazon.awssdk.ses.version>
+        <software.amazon.awssdk.ses.version>2.42.23</software.amazon.awssdk.ses.version>
         <jakarta.mail-api.version>2.2.0-M1</jakarta.mail-api.version>
         <ojdbc.version>23.26.0.0.0</ojdbc.version>
         <aws-lambda-java-core.version>1.2.3</aws-lambda-java-core.version>
