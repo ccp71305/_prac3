@@ -41,6 +41,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.when;
 
@@ -229,19 +230,20 @@ public class ExternalContainerTrackingServiceTest {
         List<ContainerEvent> containerEventList = Arrays.asList(normalEvent, premiumEvent);
         ContainerEventTableQueryResults results = new ContainerEventTableQueryResults();
         results.setContainerEventList(containerEventList);
-        when(participantService.hasPremiumVisibility(802441)).thenReturn(true);
         when(containerEventTableDao.findByInttraReference("ref")).thenReturn(results);
-        when(containerEventTableDao.saveContainerEvent(premiumEvent)).thenReturn(premiumEvent);
+        doAnswer(invocation -> invocation.getArgument(0)).when(containerEventTableDao).saveContainerEvent(any(ContainerEvent.class));
 
+        // SHIPPEO premium + normal (no provider) both visible when hasPremiumVisibility=true
+        when(participantService.hasPremiumVisibility(802441)).thenReturn(true);
         List<Container> containers = containerTrackingService.searchContainerEventsByBkInttraReference("ref",802441);
-        assertThat(containers.get(0).getEvents()).hasSize(1).extracting("eventTypeCode").isEqualTo(List.of("VA"));
+        assertThat(containers.get(0).getEvents()).hasSize(2).extracting("eventTypeCode").isEqualTo(Arrays.asList("VA","A"));
 
+        // Only normal visible when hasPremiumVisibility=false (SHIPPEO premium filtered out)
         when(participantService.hasPremiumVisibility(802441)).thenReturn(false);
-        when(containerEventTableDao.saveContainerEvent(normalEvent)).thenReturn(normalEvent);
-
         containers = containerTrackingService.searchContainerEventsByBkInttraReference("ref",802441);
         assertThat(containers.get(0).getEvents()).hasSize(1).extracting("eventTypeCode").isEqualTo(List.of("A"));
 
+        // INTTRA company sees all
         containers = containerTrackingService.searchContainerEventsByBkInttraReference("ref",1000);
         assertThat(containers.get(0).getEvents()).hasSize(2).extracting("eventTypeCode").isEqualTo(Arrays.asList("VA","A"));
     }
@@ -372,5 +374,111 @@ public class ExternalContainerTrackingServiceTest {
         ContainerEventTableQueryResults results = new ContainerEventTableQueryResults();
         results.setContainerEventList(containerEventList);
         return results;
+    }
+
+    private ContainerEvent createEventWithProvider(String provider, Boolean premiumEvent,
+                                                   OffsetDateTime createDateTime,
+                                                   String imoNumber) throws Exception {
+        ContainerEvent event = loadContainerEvent(
+                "awsContainerEventModel/premiumContainerEvent.json",
+                "QWA020181203205753099", "MAEUEQ11", createDateTime, imoNumber);
+        event.getContainerEventSubmission().setProvider(provider);
+        event.getContainerEventSubmission().setPremiumEvent(premiumEvent);
+        return event;
+    }
+
+    @Test
+    public void testNormalCarrierEventsAlwaysVisibleRegardlessOfVisibilityFlags() throws Exception {
+        // Normal carrier event (no provider, no premiumEvent) — should always be visible
+        ContainerEvent normalEvent = loadContainerEvent(
+                "awsContainerEventModel/containerEvent.json",
+                "QWA020181203205753099", "MAEUEQ11",
+                OffsetDateTime.of(2021,1,1,1,1,1,1, ZoneOffset.UTC), "IMO_1");
+
+        ContainerEventTableQueryResults results = new ContainerEventTableQueryResults();
+        results.setContainerEventList(List.of(normalEvent));
+
+        when(containerEventTableDao.findByInttraReference("ref")).thenReturn(results);
+        doReturn(normalEvent).when(containerEventTableDao).saveContainerEvent(any(ContainerEvent.class));
+
+        // No premium or cargo visibility — normal carrier event is still visible
+        List<Container> containers = containerTrackingService.searchContainerEventsByBkInttraReference("ref", 802441);
+        assertThat(containers).isNotEmpty();
+        assertThat(containers.get(0).getEvents()).hasSize(1)
+                .extracting("eventTypeCode").isEqualTo(List.of("A"));
+    }
+
+    @Test
+    public void testShippeoPremiumEventsFilteredByPremiumVisibility() throws Exception {
+        // SHIPPEO premium event (provider=SHIPPEO, premiumEvent=true)
+        ContainerEvent shippeoEvent = createEventWithProvider(
+                "SHIPPEO", true,
+                OffsetDateTime.of(2021,1,1,1,1,1,2, ZoneOffset.UTC), "IMO_2");
+
+        // Normal carrier event (no provider, no premiumEvent)
+        ContainerEvent normalEvent = loadContainerEvent(
+                "awsContainerEventModel/containerEvent.json",
+                "QWA020181203205753099", "MAEUEQ11",
+                OffsetDateTime.of(2021,1,1,1,1,1,1, ZoneOffset.UTC), "IMO_1");
+
+        ContainerEventTableQueryResults results = new ContainerEventTableQueryResults();
+        results.setContainerEventList(Arrays.asList(normalEvent, shippeoEvent));
+
+        when(containerEventTableDao.findByInttraReference("ref")).thenReturn(results);
+        doAnswer(invocation -> invocation.getArgument(0)).when(containerEventTableDao).saveContainerEvent(any(ContainerEvent.class));
+
+        // Premium visibility enabled → SHIPPEO premium event + normal both visible
+        when(participantService.hasPremiumVisibility(802441)).thenReturn(true);
+        List<Container> containers = containerTrackingService.searchContainerEventsByBkInttraReference("ref", 802441);
+        assertThat(containers.get(0).getEvents()).hasSize(2)
+                .extracting("eventTypeCode").isEqualTo(Arrays.asList("VA", "A"));
+
+        // Premium visibility disabled → SHIPPEO premium event filtered out, normal remains
+        when(participantService.hasPremiumVisibility(802441)).thenReturn(false);
+        containers = containerTrackingService.searchContainerEventsByBkInttraReference("ref", 802441);
+        assertThat(containers.get(0).getEvents()).hasSize(1)
+                .extracting("eventTypeCode").isEqualTo(List.of("A"));
+
+        // INTTRA company (1000) → all events visible regardless
+        containers = containerTrackingService.searchContainerEventsByBkInttraReference("ref", 1000);
+        assertThat(containers.get(0).getEvents()).hasSize(2)
+                .extracting("eventTypeCode").isEqualTo(Arrays.asList("VA", "A"));
+    }
+
+    @Test
+    public void testCargoWisePremiumEventsFilteredByCargoVisibility() throws Exception {
+        // CargoWise premium event (provider=CargoWise, premiumEvent=true)
+        ContainerEvent cargoWiseEvent = createEventWithProvider(
+                "CargoWise", true,
+                OffsetDateTime.of(2021,1,1,1,1,1,2, ZoneOffset.UTC), "IMO_3");
+
+        // Normal carrier event (no provider, no premiumEvent)
+        ContainerEvent normalEvent = loadContainerEvent(
+                "awsContainerEventModel/containerEvent.json",
+                "QWA020181203205753099", "MAEUEQ11",
+                OffsetDateTime.of(2021,1,1,1,1,1,1, ZoneOffset.UTC), "IMO_1");
+
+        ContainerEventTableQueryResults results = new ContainerEventTableQueryResults();
+        results.setContainerEventList(Arrays.asList(normalEvent, cargoWiseEvent));
+
+        when(containerEventTableDao.findByInttraReference("ref")).thenReturn(results);
+        doAnswer(invocation -> invocation.getArgument(0)).when(containerEventTableDao).saveContainerEvent(any(ContainerEvent.class));
+
+        // Cargo visibility enabled → CargoWise premium event + normal both visible
+        when(participantService.hasCargoVisibility(802441)).thenReturn(true);
+        List<Container> containers = containerTrackingService.searchContainerEventsByBkInttraReference("ref", 802441);
+        assertThat(containers.get(0).getEvents()).hasSize(2)
+                .extracting("eventTypeCode").isEqualTo(Arrays.asList("VA", "A"));
+
+        // Cargo visibility disabled → CargoWise premium event filtered out, normal remains
+        when(participantService.hasCargoVisibility(802441)).thenReturn(false);
+        containers = containerTrackingService.searchContainerEventsByBkInttraReference("ref", 802441);
+        assertThat(containers.get(0).getEvents()).hasSize(1)
+                .extracting("eventTypeCode").isEqualTo(List.of("A"));
+
+        // INTTRA company (1000) → all events visible regardless
+        containers = containerTrackingService.searchContainerEventsByBkInttraReference("ref", 1000);
+        assertThat(containers.get(0).getEvents()).hasSize(2)
+                .extracting("eventTypeCode").isEqualTo(Arrays.asList("VA", "A"));
     }
 }
