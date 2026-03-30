@@ -618,6 +618,81 @@ public class BookingDetailRSSqlBuilderTest {
         assertTrue("SQL should contain booker filter", sql.contains("br.booker_id"));
     }
 
+    // ============= bookingDateTypeParam <ANY> Tests =============
+
+    @Test
+    public void testBuildFilterSqlQuery_WithBookingDateTypeAny_SkipsDateTypeWhereClause() {
+        RequestParameters params = createBaseRequestParameters();
+        params.getRequestParameterList().add(RequestParameter.builder()
+                .name(Parameter.BOOKING_DATE_TYPE)
+                .value("<ANY>")
+                .build());
+        addStartToEndDateRange(params);
+        addBookingCreationDateRange(params);
+
+        String sql = sqlBuilder.buildFilterSqlQuery(params, createLocationCodes());
+
+        assertNotNull("SQL should not be null", sql);
+        assertFalse("SQL should NOT contain POL ETD column when date type is <ANY>", sql.contains("br.main_pol_etd"));
+        assertFalse("SQL should NOT contain POD ETA column when date type is <ANY>", sql.contains("br.main_pod_eta"));
+        assertTrue("SQL should still contain booking creation date", sql.contains("br.first_revision_date"));
+    }
+
+    @Test
+    public void testBuildFilterSqlQuery_WithBookingDateTypeAny_LowerCase_SkipsDateTypeWhereClause() {
+        RequestParameters params = createBaseRequestParameters();
+        params.getRequestParameterList().add(RequestParameter.builder()
+                .name(Parameter.BOOKING_DATE_TYPE)
+                .value("<any>")
+                .build());
+        addStartToEndDateRange(params);
+        addBookingCreationDateRange(params);
+
+        String sql = sqlBuilder.buildFilterSqlQuery(params, createLocationCodes());
+
+        assertNotNull("SQL should not be null", sql);
+        assertFalse("SQL should NOT contain POL ETD column when date type is <any>", sql.contains("br.main_pol_etd"));
+        assertFalse("SQL should NOT contain POD ETA column when date type is <any>", sql.contains("br.main_pod_eta"));
+        assertTrue("SQL should still contain booking creation date", sql.contains("br.first_revision_date"));
+    }
+
+    @Test
+    public void testBuildFilterSqlQuery_WithBookingDateTypeAny_MixedCase_SkipsDateTypeWhereClause() {
+        RequestParameters params = createBaseRequestParameters();
+        params.getRequestParameterList().add(RequestParameter.builder()
+                .name(Parameter.BOOKING_DATE_TYPE)
+                .value("<Any>")
+                .build());
+        addStartToEndDateRange(params);
+        addBookingCreationDateRange(params);
+
+        String sql = sqlBuilder.buildFilterSqlQuery(params, createLocationCodes());
+
+        assertNotNull("SQL should not be null", sql);
+        assertFalse("SQL should NOT contain POL ETD column when date type is <Any>", sql.contains("br.main_pol_etd"));
+        assertFalse("SQL should NOT contain POD ETA column when date type is <Any>", sql.contains("br.main_pod_eta"));
+        assertTrue("SQL should still contain booking creation date", sql.contains("br.first_revision_date"));
+    }
+
+    @Test
+    public void testBuildFilterSqlQuery_WithBookingDateTypeAny_SqlStructureIsValid() {
+        RequestParameters params = createBaseRequestParameters();
+        params.getRequestParameterList().add(RequestParameter.builder()
+                .name(Parameter.BOOKING_DATE_TYPE)
+                .value("<ANY>")
+                .build());
+        addStartToEndDateRange(params);
+        addBookingCreationDateRange(params);
+
+        String sql = sqlBuilder.buildFilterSqlQuery(params, createLocationCodes());
+
+        assertNotNull("SQL should not be null", sql);
+        assertTrue("SQL should contain SELECT", sql.contains("SELECT"));
+        assertTrue("SQL should contain FROM", sql.contains("FROM edw.v_edw_booking_report br"));
+        assertTrue("SQL should contain WHERE", sql.contains("WHERE"));
+        assertTrue("SQL should contain ORDER BY", sql.contains("ORDER BY br.inttra_reference"));
+    }
+
     // ============= Helper Methods =============
 
     private RequestParameters createBaseRequestParameters() {
