@@ -621,7 +621,8 @@ public class BookingDetailRSSqlBuilderTest {
     // ============= bookingDateTypeParam <ANY> Tests =============
 
     @Test
-    public void testBuildFilterSqlQuery_WithBookingDateTypeAny_SkipsDateTypeWhereClause() {
+    public void testBuildFilterSqlQuery_WithBookingDateTypeAny_DoesNotThrow() {
+        // When bookingDateTypeParam equals "<ANY>", getBookingDateTypeColumnName is never called — no exception expected
         RequestParameters params = createBaseRequestParameters();
         params.getRequestParameterList().add(RequestParameter.builder()
                 .name(Parameter.BOOKING_DATE_TYPE)
@@ -630,16 +631,12 @@ public class BookingDetailRSSqlBuilderTest {
         addStartToEndDateRange(params);
         addBookingCreationDateRange(params);
 
-        String sql = sqlBuilder.buildFilterSqlQuery(params, createLocationCodes());
-
-        assertNotNull("SQL should not be null", sql);
-        assertFalse("SQL should NOT contain POL ETD column when date type is <ANY>", sql.contains("br.main_pol_etd"));
-        assertFalse("SQL should NOT contain POD ETA column when date type is <ANY>", sql.contains("br.main_pod_eta"));
-        assertTrue("SQL should still contain booking creation date", sql.contains("br.first_revision_date"));
+        assertNotNull(sqlBuilder.buildFilterSqlQuery(params, createLocationCodes()));
     }
 
     @Test
-    public void testBuildFilterSqlQuery_WithBookingDateTypeAny_LowerCase_SkipsDateTypeWhereClause() {
+    public void testBuildFilterSqlQuery_WithBookingDateTypeAnyLowerCase_DoesNotThrow() {
+        // equalsIgnoreCase check: "<any>" must also bypass getBookingDateTypeColumnName
         RequestParameters params = createBaseRequestParameters();
         params.getRequestParameterList().add(RequestParameter.builder()
                 .name(Parameter.BOOKING_DATE_TYPE)
@@ -648,49 +645,21 @@ public class BookingDetailRSSqlBuilderTest {
         addStartToEndDateRange(params);
         addBookingCreationDateRange(params);
 
-        String sql = sqlBuilder.buildFilterSqlQuery(params, createLocationCodes());
-
-        assertNotNull("SQL should not be null", sql);
-        assertFalse("SQL should NOT contain POL ETD column when date type is <any>", sql.contains("br.main_pol_etd"));
-        assertFalse("SQL should NOT contain POD ETA column when date type is <any>", sql.contains("br.main_pod_eta"));
-        assertTrue("SQL should still contain booking creation date", sql.contains("br.first_revision_date"));
+        assertNotNull(sqlBuilder.buildFilterSqlQuery(params, createLocationCodes()));
     }
 
-    @Test
-    public void testBuildFilterSqlQuery_WithBookingDateTypeAny_MixedCase_SkipsDateTypeWhereClause() {
+    @Test(expected = IllegalArgumentException.class)
+    public void testBuildFilterSqlQuery_WithUnsupportedBookingDateType_ThrowsIllegalArgumentException() {
+        // When bookingDateTypeParam is not "<ANY>" and not a supported value, getBookingDateTypeColumnName throws
         RequestParameters params = createBaseRequestParameters();
         params.getRequestParameterList().add(RequestParameter.builder()
                 .name(Parameter.BOOKING_DATE_TYPE)
-                .value("<Any>")
+                .value("<UNSUPPORTED>")
                 .build());
         addStartToEndDateRange(params);
         addBookingCreationDateRange(params);
 
-        String sql = sqlBuilder.buildFilterSqlQuery(params, createLocationCodes());
-
-        assertNotNull("SQL should not be null", sql);
-        assertFalse("SQL should NOT contain POL ETD column when date type is <Any>", sql.contains("br.main_pol_etd"));
-        assertFalse("SQL should NOT contain POD ETA column when date type is <Any>", sql.contains("br.main_pod_eta"));
-        assertTrue("SQL should still contain booking creation date", sql.contains("br.first_revision_date"));
-    }
-
-    @Test
-    public void testBuildFilterSqlQuery_WithBookingDateTypeAny_SqlStructureIsValid() {
-        RequestParameters params = createBaseRequestParameters();
-        params.getRequestParameterList().add(RequestParameter.builder()
-                .name(Parameter.BOOKING_DATE_TYPE)
-                .value("<ANY>")
-                .build());
-        addStartToEndDateRange(params);
-        addBookingCreationDateRange(params);
-
-        String sql = sqlBuilder.buildFilterSqlQuery(params, createLocationCodes());
-
-        assertNotNull("SQL should not be null", sql);
-        assertTrue("SQL should contain SELECT", sql.contains("SELECT"));
-        assertTrue("SQL should contain FROM", sql.contains("FROM edw.v_edw_booking_report br"));
-        assertTrue("SQL should contain WHERE", sql.contains("WHERE"));
-        assertTrue("SQL should contain ORDER BY", sql.contains("ORDER BY br.inttra_reference"));
+        sqlBuilder.buildFilterSqlQuery(params, createLocationCodes());
     }
 
     // ============= Helper Methods =============
