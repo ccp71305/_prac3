@@ -3,6 +3,7 @@ package com.inttra.mercury.visibility.wm.processor;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Inject;
 import com.inttra.mercury.cargo.visibility.model.CargoVisibilitySubscription;
+import com.inttra.mercury.cargo.visibility.model.TransportLeg;
 import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.visibility.common.model.Date;
 import com.inttra.mercury.visibility.common.model.DateFormat;
@@ -25,6 +26,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -56,7 +58,7 @@ public class CargoVisibilityEventProcessor implements MessageTypeProcessor {
         com.inttra.mercury.visibility.wm.model.ContainerEvent wmContainerEvent =
                 objectMapper.readValue(payload, com.inttra.mercury.visibility.wm.model.ContainerEvent.class);
         ContainerEventSubmission submission = mapToContainerEventSubmission(wmContainerEvent);
-        populateRecipientsFromSubscription(wmContainerEvent, submission);
+        supplementEventFromSubscription(wmContainerEvent, submission);
         ContainerEvent containerEvent = containerEventValidator.validate(submission);
         Map<String, String> tokens = ProcessingConstants.buildContainerEventTokens(containerEvent);
         containerEvent.setMetaData(metaData);
@@ -66,7 +68,7 @@ public class CargoVisibilityEventProcessor implements MessageTypeProcessor {
         return tokens;
     }
 
-    private void populateRecipientsFromSubscription(
+    private void supplementEventFromSubscription(
             com.inttra.mercury.visibility.wm.model.ContainerEvent wmContainerEvent,
             ContainerEventSubmission submission) {
         com.inttra.mercury.visibility.wm.model.ContainerEvent.SourceMetaData sourceMetaData =
@@ -78,6 +80,57 @@ public class CargoVisibilityEventProcessor implements MessageTypeProcessor {
         }
         Optional<CargoVisibilitySubscription> subscription =
                 subscriptionDao.findById(sourceMetaData.getPrimaryKey());
+        populateRecipientsFromSubscription(subscription, submission, sourceMetaData);
+        supplementEventLocation(subscription, submission);
+
+    }
+
+    private void supplementEventLocation(Optional<CargoVisibilitySubscription> subscription,
+                                         ContainerEventSubmission submission) {
+        if (submission.getEventLocation() != null
+                && StringUtils.isNotBlank(submission.getEventLocation().getIdentifierValue())) {
+            return;
+        }
+        subscription.ifPresent(sub -> {
+            List<TransportLeg> transportLegs = sub.getTransportLegs();
+            if (transportLegs == null || transportLegs.isEmpty()) {
+                return;
+            }
+            TransportLeg lastLeg = transportLegs.get(transportLegs.size() - 1);
+            com.inttra.mercury.cargo.visibility.model.Location endLocation = lastLeg.getEndLocation();
+            if (endLocation == null || StringUtils.isBlank(endLocation.getIdentifierValue())) {
+                return;
+            }
+            Location eventLocation = Location.builder()
+                    .identifierType(mapSubscriptionLocationIdentifierType(endLocation.getIdentifierType()))
+                    .identifierValue(endLocation.getIdentifierValue())
+                    .name(endLocation.getCity())
+                    .build();
+            submission.setEventLocation(eventLocation);
+            log.info("Supplemented eventLocation from subscription transport leg endLocation: {}",
+                    endLocation.getIdentifierValue());
+        });
+    }
+
+    private LocationIdentifierType mapSubscriptionLocationIdentifierType(
+            com.inttra.mercury.cargo.visibility.model.LocationIdentifierType subscriptionType) {
+        if (subscriptionType == null) {
+            return null;
+        }
+        switch (subscriptionType) {
+            case UNLOC:
+                return LocationIdentifierType.UNLOC;
+            case PartnerAlias:
+                return LocationIdentifierType.Alias;
+            default:
+                return null;
+        }
+    }
+
+    private void populateRecipientsFromSubscription(
+            Optional<CargoVisibilitySubscription> subscription,
+            ContainerEventSubmission submission,
+            com.inttra.mercury.visibility.wm.model.ContainerEvent.SourceMetaData sourceMetaData) {
         subscription.ifPresent(sub -> {
             if (sub.getRequestedRecipients() != null && !sub.getRequestedRecipients().isEmpty()) {
                 submission.setRecipients(new HashSet<>(sub.getRequestedRecipients()));
