@@ -597,4 +597,157 @@ class CargoVisibilitySubscriptionProcessorTest {
                 .isEqualTo("sub-ref-mixed-789")
                 .isEqualTo(mixedCaseSubRef.toLowerCase());
     }
+
+    @Test
+    @DisplayName("Should fall back to subscriptionReference lookup when clientReference is empty string")
+    void shouldFallBackToSubscriptionReferenceWhenClientReferenceIsEmptyString() throws Exception {
+        // Given
+        String subscriptionReference = "sub-ref-fallback-empty";
+
+        CargoVisibilitySubscriptionResponse response = CargoVisibilitySubscriptionResponse.builder()
+                .type("MESSAGE_TYPE_SUBSCRIPTION_RESPONSE_ACKNOWLEDGED")
+                .clientReference("")
+                .subscriptionReference(subscriptionReference)
+                .references(new ArrayList<>())
+                .responseReason(new ArrayList<>())
+                .build();
+
+        String payload = objectMapper.writeValueAsString(response);
+
+        when(subscriptionDao.findBySubscriptionReference(subscriptionReference)).thenReturn(Optional.empty());
+
+        // When
+        Map<String, String> tokens = processor.transformAndProcess(payload, metaData);
+
+        // Then
+        verify(subscriptionDao, never()).findById(anyString());
+        verify(subscriptionDao).findBySubscriptionReference(subscriptionReference);
+        verify(subscriptionDao, never()).save(any(CargoVisibilitySubscription.class));
+
+        assertThat(tokens)
+                .containsEntry("subscriptionReference", subscriptionReference)
+                .containsEntry("clientReference", "");
+    }
+
+    @Test
+    @DisplayName("Should fall back to subscriptionReference lookup when clientReference is whitespace only")
+    void shouldFallBackToSubscriptionReferenceWhenClientReferenceIsWhitespace() throws Exception {
+        // Given
+        String subscriptionReference = "sub-ref-fallback-ws";
+
+        CargoVisibilitySubscriptionResponse response = CargoVisibilitySubscriptionResponse.builder()
+                .type("MESSAGE_TYPE_SUBSCRIPTION_RESPONSE_ACKNOWLEDGED")
+                .clientReference("   ")
+                .subscriptionReference(subscriptionReference)
+                .references(new ArrayList<>())
+                .responseReason(new ArrayList<>())
+                .build();
+
+        String payload = objectMapper.writeValueAsString(response);
+
+        when(subscriptionDao.findBySubscriptionReference(subscriptionReference)).thenReturn(Optional.empty());
+
+        // When
+        Map<String, String> tokens = processor.transformAndProcess(payload, metaData);
+
+        // Then
+        verify(subscriptionDao, never()).findById(anyString());
+        verify(subscriptionDao).findBySubscriptionReference(subscriptionReference);
+        verify(subscriptionDao, never()).save(any(CargoVisibilitySubscription.class));
+
+        assertThat(tokens)
+                .containsEntry("subscriptionReference", subscriptionReference);
+    }
+
+    @Test
+    @DisplayName("Should find and update subscription via subscriptionReference when clientReference is empty")
+    void shouldFindAndUpdateSubscriptionViaSubscriptionReferenceWhenClientRefEmpty() throws Exception {
+        // Given
+        String subscriptionReference = "sub-ref-found";
+
+        CargoVisibilitySubscriptionResponse response = CargoVisibilitySubscriptionResponse.builder()
+                .type("MESSAGE_TYPE_SUBSCRIPTION_RESPONSE_ACKNOWLEDGED")
+                .clientReference("")
+                .subscriptionReference(subscriptionReference)
+                .references(new ArrayList<>())
+                .responseReason(new ArrayList<>())
+                .build();
+
+        String payload = objectMapper.writeValueAsString(response);
+
+        CargoVisibilitySubscription existingSubscription = CargoVisibilitySubscription.builder()
+                .hashKey("hash-key-found")
+                .subscriptionReference("old-sub-ref")
+                .state(SubscriptionState.CANCELLED)
+                .build();
+
+        when(subscriptionDao.findBySubscriptionReference(subscriptionReference))
+                .thenReturn(Optional.of(existingSubscription));
+
+        // When
+        Map<String, String> tokens = processor.transformAndProcess(payload, metaData);
+
+        // Then
+        verify(subscriptionDao, never()).findById(anyString());
+        verify(subscriptionDao).findBySubscriptionReference(subscriptionReference);
+        verify(subscriptionDao).save(subscriptionCaptor.capture());
+
+        CargoVisibilitySubscription savedSubscription = subscriptionCaptor.getValue();
+        assertThat(savedSubscription.getState()).isEqualTo(SubscriptionState.APPROVED);
+        assertThat(savedSubscription.getSubscriptionReference()).isEqualTo(subscriptionReference.toLowerCase());
+        assertThat(savedSubscription.getModifiedOn()).isNotNull();
+
+        assertThat(tokens)
+                .containsEntry("subscriptionReference", subscriptionReference);
+    }
+
+    @Test
+    @DisplayName("Should not perform any lookup when both clientReference and subscriptionReference are blank")
+    void shouldNotPerformAnyLookupWhenBothRefsAreBlank() throws Exception {
+        // Given
+        CargoVisibilitySubscriptionResponse response = CargoVisibilitySubscriptionResponse.builder()
+                .type("MESSAGE_TYPE_SUBSCRIPTION_RESPONSE_ACKNOWLEDGED")
+                .clientReference("")
+                .subscriptionReference("")
+                .references(new ArrayList<>())
+                .responseReason(new ArrayList<>())
+                .build();
+
+        String payload = objectMapper.writeValueAsString(response);
+
+        // When
+        Map<String, String> tokens = processor.transformAndProcess(payload, metaData);
+
+        // Then
+        verify(subscriptionDao, never()).findById(anyString());
+        verify(subscriptionDao, never()).findBySubscriptionReference(anyString());
+        verify(subscriptionDao, never()).save(any(CargoVisibilitySubscription.class));
+
+        assertThat(tokens)
+                .containsEntry("clientReference", "")
+                .containsEntry("subscriptionReference", "");
+    }
+
+    @Test
+    @DisplayName("Should not perform any lookup when both clientReference and subscriptionReference are null")
+    void shouldNotPerformAnyLookupWhenBothRefsAreNull() throws Exception {
+        // Given
+        CargoVisibilitySubscriptionResponse response = CargoVisibilitySubscriptionResponse.builder()
+                .type("MESSAGE_TYPE_SUBSCRIPTION_RESPONSE_ACKNOWLEDGED")
+                .clientReference(null)
+                .subscriptionReference(null)
+                .references(new ArrayList<>())
+                .responseReason(new ArrayList<>())
+                .build();
+
+        String payload = objectMapper.writeValueAsString(response);
+
+        // When
+        Map<String, String> tokens = processor.transformAndProcess(payload, metaData);
+
+        // Then
+        verify(subscriptionDao, never()).findById(anyString());
+        verify(subscriptionDao, never()).findBySubscriptionReference(anyString());
+        verify(subscriptionDao, never()).save(any(CargoVisibilitySubscription.class));
+    }
 }
