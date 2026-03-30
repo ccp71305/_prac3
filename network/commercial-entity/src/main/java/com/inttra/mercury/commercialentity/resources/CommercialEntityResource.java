@@ -104,7 +104,7 @@ public class CommercialEntityResource {
 
     @PUT
     @Path("/{commercialEntityId}")
-    @RolesAllowed({"NETWORK_ADMIN"})
+    @RolesAllowed({"COMMERCIAL_ENTITY_PARTNER_MGR"})
     public CommercialEntity editCommercialEntity(@Context SecurityContext securityContext,
             @PathParam("commercialEntityId") Integer commercialEntityId,
             CommercialEntity commercialEntity) {
@@ -135,7 +135,7 @@ public class CommercialEntityResource {
 
     @PUT
     @Path("/{commercialEntityId}/mapCompanies")
-    @RolesAllowed({ "NETWORK_ADMIN" })
+    @RolesAllowed({ "COMMERCIAL_ENTITY_PARTNER_MGR" })
     public CommercialEntity mapCompanies(@Context SecurityContext securityContext,
             @PathParam("commercialEntityId") Integer commercialEntityId,
             CommercialEntity commercialEntity) {
@@ -179,7 +179,7 @@ public class CommercialEntityResource {
 
     @PUT
     @Path("/{commercialEntityId}/mapContracts")
-    @RolesAllowed({ "NETWORK_ADMIN" })
+    @RolesAllowed({ "COMMERCIAL_ENTITY_PARTNER_MGR" })
     public CommercialEntity mapContracts(@Context SecurityContext securityContext,
             @PathParam("commercialEntityId") Integer commercialEntityId,
             CommercialEntity commercialEntity) {
@@ -223,7 +223,7 @@ public class CommercialEntityResource {
 
     @DELETE
     @Path("/{commercialEntityId}/demapCompanies")
-    @RolesAllowed({ "NETWORK_ADMIN" })
+    @RolesAllowed({ "COMMERCIAL_ENTITY_PARTNER_MGR" })
     public CommercialEntity demapCompanies(@Context SecurityContext securityContext,
             @PathParam("commercialEntityId") Integer commercialEntityId,
             @QueryParam("networkParticipantId") Integer networkParticipantId) {
@@ -243,7 +243,7 @@ public class CommercialEntityResource {
 
     @DELETE
     @Path("/{commercialEntityId}/demapContracts")
-    @RolesAllowed({ "NETWORK_ADMIN" })
+    @RolesAllowed({ "COMMERCIAL_ENTITY_PARTNER_MGR" })
     public CommercialEntity demapContracts(@Context SecurityContext securityContext,
             @PathParam("commercialEntityId") Integer commercialEntityId,
             @QueryParam("contractId") Integer contractId) {
@@ -263,7 +263,7 @@ public class CommercialEntityResource {
 
     @POST
     @Path("/contract")
-    @RolesAllowed({ "NETWORK_ADMIN" })
+    @RolesAllowed({ "COMMERCIAL_ENTITY_PARTNER_MGR" })
     public CommercialEntityContract createCommercialEntityContract(@Context SecurityContext securityContext,
             CommercialEntityContract commercialEntityContract) {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
@@ -279,7 +279,7 @@ public class CommercialEntityResource {
 
     @PUT
     @Path("/contract")
-    @RolesAllowed({ "NETWORK_ADMIN" })
+    @RolesAllowed({ "COMMERCIAL_ENTITY_PARTNER_MGR" })
     public CommercialEntityContract updateCommercialEntityContract(@Context SecurityContext securityContext,
             CommercialEntityContract commercialEntityContract) {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
@@ -348,7 +348,7 @@ public class CommercialEntityResource {
     }
 
     @POST
-    @RolesAllowed({ "NETWORK_ADMIN" })
+    @RolesAllowed({ "COMMERCIAL_ENTITY_PARTNER_MGR" })
     public CommercialEntity createCommercialEntity(@Context SecurityContext securityContext,
             CommercialEntity commercialEntity) {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
@@ -373,7 +373,7 @@ public class CommercialEntityResource {
         }
 
         validateMaxLength(commercialEntity.getCompanyLegalName(), "companyLegalName", MAX_STANDARD_FIELD_LENGTH);
-        validateMaxLength(commercialEntity.getEnterpriseId(), "enterpriseId", MAX_STANDARD_FIELD_LENGTH);
+        validateMaxLength(commercialEntity.getEnterpriseCode(), "enterpriseCode", MAX_STANDARD_FIELD_LENGTH);
         validateMaxLength(commercialEntity.getTaxId(), "taxId", MAX_STANDARD_FIELD_LENGTH);
         validateMaxLength(commercialEntity.getAdditionalInfo(), "additionalInfo", MAX_ADDITIONAL_INFO_LENGTH);
 
@@ -405,7 +405,7 @@ public class CommercialEntityResource {
 
     private void normalizeCommercialEntityFields(CommercialEntity commercialEntity) {
         commercialEntity.setCompanyLegalName(StringUtils.trimToNull(commercialEntity.getCompanyLegalName()));
-        commercialEntity.setEnterpriseId(StringUtils.trimToNull(commercialEntity.getEnterpriseId()));
+        commercialEntity.setEnterpriseCode(StringUtils.trimToNull(commercialEntity.getEnterpriseCode()));
         commercialEntity.setTaxId(StringUtils.trimToNull(commercialEntity.getTaxId()));
         commercialEntity.setStatus(StringUtils.trimToNull(commercialEntity.getStatus()));
         commercialEntity.setAdditionalInfo(StringUtils.trimToNull(commercialEntity.getAdditionalInfo()));

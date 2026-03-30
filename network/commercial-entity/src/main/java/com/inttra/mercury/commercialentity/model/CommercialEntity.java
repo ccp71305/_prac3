@@ -12,6 +12,7 @@ import java.util.stream.Collectors;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.inttra.mercury.audittrail.model.AuditTrail;
 import com.inttra.mercury.audittrail.model.AuditTrail.AuditTrailBuilder;
 import com.inttra.mercury.audittrail.model.CompareField;
@@ -23,6 +24,7 @@ import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import lombok.Data;
 
 @Data
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class CommercialEntity extends ComparableObject<CommercialEntity> {
 
     private static final Set<String> AUDIT_FIELDS = Set.of("id", "createdBy", "createdOn", "updatedBy", "updatedOn");
@@ -34,8 +36,8 @@ public class CommercialEntity extends ComparableObject<CommercialEntity> {
     @CompareField(displayName = "Company Legal Name")
     private String companyLegalName;
 
-    @CompareField(displayName = "Enterprise ID")
-    private String enterpriseId;
+    @CompareField(displayName = "Enterprise Code")
+    private String enterpriseCode;
 
     @CompareField(displayName = "Tax ID")
     private String taxId;

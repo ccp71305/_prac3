@@ -26,14 +26,14 @@ import org.apache.ibatis.annotations.Update;
 public interface CommercialEntityMapper {
 
     @Select({
-	    "SELECT ce.id, ce.companyLegalName, ce.enterpriseId, ce.taxId, ce.status, ce.additionalInfo, ce.createdBy, ce.createdOn, ce.updatedBy, ce.updatedOn",
+	    "SELECT ce.id, ce.companyLegalName, ce.enterpriseCode, ce.taxId, ce.status, ce.additionalInfo, ce.createdBy, ce.createdOn, ce.updatedBy, ce.updatedOn",
 	    "FROM CommercialEntity ce",
 	    "WHERE ce.id = #{id}"
     })
     @Results(id = "commercialEntityResult", value = {
 	    @Result(column = "id", property = "id", id = true),
 	    @Result(column = "companyLegalName", property = "companyLegalName"),
-	    @Result(column = "enterpriseId", property = "enterpriseId"),
+	    @Result(column = "enterpriseCode", property = "enterpriseCode"),
 	    @Result(column = "taxId", property = "taxId"),
 	    @Result(column = "status", property = "status"),
 	    @Result(column = "additionalInfo", property = "additionalInfo"),
@@ -53,7 +53,7 @@ public interface CommercialEntityMapper {
     CommercialEntity getCommercialEntity(@Param("id") Integer id);
 
     @Select("<script>"
-            + "SELECT DISTINCT ce.id, ce.companyLegalName, ce.enterpriseId, ce.taxId, ce.status, ce.additionalInfo, ce.createdBy, ce.createdOn, ce.updatedBy, ce.updatedOn "
+		    + "SELECT DISTINCT ce.id, ce.companyLegalName, ce.enterpriseCode, ce.taxId, ce.status, ce.additionalInfo, ce.createdBy, ce.createdOn, ce.updatedBy, ce.updatedOn "
             + "FROM CommercialEntity ce "
             + "<if test='inttraCompanyId != null'>"
             + "INNER JOIN CommercialEntityNetworkParticipantMap cenpm ON ce.id = cenpm.commercialEntityId "
@@ -87,8 +87,8 @@ public interface CommercialEntityMapper {
 
     @Insert({
 	    "INSERT INTO CommercialEntity",
-	    "(companyLegalName, enterpriseId, taxId, status, additionalInfo, createdBy, createdOn, updatedBy, updatedOn)",
-	    "VALUES (#{companyLegalName}, #{enterpriseId}, #{taxId}, #{status}, #{additionalInfo},",
+	    "(companyLegalName, enterpriseCode, taxId, status, additionalInfo, createdBy, createdOn, updatedBy, updatedOn)",
+	    "VALUES (#{companyLegalName}, #{enterpriseCode}, #{taxId}, #{status}, #{additionalInfo},",
 	    "#{createdBy}, #{createdOn}, #{updatedBy}, #{updatedOn})"
     })
     @Options(useGeneratedKeys = true, keyProperty = "id")
@@ -97,7 +97,7 @@ public interface CommercialEntityMapper {
     @Update({
 	    "UPDATE CommercialEntity",
 	    "SET companyLegalName = #{companyLegalName},",
-	    "enterpriseId = #{enterpriseId},",
+	    "enterpriseCode = #{enterpriseCode},",
 	    "taxId = #{taxId},",
 	    "status = #{status},",
 	    "additionalInfo = #{additionalInfo},",
