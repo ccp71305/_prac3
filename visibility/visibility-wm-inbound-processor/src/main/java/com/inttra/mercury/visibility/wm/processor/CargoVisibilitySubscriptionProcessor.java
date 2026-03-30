@@ -11,6 +11,7 @@ import com.inttra.mercury.visibility.wm.model.CargoVisibilityReference;
 import com.inttra.mercury.visibility.wm.model.CargoVisibilitySubscriptionResponse;
 import com.inttra.mercury.visibility.wm.model.WatermillMessageType;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 
 import java.util.Collections;
 import java.util.Date;
@@ -45,9 +46,9 @@ public class CargoVisibilitySubscriptionProcessor implements MessageTypeProcesso
         }
 
         Optional<CargoVisibilitySubscription> subscription = Optional.empty();
-        if (cargoVisibilitySubscription.getClientReference() != null) {
+        if (StringUtils.isNotBlank(cargoVisibilitySubscription.getClientReference())) {
             subscription = subscriptionDao.findById(cargoVisibilitySubscription.getClientReference());
-        } else if (cargoVisibilitySubscription.getSubscriptionReference() != null) {
+        } else if (StringUtils.isNotBlank(cargoVisibilitySubscription.getSubscriptionReference())) {
             subscription = subscriptionDao.findBySubscriptionReference(cargoVisibilitySubscription.getSubscriptionReference());
         }
         subscription.ifPresent(visibilitySubscription -> {
@@ -56,7 +57,6 @@ public class CargoVisibilitySubscriptionProcessor implements MessageTypeProcesso
             } else if (REJECTED.equalsIgnoreCase(cargoVisibilitySubscription.getType())) {
                 visibilitySubscription.setState(SubscriptionState.REJECTED);
             }
-
             if (cargoVisibilitySubscription.getResponseReason() != null && !cargoVisibilitySubscription.getResponseReason().isEmpty()) {
                 visibilitySubscription.setResponseReason(cargoVisibilitySubscription.getResponseReason());
                 visibilitySubscription.setState(SubscriptionState.REJECTED);
@@ -66,6 +66,7 @@ public class CargoVisibilitySubscriptionProcessor implements MessageTypeProcesso
             visibilitySubscription.setModifiedOn(new Date());
             subscriptionDao.save(visibilitySubscription);
         });
+        tokens.put("subscriptionState", cargoVisibilitySubscription.getType());
         tokens.put("messageType", WatermillMessageType.CARGO_VISIBILITY_SUBSCRIPTION.getDescription());
         tokens.put("clientReference", cargoVisibilitySubscription.getClientReference());
         tokens.put("subscriptionReference", cargoVisibilitySubscription.getSubscriptionReference());
