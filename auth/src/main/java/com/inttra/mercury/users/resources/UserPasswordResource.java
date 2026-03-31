@@ -95,7 +95,23 @@ public class UserPasswordResource {
                 throw new WebApplicationException(Response.Status.BAD_REQUEST);
             }
 
-            User user = userService.getUserByLogin(userReq.getLoginName());
+            User user;
+            try {
+                user = userService.getUserByLogin(userReq.getLoginName());
+            } catch (WebApplicationException wae) {
+                if (wae.getResponse() != null
+                        && wae.getResponse().getStatus() == Response.Status.NOT_FOUND.getStatusCode()) {
+                    // Return a generic success response for unknown users to prevent identity enumeration.
+                    return;
+                }
+                log.warn("Reset password request received for unknown user");
+                // Intentionally mask lookup failures with a generic success response for this endpoint.
+                return;
+            } catch (Exception e) {
+                log.error("Reset password request failed during user lookup", e);
+                // Keep response uniform to avoid exposing account validity through error behavior.
+                return;
+            }
 
             if (user.getUserStatus().equals(USER_STATUS_ACTIVE) || user.getUserStatus().equals(USER_STATUS_LOCKED_OUT)) {
                 try {
@@ -117,8 +133,6 @@ public class UserPasswordResource {
                 } catch (Exception e) {
                     log.error("Reset Password Failure for user: " + user.getLoginName(), e);
                 }
-            } else {
-                throw new WebApplicationException(Response.Status.FORBIDDEN);
             }
         }
     }
