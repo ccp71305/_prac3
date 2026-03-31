@@ -35,6 +35,8 @@ public class ExternalContainerTrackingService {
     private static final Logger logger = LoggerFactory.getLogger(ExternalContainerTrackingService.class);
     private static final ResourceBundle eventCodeDescription = ResourceBundle.getBundle("i18n/EventCodeDescription");
     public static final Integer INTTRA_COMPANY_ID = 1000;
+    private static final String PROVIDER_SHIPPEO = "SHIPPEO";
+    private static final String PROVIDER_CARGOWISE = "CargoWise";
 
     private final ContainerTypeService containerTypeService;
     private final GeographyResolutionService geographyResolutionService;
@@ -56,33 +58,29 @@ public class ExternalContainerTrackingService {
     }
 
     public List<Container> searchContainerEventsByBkInttraReference(String id, Integer companyId) {
-        boolean hasPremiumVisibility = participantService.hasPremiumVisibility(companyId);
         ContainerEventTableQueryResults containerEventTableQueryResults = containerEventTableDao.findByInttraReference(id);
-        List<Container> containers = mapContainerEventTableItemsToContainer(containerEventTableQueryResults, hasPremiumVisibility, companyId);
+        List<Container> containers = mapContainerEventTableItemsToContainer(containerEventTableQueryResults, companyId);
         hideConfidentialReferencesBySearchType(containers, SearchType.SearchByInttraBookingReference);
         return containers;
     }
 
     public List<Container> searchContainerEventsByEquipmentId(String id, Integer companyId) {
-        boolean hasPremiumVisibility = participantService.hasPremiumVisibility(companyId);
         ContainerEventTableQueryResults containerEventTableQueryResults = containerEventTableDao.findByEquipmentId(id);
-        List<Container> containers = mapContainerEventTableItemsToContainer(containerEventTableQueryResults, hasPremiumVisibility, companyId);
+        List<Container> containers = mapContainerEventTableItemsToContainer(containerEventTableQueryResults, companyId);
         hideConfidentialReferencesBySearchType(containers, SearchType.SearchByEquipmentId);
         return containers;
     }
 
     public List<Container> searchContainerEventsByBookingNumber(String id, Integer companyId) {
-        boolean hasPremiumVisibility = participantService.hasPremiumVisibility(companyId);
         ContainerEventTableQueryResults containerEventTableQueryResults = containerEventTableDao.findByBookingNumber(id);
-        List<Container> containers = mapContainerEventTableItemsToContainer(containerEventTableQueryResults, hasPremiumVisibility, companyId);
+        List<Container> containers = mapContainerEventTableItemsToContainer(containerEventTableQueryResults, companyId);
         hideConfidentialReferencesBySearchType(containers, SearchType.SearchByCarrierBookingReference);
         return containers;
     }
 
     public List<Container> searchContainerEventsByBillOfLading(String id, Integer companyId) {
-        boolean hasPremiumVisibility = participantService.hasPremiumVisibility(companyId);
         ContainerEventTableQueryResults containerEventTableQueryResults = containerEventTableDao.findByBillOfLadingNumber(id);
-        List<Container> containers = mapContainerEventTableItemsToContainer(containerEventTableQueryResults, hasPremiumVisibility, companyId);
+        List<Container> containers = mapContainerEventTableItemsToContainer(containerEventTableQueryResults, companyId);
         hideConfidentialReferencesBySearchType(containers, SearchType.SearchByBillOfLading);
         return containers;
     }
@@ -101,11 +99,12 @@ public class ExternalContainerTrackingService {
         return containers;
     }
 
-    private List<Container> mapContainerEventTableItemsToContainer(ContainerEventTableQueryResults containerEventItems, boolean hasPremiumVisibility, Integer companyId) {
+    private List<Container> mapContainerEventTableItemsToContainer(ContainerEventTableQueryResults containerEventItems,
+                                                                   Integer companyId) {
         List<ContainerTrackingEventMessage> containerTrackingEventMessages = new ArrayList<>();
         if (containerEventItems != null) {
             containerTrackingEventMessages.addAll( mapContainerTrackingEvent( containerEventItems.getContainerTrackingEventList() ));
-            containerTrackingEventMessages.addAll( mapContainerEvent( containerEventItems.getContainerEventList() , hasPremiumVisibility, companyId));
+            containerTrackingEventMessages.addAll( mapContainerEvent( containerEventItems.getContainerEventList(), companyId));
         }
         return enrichAndGroupingEvents(containerTrackingEventMessages);
     }
@@ -122,16 +121,49 @@ public class ExternalContainerTrackingService {
             : Collections.emptyList();
     }
 
-    private List<ContainerTrackingEventMessage> mapContainerEvent(List<ContainerEvent> events, boolean hasPremiumVisibility, Integer companyId) {
+    private List<ContainerTrackingEventMessage> mapContainerEvent(List<ContainerEvent> events, Integer companyId) {
         return (events != null)
                 ? events.stream()
                 .filter(e -> e.getContainerEventSubmission() != null && e.getEnrichedProperties() != null)
-                .filter(e -> INTTRA_COMPANY_ID.equals(companyId) ||
-                        ((e.getContainerEventSubmission().getPremiumEvent() != null && e.getContainerEventSubmission().getPremiumEvent()) == hasPremiumVisibility))
+                .filter(e -> isEventVisibleForCompany(e, companyId))
                 .map(this::resolveTransportationLocations)
                 .map(ContainerTrackingEventMessage::new)
                 .collect(Collectors.toList())
                 : Collections.emptyList();
+    }
+
+    /**
+     * Determines whether a container event should be visible to the requesting company
+     * based on the event's provider and the company's visibility program enrollment.
+     *
+     * <p>The visibility check is delegated to {@link ParticipantService} and is only performed
+     * when the provider is SHIPPEO or CargoWise. For any other provider the event is always visible.</p>
+     *
+     * <ul>
+     *   <li><b>INTTRA (companyId 1000)</b> — always visible.</li>
+     *   <li><b>SHIPPEO provider</b> — visible when premium status matches the company's
+     *       PremiumVisibility enrollment (via {@link ParticipantService#hasPremiumVisibility}).</li>
+     *   <li><b>CargoWise provider</b> — visible when premium status matches the company's
+     *       CargoVisibility enrollment (via {@link ParticipantService#hasCargoVisibility}).</li>
+     *   <li><b>Any other provider</b> — always visible.</li>
+     * </ul>
+     *
+     * @param event     the container event whose provider and premium flag drive the filtering logic
+     * @param companyId the INTTRA company ID of the requesting party
+     * @return {@code true} if the event should be visible to the company, {@code false} otherwise
+     */
+    private boolean isEventVisibleForCompany(ContainerEvent event, Integer companyId) {
+        if (INTTRA_COMPANY_ID.equals(companyId)) {
+            return true;
+        }
+        boolean isPremium = Boolean.TRUE.equals(event.getContainerEventSubmission().getPremiumEvent());
+        String provider = event.getContainerEventSubmission().getProvider();
+        if (PROVIDER_SHIPPEO.equalsIgnoreCase(provider)) {
+            return isPremium == participantService.hasPremiumVisibility(companyId);
+        } else if (PROVIDER_CARGOWISE.equalsIgnoreCase(provider)) {
+            return isPremium == participantService.hasCargoVisibility(companyId);
+        }
+        return true;
     }
 
     private List<Container> enrichAndGroupingEvents(List<ContainerTrackingEventMessage> containerTrackingEventMessages) {
