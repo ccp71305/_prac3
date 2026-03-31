@@ -179,6 +179,7 @@ public class NetworkParticipantSQLBuilder {
                         "(SELECT CONCAT(gc.globalCompanyName, ' (', gc.id ,')') FROM Network.GlobalCompany gc WHERE gc.id = n.globalId) as globalCompanyNameId, " +
                         "(SELECT CONCAT(gpnp.name, ' (', gpnp.inttraCompanyId,')') FROM Network.NetworkParticipant gpnp WHERE gpnp.id = n.globalParentId ) as globalParentCompanyNameId, " +
                         "(SELECT CONCAT(vnph.parentCompanyname, ' (', vnph.parentInttraCompanyId,')') FROM Network.V_NetworkParticipant_Hierarchy vnph WHERE childNetworkParticipantId = n.id order by vnph.companyLevel ASC limit 1 ) as parentCompanyNameId," +
+                        "(SELECT GROUP_CONCAT(DISTINCT (pa.status) SEPARATOR ', ') FROM Network.ParticipantAddOns pa WHERE pa.networkParticipantId = n.Id) as participantAddOnStatus," +
                         "(SELECT GROUP_CONCAT(DISTINCT (e.module) SEPARATOR ', ') from Entitlement e WHERE e.networkParticipantId = n.Id) as entitlements," +
                         "(SELECT GROUP_CONCAT(DISTINCT (sm.submodule) SEPARATOR ', ') from Network.SubModuleEntitlement sme INNER JOIN Network.SubModule sm ON sme.submoduleId = sm.id " +
                         " WHERE sme.networkParticipantId in (SELECT n.Id as id FROM NetworkParticipant np WHERE np.Id = n.Id UNION SELECT n.globalParentId as id FROM NetworkParticipant np WHERE np.Id = n.Id AND n.globalParentId IS NOT NULL)) as subEntitlements ")

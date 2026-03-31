@@ -6,6 +6,8 @@ import com.google.common.base.Strings;
 import com.inttra.mercury.excel.impl.Column;
 import com.inttra.mercury.networkparticipant.model.Entitlement;
 import com.inttra.mercury.networkparticipant.model.NetworkFunctionCodeType;
+import com.inttra.mercury.participantaddon.model.ParticipantAddonStatusType;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -65,18 +67,21 @@ public class NetworkParticipantDetails {
     @Column(index = 12, header = "Enabled Features", columnWidth = 30)
     private String enabledFeatures = "None";
 
-    @Column(index = 13, header = "Created Date", columnWidth = 40)
+     @Column(index = 13, header = "Value Bundle", columnWidth = 30)
+    private String valueBundle = ParticipantAddonStatusType.NOT_ENROLLED.getValue();
+
+    @Column(index = 14, header = "Created Date", columnWidth = 40)
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date createdDateUtc;
 
-    @Column(index = 14, header = "Created By", columnWidth = 40)
+    @Column(index = 15, header = "Created By", columnWidth = 40)
     private String createdBy;
 
-    @Column(index = 15, header = "Last Modified Date", columnWidth = 40)
+    @Column(index = 16, header = "Last Modified Date", columnWidth = 40)
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date lastModifiedDateUtc;
 
-    @Column(index = 16, header = "Last Modified By", columnWidth = 40)
+    @Column(index = 17, header = "Last Modified By", columnWidth = 40)
     private String lastModifiedBy;
 
 
@@ -117,5 +122,9 @@ public class NetworkParticipantDetails {
 
     public void setSubEntitlements(String subEntitlement) {
         this.enabledFeatures = StringUtils.isNotEmpty(subEntitlement) ? subEntitlement : "None";
+    }
+
+    public void setParticipantAddOnStatus(String participantAddOnStatus) {
+        this.valueBundle = StringUtils.isNotEmpty(participantAddOnStatus) ? participantAddOnStatus : ParticipantAddonStatusType.NOT_ENROLLED.getValue();
     }
 }

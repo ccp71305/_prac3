@@ -99,7 +99,8 @@ public interface NetworkParticipantMapper {
             @Result(column = "globalParentCompanyNameId", property = "globalParentCompanyNameId"),
             @Result(column = "parentCompanyNameId", property = "parentCompanyNameId"),
             @Result(column = "entitlements", property = "entitlements"),
-            @Result(column = "subEntitlements", property = "subEntitlements")
+            @Result(column = "subEntitlements", property = "subEntitlements"),
+            @Result(column = "participantAddOnStatus", property = "participantAddOnStatus")
     })
     List<NetworkParticipantDetails> searchDetails(@NotNull @Param("npSearchAtt") NetworkParticipantSearchAttributes npSearchAtt);
 
