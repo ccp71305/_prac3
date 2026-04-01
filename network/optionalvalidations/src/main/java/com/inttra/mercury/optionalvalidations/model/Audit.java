@@ -1,6 +1,5 @@
 package com.inttra.mercury.optionalvalidations.model;
 
-import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.inttra.mercury.auth.model.InttraPrincipal;
@@ -39,14 +38,12 @@ public class Audit {
     private OffsetDateTime lastModifiedDateUtc;
 
     @DynamoDbConvertedBy(OffsetDateTimeTypeConverter.class)
-    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSSZ", timezone = "UTC")
     @JsonSerialize(using = OffsetDateTimeSerializer.class)
     public OffsetDateTime getCreatedDateUtc() {
         return createdDateUtc;
     }
 
     @DynamoDbConvertedBy(OffsetDateTimeTypeConverter.class)
-    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSSZ", timezone = "UTC")
     @JsonSerialize(using = OffsetDateTimeSerializer.class)
     public OffsetDateTime getLastModifiedDateUtc() {
         return lastModifiedDateUtc;
