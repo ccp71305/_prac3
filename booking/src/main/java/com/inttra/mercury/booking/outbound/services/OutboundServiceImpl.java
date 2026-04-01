@@ -609,9 +609,13 @@ public class OutboundServiceImpl implements OutboundService {
                         //process subscription preferences
                         SubscriptionPreferenceProcessor.process(copyOfContract, subscription);
 
+                        // trim and remove null/blank all references (header, cargo, equipment) - remove null/blank, trim whitespace
+                        SupplementationUtil.trimAndFilterReferences(copyOfContract);
+
                         // send to transformer if EDI or EDI_WEBHOOK Actions Exists
                         if (!ediAndEdiWebHookActions.isEmpty()) {
-                            List<BRReference> customerReferences = booking.getLatestCustomerContract() != null ? booking.getLatestCustomerContract().getReferences() : null;
+                            List<BRReference> customerReferences = SupplementationUtil.trimAndFilterCustomerReferences(
+                                    booking.getLatestCustomerContract() != null ? booking.getLatestCustomerContract().getReferences() : null);
                             if (!detail.isNonInttraBooking()) {
                                 customizationHandler.applyCommonEDICustomizations(copyOfContract, customerReferences);
                                 // Added for support of Requested date in confirm messages to PI, this field is mapped

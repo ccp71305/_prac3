@@ -281,6 +281,7 @@ class OutboundServiceImplReferencesTest {
         when(booking.getLatestCarrierContract()).thenReturn(null);
 
         SupplementationUtil.supplementCarrierReferences(copyOfContract, booking);
+        SupplementationUtil.trimAndFilterReferences(copyOfContract);
 
         List<BCReference> resultRefs = copyOfContract.getReferences();
         // Only the FF-REF with trimmed value should survive
@@ -315,6 +316,7 @@ class OutboundServiceImplReferencesTest {
         when(booking.getLatestCarrierContract()).thenReturn(null);
 
         SupplementationUtil.supplementCarrierReferences(copyOfContract, booking);
+        SupplementationUtil.trimAndFilterReferences(copyOfContract);
 
         // No supplemented references should appear since all are blank/null
         List<BCReference> resultRefs = copyOfContract.getReferences();

@@ -482,6 +482,7 @@ public class SupplementationEmptyReferenceTest {
         Booking booking = new Booking();
         booking.setDetails(CollectionSupport.list(detail0, detail1));
         SupplementationUtil.supplementCarrierReferences(confirm, booking);
+        SupplementationUtil.trimAndFilterReferences(confirm);
 
         for (BCReference ref : confirm.getReferences()) {
             Assertions.assertTrue(StringUtils.isNotBlank(ref.getReferenceValue()),
@@ -513,6 +514,7 @@ public class SupplementationEmptyReferenceTest {
         Booking booking = new Booking();
         booking.setDetails(CollectionSupport.list(detail0, detail1));
         SupplementationUtil.supplementCarrierReferences(confirm, booking);
+        SupplementationUtil.trimAndFilterReferences(confirm);
 
         for (BCReference ref : confirm.getReferences()) {
             Assertions.assertTrue(StringUtils.isNotBlank(ref.getReferenceValue()),
@@ -550,6 +552,7 @@ public class SupplementationEmptyReferenceTest {
         Booking booking = new Booking();
         booking.setDetails(CollectionSupport.list(detail0, detail1, detail2));
         SupplementationUtil.supplementCarrierReferences(decline, booking);
+        SupplementationUtil.trimAndFilterReferences(decline);
 
         for (BCReference ref : decline.getReferences()) {
             Assertions.assertTrue(StringUtils.isNotBlank(ref.getReferenceValue()),
@@ -581,6 +584,7 @@ public class SupplementationEmptyReferenceTest {
         Booking booking = new Booking();
         booking.setDetails(CollectionSupport.list(detail0, detail1));
         SupplementationUtil.supplementCarrierReferences(confirm, booking);
+        SupplementationUtil.trimAndFilterReferences(confirm);
 
         for (BCReference ref : confirm.getReferences()) {
             Assertions.assertTrue(StringUtils.isNotBlank(ref.getReferenceValue()),
