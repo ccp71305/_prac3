@@ -6,6 +6,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.time.LocalDateTime;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -41,6 +42,7 @@ public class ContainerEvent {
     private List<Property> optionalProperties = new ArrayList<>();
     private TransactionCategoryType transactionCategoryType;
     private SourceMetaData sourceMetaData;
+    private LocalDateTime localEventDateTime;
     private String primaryKey;
     @Data
     @NoArgsConstructor
