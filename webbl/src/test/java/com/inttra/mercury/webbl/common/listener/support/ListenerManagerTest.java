@@ -60,5 +60,7 @@ class ListenerManagerTest {
 
         verify(pdfListener).shutdown();
         verify(zipListener).shutdown();
+        verify(dbListener).shutdown();
+        verify(inttraDBListener).shutdown();
     }
 }

@@ -1,6 +1,7 @@
 package com.inttra.mercury.webbl.persistence;
 
 import com.inttra.mercury.webbl.model.BLDocumentDetails;
+import com.inttra.mercury.webbl.model.ProcessRequest;
 import com.inttra.mercury.webbl.model.Reference;
 import com.inttra.mercury.webbl.model.WebBLProcessRequest;
 import com.inttra.mercury.webbl.model.WebBLTransactionParty;
@@ -17,7 +18,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -34,12 +39,68 @@ class WebBLDaoTest {
         dao.mapper = mapper;
     }
 
+    // --- loadRetryRequests ---
+
     @Test
     void loadRetryRequests_shouldReturnList() {
         List<WebBLProcessRequest> expected = List.of(new WebBLProcessRequest());
         when(mapper.getWebBLProcessRequests()).thenReturn(expected);
         assertThat(dao.loadRetryRequests()).isEqualTo(expected);
     }
+
+    // --- claimAndLoadRequests ---
+
+    @Test
+    void claimAndLoadRequests_shouldLockSelectAndUpdateToInProcessing() {
+        List<WebBLProcessRequest> locked = List.of(
+                WebBLProcessRequest.builder().webBLFeedId(1).blId(100).build(),
+                WebBLProcessRequest.builder().webBLFeedId(2).blId(200).build()
+        );
+        when(mapper.selectForClaimWebBLProcessRequests()).thenReturn(locked);
+
+        List<WebBLProcessRequest> result = dao.claimAndLoadRequests();
+
+        assertThat(result).isEqualTo(locked);
+        verify(mapper).selectForClaimWebBLProcessRequests();
+        verify(mapper).updateWebBLProcessRequests(locked, ProcessRequest.IN_PROCESSING.name());
+    }
+
+    @Test
+    void claimAndLoadRequests_shouldReturnSingleRow_whenOneRowLocked() {
+        List<WebBLProcessRequest> locked = List.of(
+                WebBLProcessRequest.builder().webBLFeedId(99).blId(999).build()
+        );
+        when(mapper.selectForClaimWebBLProcessRequests()).thenReturn(locked);
+
+        List<WebBLProcessRequest> result = dao.claimAndLoadRequests();
+
+        assertThat(result).hasSize(1).isEqualTo(locked);
+        verify(mapper).updateWebBLProcessRequests(locked, ProcessRequest.IN_PROCESSING.name());
+    }
+
+    @Test
+    void claimAndLoadRequests_shouldReturnEmptyList_whenNoRowsAvailable() {
+        when(mapper.selectForClaimWebBLProcessRequests()).thenReturn(List.of());
+
+        List<WebBLProcessRequest> result = dao.claimAndLoadRequests();
+
+        assertThat(result).isEmpty();
+        verify(mapper).selectForClaimWebBLProcessRequests();
+        verify(mapper, never()).updateWebBLProcessRequests(anyList(), anyString());
+    }
+
+    @Test
+    void claimAndLoadRequests_shouldReturnEmptyList_whenNullReturned() {
+        when(mapper.selectForClaimWebBLProcessRequests()).thenReturn(null);
+
+        List<WebBLProcessRequest> result = dao.claimAndLoadRequests();
+
+        assertThat(result).isEmpty();
+        verify(mapper).selectForClaimWebBLProcessRequests();
+        verify(mapper, never()).updateWebBLProcessRequests(anyList(), anyString());
+    }
+
+    // --- updateWebBLProcessRequests ---
 
     @Test
     void updateWebBLProcessRequests_shouldDelegateToMapper() {
@@ -48,15 +109,95 @@ class WebBLDaoTest {
         verify(mapper).updateWebBLProcessRequests(reqs, "DONE");
     }
 
+    // --- purgeWebBLProcessRequests ---
+
     @Test
     void purgeWebBLProcessRequests_shouldReturnValue() {
         when(mapper.purgeWebBLProcessRequests()).thenReturn(5);
         assertThat(dao.purgeWebBLProcessRequests()).isEqualTo(5);
     }
 
+    // --- getBlCrossReferenceType ---
+
     @Test
     void getBlCrossReferenceType_shouldReturnNull_whenBlNumberIsNull() {
         assertThat(dao.getBlCrossReferenceType(null)).isNull();
+    }
+
+    @Test
+    void getBlCrossReferenceType_shouldReturnNull_whenDocumentDetailsIsNull() {
+        Integer blNumber = 1;
+        when(mapper.getBLDocumentDetails(blNumber)).thenReturn(null);
+        when(mapper.getWebBLTransactionParties(blNumber)).thenReturn(List.of(new WebBLTransactionParty()));
+
+        assertThat(dao.getBlCrossReferenceType(blNumber)).isNull();
+    }
+
+    @Test
+    void getBlCrossReferenceType_shouldReturnNull_whenPartiesIsNull() {
+        Integer blNumber = 1;
+        when(mapper.getBLDocumentDetails(blNumber)).thenReturn(new BLDocumentDetails());
+        when(mapper.getWebBLTransactionParties(blNumber)).thenReturn(null);
+
+        assertThat(dao.getBlCrossReferenceType(blNumber)).isNull();
+    }
+
+    @Test
+    void getBlCrossReferenceType_shouldReturnNull_whenBothDocumentDetailsAndPartiesAreNull() {
+        Integer blNumber = 1;
+        when(mapper.getBLDocumentDetails(blNumber)).thenReturn(null);
+        when(mapper.getWebBLTransactionParties(blNumber)).thenReturn(null);
+
+        assertThat(dao.getBlCrossReferenceType(blNumber)).isNull();
+    }
+
+    @Test
+    void getBlCrossReferenceType_shouldHandleNullEquipmentsAndNullReferences() {
+        Integer blNumber = 2;
+        BLDocumentDetails documentDetails = new BLDocumentDetails();
+        List<WebBLTransactionParty> parties = List.of(new WebBLTransactionParty());
+
+        when(mapper.getBLDocumentDetails(blNumber)).thenReturn(documentDetails);
+        when(mapper.getWebBLTransactionParties(blNumber)).thenReturn(parties);
+        when(mapper.getBlSailing(blNumber)).thenReturn(new SailingType());
+        when(mapper.getLetterOfCredit(blNumber)).thenReturn(new LetterOfCreditType());
+        when(mapper.getEquipments(blNumber)).thenReturn(null);
+        when(mapper.getWebBLReferences(blNumber)).thenReturn(null);
+        when(mapper.getBLComments(blNumber)).thenReturn(null);
+        when(mapper.getEmailNotifications(blNumber)).thenReturn(new ArrayList<>());
+
+        BlCrossReferenceType result = dao.getBlCrossReferenceType(blNumber);
+
+        assertThat(result).isNotNull();
+        assertThat(result.getEquipment()).isEmpty();
+        assertThat(result.getReferences()).isNull();
+        assertThat(result.getComments()).isNull();
+    }
+
+    @Test
+    void getBlCrossReferenceType_shouldHandleCommentWithNullValue() {
+        Integer blNumber = 3;
+        BLDocumentDetails documentDetails = new BLDocumentDetails();
+        List<WebBLTransactionParty> parties = List.of(new WebBLTransactionParty());
+
+        when(mapper.getBLDocumentDetails(blNumber)).thenReturn(documentDetails);
+        when(mapper.getWebBLTransactionParties(blNumber)).thenReturn(parties);
+        when(mapper.getBlSailing(blNumber)).thenReturn(new SailingType());
+        when(mapper.getLetterOfCredit(blNumber)).thenReturn(new LetterOfCreditType());
+        when(mapper.getEquipments(blNumber)).thenReturn(List.of(new EquipmentType()));
+        when(mapper.getWebBLReferences(blNumber)).thenReturn(List.of(
+                Reference.builder().referenceType(ReferenceType.ShipperReferenceNumber).referenceValue("ref1").build()));
+        CommentsType commentsType = new CommentsType();
+        // commentsType.value is null → comments should NOT be set
+        when(mapper.getBLComments(blNumber)).thenReturn(commentsType);
+        when(mapper.getEmailNotifications(blNumber)).thenReturn(new ArrayList<>());
+
+        BlCrossReferenceType result = dao.getBlCrossReferenceType(blNumber);
+
+        assertThat(result).isNotNull();
+        assertThat(result.getEquipment()).hasSize(1);
+        assertThat(result.getReferences()).isNotNull();
+        assertThat(result.getComments()).isNull();
     }
 
     @Test
