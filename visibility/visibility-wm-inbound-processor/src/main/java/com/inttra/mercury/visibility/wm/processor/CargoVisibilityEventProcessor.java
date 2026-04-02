@@ -92,24 +92,47 @@ public class CargoVisibilityEventProcessor implements MessageTypeProcessor {
             return;
         }
         subscription.ifPresent(sub -> {
-            List<TransportLeg> transportLegs = sub.getTransportLegs();
-            if (transportLegs == null || transportLegs.isEmpty()) {
+            if (trySupplementFromTransportLegs(sub, submission)) {
                 return;
             }
-            TransportLeg lastLeg = transportLegs.get(transportLegs.size() - 1);
-            com.inttra.mercury.cargo.visibility.model.Location endLocation = lastLeg.getEndLocation();
-            if (endLocation == null || StringUtils.isBlank(endLocation.getIdentifierValue())) {
-                return;
-            }
-            Location eventLocation = Location.builder()
-                    .identifierType(mapSubscriptionLocationIdentifierType(endLocation.getIdentifierType()))
-                    .identifierValue(endLocation.getIdentifierValue())
-                    .name(endLocation.getCity())
-                    .build();
-            submission.setEventLocation(eventLocation);
-            log.info("Supplemented eventLocation from subscription transport leg endLocation: {}",
-                    endLocation.getIdentifierValue());
+            trySupplementFromDestinationUNLOC(sub, submission);
         });
+    }
+
+    private boolean trySupplementFromTransportLegs(CargoVisibilitySubscription sub,
+                                                   ContainerEventSubmission submission) {
+        List<TransportLeg> transportLegs = sub.getTransportLegs();
+        if (transportLegs == null || transportLegs.isEmpty()) {
+            return false;
+        }
+        TransportLeg lastLeg = transportLegs.get(transportLegs.size() - 1);
+        com.inttra.mercury.cargo.visibility.model.Location endLocation = lastLeg.getEndLocation();
+        if (endLocation == null || StringUtils.isBlank(endLocation.getIdentifierValue())) {
+            return false;
+        }
+        Location eventLocation = Location.builder()
+                .identifierType(mapSubscriptionLocationIdentifierType(endLocation.getIdentifierType()))
+                .identifierValue(endLocation.getIdentifierValue())
+                .name(endLocation.getCity())
+                .build();
+        submission.setEventLocation(eventLocation);
+        log.info("Supplemented eventLocation from subscription transport leg endLocation: {}",
+                endLocation.getIdentifierValue());
+        return true;
+    }
+
+    private void trySupplementFromDestinationUNLOC(CargoVisibilitySubscription sub,
+                                                   ContainerEventSubmission submission) {
+        if (StringUtils.isBlank(sub.getDestinationUNLOC())) {
+            return;
+        }
+        Location eventLocation = Location.builder()
+                .identifierType(LocationIdentifierType.UNLOC)
+                .identifierValue(sub.getDestinationUNLOC())
+                .build();
+        submission.setEventLocation(eventLocation);
+        log.info("Supplemented eventLocation from subscription destinationUNLOC: {}",
+                sub.getDestinationUNLOC());
     }
 
     private LocationIdentifierType mapSubscriptionLocationIdentifierType(
@@ -170,9 +193,9 @@ public class CargoVisibilityEventProcessor implements MessageTypeProcessor {
     private void mapEventDateTime(
             com.inttra.mercury.visibility.wm.model.ContainerEvent wmContainerEvent,
             ContainerEventSubmission submission) {
-        if (wmContainerEvent.getEventDateTime() != null) {
+        if (wmContainerEvent.getLocalEventDateTime() != null) {
             String dateValue = DateFormat.CCYYMMDDHHMMSS.toString(
-                    wmContainerEvent.getEventDateTime().toLocalDateTime());
+                    wmContainerEvent.getLocalEventDateTime());
             submission.setEventDateTime(new Date(dateValue, DateFormat.CCYYMMDDHHMMSS));
         }
     }
