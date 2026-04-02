@@ -24,6 +24,7 @@ import com.inttra.mercury.webbl.config.WebBLMessagingModule;
 import com.inttra.mercury.webbl.config.WebBLStorageModule;
 import com.inttra.mercury.webbl.model.subscription.ConditionDeserializer;
 import com.inttra.mercury.webbl.persistence.RetryRequestMapper;
+import com.inttra.mercury.webbl.persistence.WebBLDao;
 import com.inttra.mercury.webbl.persistence.WebBLMapper;
 import com.inttra.mercury.webbl.resource.WebBLResource;
 import io.dropwizard.core.setup.Environment;
@@ -42,6 +43,7 @@ public class WebBLApplication {
         log.info("Java Version : {}", Runtime.version());
         List<Class<?>> mySQLDbMappers = new ArrayList<>(List.of(RetryRequestMapper.class));
         List<Class<?>> oracleDbMappers = new ArrayList<>(List.of(WebBLMapper.class));
+        List<Class<?>> oracleTransactionalServices = new ArrayList<>(List.of(WebBLDao.class));
         InttraServer<WebBLConfig> server = InttraServer.<WebBLConfig>builder()
                 .moduleGenerator(WebBLInjector::generator)
                 .moduleGenerator((c, e) -> new WebBLStorageModule(c))
@@ -62,6 +64,7 @@ public class WebBLApplication {
                         .dataSourceFactory(c.getAppianWayConfig().getInttraDatabase())
                         .environment(e)
                         .mybatisMapperClasses(oracleDbMappers)
+                        .transactionalServiceClasses(oracleTransactionalServices)
                         .build())
                 .configurationClass(WebBLConfig.class)
                 .resources(CollectionSupport.list(WebBLResource.class))

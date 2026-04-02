@@ -31,17 +31,22 @@ public class WebBLDao {
     }
 
     /**
-     * Atomically claims the oldest 5000 SUBMITTED rows and returns them.
+     * Atomically claims up to 5000 SUBMITTED rows and returns them.
      * <p>
      * Runs inside a single transaction so that both operations share the same DB session:
      * <ol>
      *   <li>{@code SELECT ... FOR UPDATE SKIP LOCKED} acquires row-level locks on up to 5000
-     *       oldest SUBMITTED rows, silently skipping any rows already locked by a concurrent instance</li>
+     *       SUBMITTED rows, silently skipping any rows already locked by a concurrent instance</li>
      *   <li>{@code UPDATE ... SET PROCESSING_STATUS = 'IN_PROCESSING'} marks the locked rows,
      *       still within the same transaction</li>
      *   <li>On commit the locks are released — other instances can now see the new status</li>
      * </ol>
-     * This guarantees zero overlap between concurrent application instances.
+     * <p>
+     * <b>Note:</b> The underlying query does not use {@code ORDER BY} because Oracle
+     * forbids {@code FOR UPDATE} on any query containing {@code ORDER BY}, {@code FETCH FIRST},
+     * inline views with those clauses, or analytic functions (ORA-02014).  Row selection order
+     * is therefore non-deterministic, but with {@code SKIP LOCKED} in a concurrent environment
+     * strict FIFO was already approximate.  All SUBMITTED rows are eventually claimed.
      *
      * @return the list of claimed process requests, or empty list if none available
      */

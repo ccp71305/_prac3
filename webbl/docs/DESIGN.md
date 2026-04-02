@@ -168,7 +168,7 @@ java -jar webbl/target/webbl-1.0.jar dynamo-create webbl/conf/int/config.yaml
                                                                          │
                                                                          v
                                                             ┌─────────────────────────┐
-                                                            │ 1. Load process requests│
+                                                            │ 1. Claim process reqs   │
                                                             │ 2. Map to BillOfLading  │
                                                             │ 3. Write JSON to S3     │
                                                             │ 4. Update status in DB  │
@@ -180,6 +180,25 @@ java -jar webbl/target/webbl-1.0.jar dynamo-create webbl/conf/int/config.yaml
                                                             │   (JSON format)         │
                                                             └─────────────────────────┘
 ```
+
+**Concurrent Claim Mechanism (`WebBLDao.claimAndLoadRequests`):**
+
+The archive flow uses a transactional claim-and-update pattern to allow multiple
+application instances to process from the same `WEBBL_FEED` table without overlap:
+
+1. **`SELECT ... FOR UPDATE SKIP LOCKED`** — acquires row-level locks on up to 5000
+   `SUBMITTED` rows.  Any rows already locked by a concurrent instance are silently
+   skipped, guaranteeing zero overlap.
+2. **`UPDATE ... SET PROCESSING_STATUS = 'IN_PROCESSING'`** — marks the locked rows
+   within the same transaction.
+3. **On commit** — the row locks are released and other instances see the new status.
+
+> **Oracle constraint (ORA-02014):** `FOR UPDATE` cannot be combined with `ORDER BY`,
+> `FETCH FIRST`, `DISTINCT`, `GROUP BY`, analytic functions, or inline views containing
+> any of these.  Therefore the claim query uses a flat `SELECT` with `ROWNUM <= 5000`
+> directly in the `WHERE` clause — no subquery, no `ORDER BY`.  Row selection order is
+> non-deterministic, but with `SKIP LOCKED` in a concurrent environment strict FIFO was
+> already approximate.  All `SUBMITTED` rows are eventually claimed.
 
 ### 3. Retry Processing Flow (NetworkDBListener)
 
@@ -267,6 +286,18 @@ java -jar webbl/target/webbl-1.0.jar dynamo-create webbl/conf/int/config.yaml
 |--------|-------------|
 | `WebBLProcessRequest` | BL feed records pending archive processing |
 | `BlCrossReferenceType` | XML schema type for BL cross-reference data |
+
+**WebBL Feed Query Methods:**
+
+| Method | Purpose | Row Limit | Locking |
+|--------|---------|-----------|---------|
+| `getWebBLProcessRequests` | Read-only load for retry flow (`NetworkDBListener`) | `FETCH FIRST 5000 ROWS ONLY` | None |
+| `selectForClaimWebBLProcessRequests` | Concurrent claim for archive flow (`InttraDBListener`) | `ROWNUM <= 5000` | `FOR UPDATE SKIP LOCKED` |
+
+> The claim query cannot use `ORDER BY` or `FETCH FIRST` because Oracle raises
+> **ORA-02014** when `FOR UPDATE` is combined with those clauses (or inline views
+> containing them).  See [Archive Processing Flow](#2-archive-processing-flow-inttradblistener)
+> for the full claim mechanism.
 
 ### MySQL Database (MyBatis - RetryRequestMapper)
 
