@@ -22,8 +22,28 @@ import java.util.List;
 public interface WebBLMapper {
 
     @Select("SELECT WEBBL_FEED_ID as webBLFeedId, BL_ID as blId " +
-            "FROM inttra.WEBBL_FEED WHERE CREATED_DATE < SYSDATE AND PROCESSING_STATUS = 'SUBMITTED'")
+            "FROM inttra.WEBBL_FEED WHERE CREATED_DATE < SYSDATE AND PROCESSING_STATUS = 'SUBMITTED' " +
+            "ORDER BY CREATED_DATE ASC " +
+            "FETCH FIRST 5000 ROWS ONLY")
     List<WebBLProcessRequest> getWebBLProcessRequests();
+
+    /**
+     * Selects and row-locks the oldest 5000 SUBMITTED rows for claiming.
+     * <p>
+     * Must be called within a {@code @Transactional} method so the row locks are held
+     * until the subsequent UPDATE (to IN_PROCESSING) completes and the transaction commits.
+     * <p>
+     * {@code FOR UPDATE SKIP LOCKED} ensures concurrent application instances each claim
+     * a distinct batch — any rows already locked by another instance are silently skipped.
+     *
+     * @return the locked rows ready to be claimed
+     */
+    @Select("SELECT WEBBL_FEED_ID as webBLFeedId, BL_ID as blId " +
+            "FROM inttra.WEBBL_FEED WHERE CREATED_DATE < SYSDATE AND PROCESSING_STATUS = 'SUBMITTED' " +
+            "ORDER BY CREATED_DATE ASC " +
+            "FETCH FIRST 5000 ROWS ONLY " +
+            "FOR UPDATE SKIP LOCKED")
+    List<WebBLProcessRequest> selectForClaimWebBLProcessRequests();
 
     @Update({
             "<script>",

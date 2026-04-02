@@ -35,7 +35,7 @@ import java.util.UUID;
 public class WebBLArchiveTask {
 
     public static final String COMPONENT_WEBBL_ARCHIVE = "webbl-archive";
-    public static final int BATCH_SIZE = 1;
+    public static final int BATCH_SIZE = 50;
     public static final boolean IS_PDF_INBOUND_FALSE = false;
     private final S3WorkspaceService s3WorkspaceService;
     private final WebBLService webBLService;
@@ -62,11 +62,11 @@ public class WebBLArchiveTask {
     public void process(List<WebBLProcessRequest> requests) {
         if (requests != null && !requests.isEmpty()) {
             log.info("Processing {} Web BL requests for archiving", requests.size());
-            List<List<WebBLProcessRequest>> batches = requests.size() > BATCH_SIZE ? Lists.partition(requests, BATCH_SIZE) : Lists.newArrayList(Collections.singleton(requests));
-            batches.forEach(request -> {
+            List<List<WebBLProcessRequest>> batches = Lists.partition(requests, BATCH_SIZE);
+            batches.forEach(batch -> {
                 List<BillOfLading> archivedBillsOfLadings = Lists.newArrayList();
                 List<BillOfLading> erroredBillsOfLadings = Lists.newArrayList();
-                request.forEach(webBLProcessRequest -> {
+                batch.forEach(webBLProcessRequest -> {
                     mapToBillOfLading(webBLProcessRequest, archivedBillsOfLadings, erroredBillsOfLadings, Optional.empty());
                 });
                 writeWebBLsToS3(archivedBillsOfLadings, IS_PDF_INBOUND_FALSE, Optional.empty());
@@ -132,7 +132,7 @@ public class WebBLArchiveTask {
                 try {
                     s3WorkspaceService.putObject(bucketName, fileName, Json.toJsonString(billOfLading));
                     if (!isPdfInbound) {
-                        webBLService.updateWebBLProcessRequests(MappingUtils.transformToWebBLProcessRequests(archivedBillsOfLadings), ProcessRequest.COMPLETED.name());
+                        webBLService.updateWebBLProcessRequests(MappingUtils.transformToWebBLProcessRequests(Collections.singletonList(billOfLading)), ProcessRequest.COMPLETED.name());
                     } else {
                         tokens.put("isBlPDF", Boolean.TRUE.toString());
                     }
@@ -143,7 +143,7 @@ public class WebBLArchiveTask {
                     log.error("Error while archiving Web BLs to S3", e);
                     tokens.put("error", e.getMessage());
                     if (!isPdfInbound) {
-                        webBLService.updateWebBLProcessRequests(MappingUtils.transformToWebBLProcessRequests(archivedBillsOfLadings), ProcessRequest.ERROR.name());
+                        webBLService.updateWebBLProcessRequests(MappingUtils.transformToWebBLProcessRequests(Collections.singletonList(billOfLading)), ProcessRequest.ERROR.name());
                     } else {
                         tokens.put("isBlPDF", Boolean.TRUE.toString());
                     }

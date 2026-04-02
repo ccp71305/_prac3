@@ -16,6 +16,17 @@ public class WebBLService {
         return webBLDao.loadRetryRequests();
     }
 
+    /**
+     * Atomically claims and loads the oldest 5000 SUBMITTED WebBL process requests.
+     * Safe for concurrent application instances — Oracle row-level locking ensures
+     * each instance claims a distinct batch.
+     *
+     * @return the list of claimed process requests, or empty list if none available
+     */
+    public List<WebBLProcessRequest> claimAndLoadWebBLProcessRequests() {
+        return webBLDao.claimAndLoadRequests();
+    }
+
     public void updateWebBLProcessRequests(List<WebBLProcessRequest> processRequests, String status) {
         webBLDao.updateWebBLProcessRequests(processRequests, status);
     }

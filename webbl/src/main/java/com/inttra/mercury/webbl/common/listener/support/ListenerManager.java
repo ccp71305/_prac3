@@ -49,6 +49,7 @@ public class ListenerManager implements Managed {
         zipExecutor.shutdown();
         dbListener.shutdown();
         scheduledJobExecutor.shutdown();
+        oracleListener.shutdown();
         oracleScheduledJobExecutor.shutdown();
     }
 }

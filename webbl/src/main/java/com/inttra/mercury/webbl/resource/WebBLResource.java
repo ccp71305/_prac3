@@ -87,7 +87,7 @@ public class WebBLResource {
                 Optional<BLVersion> finalBLVersion = blVersions.stream()
                         .filter(bl -> bl.getSequenceNumber().contains("FinalTransmission"))
                         .max(Comparator.comparing(BLVersion::getExpiresOn));
-                blVersion = finalBLVersion.orElseGet(() -> blVersions.stream().max(Comparator.comparing(BLVersion::getExpiresOn)).get());
+                blVersion = finalBLVersion.orElseGet(() -> blVersions.stream().max(Comparator.comparing(BLVersion::getExpiresOn)).orElse(null));
 
             }
         }
