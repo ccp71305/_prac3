@@ -3,7 +3,6 @@ package com.inttra.mercury.webbl.common.listener;
 import com.google.inject.Inject;
 import com.inttra.mercury.webbl.inbound.service.WebBLService;
 import com.inttra.mercury.webbl.inbound.xml.WebBLArchiveTask;
-import com.inttra.mercury.webbl.model.ProcessRequest;
 import com.inttra.mercury.webbl.model.WebBLProcessRequest;
 import lombok.extern.slf4j.Slf4j;
 
@@ -44,16 +43,16 @@ public class InttraDBListener implements Listener {
     @Override
     public void shutdown() {
         interrupted = true;
+        executorService.shutdown();
     }
 
     private void pollAndExecute() {
-        List<WebBLProcessRequest> processRequests = webBLService.loadWebBLProcessRequestList();
-        log.info("Number of Web BL found for archiving to S3 :{}", processRequests == null ? 0 : processRequests.size());
-        if (processRequests != null && !processRequests.isEmpty()) {
-            webBLService.updateWebBLProcessRequests(processRequests, ProcessRequest.IN_PROCESSING.name());
-            executorService.execute(() -> archiveTask.process(processRequests));
+        List<WebBLProcessRequest> processRequests = webBLService.claimAndLoadWebBLProcessRequests();
+        log.info("Number of Web BL claimed for archiving to S3: {}", processRequests.size());
+        if (!processRequests.isEmpty()) {
+            lastExecution = executorService.submit(() -> archiveTask.process(processRequests));
             Integer purgedRecords = webBLService.purgeWebBLProcessRequests();
-            log.info("Number of Web BL records purged from DB :{}", purgedRecords);
+            log.info("Number of Web BL records purged from DB: {}", purgedRecords);
         } else {
             log.debug("No Web BL records found for archiving to S3");
         }

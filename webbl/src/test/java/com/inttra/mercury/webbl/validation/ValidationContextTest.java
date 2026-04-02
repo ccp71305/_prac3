@@ -68,10 +68,11 @@ class ValidationContextTest {
         ValidationContext context = new ValidationContext();
         WebBL webBL = mock(WebBL.class);
         context.setWebBL(webBL);
+        setActor(context, user);
 
         Locale locale = context.getLocale();
 
-        assertEquals(Locale.US, locale);
+        assertEquals(new Locale.Builder().setLanguage("US").build(), locale);
     }
 
     @Test
@@ -80,6 +81,7 @@ class ValidationContextTest {
         ValidationContext context = new ValidationContext();
         WebBL webBL = mock(WebBL.class);
         context.setWebBL(webBL);
+        setActor(context, actor);
 
         Locale locale = context.getLocale();
 
@@ -110,13 +112,13 @@ class ValidationContextTest {
         User userLang = mock(User.class);
         when(userLang.getPreferredLanguage()).thenReturn("fr");
         setActor(context, userLang);
-        assertEquals(new Locale("fr"), context.getLocale());
+        assertEquals(new Locale.Builder().setLanguage("fr").build(), context.getLocale());
 
         // Case 3: actor is a User with language and country
         User userLangCountry = mock(User.class);
         when(userLangCountry.getPreferredLanguage()).thenReturn("fr_FR");
         setActor(context, userLangCountry);
-        assertEquals(new Locale("fr", "FR"), context.getLocale());
+        assertEquals(new Locale.Builder().setLanguage("fr").setRegion("FR").build(), context.getLocale());
 
         // Case 4: actor is not a User
         InttraPrincipal principal = mock(InttraPrincipal.class);

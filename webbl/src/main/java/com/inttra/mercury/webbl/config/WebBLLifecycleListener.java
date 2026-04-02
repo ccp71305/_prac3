@@ -44,13 +44,13 @@ public class WebBLLifecycleListener implements Listener {
     @Override
     public void lifeCycleStarted(LifeCycle event) {
         List<LifeCycle> l = environment.lifecycle().getManagedObjects();
-        l.forEach(e -> log.info("{} is started: ", e, e.isStarted()));
+        l.forEach(e -> log.info("{} is started: {}", e, e.isStarted()));
         log.info("WebBL life cycle started");
     }
 
     @Override
     public void lifeCycleFailure(LifeCycle event, Throwable cause) {
-        log.error("WebBL life cycle failure");
+        log.error("WebBL life cycle failure", cause);
     }
 
     @Override

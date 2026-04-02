@@ -43,6 +43,7 @@ public class NetworkDBListener implements Listener {
     @Override
     public void shutdown() {
         interrupted = true;
+        executorService.shutdown();
     }
 
     private void pollAndExecute() {

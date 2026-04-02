@@ -22,8 +22,35 @@ import java.util.List;
 public interface WebBLMapper {
 
     @Select("SELECT WEBBL_FEED_ID as webBLFeedId, BL_ID as blId " +
-            "FROM inttra.WEBBL_FEED WHERE CREATED_DATE < SYSDATE AND PROCESSING_STATUS = 'SUBMITTED'")
+            "FROM inttra.WEBBL_FEED WHERE CREATED_DATE < SYSDATE AND PROCESSING_STATUS = 'SUBMITTED' " +
+            "ORDER BY CREATED_DATE ASC " +
+            "FETCH FIRST 5000 ROWS ONLY")
     List<WebBLProcessRequest> getWebBLProcessRequests();
+
+    /**
+     * Selects and row-locks up to 5000 SUBMITTED rows for claiming.
+     * <p>
+     * Must be called within a {@code @Transactional} method so the row locks are held
+     * until the subsequent UPDATE (to IN_PROCESSING) completes and the transaction commits.
+     * <p>
+     * {@code FOR UPDATE SKIP LOCKED} ensures concurrent application instances each claim
+     * a distinct batch — any rows already locked by another instance are silently skipped.
+     * <p>
+     * <b>Oracle constraint (ORA-02014):</b> {@code FOR UPDATE} cannot be combined with
+     * {@code ORDER BY}, {@code FETCH FIRST}, {@code DISTINCT}, {@code GROUP BY}, analytic
+     * functions, or inline views that contain any of these.  Therefore this query is a flat
+     * {@code SELECT} with {@code ROWNUM} directly in the {@code WHERE} clause — no subquery,
+     * no {@code ORDER BY}.  Strict FIFO ordering is not guaranteed, but with
+     * {@code SKIP LOCKED} in a concurrent environment it was already approximate.
+     *
+     * @return the locked rows ready to be claimed
+     */
+    @Select("SELECT WEBBL_FEED_ID as webBLFeedId, BL_ID as blId " +
+            "FROM inttra.WEBBL_FEED " +
+            "WHERE CREATED_DATE < SYSDATE AND PROCESSING_STATUS = 'SUBMITTED' " +
+            "AND ROWNUM <= 5000 " +
+            "FOR UPDATE SKIP LOCKED")
+    List<WebBLProcessRequest> selectForClaimWebBLProcessRequests();
 
     @Update({
             "<script>",

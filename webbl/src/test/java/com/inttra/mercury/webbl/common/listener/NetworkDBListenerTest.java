@@ -7,9 +7,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import java.util.concurrent.Future;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 
 import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.timeout;
@@ -52,30 +54,83 @@ class NetworkDBListenerTest {
     }
 
     @Test
-    void startup_shouldNotProcess_whenJobAlreadyRunning() throws Exception {
+    void startup_shouldSkipProcessing_whenJobAlreadyRunning() throws InterruptedException {
         List<RetryRequest> requests = List.of(mock(RetryRequest.class));
         when(retryService.loadRetryRequests()).thenReturn(requests);
 
-        // First call starts the job
+        // Latch to keep the first job running while the second startup is called
+        CountDownLatch holdFirstJob = new CountDownLatch(1);
+        doAnswer(invocation -> {
+            holdFirstJob.await(5, TimeUnit.SECONDS);
+            return null;
+        }).when(processorTask).reprocess(anyList());
+
+        // First call submits the job (now held by the latch)
         listener.startup();
 
-        // Simulate job still running by not letting isDone() be true
-        Future<?> mockFuture = mock(Future.class);
-        when(mockFuture.isDone()).thenReturn(false);
-        var lastExecutionField = NetworkDBListener.class.getDeclaredField("lastExecution");
-        lastExecutionField.setAccessible(true);
-        lastExecutionField.set(listener, mockFuture);
+        // Give the executor thread a moment to start executing the task
+        TimeUnit.MILLISECONDS.sleep(100);
 
-        // Second call should skip processing
+        // Second call should see lastExecution is NOT done and skip
         listener.startup();
 
+        // Release the first job
+        holdFirstJob.countDown();
+
+        // Only one load call — second startup was skipped
         verify(retryService, times(1)).loadRetryRequests();
-        verify(processorTask, timeout(500).times(1)).reprocess(anyList());
     }
 
     @Test
-    void shutdown_shouldSetInterruptedFlag() {
+    void startup_shouldProcessAgain_whenPreviousJobCompleted() throws InterruptedException {
+        List<RetryRequest> requests = List.of(mock(RetryRequest.class));
+        when(retryService.loadRetryRequests()).thenReturn(requests);
+
+        // First call
+        listener.startup();
+        // Wait for the async task to finish
+        TimeUnit.MILLISECONDS.sleep(200);
+
+        // Second call should succeed because the first job is done
+        listener.startup();
+
+        verify(retryService, times(2)).loadRetryRequests();
+        verify(processorTask, timeout(500).times(2)).reprocess(anyList());
+    }
+
+    @Test
+    void startup_shouldHandleException_whenLoadThrowsRuntimeException() {
+        when(retryService.loadRetryRequests()).thenThrow(new RuntimeException("DB connection failed"));
+
+        // Should not throw — the catch(Throwable) block handles it
+        listener.startup();
+
+        verify(retryService).loadRetryRequests();
+        verify(processorTask, never()).reprocess(anyList());
+    }
+
+    @Test
+    void shutdown_shouldSetInterruptedFlagAndShutdownExecutor() {
         listener.shutdown();
-        // No exception expected, flag is set internally
+        // After shutdown, startup should be skipped due to interrupted flag
+        listener.startup();
+        verify(retryService, never()).loadRetryRequests();
+    }
+
+    @Test
+    void shutdown_thenStartup_shouldNotProcess() {
+        List<RetryRequest> requests = List.of(mock(RetryRequest.class));
+        when(retryService.loadRetryRequests()).thenReturn(requests);
+
+        // Process normally first
+        listener.startup();
+        verify(retryService).loadRetryRequests();
+
+        // Shutdown
+        listener.shutdown();
+
+        // Should skip processing after shutdown
+        listener.startup();
+        verify(retryService, times(1)).loadRetryRequests();
     }
 }

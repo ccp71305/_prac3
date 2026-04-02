@@ -44,6 +44,27 @@ class WebBLServiceTest {
     }
 
     @Test
+    void claimAndLoadWebBLProcessRequests_delegatesToDao() {
+        List<WebBLProcessRequest> expected = List.of(WebBLProcessRequest.builder().webBLFeedId(1).blId(100).build());
+        when(webBLDao.claimAndLoadRequests()).thenReturn(expected);
+
+        List<WebBLProcessRequest> result = webBLService.claimAndLoadWebBLProcessRequests();
+
+        assertThat(result).isEqualTo(expected);
+        verify(webBLDao).claimAndLoadRequests();
+    }
+
+    @Test
+    void claimAndLoadWebBLProcessRequests_returnsEmptyList_whenNoneAvailable() {
+        when(webBLDao.claimAndLoadRequests()).thenReturn(List.of());
+
+        List<WebBLProcessRequest> result = webBLService.claimAndLoadWebBLProcessRequests();
+
+        assertThat(result).isEmpty();
+        verify(webBLDao).claimAndLoadRequests();
+    }
+
+    @Test
     void updateWebBLProcessRequests_delegatesToDao() {
         List<WebBLProcessRequest> requests = List.of(WebBLProcessRequest.builder().webBLFeedId(2).build());
         String status = "COMPLETED";

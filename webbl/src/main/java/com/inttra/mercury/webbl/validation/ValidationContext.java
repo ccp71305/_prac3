@@ -63,9 +63,9 @@ public class ValidationContext {
                 // auth represents this as lang_country formatted string, e.g. fr_FR
                 String[] parts = preferredLanguage.split("_", 2);
                 if (parts.length == 1) {
-                    return new Locale(parts[0]);
+                    return new Locale.Builder().setLanguage(parts[0]).build();
                 } else {
-                    return new Locale(parts[0], parts[1]);
+                    return new Locale.Builder().setLanguage(parts[0]).setRegion(parts[1]).build();
                 }
             } else {
                 return Locale.getDefault();

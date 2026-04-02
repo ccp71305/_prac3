@@ -24,11 +24,15 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyList;
@@ -83,6 +87,68 @@ class WebBLArchiveTaskTest {
         verify(geographyService, times(2)).getByLocationCode(anyString());
         verify(webBLService, times(1)).updateWebBLProcessRequests(anyList(), anyString());
         verify(webBLService, times(1)).getBlCrossReferenceType(anyInt());
+    }
+
+    @Test
+    void process_shouldHandleNullList() {
+        assertThatCode(() -> archiveTask.process(null))
+                .doesNotThrowAnyException();
+
+        verify(webBLService, never()).getBlCrossReferenceType(anyInt());
+    }
+
+    @Test
+    void process_shouldHandleEmptyList() {
+        assertThatCode(() -> archiveTask.process(Collections.emptyList()))
+                .doesNotThrowAnyException();
+
+        verify(webBLService, never()).getBlCrossReferenceType(anyInt());
+    }
+
+    @Test
+    void process_shouldHandleFewerItemsThanBatchSize() throws Exception {
+        BlCrossReferenceType blCrossReferenceType = initializeMocks();
+        doReturn(blCrossReferenceType).when(webBLService).getBlCrossReferenceType(anyInt());
+
+        int count = 3; // well under BATCH_SIZE of 50
+        List<WebBLProcessRequest> requests = IntStream.rangeClosed(1, count)
+                .mapToObj(i -> WebBLProcessRequest.builder().webBLFeedId(i).blId(i + 100).build())
+                .collect(Collectors.toList());
+
+        archiveTask.process(requests);
+
+        verify(webBLService, times(count)).getBlCrossReferenceType(anyInt());
+    }
+
+    @Test
+    void process_shouldHandleExactBatchSizeItems() throws Exception {
+        BlCrossReferenceType blCrossReferenceType = initializeMocks();
+        doReturn(blCrossReferenceType).when(webBLService).getBlCrossReferenceType(anyInt());
+
+        int count = WebBLArchiveTask.BATCH_SIZE; // exactly 50
+        List<WebBLProcessRequest> requests = IntStream.rangeClosed(1, count)
+                .mapToObj(i -> WebBLProcessRequest.builder().webBLFeedId(i).blId(i + 100).build())
+                .collect(Collectors.toList());
+
+        archiveTask.process(requests);
+
+        verify(webBLService, times(count)).getBlCrossReferenceType(anyInt());
+    }
+
+    @Test
+    void process_shouldHandleUnevenBatching() throws Exception {
+        BlCrossReferenceType blCrossReferenceType = initializeMocks();
+        doReturn(blCrossReferenceType).when(webBLService).getBlCrossReferenceType(anyInt());
+
+        int count = WebBLArchiveTask.BATCH_SIZE + 13; // 63 → batches of [50, 13]
+        List<WebBLProcessRequest> requests = IntStream.rangeClosed(1, count)
+                .mapToObj(i -> WebBLProcessRequest.builder().webBLFeedId(i).blId(i + 100).build())
+                .collect(Collectors.toList());
+
+        archiveTask.process(requests);
+
+        // every request should be mapped regardless of batch boundaries
+        verify(webBLService, times(count)).getBlCrossReferenceType(anyInt());
     }
 
     @Test
