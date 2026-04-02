@@ -161,7 +161,7 @@ public class ContainerEvent {
         private String offset;
         private String primaryKey;
         private String version;
-        private byte[] originalMessage;
+        private String originalMessage;
         @Builder.Default
         private List<ErrorDetail> errorDetail = new ArrayList<>();
     }
