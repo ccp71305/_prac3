@@ -591,4 +591,392 @@ public class SupplementationEmptyReferenceTest {
                     ref.getReferenceType() + " has blank value");
         }
     }
+
+    // ========================================================================================
+    // 8. Header — AMEND state (customer) and PENDING state (carrier)
+    // ========================================================================================
+
+    @Test
+    public void trimAndFilterReferences_customer_amend_removesBlankAndTrims() {
+        BookingRequestContract contract = new BookingRequestContract();
+        contract.setBookingState(BookingState.AMEND);
+        contract.setReferences(new ArrayList<>(Arrays.asList(
+                new BRReference(BRReferenceType.FreightForwarderRefNumber, " FF-AMENDED "),
+                new BRReference(BRReferenceType.ShipperReferenceNumber, null),
+                new BRReference(BRReferenceType.PurchaseOrderNumber, "")
+        )));
+
+        SupplementationUtil.trimAndFilterReferences(contract);
+
+        Assertions.assertEquals(1, contract.getReferences().size());
+        Assertions.assertEquals("FF-AMENDED", contract.getReferences().get(0).getReferenceValue());
+    }
+
+    @Test
+    public void trimAndFilterReferences_carrierPending_removesBlankAndTrims() {
+        ConfirmPendingMessage pending = new ConfirmPendingMessage();
+        pending.setBookingState(BookingState.PENDING);
+        pending.setReferences(new ArrayList<>(Arrays.asList(
+                new BCReference(BCReferenceType.BookingNumber, " BN-PENDING "),
+                new BCReference(BCReferenceType.FreightForwarderRefNumber, null),
+                new BCReference(BCReferenceType.ShipperReferenceNumber, "  ")
+        )));
+
+        SupplementationUtil.trimAndFilterReferences(pending);
+
+        Assertions.assertEquals(1, pending.getReferences().size());
+        Assertions.assertEquals("BN-PENDING", pending.getReferences().get(0).getReferenceValue());
+    }
+
+    @Test
+    public void trimAndFilterReferences_replace_removesBlankAndTrims() {
+        DeclineReplaceMessage replace = new DeclineReplaceMessage();
+        replace.setBookingState(BookingState.REPLACE);
+        replace.setReferences(new ArrayList<>(Arrays.asList(
+                new BCReference(BCReferenceType.BookingNumber, " BN-REPLACE "),
+                new BCReference(BCReferenceType.PurchaseOrderNumber, null),
+                new BCReference(BCReferenceType.FreightForwarderRefNumber, "")
+        )));
+
+        SupplementationUtil.trimAndFilterReferences(replace);
+
+        Assertions.assertEquals(1, replace.getReferences().size());
+        Assertions.assertEquals("BN-REPLACE", replace.getReferences().get(0).getReferenceValue());
+    }
+
+    // ========================================================================================
+    // 9. Null element in reference list (null object, not null value)
+    // ========================================================================================
+
+    @Test
+    public void trimAndFilterReferences_customer_nullElementInList_removed() {
+        BookingRequestContract contract = new BookingRequestContract();
+        contract.setBookingState(BookingState.REQUEST);
+        ArrayList<BRReference> refs = new ArrayList<>();
+        refs.add(null);
+        refs.add(new BRReference(BRReferenceType.BookingNumber, "BN-001"));
+        refs.add(null);
+        contract.setReferences(refs);
+
+        SupplementationUtil.trimAndFilterReferences(contract);
+
+        Assertions.assertEquals(1, contract.getReferences().size());
+        Assertions.assertEquals("BN-001", contract.getReferences().get(0).getReferenceValue());
+    }
+
+    @Test
+    public void trimAndFilterReferences_carrierConfirm_nullElementInList_removed() {
+        ConfirmPendingMessage confirm = new ConfirmPendingMessage();
+        confirm.setBookingState(BookingState.CONFIRM);
+        ArrayList<BCReference> refs = new ArrayList<>();
+        refs.add(null);
+        refs.add(new BCReference(BCReferenceType.BookingNumber, "BN-001"));
+        refs.add(null);
+        confirm.setReferences(refs);
+
+        SupplementationUtil.trimAndFilterReferences(confirm);
+
+        Assertions.assertEquals(1, confirm.getReferences().size());
+        Assertions.assertEquals("BN-001", confirm.getReferences().get(0).getReferenceValue());
+    }
+
+    @Test
+    public void trimAndFilterReferences_cargo_nullGoodsReferenceElement_removed() {
+        GoodsReference valid = new GoodsReference();
+        valid.setType(GoodsReferenceType.PurchaseOrderNumber);
+        valid.setValue("PO-001");
+
+        ArrayList<GoodsReference> goodsRefs = new ArrayList<>();
+        goodsRefs.add(null);
+        goodsRefs.add(valid);
+        goodsRefs.add(null);
+
+        PackageDetails pkg = PackageDetails.builder().goodsReferences(goodsRefs).build();
+
+        BookingRequestContract contract = new BookingRequestContract();
+        contract.setBookingState(BookingState.REQUEST);
+        contract.setPackageDetails(new ArrayList<>(List.of(pkg)));
+
+        SupplementationUtil.trimAndFilterReferences(contract);
+
+        Assertions.assertEquals(1, pkg.getGoodsReferences().size());
+        Assertions.assertEquals("PO-001", pkg.getGoodsReferences().get(0).getValue());
+    }
+
+    @Test
+    public void trimAndFilterReferences_equipment_nullEquipmentReferenceElement_removed() {
+        ArrayList<EquipmentReference> eqRefs = new ArrayList<>();
+        eqRefs.add(null);
+        eqRefs.add(new EquipmentReference(EquipmentReferenceType.PurchaseOrderNumber.name(), "PO-001"));
+        eqRefs.add(null);
+
+        Equipment equip = Equipment.builder().references(eqRefs).build();
+
+        BookingRequestContract contract = new BookingRequestContract();
+        contract.setBookingState(BookingState.REQUEST);
+        contract.setEquipments(new ArrayList<>(List.of(equip)));
+
+        SupplementationUtil.trimAndFilterReferences(contract);
+
+        Assertions.assertEquals(1, equip.getReferences().size());
+        Assertions.assertEquals("PO-001", equip.getReferences().get(0).getEquipmentReferenceValue());
+    }
+
+    // ========================================================================================
+    // 10. Null PackageDetails / Equipment element in list
+    // ========================================================================================
+
+    @Test
+    public void trimAndFilterReferences_cargo_nullPackageDetailsElement_safe() {
+        GoodsReference valid = new GoodsReference();
+        valid.setType(GoodsReferenceType.PurchaseOrderNumber);
+        valid.setValue(" PO-001 ");
+
+        PackageDetails validPkg = PackageDetails.builder()
+                .goodsReferences(new ArrayList<>(List.of(valid)))
+                .build();
+
+        ArrayList<PackageDetails> pkgList = new ArrayList<>();
+        pkgList.add(null);
+        pkgList.add(validPkg);
+        pkgList.add(null);
+
+        BookingRequestContract contract = new BookingRequestContract();
+        contract.setBookingState(BookingState.REQUEST);
+        contract.setPackageDetails(pkgList);
+
+        SupplementationUtil.trimAndFilterReferences(contract);
+
+        Assertions.assertEquals(1, validPkg.getGoodsReferences().size());
+        Assertions.assertEquals("PO-001", validPkg.getGoodsReferences().get(0).getValue());
+    }
+
+    @Test
+    public void trimAndFilterReferences_equipment_nullEquipmentElement_safe() {
+        Equipment validEquip = Equipment.builder()
+                .references(new ArrayList<>(List.of(
+                        new EquipmentReference(EquipmentReferenceType.CustomerLoadReference.name(), " CLR-001 ")
+                )))
+                .build();
+
+        ArrayList<Equipment> equipList = new ArrayList<>();
+        equipList.add(null);
+        equipList.add(validEquip);
+        equipList.add(null);
+
+        BookingRequestContract contract = new BookingRequestContract();
+        contract.setBookingState(BookingState.REQUEST);
+        contract.setEquipments(equipList);
+
+        SupplementationUtil.trimAndFilterReferences(contract);
+
+        Assertions.assertEquals(1, validEquip.getReferences().size());
+        Assertions.assertEquals("CLR-001", validEquip.getReferences().get(0).getEquipmentReferenceValue());
+    }
+
+    // ========================================================================================
+    // 11. trimAndFilterCustomerReferences (standalone utility)
+    // ========================================================================================
+
+    @Test
+    public void trimAndFilterCustomerReferences_nullInput_returnsEmptyList() {
+        List<BRReference> result = SupplementationUtil.trimAndFilterCustomerReferences(null);
+        Assertions.assertNotNull(result);
+        Assertions.assertTrue(result.isEmpty());
+    }
+
+    @Test
+    public void trimAndFilterCustomerReferences_mixedInput_filtersAndTrims() {
+        List<BRReference> refs = new ArrayList<>(Arrays.asList(
+                new BRReference(BRReferenceType.FreightForwarderRefNumber, "  FF-001  "),
+                null,
+                new BRReference(BRReferenceType.ShipperReferenceNumber, null),
+                new BRReference(BRReferenceType.PurchaseOrderNumber, ""),
+                new BRReference(BRReferenceType.BookingNumber, "   "),
+                new BRReference(BRReferenceType.ContractNumber, "CT-001")
+        ));
+
+        List<BRReference> result = SupplementationUtil.trimAndFilterCustomerReferences(refs);
+
+        Assertions.assertEquals(2, result.size());
+        Assertions.assertEquals("FF-001", result.get(0).getReferenceValue());
+        Assertions.assertEquals("CT-001", result.get(1).getReferenceValue());
+    }
+
+    @Test
+    public void trimAndFilterCustomerReferences_allBlank_returnsEmptyList() {
+        List<BRReference> refs = new ArrayList<>(Arrays.asList(
+                new BRReference(BRReferenceType.FreightForwarderRefNumber, null),
+                new BRReference(BRReferenceType.ShipperReferenceNumber, ""),
+                new BRReference(BRReferenceType.PurchaseOrderNumber, "   ")
+        ));
+
+        List<BRReference> result = SupplementationUtil.trimAndFilterCustomerReferences(refs);
+
+        Assertions.assertTrue(result.isEmpty());
+    }
+
+    @Test
+    public void trimAndFilterCustomerReferences_allValid_allPreservedAndTrimmed() {
+        List<BRReference> refs = new ArrayList<>(Arrays.asList(
+                new BRReference(BRReferenceType.FreightForwarderRefNumber, "FF-001"),
+                new BRReference(BRReferenceType.ShipperReferenceNumber, " SI-001 ")
+        ));
+
+        List<BRReference> result = SupplementationUtil.trimAndFilterCustomerReferences(refs);
+
+        Assertions.assertEquals(2, result.size());
+        Assertions.assertEquals("FF-001", result.get(0).getReferenceValue());
+        Assertions.assertEquals("SI-001", result.get(1).getReferenceValue());
+    }
+
+    // ========================================================================================
+    // 12. Idempotency — calling trimAndFilterReferences twice produces same result
+    // ========================================================================================
+
+    @Test
+    public void trimAndFilterReferences_idempotent_callingTwiceIsSafe() {
+        BookingRequestContract contract = new BookingRequestContract();
+        contract.setBookingState(BookingState.REQUEST);
+        contract.setReferences(new ArrayList<>(Arrays.asList(
+                new BRReference(BRReferenceType.FreightForwarderRefNumber, " FF-001 "),
+                new BRReference(BRReferenceType.ShipperReferenceNumber, null),
+                new BRReference(BRReferenceType.PurchaseOrderNumber, "")
+        )));
+
+        GoodsReference gr = new GoodsReference();
+        gr.setType(GoodsReferenceType.PurchaseOrderNumber);
+        gr.setValue(" PO-CARGO ");
+        PackageDetails pkg = PackageDetails.builder()
+                .goodsReferences(new ArrayList<>(List.of(gr)))
+                .build();
+        contract.setPackageDetails(new ArrayList<>(List.of(pkg)));
+
+        Equipment equip = Equipment.builder()
+                .references(new ArrayList<>(List.of(
+                        new EquipmentReference(EquipmentReferenceType.CustomerLoadReference.name(), " CLR-001 ")
+                )))
+                .build();
+        contract.setEquipments(new ArrayList<>(List.of(equip)));
+
+        SupplementationUtil.trimAndFilterReferences(contract);
+        // Call again
+        SupplementationUtil.trimAndFilterReferences(contract);
+
+        Assertions.assertEquals(1, contract.getReferences().size());
+        Assertions.assertEquals("FF-001", contract.getReferences().get(0).getReferenceValue());
+        Assertions.assertEquals(1, pkg.getGoodsReferences().size());
+        Assertions.assertEquals("PO-CARGO", pkg.getGoodsReferences().get(0).getValue());
+        Assertions.assertEquals(1, equip.getReferences().size());
+        Assertions.assertEquals("CLR-001", equip.getReferences().get(0).getEquipmentReferenceValue());
+    }
+
+    // ========================================================================================
+    // 13. supplementCarrierReferences — valid customer refs survive and get trimmed
+    // ========================================================================================
+
+    @Test
+    public void supplementCarrierReferences_validCustomerRefs_supplementedAndTrimmed() {
+        BookingRequestContract request = new BookingRequestContract();
+        request.setBookingState(BookingState.REQUEST);
+        request.setReferences(CollectionSupport.list(
+                new BRReference(BRReferenceType.FreightForwarderRefNumber, " FF-VALID "),
+                new BRReference(BRReferenceType.PurchaseOrderNumber, " PO-VALID "),
+                new BRReference(BRReferenceType.ShipperReferenceNumber, " SI-VALID ")
+        ));
+        BookingDetail detail0 = new BookingDetail();
+        detail0.setState(BookingState.REQUEST);
+        detail0.setPayload(request);
+
+        ConfirmPendingMessage confirm = new ConfirmPendingMessage();
+        confirm.setBookingState(BookingState.CONFIRM);
+        confirm.setReferences(new ArrayList<>(CollectionSupport.list(
+                new BCReference(BCReferenceType.BookingNumber, "BN-001")
+        )));
+        BookingDetail detail1 = new BookingDetail();
+        detail1.setState(BookingState.CONFIRM);
+        detail1.setPayload(confirm);
+
+        Booking booking = new Booking();
+        booking.setDetails(CollectionSupport.list(detail0, detail1));
+        SupplementationUtil.supplementCarrierReferences(confirm, booking);
+        SupplementationUtil.trimAndFilterReferences(confirm);
+
+        // Valid customer refs should be supplemented into carrier confirm
+        Assertions.assertTrue(confirm.getReferences().stream()
+                .anyMatch(r -> r.getReferenceType() == BCReferenceType.FreightForwarderRefNumber));
+        Assertions.assertTrue(confirm.getReferences().stream()
+                .anyMatch(r -> r.getReferenceType() == BCReferenceType.PurchaseOrderNumber));
+        Assertions.assertTrue(confirm.getReferences().stream()
+                .anyMatch(r -> r.getReferenceType() == BCReferenceType.ShipperReferenceNumber));
+
+        // All values should be non-blank after trimAndFilter
+        for (BCReference ref : confirm.getReferences()) {
+            Assertions.assertTrue(StringUtils.isNotBlank(ref.getReferenceValue()),
+                    ref.getReferenceType() + " has blank value");
+        }
+    }
+
+    @Test
+    public void supplementCarrierReferences_replace_validCustomerRefs_supplemented() {
+        BookingRequestContract request = new BookingRequestContract();
+        request.setBookingState(BookingState.REQUEST);
+        request.setReferences(CollectionSupport.list(
+                new BRReference(BRReferenceType.FreightForwarderRefNumber, "FF-001"),
+                new BRReference(BRReferenceType.PurchaseOrderNumber, null)
+        ));
+        BookingDetail detail0 = new BookingDetail();
+        detail0.setState(BookingState.REQUEST);
+        detail0.setPayload(request);
+
+        ConfirmPendingMessage confirm = new ConfirmPendingMessage();
+        confirm.setBookingState(BookingState.CONFIRM);
+        confirm.setReferences(CollectionSupport.list(
+                new BCReference(BCReferenceType.BookingNumber, "BN-001")
+        ));
+        BookingDetail detail1 = new BookingDetail();
+        detail1.setState(BookingState.CONFIRM);
+        detail1.setPayload(confirm);
+
+        DeclineReplaceMessage replace = new DeclineReplaceMessage();
+        replace.setBookingState(BookingState.REPLACE);
+        BookingDetail detail2 = new BookingDetail();
+        detail2.setState(BookingState.REPLACE);
+        detail2.setPayload(replace);
+
+        Booking booking = new Booking();
+        booking.setDetails(CollectionSupport.list(detail0, detail1, detail2));
+        SupplementationUtil.supplementCarrierReferences(replace, booking);
+        SupplementationUtil.trimAndFilterReferences(replace);
+
+        // FF should be supplemented, PO (null) should not
+        Assertions.assertTrue(replace.getReferences().stream()
+                .anyMatch(r -> r.getReferenceType() == BCReferenceType.FreightForwarderRefNumber
+                        && "FF-001".equals(r.getReferenceValue())));
+
+        for (BCReference ref : replace.getReferences()) {
+            Assertions.assertTrue(StringUtils.isNotBlank(ref.getReferenceValue()),
+                    ref.getReferenceType() + " has blank value in replace OB");
+        }
+    }
+
+    // ========================================================================================
+    // 14. DeclineReplaceMessage — no cargo/equipment, safe to call
+    // ========================================================================================
+
+    @Test
+    public void trimAndFilterReferences_decline_noCargo_noEquipment_safe() {
+        DeclineReplaceMessage decline = new DeclineReplaceMessage();
+        decline.setBookingState(BookingState.DECLINE);
+        decline.setReferences(new ArrayList<>(Arrays.asList(
+                new BCReference(BCReferenceType.BookingNumber, "BN-001"),
+                new BCReference(BCReferenceType.FreightForwarderRefNumber, null)
+        )));
+
+        // DeclineReplaceMessage has no cargo/equipment — should not throw
+        SupplementationUtil.trimAndFilterReferences(decline);
+
+        Assertions.assertEquals(1, decline.getReferences().size());
+        Assertions.assertEquals("BN-001", decline.getReferences().get(0).getReferenceValue());
+    }
 }
