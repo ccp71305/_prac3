@@ -1,6 +1,5 @@
 package com.inttra.mercury.booking.model.Common.Artifacts;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.inttra.mercury.booking.model.Common.Types.TemperatureType;
 import lombok.AllArgsConstructor;
@@ -14,7 +13,6 @@ import jakarta.validation.constraints.Size;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-@DynamoDBDocument
 @Builder
 public class Temperature {
     @JsonIgnore

@@ -1,14 +1,15 @@
 package com.inttra.mercury.booking.elasticsearch;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBScanExpression;
-import com.amazonaws.services.dynamodbv2.datamodeling.PaginatedScanList;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
+import com.google.inject.Key;
+import com.google.inject.TypeLiteral;
 import com.inttra.mercury.booking.config.BookingApplicationInjector;
 import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
+import com.inttra.mercury.cloudsdk.database.api.DatabaseRepository;
+import com.inttra.mercury.cloudsdk.database.api.id.DefaultCompositeKey;
 import com.inttra.mercury.module.ApplicationConfigurationInjector;
 import com.inttra.mercury.module.JerseyClientModule;
 import io.dropwizard.core.Application;
@@ -39,9 +40,11 @@ public class RebuildIndex extends EnvironmentCommand<BookingConfig> {
     	
     	Indexer indexer = injector.getInstance(Indexer.class);
     	
-    	DynamoDBMapper mapper = injector.getInstance(DynamoDBMapper.class);
+    	@SuppressWarnings("unchecked")
+    	DatabaseRepository<BookingDetail, DefaultCompositeKey<String, String>> repository =
+    			injector.getInstance(Key.get(new TypeLiteral<DatabaseRepository<BookingDetail, DefaultCompositeKey<String, String>>>() {}));
     	
-    	PaginatedScanList<BookingDetail> results = mapper.scan(BookingDetail.class, new DynamoDBScanExpression());
+    	List<BookingDetail> results = repository.findAll();
     	
     	int count = 0;
     	int failed = 0;

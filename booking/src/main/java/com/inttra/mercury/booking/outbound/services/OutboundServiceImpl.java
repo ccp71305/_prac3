@@ -63,9 +63,9 @@ import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.booking.validation.ValidationError;
-import com.inttra.mercury.email.model.EmailSendResult;
-import com.inttra.mercury.email.module.EmailSenderConfig;
-import com.inttra.mercury.email.service.EmailResultCollector;
+import com.inttra.mercury.cloudsdk.email.model.EmailSendResult;
+import com.inttra.mercury.booking.config.BookingEmailConfig;
+import com.inttra.mercury.cloudsdk.email.legacy.api.EmailResultCollector;
 import com.inttra.mercury.util.CollectionSupport;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
@@ -128,7 +128,7 @@ public class OutboundServiceImpl implements OutboundService {
     private final CustomizationHandler customizationHandler;
     private final BookingDetailDao bookingDetailDao;
     private final WebHookService webHookService;
-    private final EmailSenderConfig emailSenderConfig;
+    private final BookingEmailConfig bookingEmailConfig;
     private final PartyNameAddressFormatter partyNameAddressFormatter;
     private final ServiceHelper serviceHelper;
     private WatermillConfig watermillConfig;
@@ -154,7 +154,7 @@ public class OutboundServiceImpl implements OutboundService {
             MigrationLogic migrationLogic,
             WebHookService webHookService,
             IntegrationProfileFormatService integrationProfileFormatService,
-            EmailSenderConfig emailSenderConfig,
+            BookingEmailConfig bookingEmailConfig,
             PartyNameAddressFormatter partyNameAddressFormatter,
             ServiceHelper serviceHelper, WatermillConfig watermillConfig,
             WatermillService watermillService,
@@ -175,7 +175,7 @@ public class OutboundServiceImpl implements OutboundService {
         this.executorService = executor;
         this.webHookService = webHookService;
         this.integrationProfileFormatService = integrationProfileFormatService;
-        this.emailSenderConfig = emailSenderConfig;
+        this.bookingEmailConfig = bookingEmailConfig;
         this.partyNameAddressFormatter = partyNameAddressFormatter;
         this.serviceHelper = serviceHelper;
         this.watermillConfig = watermillConfig;
@@ -1067,7 +1067,7 @@ public class OutboundServiceImpl implements OutboundService {
 
         Format format = getFormat(metaData);
         IntegrationProfile profile = getIntegrationProfileById(metaData);
-        List<String> internalRecipients = emailSenderConfig.getInternalEmails();
+        List<String> internalRecipients = bookingEmailConfig.getInternalEmails();
         // filter for blacklist emails
         internalRecipients = blacklistEmailService.validate(internalRecipients);
         if (!internalRecipients.isEmpty()) {
@@ -1080,7 +1080,7 @@ public class OutboundServiceImpl implements OutboundService {
         } else {
             // Internal email is configured in booking config.
             // if this is empty then it is either not configured or has been blacklisted
-            log.warn("Internal Email {} is blacklisted or not configured for workflowId {}", emailSenderConfig.getInternalEmails(),Booking.getWorkflowId(metaData));
+            log.warn("Internal Email {} is blacklisted or not configured for workflowId {}", bookingEmailConfig.getInternalEmails(),Booking.getWorkflowId(metaData));
         }
         publishErrorsToTracking(inputContract, metaData, null, tokenAccumalator, event, exception);
     }
@@ -1091,7 +1091,7 @@ public class OutboundServiceImpl implements OutboundService {
 
         Format format = getFormat(metaData);
         IntegrationProfile profile = getIntegrationProfileById(metaData);
-        List<String> internalRecipients = emailSenderConfig.getInternalEmails();
+        List<String> internalRecipients = bookingEmailConfig.getInternalEmails();
         // Filer for blacklist
         internalRecipients = blacklistEmailService.validate(internalRecipients);
         if (!internalRecipients.isEmpty()) {
@@ -1104,7 +1104,7 @@ public class OutboundServiceImpl implements OutboundService {
         } else {
             // Internal email is configured in booking config.
             // if this is empty then it is either not configured or has been blacklisted
-            log.warn("Internal Email {} is blacklisted or not configured for workflowId {} ", emailSenderConfig.getInternalEmails(),Booking.getWorkflowId(metaData));
+            log.warn("Internal Email {} is blacklisted or not configured for workflowId {} ", bookingEmailConfig.getInternalEmails(),Booking.getWorkflowId(metaData));
         }
         publishErrorsToTracking(null, metaData, errors, tokenAccumulator, event, null);
     }

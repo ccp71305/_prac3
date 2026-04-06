@@ -1,7 +1,5 @@
 package com.inttra.mercury.booking.outbound.model;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.google.common.base.Strings;
@@ -25,7 +23,6 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-@DynamoDBDocument
 public class EnrichedAttributes {
 
     private List<LocationAdditionalInfo> transactionLocationInfoList = new ArrayList<>();
@@ -54,7 +51,7 @@ public class EnrichedAttributes {
     }
 
     @JsonIgnore
-    @DynamoDBIgnore
+
     public Optional<LocationAdditionalInfo> getLocationAdditionalInfoForLocation(Location location) {
         if(location != null && transactionLocationInfoList != null && !transactionLocationInfoList.isEmpty()) {
           return transactionLocationInfoList.stream()
@@ -64,7 +61,7 @@ public class EnrichedAttributes {
     }
 
     @JsonIgnore
-    @DynamoDBIgnore
+
     private boolean isMatch(LocationAdditionalInfo locationAdditionalInfo, Location location) {
         boolean result = false;
         if(locationAdditionalInfo != null && location != null) {
@@ -81,7 +78,7 @@ public class EnrichedAttributes {
     }
 
     @JsonIgnore
-    @DynamoDBIgnore
+
     public TransactionParty getResolvedParty(PartyRole partyRole) {
         if(transactionPartyList != null) {
             return transactionPartyList.stream().filter(party -> partyRole.equals(party.calcPartyRole()))
@@ -91,7 +88,7 @@ public class EnrichedAttributes {
     }
 
     @JsonIgnore
-    @DynamoDBIgnore
+
     private boolean compareEnumForNull(Enum one, Enum two) {
         if(one == null && two == null) {
             return true;

@@ -1,6 +1,6 @@
 package com.inttra.mercury.booking.util;
 
-import com.amazonaws.services.dynamodbv2.model.ConditionalCheckFailedException;
+import software.amazon.awssdk.services.dynamodb.model.ConditionalCheckFailedException;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import lombok.extern.slf4j.Slf4j;
@@ -62,7 +62,7 @@ public class SequenceIdProvider {
                 log.info("Retrying :  " + retry);
                 return nextLowerBound();
             } else {
-                throw  new ConditionalCheckFailedException("Failed to generate sequence Id after 10 re-tries!");
+                throw ConditionalCheckFailedException.builder().message("Failed to generate sequence Id after 10 re-tries!").build();
             }
         }
         return sequenceId.getId();

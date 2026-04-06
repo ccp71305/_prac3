@@ -1,15 +1,10 @@
 package com.inttra.mercury.booking.template.persistence;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
-import com.amazonaws.services.dynamodbv2.model.AttributeValue;
 import com.inttra.mercury.booking.template.model.TemplateSummary;
-import com.inttra.mercury.dynamo.respository.DYNAMO_READ_BEHAVIOUR;
-import com.inttra.mercury.dynamo.respository.DynamoDBCrudRepository;
-import com.inttra.mercury.dynamo.respository.DynamoRepositoryConfig;
-import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
-import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKey;
-import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKeyImpl;
+import com.inttra.mercury.cloudsdk.database.api.DatabaseRepository;
+import com.inttra.mercury.cloudsdk.database.api.id.DefaultCompositeKey;
+import com.inttra.mercury.cloudsdk.database.impl.DefaultQuerySpec;
+import com.inttra.mercury.cloudsdk.database.model.CloudAttributeValue;
 
 import java.util.HashMap;
 import java.util.List;
@@ -18,51 +13,107 @@ import java.util.Optional;
 
 import jakarta.inject.Inject;
 
-public class TemplateSummaryDao extends DynamoDBCrudRepository<TemplateSummary, DynamoHashAndSortKey<String, String>> {
+/**
+ * Data Access Object for {@link TemplateSummary} entities.
+ * Migrated to cloud-sdk's DatabaseRepository using AWS SDK 2.x.
+ */
+public class TemplateSummaryDao {
 
-	@Inject
-	public TemplateSummaryDao(DynamoDBMapper dynamoDBMapper, DynamoDBMapperConfig dynamoDBMapperConfig) {
-        super(dynamoDBMapper,
-                dynamoDBMapperConfig,
-                DynamoRepositoryConfig
-                    .builder()
-                    .domainType(TemplateSummary.class)
-                    .build()
-            );
-	}
-	
-	public List<TemplateSummary> findByCompanyId(Integer companyId) {
-		Map<String, AttributeValue> expressionAttributeValues = new HashMap<String, AttributeValue>();
-		expressionAttributeValues.put(":hashKeyValue", new AttributeValue().withS(String.valueOf(companyId)));
-		expressionAttributeValues.put(":sortKeyValue", new AttributeValue().withS("s_"));
-		return query(null, expressionAttributeValues, "hashKey = :hashKeyValue and begins_with(sortKey, :sortKeyValue)");
-	}
+    private final DatabaseRepository<TemplateSummary, DefaultCompositeKey<String, String>> repository;
 
-	public List<TemplateSummary> findByCompanyIdAndCarrierId(Integer companyId, Integer carrierId) {
-		Map<String, AttributeValue> expressionAttributeValues = new HashMap<String, AttributeValue>();
-		expressionAttributeValues.put(":hashKeyValue", new AttributeValue().withS(String.valueOf(companyId)));
-		expressionAttributeValues.put(":sortKeyValue", new AttributeValue().withS("s_"));
-		expressionAttributeValues.put(":carrierId", new AttributeValue().withN(String.valueOf(carrierId)));
-		return query(null, expressionAttributeValues, "hashKey = :hashKeyValue and begins_with(sortKey, :sortKeyValue)", "carrierId = :carrierId",
-				DYNAMO_READ_BEHAVIOUR.NOT_CONSISTENT);
-	}
+    @Inject
+    public TemplateSummaryDao(DatabaseRepository<TemplateSummary, DefaultCompositeKey<String, String>> repository) {
+        this.repository = repository;
+    }
 
-	public List<TemplateSummary> findByCompanyIdAndPortOfDischargeLocationCode(Integer companyId, String portOfDischargeLocationCode) {
-		Map<String, AttributeValue> expressionAttributeValues = new HashMap<String, AttributeValue>();
-		expressionAttributeValues.put(":hashKeyValue", new AttributeValue().withS(String.valueOf(companyId)));
-		expressionAttributeValues.put(":sortKeyValue", new AttributeValue().withS("s_"));
-		expressionAttributeValues.put(":portOfDischargeLocationCode", new AttributeValue().withS(portOfDischargeLocationCode));
-		return query(null, expressionAttributeValues, "hashKey = :hashKeyValue and begins_with(sortKey, :sortKeyValue)", "portOfDischargeLocationCode = :portOfDischargeLocationCode",
-				DYNAMO_READ_BEHAVIOUR.NOT_CONSISTENT);
-	}
+    /**
+     * Saves a TemplateSummary entity to DynamoDB.
+     *
+     * @param templateSummary the entity to save
+     * @return the saved entity
+     */
+    public TemplateSummary save(TemplateSummary templateSummary) {
+        return repository.save(templateSummary);
+    }
 
-	public Optional<TemplateSummary> findByCompanyIdAndName(Integer companyId, String name) {
-		return findOne(new DynamoHashAndSortKeyImpl<String, String>(String.valueOf(companyId), TemplateSummary.calcSortKey(name)));
-	}
-	
-	public void delete(Integer companyId, String name) throws DBRecordNotFoundException {
-		deleteById(new DynamoHashAndSortKeyImpl<String, String>(String.valueOf(companyId), TemplateSummary.calcSortKey(name)));
-	}
+    /**
+     * Finds all templates for a given company ID with sort key prefix filter.
+     *
+     * @param companyId the company ID (partition key)
+     * @return list of TemplateSummary for the company
+     */
+    public List<TemplateSummary> findByCompanyId(Integer companyId) {
+        DefaultQuerySpec querySpec = DefaultQuerySpec.builder()
+            .partitionKeyValue(CloudAttributeValue.ofString(String.valueOf(companyId)))
+            .sortKeyName("sortKey")
+            .sortKeyValue(CloudAttributeValue.ofString("s_"))
+            .sortKeyCondition("BEGINS_WITH")
+            .build();
+        return repository.query(querySpec);
+    }
 
+    /**
+     * Finds templates for a company filtered by carrier ID.
+     *
+     * @param companyId the company ID (partition key)
+     * @param carrierId the carrier ID to filter by
+     * @return list of matching TemplateSummary entities
+     */
+    public List<TemplateSummary> findByCompanyIdAndCarrierId(Integer companyId, Integer carrierId) {
+        Map<String, CloudAttributeValue> expressionValues = new HashMap<>();
+        expressionValues.put(":carrierId", CloudAttributeValue.ofNumber(carrierId));
 
+        DefaultQuerySpec querySpec = DefaultQuerySpec.builder()
+            .partitionKeyValue(CloudAttributeValue.ofString(String.valueOf(companyId)))
+            .sortKeyName("sortKey")
+            .sortKeyValue(CloudAttributeValue.ofString("s_"))
+            .sortKeyCondition("BEGINS_WITH")
+            .filterExpression("carrierId = :carrierId")
+            .expressionAttributeValues(expressionValues)
+            .build();
+        return repository.query(querySpec);
+    }
+
+    /**
+     * Finds templates for a company filtered by port of discharge location code.
+     *
+     * @param companyId the company ID (partition key)
+     * @param portOfDischargeLocationCode the port code to filter by
+     * @return list of matching TemplateSummary entities
+     */
+    public List<TemplateSummary> findByCompanyIdAndPortOfDischargeLocationCode(Integer companyId, String portOfDischargeLocationCode) {
+        Map<String, CloudAttributeValue> expressionValues = new HashMap<>();
+        expressionValues.put(":portOfDischargeLocationCode", CloudAttributeValue.ofString(portOfDischargeLocationCode));
+
+        DefaultQuerySpec querySpec = DefaultQuerySpec.builder()
+            .partitionKeyValue(CloudAttributeValue.ofString(String.valueOf(companyId)))
+            .sortKeyName("sortKey")
+            .sortKeyValue(CloudAttributeValue.ofString("s_"))
+            .sortKeyCondition("BEGINS_WITH")
+            .filterExpression("portOfDischargeLocationCode = :portOfDischargeLocationCode")
+            .expressionAttributeValues(expressionValues)
+            .build();
+        return repository.query(querySpec);
+    }
+
+    /**
+     * Finds a specific template by company ID and name.
+     *
+     * @param companyId the company ID (partition key)
+     * @param name the template name
+     * @return optional containing the found entity
+     */
+    public Optional<TemplateSummary> findByCompanyIdAndName(Integer companyId, String name) {
+        return repository.findById(new DefaultCompositeKey<>(String.valueOf(companyId), TemplateSummary.calcSortKey(name)));
+    }
+
+    /**
+     * Deletes a template by company ID and name.
+     *
+     * @param companyId the company ID (partition key)
+     * @param name the template name
+     */
+    public void delete(Integer companyId, String name) {
+        repository.deleteById(new DefaultCompositeKey<>(String.valueOf(companyId), TemplateSummary.calcSortKey(name)));
+    }
 }

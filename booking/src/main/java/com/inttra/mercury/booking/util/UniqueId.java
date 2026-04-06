@@ -1,56 +1,80 @@
 package com.inttra.mercury.booking.util;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBHashKey;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
-
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverted;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.inttra.mercury.booking.dynamodb.Expires;
-import com.inttra.mercury.booking.dynamodb.OffsetDateTimeTypeConverter;
-import com.inttra.mercury.booking.model.DateToEpochSecond;
-import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
+import com.inttra.mercury.cloudsdk.database.annotation.TTL;
+import com.inttra.mercury.cloudsdk.database.annotation.Table;
+import com.inttra.mercury.cloudsdk.database.converter.DateEpochSecondAttributeConverter;
+import com.inttra.mercury.cloudsdk.database.converter.OffsetDateTimeTypeConverter;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
+import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbAttribute;
+import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbBean;
+import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbConvertedBy;
+import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbPartitionKey;
 
 import java.time.OffsetDateTime;
 import java.util.Date;
 
-@DynamoDBTable(tableName = "UniqueId")
+/**
+ * DynamoDB entity for generating unique IDs.
+ * Migrated to AWS SDK 2.x Enhanced Client.
+ */
+@Table(name = "UniqueId")
+@DynamoDbBean
 @Data
 @NoArgsConstructor
-@EqualsAndHashCode()
-public class UniqueId implements Expires, DynamoHashKey<Long> {
+@EqualsAndHashCode
+public class UniqueId implements Expires {
 
-    @DynamoDBTypeConverted(converter = OffsetDateTimeTypeConverter.class)
+    private Long id;
+
     @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSSZ", timezone = "UTC")
     private OffsetDateTime dateTime;
 
-    @DynamoDBAttribute
-    @DynamoDBTypeConverted(converter = DateToEpochSecond.class)
+    @TTL
     private Date expiresOn;
 
-    @DynamoDBIgnore
-    private Long id;
-
     public UniqueId(Long id, OffsetDateTime dateTime, Date expiresOn) {
-        this.dateTime = dateTime;
         this.id = id;
+        this.dateTime = dateTime;
         this.expiresOn = expiresOn;
     }
 
+    @DynamoDbPartitionKey
+    @DynamoDbAttribute("id")
+    public Long getId() {
+        return this.id;
+    }
+
+    @DynamoDbConvertedBy(OffsetDateTimeTypeConverter.class)
+    @DynamoDbAttribute("dateTime")
+    public OffsetDateTime getDateTime() {
+        return this.dateTime;
+    }
+
     @Override
+    @DynamoDbConvertedBy(DateEpochSecondAttributeConverter.class)
+    @DynamoDbAttribute("expiresOn")
+    public Date getExpiresOn() {
+        return this.expiresOn;
+    }
+
+    /**
+     * @deprecated Use getId() instead. Kept for backward compatibility.
+     */
+    @Deprecated
     @JsonIgnore
-    @DynamoDBHashKey
-    @DynamoDBAttribute(attributeName = "id")
     public Long getHashKey() {
         return this.id;
     }
 
-    @Override
+    /**
+     * @deprecated Use setId() instead. Kept for backward compatibility.
+     */
+    @Deprecated
     public void setHashKey(Long hashKey) {
         this.id = hashKey;
     }

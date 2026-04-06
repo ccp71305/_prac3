@@ -1,7 +1,5 @@
 package com.inttra.mercury.booking.rapidreservation.service;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
-import com.amazonaws.services.dynamodbv2.model.ConditionalCheckFailedException;
 import com.google.common.base.Strings;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
@@ -31,6 +29,7 @@ import com.inttra.mercury.booking.rapidreservation.model.TargetType;
 import com.inttra.mercury.booking.rapidreservation.model.ValueType;
 import com.inttra.mercury.booking.rapidreservation.persistence.RapidReservationDao;
 import com.inttra.mercury.util.CollectionSupport;
+import software.amazon.awssdk.services.dynamodb.model.ConditionalCheckFailedException;
 import org.mockito.Mockito;
 import org.mockito.invocation.InvocationOnMock;
 import org.mockito.stubbing.Answer;
@@ -127,7 +126,7 @@ public class RapidReservationServiceTest {
           .range2(Range.builder().startingValue(10002L).endingValue(20002L).replenishAt(15002L).build())
           .audit(new Audit(actor)).build();
 
-    when(rapidReservationDao.save(rrRequest, DynamoDBMapperConfig.SaveBehavior.CLOBBER)).thenReturn(rrRequest);
+    when(rapidReservationDao.save(rrRequest)).thenReturn(rrRequest);
     RapidReservation result = rapidReservationService.createOrUpdateRapidReservation(actor, rrRequest);
     Assert.assertNotNull(result);
     Assert.assertEquals(rrRequest, result);
@@ -214,7 +213,7 @@ public class RapidReservationServiceTest {
         .build();
 
     String name = rrConfigWithConditions.getName();
-    when(rapidReservationDao.save(rrConfigWithConditions,DynamoDBMapperConfig.SaveBehavior.UPDATE_SKIP_NULL_ATTRIBUTES)).thenReturn(rrExpected);
+    when(rapidReservationDao.update(rrConfigWithConditions)).thenReturn(rrExpected);
     when(rapidReservationDao.findByInttraCompanyId_Name(carrierID, name)).thenReturn(Optional.ofNullable(rrConfigWithConditions));
     RapidReservation result = rapidReservationService.addRange(actor, carrierID, name, rangeNew);
     Assert.assertNotNull(result);
@@ -236,7 +235,7 @@ public class RapidReservationServiceTest {
 			  .lastUsedValue(123L)
 			  .build();
 	  
-	  when(rapidReservationDao.save(any(RapidReservation.class), eq(DynamoDBMapperConfig.SaveBehavior.UPDATE_SKIP_NULL_ATTRIBUTES))).thenAnswer(new Answer<RapidReservation>() {
+	  when(rapidReservationDao.update(any(RapidReservation.class))).thenAnswer(new Answer<RapidReservation>() {
 		@Override
 		public RapidReservation answer(InvocationOnMock invocation) throws Throwable {
 			return invocation.getArgument(0);
@@ -424,14 +423,14 @@ public class RapidReservationServiceTest {
                 .transactionPartyList(Arrays.asList(carrier, booker))
                 .transactionLocationInfoList(Arrays.asList(LocationAdditionalInfo.builder().geography(geography).locationType(LocationType.PlaceOfReceipt).build()))
                 .build();
-        when(rapidReservationDao.updateRapidReservation(any(RapidReservation.class))).thenThrow(new ConditionalCheckFailedException("Test Error"));
+        when(rapidReservationDao.update(any(RapidReservation.class))).thenThrow(ConditionalCheckFailedException.builder().message("Test Error").build());
         Optional<RapidReservation> rrSeries = rapidReservationService.getEligibleRapidReservationSeries(enrichedAttributes);
         Assert.assertTrue(rrSeries.isPresent());
         String rapidReservationNumber = rapidReservationService.getRapidReservationNumber(rrSeries.get());
         Assert.assertTrue(Strings.isNullOrEmpty(rapidReservationNumber));
         verify(rapidReservationDao, times(1)).findByInttraCompanyId(anyString());
         verify(rapidReservationDao, times(5)).findByInttraCompanyId_Name(anyString(), anyString());
-        verify(rapidReservationDao, times(5)).updateRapidReservation(any());
+        verify(rapidReservationDao, times(5)).update(any());
         verifyNoMoreInteractions(rapidReservationDao);
 
     }
@@ -451,7 +450,7 @@ public class RapidReservationServiceTest {
                 .lastUsedValue(187L)
                 .build();
 
-        when(rapidReservationDao.save(any(RapidReservation.class), eq(DynamoDBMapperConfig.SaveBehavior.UPDATE_SKIP_NULL_ATTRIBUTES))).thenAnswer(new Answer<RapidReservation>() {
+        when(rapidReservationDao.update(any(RapidReservation.class))).thenAnswer(new Answer<RapidReservation>() {
             @Override
             public RapidReservation answer(InvocationOnMock invocation) throws Throwable {
                 return invocation.getArgument(0);

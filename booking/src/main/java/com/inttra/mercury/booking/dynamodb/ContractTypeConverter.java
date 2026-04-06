@@ -1,6 +1,5 @@
 package com.inttra.mercury.booking.dynamodb;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverter;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.MapperFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -13,7 +12,7 @@ import com.inttra.mercury.booking.util.GZip;
 import java.nio.charset.Charset;
 import java.util.Base64;
 
-public class ContractTypeConverter implements DynamoDBTypeConverter<String, Contract> {
+public class ContractTypeConverter {
 
 	private static final ObjectMapper om = new ObjectMapper();
 	private static final long MAX_CONTRACT_SIZE = 1024 * 300; // Max Size dynamoDB can accept is 400KB.
@@ -26,7 +25,6 @@ public class ContractTypeConverter implements DynamoDBTypeConverter<String, Cont
 		om.registerModule(module);
 	}
 
-    @Override
     public Contract unconvert(String s) {
     	try {
     		String[] parts = s.split(":", 2);
@@ -53,7 +51,6 @@ public class ContractTypeConverter implements DynamoDBTypeConverter<String, Cont
     	}
     }
 
-    @Override
     public String convert(Contract contract) {
     	try {
     	    String contractStr = om.writeValueAsString(contract);

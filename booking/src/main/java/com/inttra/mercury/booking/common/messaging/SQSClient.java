@@ -1,55 +1,73 @@
 package com.inttra.mercury.booking.common.messaging;
 
-import com.amazonaws.SdkClientException;
-import com.amazonaws.services.sqs.AmazonSQS;
-import com.amazonaws.services.sqs.model.DeleteMessageRequest;
-import com.amazonaws.services.sqs.model.MessageAttributeValue;
-import com.amazonaws.services.sqs.model.ReceiveMessageRequest;
-import com.amazonaws.services.sqs.model.ReceiveMessageResult;
-import com.amazonaws.services.sqs.model.SendMessageRequest;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.booking.common.AWSUtil;
-import com.inttra.mercury.booking.externalwrapper.guice.annotation.ExternalCall;
+import com.inttra.mercury.cloudsdk.messaging.api.MessagingClient;
+import com.inttra.mercury.cloudsdk.messaging.api.QueueMessage;
+import com.inttra.mercury.cloudsdk.messaging.model.ReceiveMessageOptions;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.List;
+
+/**
+ * SQS Client wrapper for sending, receiving, and deleting messages from SQS queues.
+ * Uses cloud-sdk-api MessagingClient abstraction for vendor-neutral messaging.
+ * Migrated from AWS SDK 1.x to cloud-sdk-aws (AWS SDK 2.x wrapper).
+ */
 @Slf4j
 @Singleton
 public class SQSClient {
     private static final String FAILED_ATTEMPTS = "failedAttempts";
-    private static final String STRING_DATA_TYPE = "String";
-    private final AmazonSQS amazonSQS;
+    private final MessagingClient<String> messagingClient;
 
     @Inject
-    public SQSClient(AmazonSQS amazonSQS) {
-        this.amazonSQS = amazonSQS;
+    public SQSClient(MessagingClient<String> messagingClient) {
+        this.messagingClient = messagingClient;
     }
 
+    /**
+     * Sends a message to the specified SQS queue.
+     */
     public void sendMessage(String target, String content) {
-        SendMessageRequest messageRequest = new SendMessageRequest();
-        messageRequest.setQueueUrl(target);
-        messageRequest.setMessageBody(content);
-        sendMessage(target, messageRequest);
+        try {
+            messagingClient.sendMessage(target, content);
+            log.debug("SQS message sent successfully to queue: {}", target);
+        } catch (Exception e) {
+            log.error("Exception while sending to queue: {}", target, e);
+            throw new RuntimeException(String.format("Sending failed to %s: %s", target, e.getMessage()), e);
+        }
     }
 
-    private void sendMessage(String target, SendMessageRequest messageRequest) {
+    /**
+     * Deletes a message from the specified SQS queue.
+     */
+    public void deleteMessage(String queueUrl, String messageReceiptHandle) {
         try {
-            amazonSQS.sendMessage(messageRequest);
-        } catch (SdkClientException e) {
-            if (!AWSUtil.isRetryable(e)) {
-                throw new RuntimeException(String.format("Sending failed to %s: %s", target, e.getMessage()), e);
-            }
+            messagingClient.deleteMessage(queueUrl, messageReceiptHandle);
+            log.debug("SQS message deleted successfully from queue: {}", queueUrl);
+        } catch (Exception e) {
+            log.error("Exception while deleting message from queue: {}", queueUrl, e);
             throw e;
         }
     }
 
-    public void deleteMessage(String queueUrl, String messageReceiptHandle) {
-        amazonSQS.deleteMessage(new DeleteMessageRequest(queueUrl, messageReceiptHandle));
-    }
+    /**
+     * Receives messages from the specified SQS queue.
+     */
+    public List<QueueMessage<String>> receiveMessage(String queueUrl, int maxMessages, int waitTimeSeconds) {
+        try {
+            ReceiveMessageOptions options = ReceiveMessageOptions.builder()
+                    .queueUrl(queueUrl)
+                    .maxMessages(maxMessages)
+                    .waitTimeSeconds(waitTimeSeconds)
+                    .build();
 
-    public ReceiveMessageResult receiveMessage(ReceiveMessageRequest receiveMessageRequest) {
-        ReceiveMessageRequest request = receiveMessageRequest.withMessageAttributeNames(FAILED_ATTEMPTS);
-        return amazonSQS.receiveMessage(request);
+            List<QueueMessage<String>> messages = messagingClient.receiveMessages(options);
+            log.debug("Received {} messages from queue: {}", messages.size(), queueUrl);
+            return messages;
+        } catch (Exception e) {
+            log.error("Exception while receiving messages from queue: {}", queueUrl, e);
+            throw e;
+        }
     }
-
 }

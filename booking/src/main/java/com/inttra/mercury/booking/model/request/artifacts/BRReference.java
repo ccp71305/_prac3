@@ -1,8 +1,5 @@
 package com.inttra.mercury.booking.model.request.artifacts;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
@@ -20,14 +17,13 @@ import java.time.LocalDateTime;
 
 @Data
 @NoArgsConstructor
-@DynamoDBDocument
 @JsonPropertyOrder({"referenceType", "dateFormat", "issueDate", "expiryDate"})
 @Builder
 @AllArgsConstructor
 public class BRReference implements TransactionReference {
     public static final String ERROR_999990 = "999990";
 
-    @DynamoDBTypeConvertedEnum 
+    
     private BRReferenceType referenceType;
 
     private String referenceValue;
@@ -51,13 +47,13 @@ public class BRReference implements TransactionReference {
     	return referenceType != null ? referenceType.toString() : null;
     }
 
-    @DynamoDBIgnore
+
     @JsonIgnore
     public LocalDateTime getIssueDateLocalDateTime() {
         return dateFormat != null && issueDate != null ? dateFormat.toLocalDateTime(issueDate) : null;
     }
 
-    @DynamoDBIgnore
+
     @JsonIgnore
     public LocalDateTime getExpiryDateLocalDateTime() {
         return dateFormat != null && expiryDate != null ? dateFormat.toLocalDateTime(expiryDate) : null;

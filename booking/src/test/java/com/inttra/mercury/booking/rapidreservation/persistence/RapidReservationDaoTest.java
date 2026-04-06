@@ -1,49 +1,45 @@
 package com.inttra.mercury.booking.rapidreservation.persistence;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.inttra.mercury.booking.rapidreservation.model.RapidReservation;
-import com.inttra.mercury.dynamo.respository.DYNAMO_READ_BEHAVIOUR;
-import lombok.SneakyThrows;
+import com.inttra.mercury.cloudsdk.database.api.DatabaseRepository;
+import com.inttra.mercury.cloudsdk.database.api.id.DefaultCompositeKey;
+import com.inttra.mercury.cloudsdk.database.impl.DefaultQuerySpec;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.InjectMocks;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
+@SuppressWarnings("unchecked")
 public class RapidReservationDaoTest {
 
-    DynamoDBMapper dynamoDBMapper;
-    DynamoDBMapperConfig dynamoDBMapperConfig;
-    @InjectMocks
+    DatabaseRepository<RapidReservation, DefaultCompositeKey<String, String>> repository;
     RapidReservationDao rapidReservationDao;
 
     @BeforeEach
     public void setUp() throws Exception {
 
-        dynamoDBMapper = mock(DynamoDBMapper.class);
-        dynamoDBMapperConfig = mock(DynamoDBMapperConfig.class);
+        repository = mock(DatabaseRepository.class);
 
-        rapidReservationDao = new RapidReservationDao(dynamoDBMapper,dynamoDBMapperConfig){
-            @SneakyThrows
-            @Override
-            protected List<RapidReservation> query(String hashKey, String queryExpression, DYNAMO_READ_BEHAVIOUR dynamo_read_behaviour) {
-                return Collections.singletonList(getRapidReservation());
-            }
-            @SneakyThrows
-            @Override
-            protected List<RapidReservation> query(String globalSecondaryIndexName, String hashKey, String sortKey, String queryExpression, DYNAMO_READ_BEHAVIOUR dynamo_read_behaviour) {
-                return Collections.singletonList(getRapidReservation());
-            }
-        };
+        when(repository.query(any(DefaultQuerySpec.class)))
+            .thenReturn(Collections.singletonList(getRapidReservation()));
+        when(repository.findById(any(DefaultCompositeKey.class)))
+            .thenReturn(Optional.of(getRapidReservation()));
+        when(repository.save(any(RapidReservation.class)))
+            .thenAnswer(invocation -> invocation.getArgument(0));
+        when(repository.update(any(RapidReservation.class)))
+            .thenAnswer(invocation -> invocation.getArgument(0));
 
+        rapidReservationDao = new RapidReservationDao(repository);
     }
     
     @Test
@@ -70,7 +66,7 @@ public class RapidReservationDaoTest {
     public void testUpdateRapidReservation() {
         RapidReservation rapidReservation = getRapidReservation();
         assertDoesNotThrow(() -> {
-            rapidReservationDao.updateRapidReservation(rapidReservation);
+            rapidReservationDao.update(rapidReservation);
         });
     }
 
