@@ -2074,4 +2074,94 @@ public class CustomerLoadReferenceSupplementationTest {
         Assertions.assertEquals(1, clrs.size(), "1 CLR should be copied");
         Assertions.assertEquals(2, confirm.getEquipments().get(0).getReferences().size(), "Total refs should be 2");
     }
+        @Test
+    @DisplayName("Max9-09: Multi-equipment — each equipment independently capped at 9 refs")
+    public void max9_09_multiEquipment_eachCappedIndependently() {
+        // Equipment 0: request has 9 CLR, confirm has 7 non-CLR -> only 2 CLR copied
+        Equipment reqEquip0 = buildEquipment("20GP", 1, Arrays.asList(
+                clrRef("ReqCL1"), clrRef("ReqCL2"), clrRef("ReqCL3"),
+                clrRef("ReqCL4"), clrRef("ReqCL5"), clrRef("ReqCL6"),
+                clrRef("ReqCL7"), clrRef("ReqCL8"), clrRef("ReqCL9")));
+        // Equipment 1: request has 3 CLR, confirm has 0 refs -> all 3 CLR copied
+        Equipment reqEquip1 = buildEquipment("40GP", 1, Arrays.asList(
+                clrRef("ReqCL-B1"), clrRef("ReqCL-B2"), clrRef("ReqCL-B3")));
+        BookingRequestContract request = buildRequestContract(BookingState.REQUEST, Arrays.asList(reqEquip0, reqEquip1));
+        BookingDetail requestDetail = buildDetail(BookingState.REQUEST, request);
+
+        Equipment confirmEquip0 = buildEquipment("20GP", 1, Arrays.asList(
+                otherRef(EquipmentReferenceType.VehicleIdentificationNumber.name(), "VIN01"),
+                otherRef(EquipmentReferenceType.VehicleIdentificationNumber.name(), "VIN02"),
+                otherRef(EquipmentReferenceType.VehicleIdentificationNumber.name(), "VIN03"),
+                otherRef(EquipmentReferenceType.PurchaseOrderNumber.name(), "PO01"),
+                otherRef(EquipmentReferenceType.PurchaseOrderNumber.name(), "PO02"),
+                otherRef(EquipmentReferenceType.PurchaseOrderNumber.name(), "PO03"),
+                otherRef(EquipmentReferenceType.UniqueConsignmentNumber.name(), "UCN01")));
+        Equipment confirmEquip1 = buildEquipment("40GP", 1, new ArrayList<>());
+        ConfirmPendingMessage confirm = buildConfirmPending(BookingState.CONFIRM, Arrays.asList(confirmEquip0, confirmEquip1));
+        BookingDetail confirmDetail = buildDetail(BookingState.CONFIRM, confirm);
+
+        Booking booking = buildBooking(requestDetail, confirmDetail);
+        supplementCLR(confirm, booking);
+
+        // Equipment 0: 7 existing + 2 CLR = 9
+        List<EquipmentReference> clrs0 = getCLRs(confirm.getEquipments().get(0));
+        Assertions.assertEquals(2, clrs0.size(), "Equipment 0: only 2 CLR should be copied to reach max 9");
+        Assertions.assertEquals(9, confirm.getEquipments().get(0).getReferences().size(), "Equipment 0: total should be 9");
+        Assertions.assertEquals("ReqCL1", clrs0.get(0).getEquipmentReferenceValue());
+        Assertions.assertEquals("ReqCL2", clrs0.get(1).getEquipmentReferenceValue());
+
+        // Equipment 1: 0 existing + 3 CLR = 3
+        List<EquipmentReference> clrs1 = getCLRs(confirm.getEquipments().get(1));
+        Assertions.assertEquals(3, clrs1.size(), "Equipment 1: all 3 CLR should be copied");
+        Assertions.assertEquals(3, confirm.getEquipments().get(1).getReferences().size(), "Equipment 1: total should be 3");
+    }
+
+    @Test
+    @DisplayName("Max9-10: Request 9 CLR + Confirm 9 CLR already -> no supplementation (hasCustomerLoadReference blocks)")
+    public void max9_10_request9CLR_confirm9CLR_noSupplementation() {
+        Equipment reqEquip = buildEquipment("20GP", 1, Arrays.asList(
+                clrRef("ReqCL1"), clrRef("ReqCL2"), clrRef("ReqCL3"),
+                clrRef("ReqCL4"), clrRef("ReqCL5"), clrRef("ReqCL6"),
+                clrRef("ReqCL7"), clrRef("ReqCL8"), clrRef("ReqCL9")));
+        BookingRequestContract request = buildRequestContract(BookingState.REQUEST, Arrays.asList(reqEquip));
+        BookingDetail requestDetail = buildDetail(BookingState.REQUEST, request);
+
+        Equipment confirmEquip = buildEquipment("20GP", 1, Arrays.asList(
+                clrRef("ConfCLR1"), clrRef("ConfCLR2"), clrRef("ConfCLR3"),
+                clrRef("ConfCLR4"), clrRef("ConfCLR5"), clrRef("ConfCLR6"),
+                clrRef("ConfCLR7"), clrRef("ConfCLR8"), clrRef("ConfCLR9")));
+        ConfirmPendingMessage confirm = buildConfirmPending(BookingState.CONFIRM, Arrays.asList(confirmEquip));
+        BookingDetail confirmDetail = buildDetail(BookingState.CONFIRM, confirm);
+
+        Booking booking = buildBooking(requestDetail, confirmDetail);
+        supplementCLR(confirm, booking);
+
+        List<EquipmentReference> clrs = getCLRs(confirm.getEquipments().get(0));
+        Assertions.assertEquals(9, clrs.size(), "Confirm should keep its original 9 CLR");
+        Assertions.assertEquals("ConfCLR1", clrs.get(0).getEquipmentReferenceValue());
+        Assertions.assertEquals("ConfCLR9", clrs.get(8).getEquipmentReferenceValue());
+    }
+
+    @Test
+    @DisplayName("Max9-11: Exact boundary — Request 9 CLR + Confirm exactly 1 non-CLR -> 8 CLR copied (total = 9)")
+    public void max9_11_exactBoundary_confirm1NonCLR_8CLRCopied() {
+        Equipment reqEquip = buildEquipment("20GP", 1, Arrays.asList(
+                clrRef("ReqCL1"), clrRef("ReqCL2"), clrRef("ReqCL3"),
+                clrRef("ReqCL4"), clrRef("ReqCL5"), clrRef("ReqCL6"),
+                clrRef("ReqCL7"), clrRef("ReqCL8"), clrRef("ReqCL9")));
+        BookingRequestContract request = buildRequestContract(BookingState.REQUEST, Arrays.asList(reqEquip));
+        BookingDetail requestDetail = buildDetail(BookingState.REQUEST, request);
+
+        Equipment confirmEquip = buildEquipment("20GP", 1, Arrays.asList(
+                otherRef(EquipmentReferenceType.VehicleIdentificationNumber.name(), "VIN01")));
+        ConfirmPendingMessage confirm = buildConfirmPending(BookingState.CONFIRM, Arrays.asList(confirmEquip));
+        BookingDetail confirmDetail = buildDetail(BookingState.CONFIRM, confirm);
+
+        Booking booking = buildBooking(requestDetail, confirmDetail);
+        supplementCLR(confirm, booking);
+
+        List<EquipmentReference> clrs = getCLRs(confirm.getEquipments().get(0));
+        Assertions.assertEquals(8, clrs.size(), "8 CLR should be copied to fill up to max 9");
+        Assertions.assertEquals(9, confirm.getEquipments().get(0).getReferences().size(), "Total refs capped at 9");
+    }
 }
