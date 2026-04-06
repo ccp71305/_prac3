@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.model.Common.Artifacts;
 
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 import com.inttra.mercury.booking.model.Common.Types.HaulageDateType;
@@ -24,6 +25,7 @@ import java.util.Objects;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+@DynamoDBDocument
 @Builder
 public class HaulagePoint {
     @Valid

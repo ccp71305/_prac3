@@ -1,11 +1,9 @@
 package com.inttra.mercury.booking.externalwrapper.exception;
 
-/**
- * Exception thrown when an AWS operation fails with a non-retryable error.
- * Migrated from AWS SDK 1.x SdkClientException to accept any Exception cause.
- */
+import com.amazonaws.SdkClientException;
+
 public class UnrecoverableAWSException extends RuntimeException {
-    public UnrecoverableAWSException(String message, Exception e) {
+    public UnrecoverableAWSException(String message, SdkClientException e) {
         super(message, e);
     }
 }

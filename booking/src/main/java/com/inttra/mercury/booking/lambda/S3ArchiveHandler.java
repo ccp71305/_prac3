@@ -1,12 +1,15 @@
 package com.inttra.mercury.booking.lambda;
 
-import com.amazonaws.services.lambda.runtime.events.models.dynamodb.AttributeValue;
-import com.amazonaws.services.lambda.runtime.events.models.dynamodb.OperationType;
+import com.amazonaws.ClientConfiguration;
+import com.amazonaws.services.dynamodbv2.model.AttributeValue;
+import com.amazonaws.services.dynamodbv2.model.OperationType;
 import com.amazonaws.services.lambda.runtime.events.DynamodbEvent;
 import com.amazonaws.services.lambda.runtime.events.DynamodbEvent.DynamodbStreamRecord;
 import com.amazonaws.services.lambda.runtime.events.SNSEvent.SNS;
 import com.amazonaws.services.lambda.runtime.events.SQSEvent;
 import com.amazonaws.services.lambda.runtime.events.SQSEvent.SQSMessage;
+import com.amazonaws.services.s3.AmazonS3;
+import com.amazonaws.services.s3.AmazonS3ClientBuilder;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.dataformat.xml.XmlMapper;
@@ -18,8 +21,6 @@ import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.SOBookingRequestContract;
 import com.inttra.mercury.booking.model.SOCancelContract;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
-import com.inttra.mercury.cloudsdk.storage.api.StorageClient;
-import com.inttra.mercury.cloudsdk.storage.factory.StorageClientFactory;
 import com.inttra.mercury.util.JsonSupport;
 import lombok.Getter;
 import org.apache.commons.lang3.StringUtils;
@@ -46,10 +47,6 @@ import static com.inttra.mercury.booking.lambda.HandlerSupport.newBookingDetailD
 import static com.inttra.mercury.booking.lambda.HandlerSupport.newObjectMapper;
 import static com.inttra.mercury.util.JsonSupport.toS3Json;
 
-/**
- * Lambda handler for archiving BookingDetail to S3 on DynamoDB stream events.
- * Migrated from AWS SDK 1.x AmazonS3 to cloud-sdk-aws StorageClient (AWS SDK 2.x wrapper).
- */
 public class S3ArchiveHandler {
 
 	private static final Logger logger = LoggerFactory.getLogger(S3ArchiveHandler.class);
@@ -84,7 +81,7 @@ public class S3ArchiveHandler {
 	@Getter
 	private String soS3ArchiveBucket;
 
-	private StorageClient storageClient;
+	private AmazonS3 s3;
 
 	private String reportbridgeSNSTopicArn;
 
@@ -96,7 +93,10 @@ public class S3ArchiveHandler {
 		this(newBookingDetailDao(),
 				getenv(S3_ARCHIVE_BUCKET_PROPERTY, x -> x),
 				getenv(SO_S3_ARCHIVE_BUCKET_PROPERTY, x -> x),
-				StorageClientFactory.createDefaultS3Client(),
+				AmazonS3ClientBuilder.standard()
+						.withClientConfiguration(new ClientConfiguration()
+								.withMaxErrorRetry(getenv(MAX_RETRIES_PROPERTY, Integer::parseInt, 5)))
+						.build(),
 				getTNTApi(),
 				getTokenEnv(),
 				getTntEnabled(),
@@ -104,20 +104,20 @@ public class S3ArchiveHandler {
 				getSNSClient());
 	}
 
-	public S3ArchiveHandler(BookingDetailDao bookingDetailDao, String s3ArchiveBucket, StorageClient storageClient) {
+	public S3ArchiveHandler(BookingDetailDao bookingDetailDao, String s3ArchiveBucket, AmazonS3 s3) {
 		this.objectMapper = newObjectMapper();
 		this.s3ArchiveBucket = s3ArchiveBucket;
-		this.storageClient = storageClient;
+		this.s3 = s3;
 		this.bookingDetailDao = bookingDetailDao;
 		this.snsClient = getSNSClient();
 	}
 
-	public S3ArchiveHandler(BookingDetailDao bookingDetailDao, String s3ArchiveBucket, String soS3ArchiveBucket, StorageClient storageClient
+	public S3ArchiveHandler(BookingDetailDao bookingDetailDao, String s3ArchiveBucket, String soS3ArchiveBucket, AmazonS3 s3
 			, String tntAPI, String tokenEnv, String tntEnabled, String reportbridgeSNSTopicArn, SNSClient  snsClient) {
 		this.objectMapper = newObjectMapper();
 		this.s3ArchiveBucket = s3ArchiveBucket;
 		this.soS3ArchiveBucket = soS3ArchiveBucket;
-		this.storageClient = storageClient;
+		this.s3 = s3;
 		this.bookingDetailDao = bookingDetailDao;
 		this.tntAPI = tntAPI;
 		this.tokenEnv = tokenEnv;
@@ -131,7 +131,7 @@ public class S3ArchiveHandler {
 			SNS sns = extractSns(objectMapper, sqsMessage);
 			DynamodbEvent dynamoDbEvent = extractDynamoDbEvent(objectMapper, sns);
 			for (DynamodbStreamRecord dynamoDbRecord : dynamoDbEvent.getRecords()) {
-				if (OperationType.INSERT.name().equals(dynamoDbRecord.getEventName())) {
+				if (OperationType.INSERT.equals(OperationType.fromValue(dynamoDbRecord.getEventName()))) {
 					Map<String, AttributeValue> keys = dynamoDbRecord.getDynamodb().getKeys();
 					String bookingId = keys.get("bookingId").getS();
 					String sequenceNumber = keys.get("sequenceNumber").getS();
@@ -255,7 +255,7 @@ public class S3ArchiveHandler {
 
 	private String writeToS3(String s3BucketName, String key, Object contentObject) {
 		String convertedPayload = toS3Json(contentObject);
-		storageClient.putObject(s3BucketName, key, convertedPayload);
+		s3.putObject(s3BucketName, key, convertedPayload);
 		String url = String.format("s3://%s/%s", s3BucketName, key);
 		logger.info(String.format("wrote content to location: %s", url));
 		return url;

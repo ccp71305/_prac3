@@ -1,8 +1,9 @@
 package com.inttra.mercury.booking.common.listener;
 
+import com.amazonaws.services.sqs.model.Message;
+import com.amazonaws.services.sqs.model.ReceiveMessageRequest;
 import com.google.common.base.Strings;
 import com.inttra.mercury.booking.common.messaging.SQSClient;
-import com.inttra.mercury.cloudsdk.messaging.api.QueueMessage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -12,8 +13,6 @@ import java.util.function.Consumer;
 
 /**
  * Listener Implementation - fetches AWS SQS messages.
- * Uses cloud-sdk-api QueueMessage abstraction for vendor-neutral messaging.
- * Migrated from AWS SDK 1.x to cloud-sdk-aws (AWS SDK 2.x wrapper).
  * AWS Recommends using Long Polling, also recommends polling for
  * messages in batches. The max is 10 messages in a poll.
  */
@@ -21,15 +20,16 @@ public class SQSListener implements Listener {
     private static final Logger LOGGER = LoggerFactory.getLogger(SQSListener.class);
     private final SQSClient sqs;
     private final int waitTimeSeconds;
-    private final BiConsumer<List<QueueMessage<String>>, Consumer<QueueMessage<String>>> taskProcessor;
+    private final BiConsumer<List<Message>, Consumer<Message>> taskProcessor;
     private final String queueUrl;
     private final int maxNumberOfMessages;
     private volatile boolean interrupted = false;
+    private boolean processed = false;
 
     /**
      * Constructs an SQS Listener
      *
-     * @param sqs                 SQS client (cloud-sdk wrapper)
+     * @param sqs                 amazon SQS client
      * @param waitTimeSeconds     no of seconds to wait in polling
      *                            when 0-short polling, 1-20 long polling
      * @param maxNumberOfMessages maximum number of messages to return
@@ -39,7 +39,7 @@ public class SQSListener implements Listener {
      *                                  empty or null
      */
     public SQSListener(SQSClient sqs, int waitTimeSeconds, int maxNumberOfMessages,
-                       String queueUrl, BiConsumer<List<QueueMessage<String>>, Consumer<QueueMessage<String>>> taskProcessor) {
+                       String queueUrl, BiConsumer<List<Message>, Consumer<Message>> taskProcessor) {
         this.sqs = sqs;
         this.waitTimeSeconds = waitTimeSeconds;
         this.taskProcessor = taskProcessor;
@@ -69,7 +69,7 @@ public class SQSListener implements Listener {
      * List of messages will be a single message as per the Yaml
      * @param messages
      */
-    private void submitMessage(List<QueueMessage<String>> messages) {
+    private void submitMessage(List<Message> messages) {
         if (!messages.isEmpty()) {
             taskProcessor.accept(messages, (message) -> {
                 sqs.deleteMessage(this.queueUrl, message.getReceiptHandle());
@@ -77,9 +77,16 @@ public class SQSListener implements Listener {
         }
     }
 
-    void pollAndExecute() throws Exception {
-        List<QueueMessage<String>> messages = sqs.receiveMessage(queueUrl, maxNumberOfMessages, waitTimeSeconds);
+    void pollAndExecute(ReceiveMessageRequest receiveMessageRequest) throws Exception {
+        List<Message> messages = sqs.receiveMessage(receiveMessageRequest).getMessages();
         submitMessage(messages);
+    }
+
+    private ReceiveMessageRequest createRequestParams() {
+        ReceiveMessageRequest receiveMessageRequest = new ReceiveMessageRequest(queueUrl);
+        receiveMessageRequest.setWaitTimeSeconds(waitTimeSeconds);
+        receiveMessageRequest.setMaxNumberOfMessages(maxNumberOfMessages);
+        return receiveMessageRequest;
     }
 
     /**
@@ -93,12 +100,13 @@ public class SQSListener implements Listener {
         while (!isStop()) {
             try {
                 while (!isStop()) {
-                    pollAndExecute();
+                    ReceiveMessageRequest receiveMessageRequest = createRequestParams();
+                    pollAndExecute(receiveMessageRequest);
                 }
-            } catch (InterruptedException ex) {
+            } catch (com.amazonaws.AbortedException | InterruptedException ex) {
                 Thread.currentThread().interrupt();
                 interrupted = true;
-                LOGGER.error("Interrupt Exception in SQS Listener :", ex);
+                LOGGER.error("Abort Exception in SQS Listener :", ex);
             } catch (Throwable ex) {
                 LOGGER.error("Exception in SQS Listener :", ex);
             }

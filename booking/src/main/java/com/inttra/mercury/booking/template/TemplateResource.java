@@ -4,7 +4,7 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.booking.template.model.Template;
 import com.inttra.mercury.booking.template.model.TemplateSummary;
 import com.inttra.mercury.booking.template.service.TemplateService;
-import com.inttra.mercury.booking.exceptions.DBRecordNotFoundException;
+import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
 
 import java.util.List;
 

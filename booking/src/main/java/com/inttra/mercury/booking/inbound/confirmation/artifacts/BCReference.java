@@ -1,5 +1,7 @@
 package com.inttra.mercury.booking.inbound.confirmation.artifacts;
 
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
@@ -15,6 +17,7 @@ import java.time.LocalDateTime;
 
 @Data
 @NoArgsConstructor
+@DynamoDBDocument
 @Builder
 @AllArgsConstructor
 public class BCReference implements TransactionReference {
@@ -41,13 +44,13 @@ public class BCReference implements TransactionReference {
     	return getReferenceType() == null ? null : getReferenceType().name();
     }
 
-
+    @DynamoDBIgnore
     @JsonIgnore
     public LocalDateTime getIssueDateLocalDateTime() {
         return dateFormat != null && issueDate != null ? dateFormat.toLocalDateTime(issueDate) : null;
     }
 
-
+    @DynamoDBIgnore
     @JsonIgnore
     public LocalDateTime getExpiryDateLocalDateTime() {
         return dateFormat != null && expiryDate != null ? dateFormat.toLocalDateTime(expiryDate) : null;

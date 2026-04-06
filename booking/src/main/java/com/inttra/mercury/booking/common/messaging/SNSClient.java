@@ -1,38 +1,40 @@
 package com.inttra.mercury.booking.common.messaging;
 
+import com.amazonaws.SdkClientException;
+import com.amazonaws.services.sns.AmazonSNS;
+import com.amazonaws.services.sns.model.PublishRequest;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.booking.common.AWSUtil;
 import com.inttra.mercury.booking.externalwrapper.exception.UnrecoverableAWSException;
-import com.inttra.mercury.cloudsdk.notification.api.NotificationService;
+import com.inttra.mercury.booking.externalwrapper.guice.annotation.ExternalCall;
 import lombok.extern.slf4j.Slf4j;
 
-/**
- * SNS Client wrapper for publishing messages to SNS topics.
- * Uses cloud-sdk-api NotificationService abstraction for vendor-neutral notifications.
- * Migrated from AWS SDK 1.x to cloud-sdk-aws (AWS SDK 2.x wrapper).
- */
 @Slf4j
 @Singleton
 public class SNSClient {
 
-    private final NotificationService notificationService;
+    private final AmazonSNS amazonSNS;
 
     @Inject
-    public SNSClient(NotificationService notificationService) {
-        this.notificationService = notificationService;
+    public SNSClient(AmazonSNS amazonSNS) {
+        this.amazonSNS = amazonSNS;
     }
 
-    /**
-     * Publishes a message to the specified SNS topic.
-     */
     public void sendMessage(String target, String content) {
+        
+        PublishRequest publishRequest = new PublishRequest();
+        publishRequest.setTopicArn(target);
+        publishRequest.setMessage(content);
+
         try {
-            notificationService.publish(target, content);
-            log.debug("SNS message published successfully to topic: {}", target);
-        } catch (Exception e) {
-            log.error("Exception while publishing to topic: {}", target, e);
-            throw new UnrecoverableAWSException(
-                    String.format("Sending failed to %s: %s", target, e.getMessage()), e);
+            amazonSNS.publish(publishRequest);
+        } catch (SdkClientException e) {
+            if (!AWSUtil.isRetryable(e)) {
+                throw new UnrecoverableAWSException(String.format("Sending failed to %s: %s", target, e.getMessage()), e);
+            }
+
+            throw e;
         }
     }
 }

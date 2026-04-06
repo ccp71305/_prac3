@@ -10,7 +10,7 @@ import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
 import com.inttra.mercury.booking.model.BookingControlTotals;
 import com.inttra.mercury.booking.util.BookingControlTotalsCalculator;
-import com.inttra.mercury.booking.config.BookingEmailConfig;
+import com.inttra.mercury.email.module.EmailSenderConfig;
 
 import java.time.Clock;
 import java.util.ArrayList;
@@ -23,12 +23,12 @@ import org.apache.commons.lang3.StringUtils;
 
 public class ConfirmPendingEmailVariablesConverter {
 
-    private BookingEmailConfig bookingEmailConfig;
+    private EmailSenderConfig emailSenderConfig;
     private Clock clock;
 
     @Inject
-    public ConfirmPendingEmailVariablesConverter(BookingEmailConfig bookingEmailConfig, Clock clock) {
-        this.bookingEmailConfig = bookingEmailConfig;
+    public ConfirmPendingEmailVariablesConverter(EmailSenderConfig emailSenderConfig, Clock clock) {
+        this.emailSenderConfig = emailSenderConfig;
         this.clock = clock;
     }
 
@@ -38,7 +38,7 @@ public class ConfirmPendingEmailVariablesConverter {
                                        Integer version,boolean sendTotals) {
         Map<String, Object> vars = new HashMap<>();
 
-        vars.put("sourceEmail", bookingEmailConfig.getSourceEmail());
+        vars.put("sourceEmail", emailSenderConfig.getSourceEmail());
         vars.put("ProcessedTimeInGMT", VariablesConverterSupport.generateProcessedTime(clock));
         vars.put("Contract", contract);
         vars.put("Channel", channel);

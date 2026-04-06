@@ -1,5 +1,9 @@
 package com.inttra.mercury.booking.rapidreservation.model;
 
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.google.common.base.Strings;
 import java.util.HashMap;
@@ -16,30 +20,38 @@ import lombok.extern.slf4j.Slf4j;
 @NoArgsConstructor
 @Slf4j
 @Builder
+@DynamoDBDocument
 public class Condition {
 
     @JsonIgnore
-
+    @DynamoDBIgnore
     protected static final String STR_EMPTY = "";
 
     @JsonIgnore
-
+    @DynamoDBIgnore
     protected static String keyNameFormat = "%s_%s";
 
     @JsonIgnore
-
+    @DynamoDBIgnore
     private static final Map<String, RuleType> conditionRuleType = getConditionRules();
 
+    @DynamoDBTypeConvertedEnum
+    @DynamoDBAttribute
     private TargetType targetType;
 
+    @DynamoDBTypeConvertedEnum
+    @DynamoDBAttribute
     private Operator operator;
 
+    @DynamoDBTypeConvertedEnum
+    @DynamoDBAttribute
     private ValueType valueType;
 
+    @DynamoDBAttribute
     private Set<String> values;
 
     @JsonIgnore
-
+    @DynamoDBIgnore
     public boolean evaluateCondition(Map<RuleType, String> sourceValueMap) {
         RuleType ruleType = getRuleType();
         String sourceValue = sourceValueMap.getOrDefault(ruleType, STR_EMPTY);
@@ -74,7 +86,7 @@ public class Condition {
         return result;
     }
 
-
+    @DynamoDBIgnore
     private static Map<String, RuleType> getConditionRules() {
         Map<String, RuleType> conditionRuleNames = new HashMap<>();
         conditionRuleNames.put(String.format(keyNameFormat, TargetType.PLACE_OF_RECEIPT, ValueType.UNLOC), RuleType.PLACE_OF_RECEIPT_UNLOC);
@@ -86,38 +98,38 @@ public class Condition {
         return conditionRuleNames;
     }
 
-
+    @DynamoDBIgnore
     private RuleType getRuleType() {
         String keyName = String.format(keyNameFormat, this.targetType, this.valueType);
         return conditionRuleType.getOrDefault(keyName, null);
     }
 
-
+    @DynamoDBIgnore
     private boolean inttraCompanyIdEvaluation(String inttraCompanyId, Operator operator, Set<String> configuredValues) {
         return evaluateValue(inttraCompanyId, operator, configuredValues);
     }
 
-
+    @DynamoDBIgnore
     private boolean placeofCarrierReceiptUnlocEvaluation(String unloc , Operator operator, Set<String> configuredValues) {
         return evaluateValue(unloc, operator, configuredValues);
     }
 
-
+    @DynamoDBIgnore
     private boolean placeOfCarrierReceiptCountryCodeEvaluation(String countryCode, Operator operator, Set<String> configuredValues) {
         return evaluateValue(countryCode, operator, configuredValues);
     }
 
-
+    @DynamoDBIgnore
     private boolean bookersLocationReceiptUnlocEvaluation(String unloc , Operator operator, Set<String> configuredValues) {
         return evaluateValue(unloc, operator, configuredValues);
     }
 
-
+    @DynamoDBIgnore
     private boolean bookersLocationReceiptCountryCodeEvaluation(String countryCode, Operator operator, Set<String> configuredValues) {
         return evaluateValue(countryCode, operator, configuredValues);
     }
 
-
+    @DynamoDBIgnore
     private boolean evaluateValue(String sourceValue, Operator operator, Set<String> configuredValues) {
         if (Strings.isNullOrEmpty(sourceValue)) {
             return false;

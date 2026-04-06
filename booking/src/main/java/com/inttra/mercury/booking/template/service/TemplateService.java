@@ -10,6 +10,7 @@ import com.inttra.mercury.booking.template.model.TemplateSummary;
 import com.inttra.mercury.booking.template.persistence.TemplateDao;
 import com.inttra.mercury.booking.template.persistence.TemplateSummaryDao;
 import com.inttra.mercury.booking.util.BackwardCompatibilityUtil;
+import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
 
 import jakarta.inject.Inject;
 import jakarta.ws.rs.NotFoundException;
@@ -89,7 +90,7 @@ public class TemplateService {
 		return templateSummary;
 	}
 	
-	public void deleteTemplate(User actor, String name) {
+	public void deleteTemplate(User actor, String name) throws DBRecordNotFoundException {
 		try {
 			templateDao.delete(actor.getCompanyId(), name);
 		}

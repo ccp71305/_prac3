@@ -1,5 +1,8 @@
 package com.inttra.mercury.booking.model.Common.Artifacts;
 
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 import lombok.AllArgsConstructor;
@@ -16,6 +19,7 @@ import java.time.format.DateTimeParseException;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+@DynamoDBDocument
 @Builder
 @Slf4j
 public class Date {
@@ -24,6 +28,7 @@ public class Date {
     @Size(max = 35, message = ERROR_999990)
     private String dateValue;
 
+    @DynamoDBTypeConvertedEnum
     private DateFormat dateFormat;
 
     public Date(LocalDateTime localDateTime) {
@@ -37,7 +42,7 @@ public class Date {
     }
 
     @JsonIgnore
-
+    @DynamoDBIgnore
     public LocalDateTime getLocalDateTime() {
             LocalDateTime dateTime;
             log.debug("DateFormat  used = {}, dateValue passed ={}", dateFormat != null? dateFormat.name(): null,  dateValue);
@@ -61,7 +66,7 @@ public class Date {
     }
 
     @JsonIgnore
-
+    @DynamoDBIgnore
     public String getFormattedDate() {
         // TODO : Validator should happens before this. Format exception handle can be removed after.
         try {
@@ -76,7 +81,7 @@ public class Date {
     }
 
     @JsonIgnore
-
+    @DynamoDBIgnore
     public String getFormattedDateWithTime() {
         // TODO : Validator should happens before this. Format exception handle can be removed after.
         try {

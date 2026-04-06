@@ -1,38 +1,47 @@
 package com.inttra.mercury.booking.carrierspotrates.dao;
 
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.inttra.mercury.booking.carrierspotrates.model.canonical.SpotRatesToInttraRefDetail;
 import com.inttra.mercury.booking.dynamodb.Audit;
-import com.inttra.mercury.cloudsdk.database.api.DatabaseRepository;
-import com.inttra.mercury.cloudsdk.database.api.id.DefaultPartitionKey;
-import com.inttra.mercury.cloudsdk.database.impl.DefaultQuerySpec;
+import com.inttra.mercury.dynamo.respository.DYNAMO_READ_BEHAVIOUR;
+import lombok.SneakyThrows;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.InjectMocks;
 
 import java.util.Collections;
 import java.util.List;
 
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
-@SuppressWarnings("unchecked")
 public class SpotRatesToInttraRefDaoTest {
 
-    DatabaseRepository<SpotRatesToInttraRefDetail, DefaultPartitionKey<String>> repository;
+    DynamoDBMapper dynamoDBMapper;
+    DynamoDBMapperConfig dynamoDBMapperConfig;
+    @InjectMocks
     SpotRatesToInttraRefDao spotRatesToInttraRefDao;
     
     @BeforeEach
     public void setUp() throws Exception {
 
-        repository = mock(DatabaseRepository.class);
+        dynamoDBMapper = mock(DynamoDBMapper.class);
+        dynamoDBMapperConfig = mock(DynamoDBMapperConfig.class);
 
-        when(repository.query(any(DefaultQuerySpec.class)))
-            .thenReturn(Collections.singletonList(getSpotRatesToInttraRefDetail()));
-        when(repository.save(any(SpotRatesToInttraRefDetail.class)))
-            .thenAnswer(invocation -> invocation.getArgument(0));
+        spotRatesToInttraRefDao = new SpotRatesToInttraRefDao(dynamoDBMapper,dynamoDBMapperConfig){
+            @SneakyThrows
+            @Override
+            protected List<SpotRatesToInttraRefDetail>  query(String hashKey, String queryExpression, DYNAMO_READ_BEHAVIOUR dynamo_read_behaviour) {
+                return Collections.singletonList(getSpotRatesToInttraRefDetail());
+            }
+            @SneakyThrows
+            @Override
+            protected List<SpotRatesToInttraRefDetail> query(String globalSecondaryIndexName, String hashKey, String sortKey, String queryExpression, DYNAMO_READ_BEHAVIOUR dynamo_read_behaviour) {
+                return Collections.singletonList(getSpotRatesToInttraRefDetail());
+            }
+        };
 
-        spotRatesToInttraRefDao = new SpotRatesToInttraRefDao(repository);
     }
     
     @Test

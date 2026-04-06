@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.dynamodb;
 
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverter;
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationContext;
@@ -12,13 +13,14 @@ import lombok.extern.slf4j.Slf4j;
 import java.io.IOException;
 
 @Slf4j
-public class BookingStateConverter extends JsonDeserializer<BookingState> {
+public class BookingStateConverter extends JsonDeserializer<BookingState> implements DynamoDBTypeConverter<String, BookingState> {
 
     private static final ObjectMapper om = new ObjectMapper();
     static {
         om.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
     }
 
+    @Override
     public String convert(BookingState object) {
         try {
             return om.writeValueAsString(object);
@@ -28,6 +30,7 @@ public class BookingStateConverter extends JsonDeserializer<BookingState> {
         }
     }
 
+    @Override
     public BookingState unconvert(String value) {
         if (value == null) {
             return null;

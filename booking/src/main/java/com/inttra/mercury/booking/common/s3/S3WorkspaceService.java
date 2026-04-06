@@ -1,33 +1,31 @@
 package com.inttra.mercury.booking.common.s3;
 
+import com.amazonaws.SdkClientException;
+import com.amazonaws.services.s3.AmazonS3;
+import com.amazonaws.services.s3.model.GetObjectRequest;
+import com.amazonaws.services.s3.model.PutObjectResult;
+import com.amazonaws.services.s3.model.S3Object;
+import com.amazonaws.util.IOUtils;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.booking.common.AWSUtil;
 import com.inttra.mercury.booking.externalwrapper.exception.UnrecoverableAWSException;
-import com.inttra.mercury.cloudsdk.storage.api.StorageClient;
-import com.inttra.mercury.cloudsdk.storage.api.StorageObject;
-import lombok.extern.slf4j.Slf4j;
 
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
-import java.io.UncheckedIOException;
 import java.nio.charset.Charset;
 import java.util.stream.Collectors;
 
-/**
- * S3 workspace service implementation using cloud-sdk StorageClient.
- * Migrated from AWS SDK 1.x AmazonS3 to cloud-sdk-aws (AWS SDK 2.x wrapper).
- */
-@Slf4j
 @Singleton
 public class S3WorkspaceService implements WorkspaceService {
 
-    private final StorageClient storageClient;
+    private final AmazonS3 s3Client;
 
     @Inject
-    public S3WorkspaceService(StorageClient storageClient) {
-        this.storageClient = storageClient;
+    public S3WorkspaceService(AmazonS3 s3Client) {
+        this.s3Client = s3Client;
     }
 
     /**
@@ -42,13 +40,16 @@ public class S3WorkspaceService implements WorkspaceService {
     public void copyObject(String sourceBucket, String sourceFileName,
                            String targetBucket, String targetFileName) {
         try {
-            storageClient.copyObject(sourceBucket, sourceFileName,
-                    targetBucket, targetFileName);
-            log.debug("S3 object copied successfully: {}/{} -> {}/{}", sourceBucket, sourceFileName, targetBucket, targetFileName);
-        } catch (Exception e) {
-            String errorMessage = String.format("Unable to copy object: %s/%s -> %s/%s", sourceBucket, sourceFileName, targetBucket, targetFileName);
-            log.error(errorMessage, e);
-            throw new UnrecoverableAWSException(errorMessage, e);
+            s3Client.copyObject(sourceBucket, sourceFileName,
+                    targetBucket,
+                    targetFileName);
+        } catch (SdkClientException e) {
+            if (!AWSUtil.isRetryable(e)) {
+                String errorMessage = String.format("Unable to copy object: %s/%s -> %s/%s", sourceBucket, sourceFileName, targetBucket, targetFileName);
+                throw new UnrecoverableAWSException(errorMessage, e);
+            }
+
+            throw e;
         }
     }
 
@@ -60,16 +61,20 @@ public class S3WorkspaceService implements WorkspaceService {
      * @param content
      */
     @Override
-    public boolean putObject(String bucket, String fileName, String content) {
+    public PutObjectResult putObject(String bucket, String fileName, String content) {
+        PutObjectResult putObjectResult;
         try {
-            storageClient.putObject(bucket, fileName, content);
-            log.debug("S3 object put successfully: {}/{}", bucket, fileName);
-            return true;
-        } catch (Exception e) {
-            String errorMessage = String.format("Unable to put object: bucket '%s' filename '%s'", bucket, fileName);
-            log.error(errorMessage, e);
-            throw new UnrecoverableAWSException(errorMessage, e);
+            putObjectResult = s3Client.putObject(bucket, fileName, content);
+        } catch (SdkClientException e) {
+            if (!AWSUtil.isRetryable(e)) {
+                String errorMessage = String.format("Unable to put object: bucket '%s' filename '%s'", bucket, fileName);
+                throw new UnrecoverableAWSException(errorMessage, e);
+            }
+
+            throw e;
         }
+
+        return putObjectResult;
     }
 
     /**
@@ -79,42 +84,38 @@ public class S3WorkspaceService implements WorkspaceService {
      * @param fileName
      * @return
      * @throws UnrecoverableAWSException
+     * @throws SdkClientException
      */
     @Override
     public String getContent(String bucket, String fileName) {
         try {
-            StorageObject storageObject = storageClient.getObject(bucket, fileName);
-            return read(storageObject.getContent());
-        } catch (Exception e) {
-            log.error("Unable to read object: {}/{}", bucket, fileName, e);
-            throw new UnrecoverableAWSException(String.format("Unable read object: %s/%s", bucket, fileName), e);
+            S3Object s3object = s3Client.getObject(new GetObjectRequest(bucket, fileName));
+            return read(s3object.getObjectContent());
+        } catch (SdkClientException e) {
+            if (!AWSUtil.isRetryable(e)) {
+                throw new UnrecoverableAWSException(String.format("Unable read object: %s/%s", bucket, fileName), e);
+            }
+            throw e;
         }
     }
 
     @Override
     public String getContent(String bucket, String fileName, Charset charset) throws IOException {
-        try {
-            StorageObject storageObject = storageClient.getObject(bucket, fileName);
-            return read(storageObject.getContent(), charset);
-        } catch (Exception e) {
-            log.error("Unable to read object: {}/{}", bucket, fileName, e);
-            throw new IOException(String.format("Unable read object: %s/%s", bucket, fileName), e);
-        }
+        S3Object s3object = s3Client.getObject(new GetObjectRequest(bucket, fileName));
+        return read(s3object.getObjectContent(), charset);
     }
 
     private String read(InputStream input) {
         try (BufferedReader buffer = new BufferedReader(new InputStreamReader(input))) {
             return buffer.lines().collect(Collectors.joining("\n"));
-        } catch (IOException | UncheckedIOException e) {
-            throw new UnableToReadS3Object("Unable to read S3 object due to unexpected I/O error", e);
+        } catch (IOException e) {
+            throw new UnableToReadS3Object("Unable to read S3 object due too unexpected I/O error", e);
         }
     }
 
     private String read(InputStream input, Charset charset) throws IOException {
-        try (InputStream is = input) {
-            byte[] byteArray = is.readAllBytes();
-            return new String(byteArray, charset);
-        }
+        byte[] byteArray = IOUtils.toByteArray(input);
+        return new String(byteArray, charset);
     }
 
 }

@@ -1,5 +1,8 @@
 package com.inttra.mercury.booking.model.Common.Artifacts;
 
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -21,6 +24,7 @@ import java.util.List;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
+@DynamoDBDocument
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class Contact {
     @JsonIgnore
@@ -36,6 +40,7 @@ public class Contact {
     @JsonProperty
     @NotNull(message = ERROR_666660)
     @ApiModelProperty(value = "Note: Information Contact and Notification Contact type is used for Transaction Party Contact.")
+    @DynamoDBTypeConvertedEnum
     private ContactType contactType;
 
     @JsonProperty
@@ -50,7 +55,7 @@ public class Contact {
     @StringListPattern(max = 512 , message = ERROR_999990)
     private List<String> emails = new ArrayList<>();
 
-
+    @DynamoDBIgnore
     @JsonIgnore
     public void addPhone(String phone) {
         if (this.phones == null) {
@@ -59,7 +64,7 @@ public class Contact {
         phones.add(phone);
     }
 
-
+    @DynamoDBIgnore
     @JsonIgnore
     public void addFax(String fax) {
         if (this.faxes == null) {
@@ -68,7 +73,7 @@ public class Contact {
         faxes.add(fax);
     }
 
-
+    @DynamoDBIgnore
     @JsonIgnore
     public void addEmail(String email) {
         if (emails == null) {

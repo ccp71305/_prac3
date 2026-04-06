@@ -1,7 +1,7 @@
 package com.inttra.mercury.booking.inbound;
 
-import com.inttra.mercury.cloudsdk.messaging.api.MessagingClient;
-import com.inttra.mercury.cloudsdk.messaging.api.QueueMessage;
+import com.amazonaws.services.sqs.AmazonSQS;
+import com.amazonaws.services.sqs.model.Message;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.booking.TestSupport;
@@ -106,7 +106,7 @@ public class BookingProcessorTaskTest {
     private MigrationLogic migrationLogicRouting;
     private BookingProcessorTask processorRouting;
     private SQSClient sqsClientRouting;
-    // AmazonSQS removed - now using MessagingClient<String> via SQSClient
+    private AmazonSQS amazonSQS;
 
 
     @BeforeClass
@@ -154,15 +154,15 @@ public class BookingProcessorTaskTest {
         contract.setChannel(Channel.EDI);
 
         //When
-        QueueMessage<String> message = mock(QueueMessage.class);
-        when(message.getPayload()).thenReturn(Json.toJsonString(metaData));
+        Message message = mock(Message.class);
+        when(message.getBody()).thenReturn(Json.toJsonString(metaData));
 
         log.error(Json.toJsonString(contract));
         when(s3WorkspaceService.getContent(anyString(), anyString(), any())).thenReturn(Json.toJsonString(contract));
         when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
         when(bookingService.request(any(), eq(contract), any())).thenReturn(new BookingResult(null, null, BookingDisposition.APPLIED));
 
-        Consumer<QueueMessage<String>> successCallback = mock(Consumer.class);
+        Consumer<Message> successCallback = mock(Consumer.class);
         Future<?> f = processor.process(Collections.singletonList(message), successCallback);
 
 
@@ -195,15 +195,15 @@ public class BookingProcessorTaskTest {
         contract.setInttraReference("123456789123456");
 
         //When
-        QueueMessage<String> message = mock(QueueMessage.class);
-        when(message.getPayload()).thenReturn(Json.toJsonString(metaData));
+        Message message = mock(Message.class);
+        when(message.getBody()).thenReturn(Json.toJsonString(metaData));
 
         log.error(Json.toJsonString(contract));
         when(s3WorkspaceService.getContent(anyString(), anyString(), any())).thenReturn(Json.toJsonString(contract));
         when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
         when(bookingService.amend(any(), eq(contract), any())).thenReturn(new BookingResult(null, null, BookingDisposition.APPLIED));
 
-        Consumer<QueueMessage<String>> successCallback = mock(Consumer.class);
+        Consumer<Message> successCallback = mock(Consumer.class);
         Future<?> f = processor.process(Collections.singletonList(message), successCallback);
 
 
@@ -236,15 +236,15 @@ public class BookingProcessorTaskTest {
         contract.setInttraReference("123456789123456");
 
         //When
-        QueueMessage<String> message = mock(QueueMessage.class);
-        when(message.getPayload()).thenReturn(Json.toJsonString(metaData));
+        Message message = mock(Message.class);
+        when(message.getBody()).thenReturn(Json.toJsonString(metaData));
 
         log.error(Json.toJsonString(contract));
         when(s3WorkspaceService.getContent(anyString(), anyString(), any())).thenReturn(Json.toJsonString(contract));
         when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
         when(bookingService.cancel(any(), eq(contract), any())).thenReturn(new BookingResult(null, null, BookingDisposition.APPLIED));
 
-        Consumer<QueueMessage<String>> successCallback = mock(Consumer.class);
+        Consumer<Message> successCallback = mock(Consumer.class);
         Future<?> f = processor.process(Collections.singletonList(message), successCallback);
 
 
@@ -276,15 +276,15 @@ public class BookingProcessorTaskTest {
 
 
         //When
-        QueueMessage<String> message = mock(QueueMessage.class);
-        when(message.getPayload()).thenReturn(Json.toJsonString(metaData));
+        Message message = mock(Message.class);
+        when(message.getBody()).thenReturn(Json.toJsonString(metaData));
 
         log.error(Json.toJsonString(contract));
         when(s3WorkspaceService.getContent(anyString(), anyString() , any())).thenReturn(Json.toJsonString(contract));
         when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
         when(partyLocator.resolveCarrier(any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
 
-        Consumer<QueueMessage<String>> successCallback = mock(Consumer.class);
+        Consumer<Message> successCallback = mock(Consumer.class);
         Future<?> f = processor.process(Collections.singletonList(message), successCallback);
 
         //Then
@@ -315,15 +315,15 @@ public class BookingProcessorTaskTest {
         contract.setSplit(false);
 
         //When
-        QueueMessage<String> message = mock(QueueMessage.class);
-        when(message.getPayload()).thenReturn(Json.toJsonString(metaData));
+        Message message = mock(Message.class);
+        when(message.getBody()).thenReturn(Json.toJsonString(metaData));
 
         log.error(Json.toJsonString(contract));
         when(s3WorkspaceService.getContent(anyString(), anyString(), any())).thenReturn(Json.toJsonString(contract));
         when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
         when(partyLocator.resolveCarrier(any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
 
-        Consumer<QueueMessage<String>> successCallback = mock(Consumer.class);
+        Consumer<Message> successCallback = mock(Consumer.class);
         Future<?> f = processor.process(Collections.singletonList(message), successCallback);
 
         //Then
@@ -352,8 +352,8 @@ public class BookingProcessorTaskTest {
         contract.setBookingState(BookingState.REQUEST);
 
         //When
-        QueueMessage<String> message = mock(QueueMessage.class);
-        when(message.getPayload()).thenReturn(Json.toJsonString(metaData));
+        Message message = mock(Message.class);
+        when(message.getBody()).thenReturn(Json.toJsonString(metaData));
 
         log.error(Json.toJsonString(contract));
         when(s3WorkspaceService.getContent(anyString(), anyString(), any())).thenReturn(Json.toJsonString(contract));
@@ -364,7 +364,7 @@ public class BookingProcessorTaskTest {
         //External Error call Outbound Service process validation errors test.
         when(bookingService.request(any(), any(), any())).thenThrow(ex);
 
-        Consumer<QueueMessage<String>> successCallback = mock(Consumer.class);
+        Consumer<Message> successCallback = mock(Consumer.class);
         Future<?> f = processor.process(Collections.singletonList(message), successCallback);
 
         //Then
@@ -402,8 +402,8 @@ public class BookingProcessorTaskTest {
         EnrichedAttributes enrichedAttributes = new EnrichedAttributes();
 
         //When
-        QueueMessage<String> message = mock(QueueMessage.class);
-        when(message.getPayload()).thenReturn(Json.toJsonString(metaData));
+        Message message = mock(Message.class);
+        when(message.getBody()).thenReturn(Json.toJsonString(metaData));
 
         log.error(Json.toJsonString(confirm));
         when(s3WorkspaceService.getContent(anyString(), anyString() , any())).thenReturn(Json.toJsonString(confirm));
@@ -415,7 +415,7 @@ public class BookingProcessorTaskTest {
         //External Error call Outbound Service process validation errors test.
         when(bookingService.confirm(any(), any(), any())).thenThrow(ex);
 
-        Consumer<QueueMessage<String>> successCallback = mock(Consumer.class);
+        Consumer<Message> successCallback = mock(Consumer.class);
         Future<?> f = processor.process(Collections.singletonList(message), successCallback);
 
         //Then
@@ -450,14 +450,14 @@ public class BookingProcessorTaskTest {
         contract.setBookingState(BookingState.REQUEST);
 
         //When
-        QueueMessage<String> message = mock(QueueMessage.class);
-        when(message.getPayload()).thenReturn(Json.toJsonString(metaData));
+        Message message = mock(Message.class);
+        when(message.getBody()).thenReturn(Json.toJsonString(metaData));
 
         when(s3WorkspaceService.getContent(anyString(), anyString())).thenReturn(Json.toJsonString(contract));
         when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
 
         //Internal error no outbound service calls.
-        Consumer<QueueMessage<String>> successCallback = Mockito.mock(Consumer.class);
+        Consumer<Message> successCallback = Mockito.mock(Consumer.class);
         Future<?> f = processor.process(Collections.singletonList(message), successCallback);
 
         try {
@@ -487,14 +487,14 @@ public class BookingProcessorTaskTest {
         contract.setBookingState(BookingState.REQUEST);
 
         //When
-        QueueMessage<String> message = mock(QueueMessage.class);
-        when(message.getPayload()).thenReturn(Json.toJsonString(metaData));
+        Message message = mock(Message.class);
+        when(message.getBody()).thenReturn(Json.toJsonString(metaData));
 
         when(s3WorkspaceService.getContent(anyString(), anyString())).thenReturn(Json.toJsonString(contract));
         when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
 
         //Internal error no outbound service calls.
-        Consumer<QueueMessage<String>> successCallback = mock(Consumer.class);
+        Consumer<Message> successCallback = mock(Consumer.class);
         Future<?> f = processor.process(Collections.singletonList(message), successCallback);
 
         try {
@@ -524,14 +524,14 @@ public class BookingProcessorTaskTest {
         contract.setBookingState(BookingState.REQUEST);
 
         //When
-        QueueMessage<String> message = mock(QueueMessage.class);
-        when(message.getPayload()).thenReturn(Json.toJsonString(metaData));
+        Message message = mock(Message.class);
+        when(message.getBody()).thenReturn(Json.toJsonString(metaData));
 
         when(s3WorkspaceService.getContent(anyString(), anyString())).thenReturn("Not a valid Json");
         when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
 
         //Internal error no outbound service calls.
-        Consumer<QueueMessage<String>> successCallback = mock(Consumer.class);
+        Consumer<Message> successCallback = mock(Consumer.class);
         Future<?> f = processor.process(Collections.singletonList(message), successCallback);
 
         try {
@@ -574,8 +574,8 @@ public class BookingProcessorTaskTest {
         annotations.put("Annotations", errors);
 
         //When
-        QueueMessage<String> message = mock(QueueMessage.class);
-        when(message.getPayload()).thenReturn(Json.toJsonString(metaData));
+        Message message = mock(Message.class);
+        when(message.getBody()).thenReturn(Json.toJsonString(metaData));
 
         System.out.println(mapper.writeValueAsString(annotations));
 
@@ -584,7 +584,7 @@ public class BookingProcessorTaskTest {
         when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
 
         //Internal error no outbound service calls.
-        Consumer<QueueMessage<String>> successCallback = mock(Consumer.class);
+        Consumer<Message> successCallback = mock(Consumer.class);
         Future<?> f = processor.process(Collections.singletonList(message), successCallback);
 
         try {
@@ -616,8 +616,8 @@ public class BookingProcessorTaskTest {
         confirm.setInttraReference(TestSupport.genRandomLong(2000000000L).toString()); //needs to be greater than seed value or will be silently dropped
 
         //When
-        QueueMessage<String> message = mock(QueueMessage.class);
-        when(message.getPayload()).thenReturn(Json.toJsonString(metaData));
+        Message message = mock(Message.class);
+        when(message.getBody()).thenReturn(Json.toJsonString(metaData));
 
         String expectedCode = TestSupport.genRandomString("CODE_");
         String expectedMessage = TestSupport.genRandomString("MESSAGE_");
@@ -632,7 +632,7 @@ public class BookingProcessorTaskTest {
         ValidationMessage validationMessage = ValidationMessage.builder().message(expectedMessage).messageCode(expectedCode).messageType(ValidationType.ERROR.getValidationType()).build();
         expectedError.putSingle(expectedCode, validationMessage);
 
-        Consumer<QueueMessage<String>> successCallback = mock(Consumer.class);
+        Consumer<Message> successCallback = mock(Consumer.class);
         processor.process(Collections.singletonList(message), successCallback).get();
 
         verify(outboundService).processBusinessErrors(eq(confirm), eq(null), eq(expectedError), eq(metaData));
@@ -654,8 +654,8 @@ public class BookingProcessorTaskTest {
         contract.setBookingState(BookingState.REQUEST);
 
         //When
-        QueueMessage<String> message = mock(QueueMessage.class);
-        when(message.getPayload()).thenReturn(Json.toJsonString(metaData));
+        Message message = mock(Message.class);
+        when(message.getBody()).thenReturn(Json.toJsonString(metaData));
 
         when(s3WorkspaceService.getContent(anyString(), anyString())).thenReturn(Json.toJsonString(contract));
         when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
@@ -664,7 +664,7 @@ public class BookingProcessorTaskTest {
         when(bookingService.request(any(), any(), any())).thenThrow(NumberFormatException.class);
 
         //Internal error no outbound service calls.
-        Consumer<QueueMessage<String>> successCallback = mock(Consumer.class);
+        Consumer<Message> successCallback = mock(Consumer.class);
         Future<?> f = processor.process(Collections.singletonList(message), successCallback);
 
         try {
@@ -813,8 +813,8 @@ public class BookingProcessorTaskTest {
         carrierContract.setBookingState(BookingState.PENDING);
 
         //When
-        QueueMessage<String> message = mock(QueueMessage.class);
-        when(message.getPayload()).thenReturn(Json.toJsonString(metaData));
+        Message message = mock(Message.class);
+        when(message.getBody()).thenReturn(Json.toJsonString(metaData));
 
         log.info(Json.toJsonString(carrierContract));
         when(s3WorkspaceService.getContent(anyString(), anyString() , any())).thenReturn(Json.toJsonString(carrierContract));
@@ -825,7 +825,7 @@ public class BookingProcessorTaskTest {
         List<OptionalValidation> ovList = Arrays.asList(OptionalValidation.builder().ruleName(STAND_ALONE_BOOKING_MIGRATED).build());
         when(optionalValidationService.getOptionalValidations("12345")).thenReturn(ovList);
 
-        Consumer<QueueMessage<String>> successCallback = mock(Consumer.class);
+        Consumer<Message> successCallback = mock(Consumer.class);
         Future<?> f = processor.process(Collections.singletonList(message), successCallback);
 
         StateTransitionException expected = new StateTransitionException(BookingProcessorTask.ERROR_213002,
@@ -861,14 +861,14 @@ public class BookingProcessorTaskTest {
         confirmMessage.setBookingState(BookingState.CONFIRM);
 
         //When
-        QueueMessage<String> message = mock(QueueMessage.class);
-        when(message.getPayload()).thenReturn(Json.toJsonString(metaData));
+        Message message = mock(Message.class);
+        when(message.getBody()).thenReturn(Json.toJsonString(metaData));
 
         log.info(Json.toJsonString(confirmMessage));
         when(s3WorkspaceService.getContent(anyString(), anyString() , any())).thenReturn(Json.toJsonString(confirmMessage));
         when(partyLocator.resolveCarrier(any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId(null).build());
 
-        Consumer<QueueMessage<String>> successCallback = mock(Consumer.class);
+        Consumer<Message> successCallback = mock(Consumer.class);
         Future<?> f = processor.process(Collections.singletonList(message), successCallback);
 
         ResolutionException expected = new ResolutionException(BookingProcessorTask.ERROR_215053,
@@ -906,14 +906,14 @@ public class BookingProcessorTaskTest {
         confirmMessage.setBookingState(BookingState.CONFIRM);
 
         //When
-        QueueMessage<String> message = mock(QueueMessage.class);
-        when(message.getPayload()).thenReturn(Json.toJsonString(metaData));
+        Message message = mock(Message.class);
+        when(message.getBody()).thenReturn(Json.toJsonString(metaData));
 
         log.info(Json.toJsonString(confirmMessage));
         when(s3WorkspaceService.getContent(anyString(), anyString() , any())).thenReturn(Json.toJsonString(confirmMessage));
         when(partyLocator.resolveCarrier(any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId(null).build()); // carrier resolution did not find a party id
 
-        Consumer<QueueMessage<String>> successCallback = mock(Consumer.class);
+        Consumer<Message> successCallback = mock(Consumer.class);
         Future<?> f = processor.process(Collections.singletonList(message), successCallback);
 
         ResolutionException expected = new ResolutionException(BookingProcessorTask.ERROR_215053,
@@ -950,14 +950,14 @@ public class BookingProcessorTaskTest {
         confirmMessage.setBookingState(BookingState.CONFIRM);
 
         //When
-        QueueMessage<String> message = mock(QueueMessage.class);
-        when(message.getPayload()).thenReturn(Json.toJsonString(metaData));
+        Message message = mock(Message.class);
+        when(message.getBody()).thenReturn(Json.toJsonString(metaData));
 
         log.info(Json.toJsonString(confirmMessage));
         when(s3WorkspaceService.getContent(anyString(), anyString() , any())).thenReturn(Json.toJsonString(confirmMessage));
         when(partyLocator.resolveCarrier(any())).thenReturn(null);
 
-        Consumer<QueueMessage<String>> successCallback = mock(Consumer.class);
+        Consumer<Message> successCallback = mock(Consumer.class);
         Future<?> f = processor.process(Collections.singletonList(message), successCallback);
 
         ResolutionException expected = new ResolutionException(BookingProcessorTask.ERROR_215053,
@@ -1036,8 +1036,8 @@ public class BookingProcessorTaskTest {
 
 
         //When
-        QueueMessage<String> message = mock(QueueMessage.class);
-        when(message.getPayload()).thenReturn(Json.toJsonString(metaData));
+        Message message = mock(Message.class);
+        when(message.getBody()).thenReturn(Json.toJsonString(metaData));
 
         log.error(Json.toJsonString(contract));
         when(s3WorkspaceService.getContent(anyString(), anyString() , any())).thenReturn(Json.toJsonString(contract));
@@ -1045,7 +1045,7 @@ public class BookingProcessorTaskTest {
 
         Mockito.doThrow(RuntimeException.class).when(eventLogger).logCloseRunEvent(any(), eq(metaData), anyBoolean(), any());
 
-        Consumer<QueueMessage<String>> successCallback = mock(Consumer.class);
+        Consumer<Message> successCallback = mock(Consumer.class);
         Future<?> f = processor.process(Collections.singletonList(message), successCallback);
 
         //Then
@@ -1069,8 +1069,8 @@ public class BookingProcessorTaskTest {
 
         // first one is bad
 
-        QueueMessage<String> badMessage = mock(QueueMessage.class);
-        when(badMessage.getPayload()).thenThrow(new RuntimeException());
+        Message badMessage = mock(Message.class);
+        when(badMessage.getBody()).thenThrow(new RuntimeException());
 
         // second one is OK
         Map<String, String> projections = new HashMap<>();
@@ -1086,15 +1086,15 @@ public class BookingProcessorTaskTest {
 
 
         //When
-        QueueMessage<String> goodMessage = mock(QueueMessage.class);
-        when(goodMessage.getPayload()).thenReturn(Json.toJsonString(metaData));
+        Message goodMessage = mock(Message.class);
+        when(goodMessage.getBody()).thenReturn(Json.toJsonString(metaData));
 
         log.error(Json.toJsonString(contract));
         when(s3WorkspaceService.getContent(anyString(), anyString() , any())).thenReturn(Json.toJsonString(contract));
         when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
         when(partyLocator.resolveCarrier(any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
 
-        Consumer<QueueMessage<String>> successCallback = mock(Consumer.class);
+        Consumer<Message> successCallback = mock(Consumer.class);
         Future<?> f = processor.process(CollectionSupport.list(badMessage, goodMessage), successCallback);
 
         f.get();
@@ -1138,14 +1138,14 @@ public class BookingProcessorTaskTest {
         request.setChannel(Channel.EDI); // no other stubbing needed 
 
         //When
-        QueueMessage<String> message = mock(QueueMessage.class);
-        when(message.getPayload()).thenReturn(Json.toJsonString(metaData));
+        Message message = mock(Message.class);
+        when(message.getBody()).thenReturn(Json.toJsonString(metaData));
 
         log.info(Json.toJsonString(request));
 
         when(s3WorkspaceService.getContent(anyString(), anyString() , any())).thenReturn(Json.toJsonString(request));
 
-        Consumer<QueueMessage<String>> successCallback = mock(Consumer.class);
+        Consumer<Message> successCallback = mock(Consumer.class);
         Future<?> f = processor.process(Collections.singletonList(message), successCallback);
 
         ResolutionException expected = new ResolutionException(BookingProcessorTask.ERROR_000304,
@@ -1176,14 +1176,14 @@ public class BookingProcessorTaskTest {
         confirm.setChannel(Channel.EDI); // no other stubbing needed 
 
         //When
-        QueueMessage<String> message = mock(QueueMessage.class);
-        when(message.getPayload()).thenReturn(Json.toJsonString(metaData));
+        Message message = mock(Message.class);
+        when(message.getBody()).thenReturn(Json.toJsonString(metaData));
 
         log.info(Json.toJsonString(confirm));
 
         when(s3WorkspaceService.getContent(anyString(), anyString() , any())).thenReturn(Json.toJsonString(confirm));
 
-        Consumer<QueueMessage<String>> successCallback = mock(Consumer.class);
+        Consumer<Message> successCallback = mock(Consumer.class);
         Future<?> f = processor.process(Collections.singletonList(message), successCallback);
 
         ResolutionException expected = new ResolutionException(BookingProcessorTask.ERROR_000304,
@@ -1221,16 +1221,16 @@ public class BookingProcessorTaskTest {
         contract.setBookingState(BookingState.AMEND);
         contract.setChannel(Channel.EDI);
 
-        MessagingClient<String> messagingClientRouting = mock(MessagingClient.class);
-        sqsClientRouting = new SQSClient(messagingClientRouting);
+        amazonSQS = mock(AmazonSQS.class);
+        sqsClientRouting = new SQSClient(amazonSQS);
         migrationLogicRouting = new MigrationLogic(bookingLocator,partyLocator,partyValidations);
         processorRouting = new BookingProcessorTask(s3WorkspaceService, bookingService,
                 partyLocator,outboundService, eventLogger, migrationLogicRouting, bookingConfig, nonInttraBookingValidator,sqsClientRouting);
 
 
         //When
-        QueueMessage<String> message = mock(QueueMessage.class);
-        when(message.getPayload()).thenReturn(Json.toJsonString(metaData));
+        Message message = mock(Message.class);
+        when(message.getBody()).thenReturn(Json.toJsonString(metaData));
 
         log.error(Json.toJsonString(contract));
         when(s3WorkspaceService.getContent(anyString(), anyString(), any())).thenReturn(Json.toJsonString(contract));
@@ -1243,7 +1243,7 @@ public class BookingProcessorTaskTest {
                 .moduleStatus(Collections.singletonList(ParticipantModule.builder()
                         .module("Booking").migrated(1).migratedDate(DateUtils.addDays(new Date(), -1)).build())).build()));
 
-        Consumer<QueueMessage<String>> successCallback = mock(Consumer.class);
+        Consumer<Message> successCallback = mock(Consumer.class);
         Future<?> f = processorRouting.process(Collections.singletonList(message), successCallback);
 
 
@@ -1277,16 +1277,16 @@ public class BookingProcessorTaskTest {
         contract.setBookingState(BookingState.AMEND);
         contract.setChannel(Channel.EDI);
 
-        MessagingClient<String> messagingClientRouting = mock(MessagingClient.class);
-        sqsClientRouting = new SQSClient(messagingClientRouting);
+        amazonSQS = mock(AmazonSQS.class);
+        sqsClientRouting = new SQSClient(amazonSQS);
         migrationLogicRouting = new MigrationLogic(bookingLocator,partyLocator,partyValidations);
         processorRouting = new BookingProcessorTask(s3WorkspaceService, bookingService,
                 partyLocator,outboundService, eventLogger, migrationLogicRouting, bookingConfig, nonInttraBookingValidator,sqsClientRouting);
 
 
         //When
-        QueueMessage<String> message = mock(QueueMessage.class);
-        when(message.getPayload()).thenReturn(Json.toJsonString(metaData));
+        Message message = mock(Message.class);
+        when(message.getBody()).thenReturn(Json.toJsonString(metaData));
 
         log.error(Json.toJsonString(contract));
         when(s3WorkspaceService.getContent(anyString(), anyString(), any())).thenReturn(Json.toJsonString(contract));
@@ -1299,7 +1299,7 @@ public class BookingProcessorTaskTest {
                 .moduleStatus(Collections.singletonList(ParticipantModule.builder()
                         .module("Booking").migrated(1).migratedDate(DateUtils.addDays(new Date(), -1)).build())).build()));
 
-        Consumer<QueueMessage<String>> successCallback = mock(Consumer.class);
+        Consumer<Message> successCallback = mock(Consumer.class);
         Future<?> f = processorRouting.process(Collections.singletonList(message), successCallback);
 
 
@@ -1329,14 +1329,14 @@ public class BookingProcessorTaskTest {
         contract.setBookingState(BookingState.REQUEST);
         contract.setChannel(Channel.EDI);
         when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
-        QueueMessage<String> message = mock(QueueMessage.class);
-        when(message.getPayload()).thenReturn(Json.toJsonString(metaData));
+        Message message = mock(Message.class);
+        when(message.getBody()).thenReturn(Json.toJsonString(metaData));
 
         log.error(Json.toJsonString(contract));
         when(s3WorkspaceService.getContent(anyString(), anyString(), any())).thenReturn(Json.toJsonString(contract));
         doNothing().when(outboundService).processBusinessErrors(any(),any(),any(),any());
 
-        Consumer<QueueMessage<String>> successCallback = mock(Consumer.class);
+        Consumer<Message> successCallback = mock(Consumer.class);
         BookingResult result = processor.execute(message,successCallback,Collections.emptyList());
 
 
@@ -1364,14 +1364,14 @@ public class BookingProcessorTaskTest {
         contract.setBookingState(BookingState.REQUEST);
         contract.setChannel(Channel.EDI);
         when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
-        QueueMessage<String> message = mock(QueueMessage.class);
-        when(message.getPayload()).thenReturn(Json.toJsonString(metaData));
+        Message message = mock(Message.class);
+        when(message.getBody()).thenReturn(Json.toJsonString(metaData));
 
         log.error(Json.toJsonString(contract));
         when(s3WorkspaceService.getContent(anyString(), anyString(), any())).thenReturn(Json.toJsonString(contract));
         doNothing().when(outboundService).processBusinessErrors(any(),any(),any(),any());
         doThrow(new AuthorizationException("test","test",contract,null)).when(bookingService).request(any(), eq(contract), any());
-        Consumer<QueueMessage<String>> successCallback = mock(Consumer.class);
+        Consumer<Message> successCallback = mock(Consumer.class);
         BookingResult result = processor.execute(message,successCallback,Collections.emptyList());
 
 
@@ -1402,15 +1402,15 @@ public class BookingProcessorTaskTest {
         contract.setChannel(Channel.EDI);
 
         //When
-        QueueMessage<String> message = mock(QueueMessage.class);
-        when(message.getPayload()).thenReturn(Json.toJsonString(metaData));
+        Message message = mock(Message.class);
+        when(message.getBody()).thenReturn(Json.toJsonString(metaData));
 
         log.error(Json.toJsonString(contract));
         when(s3WorkspaceService.getContent(anyString(), anyString(), any())).thenReturn(Json.toJsonString(contract));
         when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
         when(bookingService.request(any(), eq(contract), any())).thenReturn(new BookingResult(null, null, BookingDisposition.APPLIED));
 
-        Consumer<QueueMessage<String>> successCallback = mock(Consumer.class);
+        Consumer<Message> successCallback = mock(Consumer.class);
         Future<?> f = processor.process(Collections.singletonList(message), successCallback);
 
 
@@ -1439,14 +1439,14 @@ public class BookingProcessorTaskTest {
         contract.setBookingState(BookingState.AMEND);
         contract.setChannel(Channel.EDI);
         when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
-        QueueMessage<String> message = mock(QueueMessage.class);
-        when(message.getPayload()).thenReturn(Json.toJsonString(metaData));
+        Message message = mock(Message.class);
+        when(message.getBody()).thenReturn(Json.toJsonString(metaData));
 
         log.error(Json.toJsonString(contract));
         when(s3WorkspaceService.getContent(anyString(), anyString(), any())).thenReturn(Json.toJsonString(contract));
         doNothing().when(outboundService).processBusinessErrors(any(),any(),any(),any());
 
-        Consumer<QueueMessage<String>> successCallback = mock(Consumer.class);
+        Consumer<Message> successCallback = mock(Consumer.class);
         BookingResult result = processor.execute(message,successCallback,Collections.emptyList());
 
 
@@ -1475,14 +1475,14 @@ public class BookingProcessorTaskTest {
         contract.setBookingState(BookingState.CANCEL);
         contract.setChannel(Channel.EDI);
         when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
-        QueueMessage<String> message = mock(QueueMessage.class);
-        when(message.getPayload()).thenReturn(Json.toJsonString(metaData));
+        Message message = mock(Message.class);
+        when(message.getBody()).thenReturn(Json.toJsonString(metaData));
 
         log.error(Json.toJsonString(contract));
         when(s3WorkspaceService.getContent(anyString(), anyString(), any())).thenReturn(Json.toJsonString(contract));
         doNothing().when(outboundService).processBusinessErrors(any(),any(),any(),any());
 
-        Consumer<QueueMessage<String>> successCallback = mock(Consumer.class);
+        Consumer<Message> successCallback = mock(Consumer.class);
         BookingResult result = processor.execute(message,successCallback,Collections.emptyList());
 
 

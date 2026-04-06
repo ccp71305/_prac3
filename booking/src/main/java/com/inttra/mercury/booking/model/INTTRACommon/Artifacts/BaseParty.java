@@ -7,6 +7,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Size;
 
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.inttra.mercury.booking.model.Common.Artifacts.Address;
@@ -16,6 +17,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+@DynamoDBDocument
 @Data
 @NoArgsConstructor
 @JsonPropertyOrder({

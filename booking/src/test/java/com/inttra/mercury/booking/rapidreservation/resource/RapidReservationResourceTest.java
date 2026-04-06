@@ -4,7 +4,7 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.rapidreservation.model.Range;
 import com.inttra.mercury.booking.rapidreservation.model.RapidReservation;
 import com.inttra.mercury.booking.rapidreservation.service.RapidReservationService;
-import com.inttra.mercury.booking.exceptions.DBRecordNotFoundException;
+import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
 import jakarta.ws.rs.core.SecurityContext;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

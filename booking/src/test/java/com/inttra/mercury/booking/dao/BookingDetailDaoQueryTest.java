@@ -1,5 +1,7 @@
 package com.inttra.mercury.booking.dao;
 
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationContext;
@@ -18,29 +20,27 @@ import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
-import com.inttra.mercury.cloudsdk.database.api.DatabaseRepository;
-import com.inttra.mercury.cloudsdk.database.api.id.DefaultCompositeKey;
-import com.inttra.mercury.cloudsdk.database.impl.DefaultQuerySpec;
+import com.inttra.mercury.dynamo.respository.DYNAMO_READ_BEHAVIOUR;
 import lombok.SneakyThrows;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.InjectMocks;
+import org.mockito.Mockito;
 
 import java.io.IOException;
 import java.time.OffsetDateTime;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
-import java.util.Optional;
 
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
-@SuppressWarnings("unchecked")
 public class BookingDetailDaoQueryTest {
 
-    DatabaseRepository<BookingDetail, DefaultCompositeKey<String, String>> repository;
+    DynamoDBMapper dynamoDBMapper;
+    DynamoDBMapperConfig dynamoDBMapperConfig;
+    @InjectMocks
     BookingDetailDao bookingDetailDao;
     ObjectMapper mapper;
 
@@ -58,19 +58,23 @@ public class BookingDetailDaoQueryTest {
         });
         mapper.registerModule(simpleModule);
 
-        repository = mock(DatabaseRepository.class);
+        dynamoDBMapper = mock(DynamoDBMapper.class);
+        dynamoDBMapperConfig = mock(DynamoDBMapperConfig.class);
 
-        // Partition key queries return both request and confirm details
-        when(repository.query(any(DefaultQuerySpec.class)))
-            .thenReturn(Arrays.asList(getBookingDetail("request_detail.json"), getBookingDetail("confirm_detail.json")));
+        bookingDetailDao = new BookingDetailDao(dynamoDBMapper,dynamoDBMapperConfig){
+            @SneakyThrows
+            @Override
+            protected List<BookingDetail> query(String hashKey, String queryExpression, DYNAMO_READ_BEHAVIOUR dynamo_read_behaviour) {
+                return Collections.singletonList(getBookingDetail("request_detail.json"));
+            }
+            @SneakyThrows
+            @Override
+            protected List<BookingDetail> query(String globalSecondaryIndexName, String hashKey, String sortKey, String queryExpression, DYNAMO_READ_BEHAVIOUR dynamo_read_behaviour) {
+                return Arrays.asList(getBookingDetail("request_detail.json"),
+                        getBookingDetail("confirm_detail.json"));
+            }
+        };
 
-        // findById returns a request detail
-        when(repository.findById(any(DefaultCompositeKey.class), any(Boolean.class)))
-            .thenReturn(Optional.of(getBookingDetail("request_detail.json")));
-        when(repository.findById(any(DefaultCompositeKey.class)))
-            .thenReturn(Optional.of(getBookingDetail("request_detail.json")));
-
-        bookingDetailDao = new BookingDetailDao(repository);
     }
 
     @Test

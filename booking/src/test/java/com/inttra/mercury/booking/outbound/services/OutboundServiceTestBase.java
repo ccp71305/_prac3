@@ -44,7 +44,7 @@ import com.inttra.mercury.booking.outbound.enrichment.PartyEnrichment;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.outbound.model.MultiVersionAttributes;
 import com.inttra.mercury.config.MailConfig;
-import com.inttra.mercury.booking.config.BookingEmailConfig;
+import com.inttra.mercury.email.module.EmailSenderConfig;
 import org.mockito.Mockito;
 import org.testng.annotations.BeforeMethod;
 
@@ -92,7 +92,7 @@ public abstract class OutboundServiceTestBase {
     List<Subscription> carrierSubscriptionList;
     Channel channel;
     BlacklistEmailService blacklistEmailService;
-    BookingEmailConfig bookingEmailConfig;
+    EmailSenderConfig emailSenderConfig;
     PartyNameAddressFormatter partyNameAddressFormatter;
     BookingDetail bookingDetail;
     SubscriptionConditionEvaluator subscriptionConditionEvaluator;
@@ -120,7 +120,7 @@ public abstract class OutboundServiceTestBase {
         formatService = mock(FormatService.class);
         outboundEmailSender = mock(OutboundEmailSender.class);
         blacklistEmailService = mock(BlacklistEmailService.class);
-        bookingEmailConfig = mock(BookingEmailConfig.class);
+        emailSenderConfig = mock(EmailSenderConfig.class);
         partyNameAddressFormatter = mock(PartyNameAddressFormatter.class);
         migrationLogic = mock(MigrationLogic.class);
         when(migrationLogic.isParticipantMigrated(any(), any())).thenReturn(true);

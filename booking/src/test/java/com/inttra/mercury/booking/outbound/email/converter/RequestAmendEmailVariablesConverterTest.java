@@ -17,7 +17,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
 import com.inttra.mercury.booking.outbound.diffGenerator.model.TranslatedDiff;
-import com.inttra.mercury.booking.config.BookingEmailConfig;
+import com.inttra.mercury.email.module.EmailSenderConfig;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
@@ -39,7 +39,7 @@ import static org.mockito.Mockito.when;
 class RequestAmendEmailVariablesConverterTest {
 
     @Mock
-    private BookingEmailConfig mockBookingEmailConfig;
+    private EmailSenderConfig mockEmailSenderConfig;
 
     @Mock
     private Clock mockClock;
@@ -51,7 +51,7 @@ class RequestAmendEmailVariablesConverterTest {
         MockitoAnnotations.openMocks(this);
         when(mockClock.instant()).thenReturn(java.time.Instant.now()); // Ensure Clock has a valid Instant
         when(mockClock.getZone()).thenReturn(java.time.ZoneId.systemDefault()); // Ensure Clock has a valid ZoneId
-        converter = new RequestAmendEmailVariablesConverter(mockBookingEmailConfig, mockClock);
+        converter = new RequestAmendEmailVariablesConverter(mockEmailSenderConfig, mockClock);
     }
 
     @Test
@@ -66,7 +66,7 @@ class RequestAmendEmailVariablesConverterTest {
         BookingState mockBookingState = mock(BookingState.class);
         List<TranslatedDiff> mockDiff = new ArrayList<>();
 
-        when(mockBookingEmailConfig.getSourceEmail()).thenReturn("test@example.com");
+        when(mockEmailSenderConfig.getSourceEmail()).thenReturn("test@example.com");
         when(mockContract.getTransactionContact()).thenReturn(Contact.builder().name("test").emails(Collections.singletonList("test@example.com")).build());
         when(mockContract.isPerContainerReleaseFlag()).thenReturn(true);
         when(mockContract.getBookingStateValue()).thenReturn(mockBookingState); // Mock BookingState
