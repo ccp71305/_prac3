@@ -29,6 +29,7 @@ public class SupplementationUtil {
     public static final String RORO_CONTAINER_TYPE = "RORO";
     public static final String BREAKBULK_CONTAINER_TYPE = "BRBU";
     public static final String RORO_BB_AGENCY_CODE = "MutuallyDefined";
+    private static final int MAX_EQUIPMENT_REFERENCES = 9;
 
     public static void supplementOutboundContract(Contract copyOfContract, Booking booking) {
 
@@ -292,7 +293,11 @@ public class SupplementationUtil {
             if (target.getReferences() == null) target.setReferences(new ArrayList<>());
             source.getReferences().stream()
                 .filter(r -> EquipmentReferenceType.CustomerLoadReference.name().equals(r.getEquipmentReferenceType()))
-                .forEach(r -> target.getReferences().add(new EquipmentReference(r.getEquipmentReferenceType(), r.getEquipmentReferenceValue())));
+                .forEach(r -> {
+                    if (target.getReferences().size() < MAX_EQUIPMENT_REFERENCES) {
+                        target.getReferences().add(new EquipmentReference(r.getEquipmentReferenceType(), r.getEquipmentReferenceValue()));
+                    }
+                });
         }
     }
 
