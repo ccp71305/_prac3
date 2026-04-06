@@ -276,7 +276,7 @@ class DivisionsServiceTest {
     }
 
     @Test
-    void testGetDivisions_duplicateChildCompanyId_keepsPrimaryAndOrder() {
+    void testGetDivisions_duplicateChildCompanyId_keepsPrimaryValueOnly() {
         NetworkParticipant primaryNetworkParticipant = NetworkParticipant.builder()
                 .id(100)
                 .inttraCompanyId(1234)
