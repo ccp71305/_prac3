@@ -85,6 +85,10 @@ public class NetworkParticipantService {
         return Optional.ofNullable(networkParticipantDao.getNetworkParticipantByInttraCompanyId(String.valueOf(inttraCompanyId)));
     }
 
+    public Integer getUserPreferredCompanyId(int userId) {
+        return networkParticipantDao.getUserPreferredCompanyId(userId);
+    }
+
     public Optional<NetworkParticipant> getNetworkParticipantById(Integer networkParticipantId) {
         return Optional.ofNullable(networkParticipantDao.getNetworkParticipantById(networkParticipantId));
     }

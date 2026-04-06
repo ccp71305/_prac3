@@ -38,6 +38,11 @@
             </exclusions>
         </dependency>
         <dependency>
+            <groupId>com.inttra.mercury</groupId>
+            <artifactId>network-participant</artifactId>
+            <version>1.0</version>
+        </dependency>
+        <dependency>
             <groupId>com.sun.xml.ws</groupId>
             <artifactId>jaxws-rt</artifactId>
             <version>4.0.3</version>

@@ -970,4 +970,26 @@ class NetworkParticipantDaoUnitTest {
         verify(mapper, never()).insertAddress(any(Address.class));
         verify(mapper, never()).updateAddress(any(Address.class));
     }
+
+    @Test
+    @DisplayName("getUserPreferredCompanyId - with valid user id - should return company id")
+    void getUserPreferredCompanyId_withValidUserId_shouldReturnCompanyId() {
+        when(readOnlyMapper.getUserPreferredCompanyId(anyInt())).thenReturn(1234);
+
+        Integer result = networkParticipantDao.getUserPreferredCompanyId(9001);
+
+        assertEquals(1234, result);
+        verify(readOnlyMapper, times(1)).getUserPreferredCompanyId(eq(9001));
+    }
+
+    @Test
+    @DisplayName("getUserPreferredCompanyId - when not found - should return null")
+    void getUserPreferredCompanyId_whenNotFound_shouldReturnNull() {
+        when(readOnlyMapper.getUserPreferredCompanyId(anyInt())).thenReturn(null);
+
+        Integer result = networkParticipantDao.getUserPreferredCompanyId(9001);
+
+        assertEquals(null, result);
+        verify(readOnlyMapper, times(1)).getUserPreferredCompanyId(eq(9001));
+    }
 }

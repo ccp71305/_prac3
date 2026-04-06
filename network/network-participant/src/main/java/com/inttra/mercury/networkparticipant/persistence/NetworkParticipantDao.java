@@ -62,6 +62,10 @@ public class NetworkParticipantDao {
         return mapper.selectByInttraCompanyId(inttraCompanyId);
     }
 
+    public Integer getUserPreferredCompanyId(int userId) {
+        return readOnlyMapper.getUserPreferredCompanyId(userId);
+    }
+
     public List<NetworkParticipant> getAllActiveNetworkParticipants() {
         return mapper.selectAllActiveParticipants();
     }
