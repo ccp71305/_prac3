@@ -149,6 +149,12 @@ environmentConfig:
   shippeoUrl: https://e2open.shippeo.com
   ratesUrl: https://www.cargosphere.us/ptrade/landing/landing-page.jsp?inttra=true
 
+externalMenuLinks:
+  # Dedicated menu-link configuration (decoupled from SAML consumer service endpoints).
+  # Keep menu navigation URLs here.
+  - serviceName: blume
+    serviceUrl: https://test-apps.blumesolutions.com/cas/login?client_name=INTTRA
+
 accuityConfig:
   accuityURL: https://uat.compliance-link.com/ComplianceLinkWS/services/FilterService
   accuityClientId: ba724a8c-f5f3-44e8-a8b9-d22099cd4e8a
@@ -219,6 +225,22 @@ samlConfig:
               FULL_NAME: "name"
               COMPANY_ID: "company_code"
               COMPANY_NAME: "company_name"
+      - spEntityId: https://test-apps.blumesolutions.com/cas/login?client_name=INTTRA
+        customizations:
+          - customizationType: NameID
+            parameters:
+              - name: NameIdType
+                value: urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress
+          - customizationType: ExtendedAttributes
+            assertionAttributesKeyNameMapping:
+              FIRST_NAME: "firstName"
+              LAST_NAME: "lastName"
+              EMAIL: "emailAddress"
+              USER_ID: "userId"
+              SSO_ROLES: "roleNames"
+              GLOBAL_PARENT_COMPANY_ID: "organization"
+              LOGIN_ID: "loginID"
+              WT_ENTERPRISE_CODE: "enterpriseCode"
                             
   sp:
     entityId: https://api-beta.inttra.com/saml/sp
@@ -232,6 +254,7 @@ samlConfig:
     expiresAfter: 300
   keyStorePassPhrase: ${awsps:/inttra2/qa/mercuryservices/delphiadmin/saml/keystorepassphrase}
   consumerServiceConfigs:
+    # Keep SAML consumer service endpoints here (used by SSO flows).
     - serviceName: intransitvisibility
       serviceUrl: https://logisticssolution.staging.e2open.com/ITVDEMO_sc/e2sc/home.do
       entityId: https://logisticssolution.staging.e2open.com

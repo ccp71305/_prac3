@@ -189,6 +189,36 @@ class ExtendedAttributeCustomizationHandlerTest {
         }
     }
 
+    @Test
+    @DisplayName("Supports multi-value attribute when extractor returns List")
+    void testSupportsMultiValueAttributeWhenExtractorReturnsList() {
+        User user = mock(User.class);
+        when(user.getUserAttributes()).thenReturn(List.of(
+                com.inttra.mercury.auth.model.UserAttribute.builder()
+                        .attributeTypeCode(com.inttra.mercury.utils.misc.Constants.SSO_ROLES_KEY)
+                        .value("BlumeVisibilityDashboard,BlumeDnD")
+                        .build()));
+
+        Map<AssertionAttributeKey, String> mapping = Map.of(AssertionAttributeKey.SSO_ROLES, "RoleName");
+        Customization customization = new Customization();
+        customization.setCustomizationType(CustomizationType.ExtendedAttributes);
+        customization.setAssertionAttributesKeyNameMapping(mapping);
+        ExtendedAttributeCustomizationHandler handler = new ExtendedAttributeCustomizationHandler(customization);
+
+        Assertion assertion = buildSAMLObject(Assertion.class, Assertion.DEFAULT_ELEMENT_NAME);
+        AttributeStatement attributeStatement = buildSAMLObject(AttributeStatement.class, AttributeStatement.DEFAULT_ELEMENT_NAME);
+        assertion.getAttributeStatements().add(attributeStatement);
+
+        handler.customizeAssertion(user, assertion);
+
+        List<Attribute> attributes = assertion.getAttributeStatements().get(0).getAttributes();
+        assertEquals(1, attributes.size());
+        assertEquals("RoleName", attributes.get(0).getName());
+        assertEquals(2, attributes.get(0).getAttributeValues().size());
+        assertEquals("BlumeVisibilityDashboard", ((XSStringImpl) attributes.get(0).getAttributeValues().get(0)).getValue());
+        assertEquals("BlumeDnD", ((XSStringImpl) attributes.get(0).getAttributeValues().get(1)).getValue());
+    }
+
     private static String getAttributeValue(Attribute attribute) {
         List<XMLObject> objects = attribute.getAttributeValues();
         for (XMLObject obj : objects) {

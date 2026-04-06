@@ -3,6 +3,7 @@ package com.inttra.mercury;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.inttra.mercury.auth.config.AccuityConfig;
 import com.inttra.mercury.auth.config.EnvironmentConfig;
+import com.inttra.mercury.auth.config.ExternalMenuLinkConfig;
 import com.inttra.mercury.auth.config.PTUIConfig;
 import com.inttra.mercury.auth.config.SamlConfig;
 import com.inttra.mercury.auth.config.XlogConfig;
@@ -17,6 +18,8 @@ import lombok.Setter;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
+
+import java.util.List;
 
 public class AuthServiceConfig extends ApplicationConfiguration
         implements DatabaseAppConfig {
@@ -53,6 +56,8 @@ public class AuthServiceConfig extends ApplicationConfiguration
 
     @NotNull
     private SamlConfig samlConfig;
+
+    private List<ExternalMenuLinkConfig> externalMenuLinks;
 
     @Valid
     @NotNull
@@ -134,6 +139,22 @@ public class AuthServiceConfig extends ApplicationConfiguration
 
     public void setSamlConfig(SamlConfig samlConfig) {
         this.samlConfig = samlConfig;
+    }
+
+    /**
+     * Returns external menu link mappings used by menu rendering.
+     */
+    @JsonProperty("externalMenuLinks")
+    public List<ExternalMenuLinkConfig> getExternalMenuLinks() {
+        return externalMenuLinks;
+    }
+
+    /**
+     * Binds external menu link mappings from YAML configuration.
+     */
+    @JsonProperty("externalMenuLinks")
+    public void setExternalMenuLinks(List<ExternalMenuLinkConfig> externalMenuLinks) {
+        this.externalMenuLinks = externalMenuLinks;
     }
 
     @JsonProperty("inttraDatabase")

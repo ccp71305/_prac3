@@ -186,6 +186,21 @@ public interface UserMapperReadOnly {
     @Select("SELECT DISTINCT (`role`) FROM Network.`Role`;")
     List<String> getAllCloudRoles();
 
+    /**
+     * Returns submodules entitled for the participant under the requested module.
+     */
+    @Select("SELECT sm.submodule FROM Network.SubModuleEntitlement sme " +
+            "JOIN Network.SubModule sm ON sm.id = sme.submoduleId " +
+            "WHERE sme.networkParticipantId = #{networkParticipantId} " +
+            "AND sm.module = #{moduleName}")
+    List<String> getSubmodulesForNetworkParticipant(@Param("networkParticipantId") int networkParticipantId,
+                                                    @Param("moduleName") String moduleName);
+
+    @Select("SELECT gp.inttraCompanyId FROM Network.NetworkParticipant np " +
+            "JOIN Network.NetworkParticipant gp ON gp.Id = IFNULL(np.globalParentId, np.Id) " +
+            "WHERE np.Id = #{networkParticipantId} LIMIT 1")
+    Integer getGlobalParentInttraCompanyId(@Param("networkParticipantId") int networkParticipantId);
+
     @Select("SELECT value FROM Network.Identifier WHERE networkParticipantId = #{networkParticipantId} AND type = #{identifierType} LIMIT 1")
     String getNetworkParticipantIdentifier(@Param("networkParticipantId") int networkParticipantId, @Param("identifierType") String identifierType);
 }

@@ -27,6 +27,8 @@ public class MenuConfig {
     private Boolean switchedContext;
     private Boolean showIntransitvisibilityLink;
     private String intransitvisibilityLink;
+    private Boolean showBlumeVisibilityLink;
+    private String blumeVisibilityLink;
     private Boolean showPaycargoPaymentLink;
     private Boolean showMyAccountLink;
     private Boolean carrierConnectionsV2Enabled;

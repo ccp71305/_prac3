@@ -3,6 +3,7 @@ package com.inttra.mercury.menus.resources;
 import com.inttra.mercury.AuthServiceConfig;
 import com.inttra.mercury.auth.config.ConsumerServiceConfig;
 import com.inttra.mercury.auth.config.EnvironmentConfig;
+import com.inttra.mercury.auth.config.ExternalMenuLinkConfig;
 import com.inttra.mercury.auth.config.SamlConfig;
 import com.inttra.mercury.auth.model.Address;
 import com.inttra.mercury.auth.model.User;
@@ -44,9 +45,13 @@ import static com.inttra.mercury.utils.misc.Constants.ACCEPTED_DOMAINS;
 import static com.inttra.mercury.utils.misc.Constants.INTTRA_DOMAIN;
 import static com.inttra.mercury.utils.misc.Constants.INTTRA_E2OPEN_DOMAIN;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @Slf4j
@@ -691,6 +696,108 @@ public class MenuResourceTest {
 
                 // Assert
                 Assert.assertFalse("Should return false when no attributes exist", result);
+        }
+
+        @Test
+        public void testHasBlumeVisibilityAccessReturnsTrueWhenDashboardSubmoduleExists() throws Exception {
+                User testUser = User.builder()
+                        .userId(100000)
+                        .networkParticipantId(500)
+                        .entitlements(new HashSet<>(Arrays.asList(Constants.CONTAINER_EVENT_MODULE, "Network")))
+                        .build();
+
+                when(userService.getSubmodulesForNetworkParticipant(500, Constants.CONTAINER_EVENT_MODULE))
+                        .thenReturn(Collections.singletonList(Constants.BLUME_VISIBILITY_DASHBOARD_SUBMODULE));
+
+                java.lang.reflect.Method method = MenuResource.class.getDeclaredMethod("hasBlumeVisibilityAccess", User.class);
+                method.setAccessible(true);
+                boolean result = (boolean) method.invoke(menuResource, testUser);
+
+                Assert.assertTrue("Should return true when BlumeVisibilityDashboard submodule exists", result);
+        }
+
+        @Test
+        public void testHasBlumeVisibilityAccessReturnsTrueWhenDnDSubmoduleExists() throws Exception {
+                User testUser = User.builder()
+                        .userId(100000)
+                        .networkParticipantId(501)
+                        .entitlements(new HashSet<>(Collections.singletonList(Constants.CONTAINER_EVENT_MODULE)))
+                        .build();
+
+                when(userService.getSubmodulesForNetworkParticipant(501, Constants.CONTAINER_EVENT_MODULE))
+                        .thenReturn(Collections.singletonList(Constants.BLUME_DND_SUBMODULE));
+
+                java.lang.reflect.Method method = MenuResource.class.getDeclaredMethod("hasBlumeVisibilityAccess", User.class);
+                method.setAccessible(true);
+                boolean result = (boolean) method.invoke(menuResource, testUser);
+
+                Assert.assertTrue("Should return true when BlumeDnD submodule exists", result);
+        }
+
+        @Test
+        public void testHasBlumeVisibilityAccessReturnsFalseWithoutContainerEventEntitlement() throws Exception {
+                User testUser = User.builder()
+                        .userId(100000)
+                        .networkParticipantId(502)
+                        .entitlements(new HashSet<>(Arrays.asList("Network", "Booking")))
+                        .build();
+
+                org.mockito.Mockito.clearInvocations(userService);
+
+                java.lang.reflect.Method method = MenuResource.class.getDeclaredMethod("hasBlumeVisibilityAccess", User.class);
+                method.setAccessible(true);
+                boolean result = (boolean) method.invoke(menuResource, testUser);
+
+                Assert.assertFalse("Should return false when ContainerEvent entitlement is missing", result);
+                verify(userService, never()).getSubmodulesForNetworkParticipant(502, Constants.CONTAINER_EVENT_MODULE);
+        }
+
+        @Test
+        public void testHasBlumeVisibilityAccessReturnsFalseWhenNoBlumeSubmoduleExists() throws Exception {
+                User testUser = User.builder()
+                        .userId(100000)
+                        .networkParticipantId(503)
+                        .entitlements(new HashSet<>(Collections.singletonList(Constants.CONTAINER_EVENT_MODULE)))
+                        .build();
+
+                when(userService.getSubmodulesForNetworkParticipant(503, Constants.CONTAINER_EVENT_MODULE))
+                        .thenReturn(Arrays.asList("PremiumVisibility", "OtherSubmodule"));
+
+                java.lang.reflect.Method method = MenuResource.class.getDeclaredMethod("hasBlumeVisibilityAccess", User.class);
+                method.setAccessible(true);
+                boolean result = (boolean) method.invoke(menuResource, testUser);
+
+                Assert.assertFalse("Should return false when Blume submodules are missing", result);
+        }
+
+        @Test
+        public void testGetServiceUrlByServiceName_UsesExternalMenuLinksConfig() throws Exception {
+                when(applicationConfiguration.getExternalMenuLinks()).thenReturn(Collections.singletonList(
+                        ExternalMenuLinkConfig.builder()
+                                .serviceName("blume")
+                                .serviceUrl("https://menu-links-config/blume")
+                                .build()));
+
+                menuResource = new MenuResource(applicationConfiguration, templateEngine, userService, new I18nService(), uiConfigurationService, countryConfigurationService);
+
+                java.lang.reflect.Method method = MenuResource.class.getDeclaredMethod("getServiceUrlByServiceName", String.class);
+                method.setAccessible(true);
+                String result = (String) method.invoke(menuResource, "blume");
+
+                Assert.assertEquals("https://menu-links-config/blume", result);
+        }
+
+        @Test
+        public void testGetServiceUrlByServiceName_FallsBackToSamlConfigWhenExternalMissing() throws Exception {
+                when(applicationConfiguration.getExternalMenuLinks()).thenReturn(Collections.emptyList());
+
+                menuResource = new MenuResource(applicationConfiguration, templateEngine, userService, new I18nService(), uiConfigurationService, countryConfigurationService);
+
+                java.lang.reflect.Method method = MenuResource.class.getDeclaredMethod("getServiceUrlByServiceName", String.class);
+                method.setAccessible(true);
+                String result = (String) method.invoke(menuResource, "intransitvisibility");
+
+                Assert.assertEquals("https://linktoitv.com", result);
         }
 
         @Test

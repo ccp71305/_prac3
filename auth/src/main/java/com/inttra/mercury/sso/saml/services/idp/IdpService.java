@@ -213,6 +213,10 @@ public class IdpService extends SamlService {
             throw new MetadataProviderException("Error while fetching service provider metadata (AssertionConsumerService not found): " + consumerServiceConfig.getEntityId());
         }
 
+        if (loggedInUser instanceof User) {
+            updateUserWithAdditionalInfo((User) loggedInUser);
+        }
+
         // build & Sign Assertion.
         Assertion assertion = buildAssertion(loggedInUser, status, samlConfig.getIdp().getEntityId(), consumerServiceConfig.getEntityId(),
                 assertionConsumerService.getLocation(), null);

@@ -1005,6 +1005,13 @@ public class UserService {
         return userDao.getAllRelatedINTTRACompanyIds(networkWorkParticipantId);
     }
 
+    /**
+     * Returns submodule entitlements for a network participant under a given module.
+     */
+    public List<String> getSubmodulesForNetworkParticipant(int networkParticipantId, String moduleName) {
+        return userDao.getSubmodulesForNetworkParticipant(networkParticipantId, moduleName);
+    }
+
     public void addUserCompany(Integer userId, Integer companyId) {
         userDao.addUserCompany(UserCompany.builder().userId(userId).inttraCompanyId(companyId).preferred(false).lastModifiedBy(String.valueOf(userId)).build());
     }
@@ -1305,15 +1312,64 @@ public class UserService {
         String wt_enterprise_code = userDao.getNetworkParticipantIdentifier(
                 user.getNetworkParticipantId(), Constants.WT_ENTERPRISE_CODE_KEY);
 
+        boolean hasContainerEventEntitlement = Optional.ofNullable(user.getEntitlements())
+                .orElse(Collections.emptySet())
+                .stream()
+                .filter(Objects::nonNull)
+                .anyMatch(entitlement -> Constants.CONTAINER_EVENT_MODULE.equalsIgnoreCase(entitlement));
+
+        String ssoRoles = "";
+        if (hasContainerEventEntitlement) {
+            ssoRoles = Optional.ofNullable(userDao.getSubmodulesForNetworkParticipant(
+                            user.getNetworkParticipantId(),
+                            Constants.CONTAINER_EVENT_MODULE))
+                    .orElse(Collections.emptyList())
+                    .stream()
+                    .filter(Objects::nonNull)
+                    .map(String::trim)
+                    .map(submodule -> {
+                        if (Constants.BLUME_VISIBILITY_DASHBOARD_SUBMODULE.equalsIgnoreCase(submodule)) {
+                            return Constants.BLUME_VISIBILITY_DASHBOARD_SUBMODULE;
+                        }
+                        if (Constants.BLUME_DND_SUBMODULE.equalsIgnoreCase(submodule)) {
+                            return Constants.BLUME_DND_SUBMODULE;
+                        }
+                        return null;
+                    })
+                    .filter(Objects::nonNull)
+                    .distinct()
+                    .collect(Collectors.joining(","));
+        }
+
+        Integer globalParentInttraCompanyId = userDao.getGlobalParentInttraCompanyId(user.getNetworkParticipantId());
+
         // Ensure the user attribute list is initialized
         if (user.getUserAttributes() == null) {
             user.setUserAttributes(new ArrayList<>());
         }
+
+        // Replace transient attributes so repeated calls do not append duplicates.
+        user.getUserAttributes().removeIf(attribute -> attribute != null
+            && (Constants.WT_ENTERPRISE_CODE_KEY.equalsIgnoreCase(attribute.getAttributeTypeCode())
+            || Constants.SSO_ROLES_KEY.equalsIgnoreCase(attribute.getAttributeTypeCode())
+            || Constants.GLOBAL_PARENT_COMPANY_ID_KEY.equalsIgnoreCase(attribute.getAttributeTypeCode())));
 
         // Add the WT_ENTERPRISE_CODE attribute (used for SAML assertions)
         user.getUserAttributes().add(UserAttribute.builder()
                 .attributeTypeCode(Constants.WT_ENTERPRISE_CODE_KEY)
                 .value(wt_enterprise_code)
                 .build());
+
+        if (!Strings.isNullOrEmpty(ssoRoles)) {
+            user.getUserAttributes().add(UserAttribute.builder()
+                    .attributeTypeCode(Constants.SSO_ROLES_KEY)
+                    .value(ssoRoles)
+                    .build());
+        }
+
+        user.getUserAttributes().add(UserAttribute.builder()
+            .attributeTypeCode(Constants.GLOBAL_PARENT_COMPANY_ID_KEY)
+            .value(globalParentInttraCompanyId == null ? null : String.valueOf(globalParentInttraCompanyId))
+            .build());
     }
 }

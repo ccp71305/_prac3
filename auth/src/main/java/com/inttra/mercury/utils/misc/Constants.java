@@ -16,4 +16,10 @@ public class Constants {
     public static final String LOGIN_WITH_DOMAIN_SYNC_URL_PATTERN = "%s/login?syncdomain=true&authorization=%s&redirectUrl=%s";
 
     public static final String WT_ENTERPRISE_CODE_KEY = "wt_enterprise_code";
+    public static final String SSO_ROLES_KEY = "sso_roles";
+    public static final String GLOBAL_PARENT_COMPANY_ID_KEY = "global_parent_company_id";
+
+    public static final String CONTAINER_EVENT_MODULE = "ContainerEvent";
+    public static final String BLUME_VISIBILITY_DASHBOARD_SUBMODULE = "BlumeVisibilityDashboard";
+    public static final String BLUME_DND_SUBMODULE = "BlumeDnD";
 }

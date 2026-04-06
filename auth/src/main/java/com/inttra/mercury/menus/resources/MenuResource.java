@@ -13,6 +13,7 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.AuthServiceConfig;
 import com.inttra.mercury.auth.config.ConsumerServiceConfig;
 import com.inttra.mercury.auth.config.EnvironmentConfig;
+import com.inttra.mercury.auth.config.ExternalMenuLinkConfig;
 import com.inttra.mercury.auth.config.SamlConfig;
 import com.inttra.mercury.auth.config.assertion.AssertionAttributeKey;
 import com.inttra.mercury.auth.model.User;
@@ -25,6 +26,7 @@ import com.inttra.mercury.storedconfiguration.service.UIConfigurationService;
 import com.inttra.mercury.users.model.UserCompany;
 import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.utils.misc.AuthHelper;
+import com.inttra.mercury.utils.misc.Constants;
 import com.inttra.mercury.utils.templateengine.TemplateEngine;
 import freemarker.template.TemplateException;
 import jakarta.ws.rs.Consumes;
@@ -58,6 +60,7 @@ import java.util.stream.Collectors;
 @Slf4j
 public class MenuResource {
     private final String SERVICE_NAME_INTRANSIT_VISIBILITY = "intransitvisibility";
+    private final String SERVICE_NAME_BLUME_VISIBILITY = "blume";
     private final String UI_CONFIGURATION_CACHE_KEY = "UI_CONFIGURATION_CACHE";
 
     private List<Menu> moduleItemsResponse;
@@ -78,6 +81,7 @@ public class MenuResource {
     private Cache<String, List<UIConfigurationEntry>> uiConfigurationCache;
 
     private SamlConfig samlConfig;
+    private List<ExternalMenuLinkConfig> externalMenuLinks;
 
     private UIConfigurationService uiConfigurationService;
 
@@ -99,6 +103,9 @@ public class MenuResource {
             this.i18nService = i18nService;
             this.countryConfigurationService = countryConfigurationService;
             this.samlConfig = authServiceConfig.getSamlConfig();
+            this.externalMenuLinks = authServiceConfig.getExternalMenuLinks();
+                log.debug("Loaded {} external menu link entries from configuration",
+                    externalMenuLinks == null ? 0 : externalMenuLinks.size());
 
             ObjectMapper objectMapper = new ObjectMapper();
             String moduleItemsResponseString = templateEngine.prepareModuleItemsResponseTemplate(environmentConfig);
@@ -135,16 +142,14 @@ public class MenuResource {
     private List<Menu> getMenus(User loggedInUser, Map<String, String> langBundle) {
         try {
             boolean enableIntransitVisibility = userService.isGLVEnabled(loggedInUser);
+            boolean showBlumeVisibilityLink = hasBlumeVisibilityAccess(loggedInUser);
             /**
              * Intransit Visibility link in stored in saml configuration.
              */
             String intransitVisibilityLink = enableIntransitVisibility ?
-                                                samlConfig.getConsumerServiceConfigs().stream()
-                                                        .filter(csConfig -> SERVICE_NAME_INTRANSIT_VISIBILITY.equalsIgnoreCase(csConfig.getServiceName()))
-                                                        .map(ConsumerServiceConfig::getServiceUrl)
-                                                        .findFirst()
-                                                        .orElse(null)
+                            getServiceUrlByServiceName(SERVICE_NAME_INTRANSIT_VISIBILITY)
                     : null;
+            String blumeVisibilityLink = showBlumeVisibilityLink ? getServiceUrlByServiceName(SERVICE_NAME_BLUME_VISIBILITY) : null;
             // Determine if company has WT Enterprise Code
             boolean ratesLinkEnabled = hasWTEnterpriseCode(loggedInUser) && !Strings.isNullOrEmpty(environmentConfig.getRatesUrl());
             String menuItemsResponseString = templateEngine.prepareMenuItemsResponseTemplate(MenuConfig.builder()
@@ -157,6 +162,8 @@ public class MenuResource {
                     .showPaycargoPaymentLink(isPayCargoLinkEnabled(loggedInUser))
                     .showIntransitvisibilityLink(enableIntransitVisibility)
                     .intransitvisibilityLink(intransitVisibilityLink)
+                    .showBlumeVisibilityLink(showBlumeVisibilityLink)
+                    .blumeVisibilityLink(blumeVisibilityLink)
                     .inttraCompanyId(String.valueOf(loggedInUser.getCompanyId()))
                     .uiConfigurationFlags(getUIConfigurationFlags(loggedInUser))
                     .ratesLinkEnabled(ratesLinkEnabled)
@@ -204,6 +211,90 @@ public class MenuResource {
             log.warn("Failed to check WT Enterprise Code for user {}: {}", loggedInUser.getId(), e.getMessage());
             return false;
         }
+    }
+
+    /**
+     * Determines if the Blume menu link should be shown for the logged-in user.
+     * <p>
+     * Rule: user must have ContainerEvent entitlement and at least one of
+     * BlumeVisibilityDashboard or BlumeDnD submodule entitlements.
+     */
+    private boolean hasBlumeVisibilityAccess(User loggedInUser) {
+        try {
+            // Hard gate on module entitlement before running submodule lookup.
+            boolean hasContainerEventEntitlement = Optional.ofNullable(loggedInUser.getEntitlements())
+                    .orElse(Collections.emptySet())
+                    .stream()
+                    .filter(Objects::nonNull)
+                    .anyMatch(entitlement -> Constants.CONTAINER_EVENT_MODULE.equalsIgnoreCase(entitlement));
+
+            if (!hasContainerEventEntitlement || loggedInUser.getNetworkParticipantId() == null) {
+                log.debug("Blume link disabled for userId={} due to missing ContainerEvent entitlement or networkParticipantId",
+                        loggedInUser.getId());
+                return false;
+            }
+
+            List<String> containerEventSubmodules = Optional.ofNullable(userService.getSubmodulesForNetworkParticipant(
+                            loggedInUser.getNetworkParticipantId(),
+                            Constants.CONTAINER_EVENT_MODULE))
+                    .orElse(Collections.emptyList());
+
+            boolean hasBlumeSubmodule = containerEventSubmodules.stream()
+                    .filter(Objects::nonNull)
+                    .map(String::trim)
+                    .anyMatch(submodule -> Constants.BLUME_VISIBILITY_DASHBOARD_SUBMODULE.equalsIgnoreCase(submodule)
+                            || Constants.BLUME_DND_SUBMODULE.equalsIgnoreCase(submodule));
+
+            log.debug("Blume link access for userId={} evaluated to {} using {} ContainerEvent submodules",
+                    loggedInUser.getId(), hasBlumeSubmodule, containerEventSubmodules.size());
+
+            return hasBlumeSubmodule;
+        } catch (Exception e) {
+            log.warn("Failed to evaluate Blume visibility access for user {}: {}", loggedInUser.getId(), e.getMessage());
+            return false;
+        }
+    }
+
+    /**
+     * Resolves menu link URL by service name.
+     * <p>
+     * Primary source is externalMenuLinks. Falls back to SAML consumerServiceConfigs
+     * for backward compatibility while configurations are migrated.
+     */
+    private String getServiceUrlByServiceName(String serviceName) {
+        if (externalMenuLinks != null && !externalMenuLinks.isEmpty()) {
+            Optional<String> externalServiceUrl = externalMenuLinks.stream()
+                    .filter(Objects::nonNull)
+                    .filter(link -> serviceName.equalsIgnoreCase(link.getServiceName()))
+                    .map(ExternalMenuLinkConfig::getServiceUrl)
+                    .findFirst();
+
+            if (externalServiceUrl.isPresent()) {
+                log.debug("Resolved serviceName={} URL from externalMenuLinks config", serviceName);
+                return externalServiceUrl.get();
+            }
+
+            log.debug("serviceName={} not found in externalMenuLinks, checking SAML consumerServiceConfigs fallback", serviceName);
+        }
+
+        if (samlConfig == null || samlConfig.getConsumerServiceConfigs() == null) {
+            log.debug("No URL mapping found for serviceName={} because both externalMenuLinks and SAML consumerServiceConfigs are unavailable", serviceName);
+            return null;
+        }
+
+        Optional<String> samlServiceUrl = samlConfig.getConsumerServiceConfigs().stream()
+                .filter(csConfig -> serviceName.equalsIgnoreCase(csConfig.getServiceName()))
+                .map(ConsumerServiceConfig::getServiceUrl)
+                .findFirst()
+                ;
+
+        if (samlServiceUrl.isPresent()) {
+            log.debug("Resolved serviceName={} URL from SAML consumerServiceConfigs fallback", serviceName);
+            return samlServiceUrl.get();
+        }
+
+        log.debug("No URL mapping found for serviceName={} in externalMenuLinks or SAML fallback", serviceName);
+        return null;
     }
 
     private boolean isPayCargoLinkEnabled(User loggedInUser){

@@ -4,7 +4,9 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.utils.misc.Constants;
 
 
+import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -27,7 +29,9 @@ public enum AssertionAttributeKey {
     CITY(user -> user.getAddress() != null ? user.getAddress().getCity() : null),
     COUNTRY(user -> user.getAddress() != null ? user.getAddress().getCountry() : null),
     POSTAL_CODE(user -> user.getAddress() != null ? user.getAddress().getZip() : null),
-    WT_ENTERPRISE_CODE(user -> getWtEnterpriseCode(user));
+    WT_ENTERPRISE_CODE(user -> getWtEnterpriseCode(user)),
+    SSO_ROLES(user -> getSSORoles(user)),
+    GLOBAL_PARENT_COMPANY_ID(user -> getGlobalParentCompanyId(user));
 
     private final Function<User, Object> valueExtractor;
 
@@ -86,6 +90,38 @@ public enum AssertionAttributeKey {
                 .filter(attr -> Constants.WT_ENTERPRISE_CODE_KEY.equalsIgnoreCase(attr.getAttributeTypeCode()))
                 .filter(attr -> !Strings.isNullOrEmpty(attr.getValue()) && attr.getValue().startsWith(prefix))
                 .map(attr -> attr.getValue().substring(prefix.length()))
+                .findFirst()
+                .orElse(null);
+    }
+
+    private static List<String> getSSORoles(User user) {
+        if (user == null || user.getUserAttributes() == null) {
+            return null;
+        }
+
+        List<String> roles = user.getUserAttributes().stream()
+                .filter(Objects::nonNull)
+                .filter(attr -> Constants.SSO_ROLES_KEY.equalsIgnoreCase(attr.getAttributeTypeCode()))
+                .map(attr -> attr.getValue() == null ? "" : attr.getValue())
+                .flatMap(value -> Stream.of(value.split(",")))
+                .map(String::trim)
+                .filter(value -> !Strings.isNullOrEmpty(value))
+                .distinct()
+                .collect(Collectors.toList());
+
+        return roles.isEmpty() ? Collections.emptyList() : roles;
+    }
+
+    private static String getGlobalParentCompanyId(User user) {
+        if (user == null || user.getUserAttributes() == null || user.getUserAttributes().isEmpty()) {
+            return null;
+        }
+
+        return user.getUserAttributes().stream()
+                .filter(Objects::nonNull)
+                .filter(attr -> Constants.GLOBAL_PARENT_COMPANY_ID_KEY.equalsIgnoreCase(attr.getAttributeTypeCode()))
+                .map(attr -> attr.getValue())
+                .filter(value -> !Strings.isNullOrEmpty(value))
                 .findFirst()
                 .orElse(null);
     }

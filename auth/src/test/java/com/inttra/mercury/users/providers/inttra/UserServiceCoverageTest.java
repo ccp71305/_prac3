@@ -960,12 +960,15 @@ public class UserServiceCoverageTest {
         userService.updatedUserWithAdditionalInfo(user);
         
         Assert.assertNotNull(user.getUserAttributes());
-        Assert.assertEquals(2, user.getUserAttributes().size());
+        Assert.assertEquals(3, user.getUserAttributes().size());
         Assert.assertTrue(user.getUserAttributes().stream()
                 .anyMatch(attr -> com.inttra.mercury.utils.misc.Constants.WT_ENTERPRISE_CODE_KEY.equals(attr.getAttributeTypeCode())));
         Assert.assertTrue(user.getUserAttributes().stream()
                 .anyMatch(attr -> "WT_CODE_123".equals(attr.getValue())));
+        Assert.assertFalse(user.getUserAttributes().stream()
+                .anyMatch(attr -> com.inttra.mercury.utils.misc.Constants.SSO_ROLES_KEY.equals(attr.getAttributeTypeCode())));
         verify(userDao).getNetworkParticipantIdentifier(200, com.inttra.mercury.utils.misc.Constants.WT_ENTERPRISE_CODE_KEY);
+        verify(userDao, never()).getSubmodulesForNetworkParticipant(anyInt(), anyString());
     }
 
     @Test
@@ -982,11 +985,12 @@ public class UserServiceCoverageTest {
         userService.updatedUserWithAdditionalInfo(user);
         
         Assert.assertNotNull(user.getUserAttributes());
-        Assert.assertEquals(1, user.getUserAttributes().size());
+        Assert.assertEquals(2, user.getUserAttributes().size());
         Assert.assertEquals(com.inttra.mercury.utils.misc.Constants.WT_ENTERPRISE_CODE_KEY, 
                 user.getUserAttributes().get(0).getAttributeTypeCode());
         Assert.assertEquals("WT_CODE_456", user.getUserAttributes().get(0).getValue());
         verify(userDao).getNetworkParticipantIdentifier(200, com.inttra.mercury.utils.misc.Constants.WT_ENTERPRISE_CODE_KEY);
+        verify(userDao, never()).getSubmodulesForNetworkParticipant(anyInt(), anyString());
     }
 
     @Test
@@ -1003,10 +1007,11 @@ public class UserServiceCoverageTest {
         userService.updatedUserWithAdditionalInfo(user);
         
         Assert.assertNotNull(user.getUserAttributes());
-        Assert.assertEquals(1, user.getUserAttributes().size());
+        Assert.assertEquals(2, user.getUserAttributes().size());
         Assert.assertEquals(com.inttra.mercury.utils.misc.Constants.WT_ENTERPRISE_CODE_KEY, 
                 user.getUserAttributes().get(0).getAttributeTypeCode());
         Assert.assertEquals("WT_CODE_789", user.getUserAttributes().get(0).getValue());
+        verify(userDao, never()).getSubmodulesForNetworkParticipant(anyInt(), anyString());
     }
 
     @Test
@@ -1023,10 +1028,82 @@ public class UserServiceCoverageTest {
         userService.updatedUserWithAdditionalInfo(user);
         
         Assert.assertNotNull(user.getUserAttributes());
-        Assert.assertEquals(1, user.getUserAttributes().size());
+        Assert.assertEquals(2, user.getUserAttributes().size());
         Assert.assertEquals(com.inttra.mercury.utils.misc.Constants.WT_ENTERPRISE_CODE_KEY, 
                 user.getUserAttributes().get(0).getAttributeTypeCode());
         Assert.assertNull(user.getUserAttributes().get(0).getValue());
+        verify(userDao, never()).getSubmodulesForNetworkParticipant(anyInt(), anyString());
+    }
+
+    @Test
+    public void testUpdatedUserWithAdditionalInfo_AddsSsoRolesAttribute() {
+        User user = User.builder()
+                .userId(100)
+                .networkParticipantId(500)
+                .entitlements(new HashSet<>(Collections.singletonList(com.inttra.mercury.utils.misc.Constants.CONTAINER_EVENT_MODULE)))
+                .userAttributes(new ArrayList<>())
+                .build();
+
+        when(userDao.getNetworkParticipantIdentifier(500, com.inttra.mercury.utils.misc.Constants.WT_ENTERPRISE_CODE_KEY))
+                .thenReturn("WT_CODE_500");
+        when(userDao.getSubmodulesForNetworkParticipant(500, com.inttra.mercury.utils.misc.Constants.CONTAINER_EVENT_MODULE))
+                .thenReturn(Arrays.asList(
+                        com.inttra.mercury.utils.misc.Constants.BLUME_VISIBILITY_DASHBOARD_SUBMODULE,
+                        com.inttra.mercury.utils.misc.Constants.BLUME_DND_SUBMODULE,
+                        "OtherSubmodule"));
+        when(userDao.getGlobalParentInttraCompanyId(500)).thenReturn(1000);
+
+        userService.updatedUserWithAdditionalInfo(user);
+
+        Assert.assertTrue(user.getUserAttributes().stream()
+                .anyMatch(attr -> com.inttra.mercury.utils.misc.Constants.SSO_ROLES_KEY.equals(attr.getAttributeTypeCode())));
+        Assert.assertTrue(user.getUserAttributes().stream()
+                .anyMatch(attr -> (com.inttra.mercury.utils.misc.Constants.BLUME_VISIBILITY_DASHBOARD_SUBMODULE + "," +
+                        com.inttra.mercury.utils.misc.Constants.BLUME_DND_SUBMODULE).equals(attr.getValue())));
+    }
+
+    @Test
+    public void testUpdatedUserWithAdditionalInfo_AddsGlobalParentCompanyIdAttribute() {
+        User user = User.builder()
+                .userId(100)
+                .networkParticipantId(600)
+                .userAttributes(null)
+                .build();
+
+        when(userDao.getNetworkParticipantIdentifier(600, com.inttra.mercury.utils.misc.Constants.WT_ENTERPRISE_CODE_KEY))
+                .thenReturn("WT_CODE_600");
+        when(userDao.getGlobalParentInttraCompanyId(600)).thenReturn(1234);
+
+        userService.updatedUserWithAdditionalInfo(user);
+
+        Assert.assertTrue(user.getUserAttributes().stream()
+                .anyMatch(attr -> com.inttra.mercury.utils.misc.Constants.GLOBAL_PARENT_COMPANY_ID_KEY.equals(attr.getAttributeTypeCode())
+                        && "1234".equals(attr.getValue())));
+        Assert.assertFalse(user.getUserAttributes().stream()
+                .anyMatch(attr -> com.inttra.mercury.utils.misc.Constants.SSO_ROLES_KEY.equals(attr.getAttributeTypeCode())));
+        verify(userDao, never()).getSubmodulesForNetworkParticipant(anyInt(), anyString());
+    }
+
+    @Test
+    public void testUpdatedUserWithAdditionalInfo_ContainerEventEntitlementWithoutBlumeSubmodules_DoesNotAddSsoRoles() {
+        User user = User.builder()
+                .userId(100)
+                .networkParticipantId(700)
+                .entitlements(new HashSet<>(Collections.singletonList(com.inttra.mercury.utils.misc.Constants.CONTAINER_EVENT_MODULE)))
+                .userAttributes(new ArrayList<>())
+                .build();
+
+        when(userDao.getNetworkParticipantIdentifier(700, com.inttra.mercury.utils.misc.Constants.WT_ENTERPRISE_CODE_KEY))
+                .thenReturn("WT_CODE_700");
+        when(userDao.getSubmodulesForNetworkParticipant(700, com.inttra.mercury.utils.misc.Constants.CONTAINER_EVENT_MODULE))
+                .thenReturn(Arrays.asList("PremiumVisibility", "OtherSubmodule"));
+        when(userDao.getGlobalParentInttraCompanyId(700)).thenReturn(4321);
+
+        userService.updatedUserWithAdditionalInfo(user);
+
+        Assert.assertFalse(user.getUserAttributes().stream()
+                .anyMatch(attr -> com.inttra.mercury.utils.misc.Constants.SSO_ROLES_KEY.equals(attr.getAttributeTypeCode())));
+        verify(userDao).getSubmodulesForNetworkParticipant(700, com.inttra.mercury.utils.misc.Constants.CONTAINER_EVENT_MODULE);
     }
 
     // ===================== createInttraUser Tests =====================
