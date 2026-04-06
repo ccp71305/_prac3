@@ -28,13 +28,13 @@
         <booking-model-s3-repo-url>s3://inttra-deployment/Booking/repo</booking-model-s3-repo-url>
         <jackson.afterburner.version>2.18.1</jackson.afterburner.version>
         <jackson.dataformat.xml.version>2.18.1</jackson.dataformat.xml.version>
-        <mercury.commons.version>1.0.22-SNAPSHOT</mercury.commons.version>
+        <mercury.commons.version>1.R.01.021</mercury.commons.version>
+        <mercury.dynamodbclient.version>1.R.01.021</mercury.dynamodbclient.version>
+        <mercury.emailsender.version>1.R.01.021</mercury.emailsender.version>
         <maven.compiler.release>17</maven.compiler.release>
         <maven-shade-plugin.version>3.5.1</maven-shade-plugin.version>
-        <junit5.version>5.12.2</junit5.version>
-        <junit-platform.version>1.12.2</junit-platform.version>
-        <mockito-junit.version>5.12.0</mockito-junit.version>
-        <surefire.version>3.5.2</surefire.version>
+        <junit5.version>5.11.3</junit5.version>
+        <mockito-junit.version>2.17.0</mockito-junit.version>
         <sonar.coverage.exclusions>**/model/**,**/artifacts/**,
             **/carrierrule/model/**,**/carrierspotrates/model/**,**/types/**,**/outbound/services/DummyOutboundService.java</sonar.coverage.exclusions>
     </properties>
@@ -47,6 +47,12 @@
         </repository>
     </distributionManagement>    
     <dependencies>
+        <!-- https://mvnrepository.com/artifact/com.amazonaws/aws-java-sdk-datapipeline -->
+        <dependency>
+            <groupId>com.amazonaws</groupId>
+            <artifactId>aws-java-sdk-datapipeline</artifactId>
+            <version>1.12.761</version>
+        </dependency>
         <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>
             <artifactId>jackson-annotations</artifactId>
@@ -60,41 +66,18 @@
         <dependency>
             <groupId>com.amazonaws</groupId>
             <artifactId>aws-lambda-java-events</artifactId>
-            <version>3.14.0</version>
+            <version>2.2.2</version>
         </dependency>
-        <!-- Cloud SDK API Module -->
         <dependency>
             <groupId>com.inttra.mercury</groupId>
-            <artifactId>cloud-sdk-api</artifactId>
-            <version>1.0.22-SNAPSHOT</version>
+            <artifactId>dynamo-client</artifactId>
+            <version>${mercury.dynamodbclient.version}</version>
         </dependency>
-
-        <!-- Cloud SDK AWS Module -->
         <dependency>
             <groupId>com.inttra.mercury</groupId>
-            <artifactId>cloud-sdk-aws</artifactId>
-            <version>1.0.22-SNAPSHOT</version>
+            <artifactId>email-sender</artifactId>
+            <version>${mercury.emailsender.version}</version>
         </dependency>
-
-        <!-- DynamoDB Integration Test Framework -->
-        <dependency>
-            <groupId>com.inttra.mercury</groupId>
-            <artifactId>dynamo-integration-test</artifactId>
-            <version>1.0.22-SNAPSHOT</version>
-            <scope>test</scope>
-        </dependency>
-
-        <!-- AWS SDK v1 DynamoDB - Required at test scope for DynamoDB Local integration tests. -->
-        <!-- All production DynamoDB 1.x annotations removed; DAOs migrated to cloud-sdk-aws (SDK 2.x). -->
-        <dependency>
-            <groupId>com.amazonaws</groupId>
-            <artifactId>aws-java-sdk-dynamodb</artifactId>
-            <version>1.12.721</version>
-            <scope>test</scope>
-        </dependency>
-
-        <!-- dynamo-client removed: All DAOs migrated to cloud-sdk-aws (SDK 2.x) -->
-        <!-- email-sender removed: Migrated to cloud-sdk-aws EmailService (SDK 2.x) -->
         <dependency>
             <groupId>org.testng</groupId>
             <artifactId>testng</artifactId>
@@ -118,14 +101,6 @@
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
             <version>${junit5.version}</version>
-            <scope>test</scope>
-        </dependency>
-        <!-- Explicitly align junit-platform-launcher with junit-platform-engine to fix
-             "OutputDirectoryProvider not available" discovery error in JUnit 5.12+ -->
-        <dependency>
-            <groupId>org.junit.platform</groupId>
-            <artifactId>junit-platform-launcher</artifactId>
-            <version>${junit-platform.version}</version>
             <scope>test</scope>
         </dependency>
         <dependency>
@@ -481,118 +456,6 @@
                     </filters>
                 </configuration>
                 <executions>
-                    <!-- Lambda shade MUST run before the main shade.
-                         shade-main replaces the project artifact; if it ran first,
-                         shade-lambda would re-shade the already-merged uber-JAR and
-                         artifactSet.excludes would have no effect.
-                         With shade-lambda first (shadedArtifactAttached=true), both
-                         executions start from the original unshaded artifact. -->
-
-                    <!-- Lambda-specific JAR with aggressive exclusions.
-                         Produces a smaller JAR for S3ArchiveHandler and IndexerHandler Lambda functions.
-                         Keeps: cloud-sdk (DynamoDB, S3, SNS), Jest/Elasticsearch, Jackson, Guava, SLF4J/Logback, Jersey client.
-                         Excludes: server-only deps (Jetty, Dropwizard, Swagger, MySQL, Hibernate, Hystrix, etc.)
-                         and heavy AWS deps not needed by Lambdas (CRT, Netty, SSM, SES, SSO). -->
-                    <execution>
-                        <id>shade-lambda</id>
-                        <phase>package</phase>
-                        <goals>
-                            <goal>shade</goal>
-                        </goals>
-                        <configuration>
-                            <finalName>booking-lambdas-${project.version}</finalName>
-                            <shadedArtifactAttached>true</shadedArtifactAttached>
-                            <shadedClassifierName>lambdas</shadedClassifierName>
-                            <createDependencyReducedPom>false</createDependencyReducedPom>
-                            <transformers>
-                                <transformer
-                                        implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer"/>
-                            </transformers>
-                            <artifactSet>
-                                <excludes>
-                                    <!-- DynamoDB Local test dependency -->
-                                    <exclude>com.almworks.sqlite4java:*</exclude>
-                                    <!-- AWS CRT native libs: ~44MB unzipped, optional perf HTTP client -->
-                                    <exclude>software.amazon.awssdk:aws-crt-client</exclude>
-                                    <exclude>software.amazon.awssdk.crt:*</exclude>
-                                    <!-- Netty async HTTP client: ~8MB, Lambda uses sync clients only -->
-                                    <exclude>software.amazon.awssdk:netty-nio-client</exclude>
-                                    <exclude>io.netty:*</exclude>
-                                    <!-- SSM: ~18MB, Lambda does not use ParameterStore -->
-                                    <exclude>software.amazon.awssdk:ssm</exclude>
-                                    <!-- SES v2: ~8MB, Lambda does not send emails -->
-                                    <exclude>software.amazon.awssdk:sesv2</exclude>
-                                    <!-- SSO credential providers: ~2MB, Lambda uses IAM role -->
-                                    <exclude>software.amazon.awssdk:sso</exclude>
-                                    <exclude>software.amazon.awssdk:ssooidc</exclude>
-                                    <!-- S3 Transfer Manager: not used by Lambda -->
-                                    <exclude>software.amazon.awssdk:s3-transfer-manager</exclude>
-                                    <!-- SQS Extended Client: not used by Lambda -->
-                                    <exclude>com.amazonaws:amazon-sqs-java-extended-client-lib</exclude>
-                                    <!-- MySQL: ~6MB, Lambda does not access MySQL -->
-                                    <exclude>mysql:*</exclude>
-                                    <!-- Jetty: ~4MB, server-only -->
-                                    <exclude>org.eclipse.jetty:*</exclude>
-                                    <exclude>org.eclipse.jetty.toolchain:*</exclude>
-                                    <!-- Dropwizard: ~2MB, server-only -->
-                                    <exclude>io.dropwizard:*</exclude>
-                                    <exclude>io.dropwizard.metrics:*</exclude>
-                                    <!-- Swagger/OpenAPI: ~1MB, server-only -->
-                                    <exclude>io.swagger:*</exclude>
-                                    <exclude>io.swagger.core.v3:*</exclude>
-                                    <exclude>org.webjars:*</exclude>
-                                    <!-- Hibernate Validator: ~3MB, server-only -->
-                                    <exclude>org.hibernate.validator:*</exclude>
-                                    <exclude>org.hibernate:*</exclude>
-                                    <!-- Hystrix/RxJava: ~3MB, server-only -->
-                                    <exclude>com.netflix.hystrix:*</exclude>
-                                    <exclude>io.reactivex:*</exclude>
-                                    <exclude>com.netflix.archaius:*</exclude>
-                                    <!-- Apache POI / OpenXML (Contivo): ~14MB, server-only -->
-                                    <exclude>org.apache.poi:*</exclude>
-                                    <exclude>org.apache.xmlbeans:*</exclude>
-                                    <!-- Javers: ~1MB, server-only diff tracking -->
-                                    <exclude>org.javers:*</exclude>
-                                    <!-- Metrics-Guice: server-only -->
-                                    <exclude>com.palominolabs.metrics:*</exclude>
-                                    <!-- Zapodot Hystrix bundle: server-only -->
-                                    <exclude>org.zapodot:*</exclude>
-                                    <!-- Unit of measure: server-only -->
-                                    <exclude>tec.uom:*</exclude>
-                                    <exclude>javax.measure:*</exclude>
-                                    <!-- Guava retrying: server-only (Lambda has its own Retry class) -->
-                                    <exclude>com.github.rholder:*</exclude>
-                                    <!-- TestNG: test-only, should not be in JAR -->
-                                    <exclude>org.testng:*</exclude>
-                                    <!-- Jackson afterburner: optional performance, not needed in Lambda -->
-                                    <exclude>com.fasterxml.jackson.module:jackson-module-afterburner</exclude>
-                                    <!-- Log4j: Lambda uses SLF4J/Logback -->
-                                    <exclude>org.apache.logging.log4j:*</exclude>
-                                </excludes>
-                            </artifactSet>
-                            <filters>
-                                <filter>
-                                    <artifact>*:*</artifact>
-                                    <excludes>
-                                        <exclude>META-INF/*.SF</exclude>
-                                        <exclude>META-INF/*.DSA</exclude>
-                                        <exclude>META-INF/*.RSA</exclude>
-                                        <!-- Exclude non-linux native libs (Lambda runs on x86_64 Linux) -->
-                                        <exclude>jni/Darwin/**</exclude>
-                                        <exclude>jni/*-Windows/**</exclude>
-                                        <exclude>jni/*-SunOS/**</exclude>
-                                        <exclude>jni/*-OpenBSD/**</exclude>
-                                        <exclude>jni/*-FreeBSD/**</exclude>
-                                        <exclude>jni/i386-Linux/**</exclude>
-                                        <exclude>jni/arm-Linux/**</exclude>
-                                        <exclude>jni/ppc*/**</exclude>
-                                        <!-- Exclude font files not needed in Lambda -->
-                                        <exclude>fonts/**</exclude>
-                                    </excludes>
-                                </filter>
-                            </filters>
-                        </configuration>
-                    </execution>
                     <execution>
                         <id>shade-main</id>
                         <phase>package</phase>
@@ -640,33 +503,10 @@
                     </filesets>
                 </configuration>
             </plugin>
-            <!-- Copy SQLite native libraries for DynamoDB Local integration tests -->
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-dependency-plugin</artifactId>
-                <version>3.6.1</version>
-                <executions>
-                    <execution>
-                        <id>copy-native-libs</id>
-                        <phase>process-test-resources</phase>
-                        <goals>
-                            <goal>copy-dependencies</goal>
-                        </goals>
-                        <configuration>
-                            <outputDirectory>${project.build.directory}/native-libs</outputDirectory>
-                            <overWriteReleases>false</overWriteReleases>
-                            <overWriteSnapshots>false</overWriteSnapshots>
-                            <overWriteIfNewer>true</overWriteIfNewer>
-                            <includeTypes>dll,so,dylib</includeTypes>
-                            <stripVersion>true</stripVersion>
-                        </configuration>
-                    </execution>
-                </executions>
-            </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-failsafe-plugin</artifactId>
-                <version>${surefire.version}</version>
+                <version>3.2.5</version>
                 <dependencies>
                     <dependency>
                         <groupId>org.apache.maven.surefire</groupId>
@@ -683,7 +523,6 @@
                     <groups>integration</groups>
                     <includes>
                         <include>**/*Test.java</include>
-                        <include>**/*IT.java</include>
                         <include>**/FlowTests.java</include>
                     </includes>
                     <excludes>
@@ -693,7 +532,6 @@
                     <systemPropertyVariables>
                         <bookingConfig>${project.basedir}/conf/pullRequest/config.yaml</bookingConfig>
                         <buildDirectory>${project.build.directory}</buildDirectory>
-                        <sqlite4java.library.path>${project.build.directory}/native-libs</sqlite4java.library.path>
                     </systemPropertyVariables>
                     <argLine>-Dcontivo.runtime.classpath=maps/lib</argLine>
                 </configuration>
@@ -769,7 +607,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
-                <version>${surefire.version}</version>
+                <version>3.2.5</version>
                 <dependencies>
                     <dependency>
                         <groupId>org.apache.maven.surefire</groupId>
@@ -789,9 +627,6 @@
                 </executions>
                 <configuration>
                     <excludedGroups>${surefire.excluded.groups}</excludedGroups>
-                    <systemPropertyVariables>
-                        <sqlite4java.library.path>${project.build.directory}/native-libs</sqlite4java.library.path>
-                    </systemPropertyVariables>
                     <argLine>-Dcontivo.runtime.classpath=maps/lib</argLine>
                     <argLine>${surefireArgLine}</argLine>
                 </configuration>

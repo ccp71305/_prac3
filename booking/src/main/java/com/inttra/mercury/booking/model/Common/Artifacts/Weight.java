@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.model.Common.Artifacts;
 
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.inttra.mercury.booking.model.Common.Types.WeightType;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
@@ -12,6 +13,7 @@ import jakarta.validation.constraints.Size;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+@DynamoDBDocument
 @Builder
 public class Weight {
     public static final String ERROR_999990 = "999990";

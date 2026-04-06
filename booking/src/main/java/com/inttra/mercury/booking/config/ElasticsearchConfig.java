@@ -5,7 +5,7 @@ import jakarta.validation.constraints.NotNull;
 import org.hibernate.validator.constraints.NotEmpty;
 
 import com.inttra.mercury.booking.elasticsearch.ElasticsearchSupport;
-import com.inttra.mercury.cloudsdk.config.ElasticSearchServiceConfig;
+import com.inttra.mercury.config.ElasticSearchServiceConfig;
 
 import lombok.Data;
 

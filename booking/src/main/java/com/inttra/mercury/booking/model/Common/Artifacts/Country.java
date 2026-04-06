@@ -1,7 +1,9 @@
 package com.inttra.mercury.booking.model.Common.Artifacts;
 
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import jakarta.validation.constraints.Size;
 
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 
 import com.inttra.mercury.booking.model.Common.Types.CountryCodeType;
 import io.swagger.annotations.ApiModelProperty;
@@ -13,11 +15,13 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+@DynamoDBDocument
 @Builder
 public class Country {
 	
 	public static final String ERROR_999990 = "999990";
 
+    @DynamoDBTypeConvertedEnum
     @ApiModelProperty(value = "ISO type")
     private CountryCodeType countryCodeType;
 

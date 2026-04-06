@@ -1,5 +1,7 @@
 package com.inttra.mercury.booking.model.Common.Artifacts;
 
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Atmosphere;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.EquipmentReference;
@@ -23,6 +25,7 @@ import java.util.stream.Collectors;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+@DynamoDBDocument
 @Builder
 public class Equipment {
     @JsonIgnore
@@ -109,7 +112,7 @@ public class Equipment {
      * Used by email template
      */
     @JsonIgnore
-
+    @DynamoDBIgnore
     public Map<String, List<EquipmentReference>> getSplittedEquipmentReference() {
         if(this.references != null) {
             return this.references.stream()

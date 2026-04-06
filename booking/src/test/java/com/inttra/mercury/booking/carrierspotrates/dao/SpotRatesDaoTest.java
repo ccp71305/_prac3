@@ -1,39 +1,50 @@
 package com.inttra.mercury.booking.carrierspotrates.dao;
 
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.inttra.mercury.booking.carrierspotrates.model.canonical.SpotRates;
 import com.inttra.mercury.booking.carrierspotrates.model.canonical.SpotRatesDetail;
+import com.inttra.mercury.booking.carrierspotrates.model.canonical.SpotRatesToInttraRefDetail;
 import com.inttra.mercury.booking.dynamodb.Audit;
-import com.inttra.mercury.cloudsdk.database.api.DatabaseRepository;
-import com.inttra.mercury.cloudsdk.database.api.id.DefaultPartitionKey;
-import com.inttra.mercury.cloudsdk.database.impl.DefaultQuerySpec;
+import com.inttra.mercury.dynamo.respository.DYNAMO_READ_BEHAVIOUR;
+import lombok.SneakyThrows;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.InjectMocks;
 
 import java.util.Collections;
 import java.util.List;
 
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
-@SuppressWarnings("unchecked")
 public class SpotRatesDaoTest {
 
-    DatabaseRepository<SpotRatesDetail, DefaultPartitionKey<String>> repository;
+
+    DynamoDBMapper dynamoDBMapper;
+    DynamoDBMapperConfig dynamoDBMapperConfig;
+    @InjectMocks
     SpotRatesDao spotRatesDao;
 
     @BeforeEach
     public void setUp() throws Exception {
 
-        repository = mock(DatabaseRepository.class);
+        dynamoDBMapper = mock(DynamoDBMapper.class);
+        dynamoDBMapperConfig = mock(DynamoDBMapperConfig.class);
 
-        when(repository.query(any(DefaultQuerySpec.class)))
-            .thenReturn(Collections.singletonList(getSpotRatesDetail()));
-        when(repository.save(any(SpotRatesDetail.class)))
-            .thenAnswer(invocation -> invocation.getArgument(0));
+        spotRatesDao = new SpotRatesDao(dynamoDBMapper,dynamoDBMapperConfig){
+            @SneakyThrows
+            @Override
+            protected List<SpotRatesDetail> query(String hashKey, String queryExpression, DYNAMO_READ_BEHAVIOUR dynamo_read_behaviour) {
+                return Collections.singletonList(getSpotRatesDetail());
+            }
+            @SneakyThrows
+            @Override
+            protected List<SpotRatesDetail> query(String globalSecondaryIndexName, String hashKey, String sortKey, String queryExpression, DYNAMO_READ_BEHAVIOUR dynamo_read_behaviour) {
+                return Collections.singletonList(getSpotRatesDetail());
+            }
+        };
 
-        spotRatesDao = new SpotRatesDao(repository);
     }
 
     @Test

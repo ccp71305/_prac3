@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.util;
 
+import com.amazonaws.services.dynamodbv2.model.ConditionalCheckFailedException;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import lombok.Getter;
@@ -49,8 +50,9 @@ public class TaskIdGenerator {
             randomId = random.nextInt(255) + 1L;
         }
         OffsetDateTime now  = OffsetDateTime.now();
-        UniqueId saved = uniqueIdDao.saveIfNotExist(new UniqueId(randomId, now, calcExpiresOn(now)));
-        if (saved == null) {
+        try {
+            uniqueIdDao.saveIfNotExist(new UniqueId(randomId, now, calcExpiresOn(now)));
+        } catch (ConditionalCheckFailedException ccfe) {
             logger.warn("Id already exists, generating new ID.");
             generateTaskId();
         }

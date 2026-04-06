@@ -1,50 +1,58 @@
 package com.inttra.mercury.booking.carrierspotrates.model.canonical;
 
+
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBHashKey;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIndexHashKey;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverted;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.dynamodb.Expires;
-import com.inttra.mercury.booking.dynamodb.converter.AuditAttributeConverter;
-import com.inttra.mercury.cloudsdk.database.annotation.GsiConfig;
-import com.inttra.mercury.cloudsdk.database.annotation.TTL;
-import com.inttra.mercury.cloudsdk.database.annotation.Table;
-import com.inttra.mercury.cloudsdk.database.converter.DateEpochSecondAttributeConverter;
+import com.inttra.mercury.booking.model.DateToEpochSecond;
+import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbAttribute;
-import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbBean;
-import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbConvertedBy;
-import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbPartitionKey;
-import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbSecondaryPartitionKey;
-import software.amazon.awssdk.services.dynamodb.model.ProjectionType;
 
 import java.util.Date;
 
-/**
- * DynamoDB entity for linking spot rates to INTTRA references.
- * Migrated to AWS SDK 2.x Enhanced Client.
- */
-@Table(name = "SpotRatesToInttraRefDetail")
-@DynamoDbBean
+@DynamoDBTable(tableName = "SpotRatesToInttraRefDetail")
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@JsonIgnoreProperties(ignoreUnknown = true)
-public class SpotRatesToInttraRefDetail implements Expires {
+@JsonIgnoreProperties(ignoreUnknown=true)
+public class SpotRatesToInttraRefDetail implements Expires, DynamoHashKey<String> {
 
     public static final String SPOT_RATE_ID_INDEX = "SPOT_RATE_ID_INDEX";
     public static final String INTTRA_REFERENCE_INDEX = "INTTRA_REFERENCE_INDEX";
 
+    @DynamoDBIgnore
     private String spotRateLinkKey;
+
+    @DynamoDBAttribute
     private Audit audit;
+
+    @DynamoDBAttribute
     private String carrierId;
+
+    @DynamoDBAttribute
+    @DynamoDBIndexHashKey(globalSecondaryIndexName = INTTRA_REFERENCE_INDEX)
     private String inttraReference;
-    @TTL
+
+    @DynamoDBAttribute
+    @DynamoDBTypeConverted(converter = DateToEpochSecond.class)
     private Date expiresOn;
+
+    @DynamoDBAttribute
+    @DynamoDBIndexHashKey(globalSecondaryIndexName = SPOT_RATE_ID_INDEX)
     private String spotRateId;
+
+    @DynamoDBAttribute
     private String priceId;
 
     public SpotRatesToInttraRefDetail(String spotRateLinkKey, Date expiresOn) {
@@ -52,71 +60,25 @@ public class SpotRatesToInttraRefDetail implements Expires {
         setExpiresOn(expiresOn);
     }
 
-    @DynamoDbPartitionKey
-    @DynamoDbAttribute("spotRateLinkKey")
-    public String getSpotRateLinkKey() {
+    @Override
+    @JsonIgnore
+    @DynamoDBHashKey
+    @DynamoDBAttribute(attributeName = "spotRateLinkKey")
+    public String getHashKey() {
         return spotRateLinkKey;
     }
 
-    @DynamoDbConvertedBy(AuditAttributeConverter.class)
-    @DynamoDbAttribute("audit")
-    public Audit getAudit() {
-        return audit;
-    }
-
-    @DynamoDbAttribute("carrierId")
-    public String getCarrierId() {
-        return carrierId;
-    }
-
-    @GsiConfig(indexName = INTTRA_REFERENCE_INDEX, projection = ProjectionType.KEYS_ONLY)
-    @DynamoDbSecondaryPartitionKey(indexNames = INTTRA_REFERENCE_INDEX)
-    @DynamoDbAttribute("inttraReference")
-    public String getInttraReference() {
-        return inttraReference;
-    }
-
     @Override
-    @DynamoDbConvertedBy(DateEpochSecondAttributeConverter.class)
-    @DynamoDbAttribute("expiresOn")
+    public void setHashKey(String hashKey) {
+        this.spotRateLinkKey = hashKey;
+    }
+
     public Date getExpiresOn() {
         return this.expiresOn;
     }
 
     public void setExpiresOn(Date expiresOn) {
-        if (expiresOn != null) {
-            // Drop millisecond precision
-            expiresOn.setTime((expiresOn.getTime() / 1000) * 1000);
-        }
+        expiresOn.setTime((expiresOn.getTime() / 1000) * 1000);
         this.expiresOn = expiresOn;
-    }
-
-    @GsiConfig(indexName = SPOT_RATE_ID_INDEX, projection = ProjectionType.KEYS_ONLY)
-    @DynamoDbSecondaryPartitionKey(indexNames = SPOT_RATE_ID_INDEX)
-    @DynamoDbAttribute("spotRateId")
-    public String getSpotRateId() {
-        return spotRateId;
-    }
-
-    @DynamoDbAttribute("priceId")
-    public String getPriceId() {
-        return priceId;
-    }
-
-    /**
-     * @deprecated Use getSpotRateLinkKey() instead. Kept for backward compatibility.
-     */
-    @Deprecated
-    @JsonIgnore
-    public String getHashKey() {
-        return spotRateLinkKey;
-    }
-
-    /**
-     * @deprecated Use setSpotRateLinkKey() instead. Kept for backward compatibility.
-     */
-    @Deprecated
-    public void setHashKey(String hashKey) {
-        this.spotRateLinkKey = hashKey;
     }
 }

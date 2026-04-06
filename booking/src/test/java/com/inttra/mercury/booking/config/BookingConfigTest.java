@@ -2,8 +2,8 @@ package com.inttra.mercury.booking.config;
 
 import com.inttra.mercury.booking.outbound.custom.CustomizationConfig;
 import com.inttra.mercury.config.SecurityResources;
-import com.inttra.mercury.cloudsdk.database.config.BaseDynamoDbConfig;
-import com.inttra.mercury.booking.config.BookingEmailConfig;
+import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
+import com.inttra.mercury.email.module.EmailSenderConfig;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
@@ -35,18 +35,16 @@ class BookingConfigTest {
     @Test
     void validationSucceedsWhenAllRequiredFieldsAreValid() {
         BookingConfig config = new BookingConfig();
-        BaseDynamoDbConfig dynamoDbConfig = new BaseDynamoDbConfig();
-        dynamoDbConfig.setEndpointOverride("http://localhost:8000");
-        dynamoDbConfig.setRegion("us-west-2");
+        DynamoDbConfig dynamoDbConfig = new DynamoDbConfig();
+        dynamoDbConfig.setRegionEndpoint("us-west-2");
+        dynamoDbConfig.setSigningRegion("us-west-2");
         dynamoDbConfig.setEnvironment("test");
-        dynamoDbConfig.setReadCapacityUnits(5L);
-        dynamoDbConfig.setWriteCapacityUnits(5L);
         config.setDynamoDbConfig(dynamoDbConfig);
         ElasticsearchConfig elasticsearchConfig = new ElasticsearchConfig();
         elasticsearchConfig.setEndpointUrl("http://localhost:9200");
         config.setElasticsearchConfig(elasticsearchConfig);
         config.setS3ArchiveBucket("bucket");
-        config.setEmailSenderConfig(mock(BookingEmailConfig.class));
+        config.setEmailSenderConfig(mock(EmailSenderConfig.class));
         config.setCustomizationConfig(mock(CustomizationConfig.class));
         config.setInttraRefConfig(Map.of("key", List.of("value")));
         SpotRateConfig spotRateConfig = new SpotRateConfig();
@@ -111,12 +109,12 @@ class BookingConfigTest {
     void gettersAndSettersWorkCorrectly() {
         BookingConfig config = new BookingConfig();
 
-        config.setDynamoDbConfig(mock(BaseDynamoDbConfig.class));
+        config.setDynamoDbConfig(mock(DynamoDbConfig.class));
         config.setElasticsearchConfig(mock(ElasticsearchConfig.class));
         config.setEnableSwaggerUI(true);
         config.setS3ArchiveBucket("bucket");
         config.setAppianWayConfig(mock(AppianWayConfig.class));
-        config.setEmailSenderConfig(mock(BookingEmailConfig.class));
+        config.setEmailSenderConfig(mock(EmailSenderConfig.class));
         config.setCustomizationConfig(mock(CustomizationConfig.class));
         config.setInttraRefConfig(Map.of("key", List.of("value")));
         config.setSpotRatesConfig(mock(SpotRateConfig.class));

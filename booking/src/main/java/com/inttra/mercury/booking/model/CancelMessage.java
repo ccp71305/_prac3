@@ -1,5 +1,8 @@
 package com.inttra.mercury.booking.model;
 
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -22,6 +25,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Data
+@DynamoDBDocument
 @AllArgsConstructor
 @NoArgsConstructor
 @JsonIgnoreProperties(ignoreUnknown = true)
@@ -40,6 +44,7 @@ public class CancelMessage implements Contract {
     private String payloadID;
 
     @JsonProperty
+    @DynamoDBTypeConvertedEnum
     @ApiModelProperty(readOnly = true, value ="Submitted channel")
     private Channel channel;
 
@@ -81,7 +86,7 @@ public class CancelMessage implements Contract {
     private String globalId;
 
     @JsonIgnore
-
+    @DynamoDBIgnore
     public TransactionParty getSingleParty(PartyRole partyRole){
         return this.parties.stream()
             .filter(party -> party.calcPartyRole().equals(partyRole))
@@ -102,7 +107,7 @@ public class CancelMessage implements Contract {
 
     @Override
     @JsonIgnore
-
+    @DynamoDBIgnore
     public String getCarrierId() {
         TransactionParty party = getSingleParty(PartyRole.Carrier);
         if(party != null){
@@ -114,7 +119,7 @@ public class CancelMessage implements Contract {
 
     @Override
     @JsonIgnore
-
+    @DynamoDBIgnore
     public String getShipperId() {
         TransactionParty party = getSingleParty(PartyRole.Shipper);
         if(party != null){
@@ -125,7 +130,7 @@ public class CancelMessage implements Contract {
 
     @Override
     @JsonIgnore
-
+    @DynamoDBIgnore
     public String getForwarderId() {
         TransactionParty party = getSingleParty(PartyRole.Forwarder);
         if(party != null){
@@ -136,7 +141,7 @@ public class CancelMessage implements Contract {
 
     @Override
     @JsonIgnore
-
+    @DynamoDBIgnore
     public String getBookerId() {
         TransactionParty party = getSingleParty(PartyRole.Booker);
         if(party != null){
@@ -147,42 +152,42 @@ public class CancelMessage implements Contract {
 
     @Override
     @JsonIgnore
-
+    @DynamoDBIgnore
     public Party getCarrier() {
         return getSingleParty(PartyRole.Carrier);
     }
 
     @Override
     @JsonIgnore
-
+    @DynamoDBIgnore
     public BookingState getBookingStateValue() {
         return bookingState;
     }
 
     @Override
     @JsonIgnore
-
+    @DynamoDBIgnore
     public String getCarrierReferenceNumber() {
         return null;
     }
 
     @Override
     @JsonIgnore
-
+    @DynamoDBIgnore
     public Party getBooker() {
         return getSingleParty(PartyRole.Booker);
     }
 
     @Override
     @JsonIgnore
-
+    @DynamoDBIgnore
     public Party getParty(PartyRole partyRole) {
         return  getSingleParty(partyRole);
     }
 
     @Override
     @JsonIgnore
-
+    @DynamoDBIgnore
     public List<TransactionParty> getTransactionParties() {
         return this.parties;
     }

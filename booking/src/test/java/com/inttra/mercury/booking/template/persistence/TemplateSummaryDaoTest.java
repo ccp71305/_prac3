@@ -1,41 +1,55 @@
 package com.inttra.mercury.booking.template.persistence;
 
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
+import com.amazonaws.services.dynamodbv2.model.AttributeValue;
 import com.inttra.mercury.booking.template.model.TemplateSummary;
-import com.inttra.mercury.cloudsdk.database.api.DatabaseRepository;
-import com.inttra.mercury.cloudsdk.database.api.id.DefaultCompositeKey;
-import com.inttra.mercury.cloudsdk.database.impl.DefaultQuerySpec;
+import com.inttra.mercury.dynamo.respository.DYNAMO_READ_BEHAVIOUR;
+import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
+import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKeyImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.InjectMocks;
 
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doNothing;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
-@SuppressWarnings("unchecked")
 public class TemplateSummaryDaoTest {
 
     private TemplateSummaryDao templateSummaryDao;
-    private DatabaseRepository<TemplateSummary, DefaultCompositeKey<String, String>> repository;
+    private DynamoDBMapper dynamoDBMapper;
+    private DynamoDBMapperConfig dynamoDBMapperConfig;
 
     @BeforeEach
     public void setUp() {
-        repository = mock(DatabaseRepository.class);
+        dynamoDBMapper = mock(DynamoDBMapper.class);
+        dynamoDBMapperConfig = mock(DynamoDBMapperConfig.class);
 
-        when(repository.query(any(DefaultQuerySpec.class)))
-            .thenReturn(generateTemplateSummaries());
 
-        templateSummaryDao = new TemplateSummaryDao(repository);
+        templateSummaryDao = new TemplateSummaryDao(dynamoDBMapper, dynamoDBMapperConfig) {
+            @Override
+            public List<TemplateSummary> query(String indexName, Map<String, AttributeValue> expressionAttributeValues, String filterExpression) {
+                return generateTemplateSummaries();
+            }
+            @Override
+            public List<TemplateSummary> query(String indexName, Map<String, AttributeValue> expressionAttributeValues, String filterExpression, String conditionExpression,
+                                               DYNAMO_READ_BEHAVIOUR readBehaviour) {
+                return generateTemplateSummaries();
+            }
+        };
     }
 
     @Test
@@ -59,15 +73,11 @@ public class TemplateSummaryDaoTest {
 
     @Test
     public void testDeleteThrowsException() {
-        doThrow(new RuntimeException("Delete failed")).when(repository).deleteById(any(DefaultCompositeKey.class));
+        DynamoHashAndSortKeyImpl<String, String> key = new DynamoHashAndSortKeyImpl<>("123", "sortKey");
 
-        assertThrows(RuntimeException.class, () -> templateSummaryDao.delete(123, "name"));
-    }
+        doThrow(new RuntimeException("Delete failed")).when(dynamoDBMapper).delete(any());
 
-    @Test
-    public void testDeleteSuccess() {
-        doNothing().when(repository).deleteById(any(DefaultCompositeKey.class));
-        assertDoesNotThrow(() -> templateSummaryDao.delete(123, "name"));
+        assertThrows(DBRecordNotFoundException.class, () -> templateSummaryDao.delete(123, "name"));
     }
 
 

@@ -1,8 +1,8 @@
 package com.inttra.mercury.booking.elasticsearch;
 
 import com.inttra.mercury.booking.config.BookingConfig;
-import com.inttra.mercury.cloudsdk.config.ElasticSearchServiceConfig;
-import com.inttra.mercury.cloudsdk.aws.module.JestModule;
+import com.inttra.mercury.config.ElasticSearchServiceConfig;
+import com.inttra.mercury.module.JestModule;
 import io.dropwizard.core.cli.ConfiguredCommand;
 import io.dropwizard.core.setup.Bootstrap;
 import io.searchbox.client.JestClient;

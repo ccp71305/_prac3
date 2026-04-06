@@ -5,7 +5,7 @@ import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
 import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
-import com.inttra.mercury.booking.config.BookingEmailConfig;
+import com.inttra.mercury.email.module.EmailSenderConfig;
 import org.apache.commons.lang3.StringUtils;
 
 import java.time.Clock;
@@ -15,12 +15,12 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 public class DeclineReplaceEmailVariablesConverter {
-    private BookingEmailConfig bookingEmailConfig;
+    private EmailSenderConfig emailSenderConfig;
     private Clock clock;
 
     @Inject
-    public DeclineReplaceEmailVariablesConverter(BookingEmailConfig bookingEmailConfig, Clock clock) {
-        this.bookingEmailConfig = bookingEmailConfig;
+    public DeclineReplaceEmailVariablesConverter(EmailSenderConfig emailSenderConfig, Clock clock) {
+        this.emailSenderConfig = emailSenderConfig;
         this.clock = clock;
     }
 
@@ -29,7 +29,7 @@ public class DeclineReplaceEmailVariablesConverter {
                                        Integer version) {
         Map<String, Object> vars = new HashMap<>();
 
-        vars.put("sourceEmail", bookingEmailConfig.getSourceEmail());
+        vars.put("sourceEmail", emailSenderConfig.getSourceEmail());
         vars.put("ProcessedTimeInGMT", VariablesConverterSupport.generateProcessedTime(clock));
         vars.put("Contract", contract);
         vars.put("Channel", channel);

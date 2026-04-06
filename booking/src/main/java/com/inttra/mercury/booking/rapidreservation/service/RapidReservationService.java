@@ -1,5 +1,8 @@
 package com.inttra.mercury.booking.rapidreservation.service;
 
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig.SaveBehavior;
+import com.amazonaws.services.dynamodbv2.model.ConditionalCheckFailedException;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
@@ -26,10 +29,9 @@ import com.inttra.mercury.booking.rapidreservation.model.RapidReservation;
 import com.inttra.mercury.booking.rapidreservation.model.RuleType;
 import com.inttra.mercury.booking.rapidreservation.persistence.RapidReservationDao;
 import com.inttra.mercury.booking.util.MetaData;
-import com.inttra.mercury.booking.exceptions.DBRecordNotFoundException;
+import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
-import software.amazon.awssdk.services.dynamodb.model.ConditionalCheckFailedException;
 
 import java.time.Clock;
 import java.time.OffsetDateTime;
@@ -74,7 +76,7 @@ public class RapidReservationService {
     public RapidReservation createOrUpdateRapidReservation(InttraPrincipal actor, RapidReservation requestConfiguration) {
         validateRapidReservation(requestConfiguration);
         requestConfiguration.setAudit(new Audit(actor));
-        return rapidReservationDao.save(requestConfiguration);
+        return rapidReservationDao.save(requestConfiguration, SaveBehavior.CLOBBER);
     }
 
     public RapidReservation addRange(InttraPrincipal actor, String inttraCompanyId, String name, Range range) {
@@ -102,7 +104,7 @@ public class RapidReservationService {
                 rrConfig.getAudit().setLastModifiedBy(actor.getName());
                 rrConfig.getAudit().setLastModifiedDateUtc(OffsetDateTime.now(Clock.systemUTC()));
             }
-            return rapidReservationDao.update(rrConfig);
+            return rapidReservationDao.save(rrConfig, DynamoDBMapperConfig.SaveBehavior.UPDATE_SKIP_NULL_ATTRIBUTES);
         }
     }
 
@@ -286,7 +288,7 @@ public class RapidReservationService {
                 .inttraCompanyId(rrFromDB.getInttraCompanyId())
                 .name(rrFromDB.getName())
                 .version(rrFromDB.getVersion()).lastUsedValue(nextNumber).build();
-            rapidReservationDao.update(updatedRapidReservation);
+            rapidReservationDao.updateRapidReservation(updatedRapidReservation);
             rrNumber = supplementNextNumber(nextNumber, rrFromDB);
         }
         return rrNumber;

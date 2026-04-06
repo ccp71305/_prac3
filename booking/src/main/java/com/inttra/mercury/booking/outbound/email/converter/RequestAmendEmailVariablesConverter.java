@@ -12,7 +12,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.booking.outbound.diffGenerator.model.TranslatedDiff;
 import com.inttra.mercury.booking.util.BookingControlTotalsCalculator;
-import com.inttra.mercury.booking.config.BookingEmailConfig;
+import com.inttra.mercury.email.module.EmailSenderConfig;
 import org.apache.commons.lang3.StringUtils;
 
 import java.time.Clock;
@@ -25,19 +25,19 @@ import java.util.stream.Collectors;
 @Singleton
 public class RequestAmendEmailVariablesConverter {
 
-    private BookingEmailConfig bookingEmailConfig;
+    private EmailSenderConfig emailSenderConfig;
     private Clock clock;
 
     @Inject
-    public RequestAmendEmailVariablesConverter(BookingEmailConfig bookingEmailConfig, Clock clock) {
-        this.bookingEmailConfig = bookingEmailConfig;
+    public RequestAmendEmailVariablesConverter(EmailSenderConfig emailSenderConfig, Clock clock) {
+        this.emailSenderConfig = emailSenderConfig;
         this.clock = clock;
     }
 
     public Map<String, Object> convert(BookingRequestContract contract, Channel channel, Integer version, List<TranslatedDiff>  diff,boolean sendTotals) {
         Map<String, Object> vars = new HashMap<>();
 
-        vars.put("sourceEmail", bookingEmailConfig.getSourceEmail());
+        vars.put("sourceEmail", emailSenderConfig.getSourceEmail());
         vars.put("ProcessedTimeInGMT", VariablesConverterSupport.generateProcessedTime(clock));
         vars.put("Contract", contract);
         vars.put("Channel", channel);

@@ -1,5 +1,9 @@
 package com.inttra.mercury.booking.model;
 
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverted;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.inttra.mercury.booking.dynamodb.BookingStateConverter;
@@ -38,6 +42,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+@DynamoDBDocument
 @Data
 @NoArgsConstructor
 @ApiModel(description = "The payload model for REQUEST and AMEND booking.")
@@ -47,6 +52,7 @@ public class BookingRequestContract implements Contract {
     public static final String ERROR_999990 = "999990";
 
     @Valid
+    @DynamoDBTypeConverted(converter = BookingStateConverter.class)
     @ApiModelProperty(value = "Only REQUEST and AMEND are valid.")
     private BookingState bookingState;
 
@@ -61,6 +67,7 @@ public class BookingRequestContract implements Contract {
     private String payloadID;
 
     @JsonProperty
+    @DynamoDBTypeConvertedEnum
     @ApiModelProperty(readOnly = true, value ="Submitted channel")
     private Channel channel;
 
@@ -141,11 +148,13 @@ public class BookingRequestContract implements Contract {
     private boolean cargoBreakBulkIndicator;    
 
     @JsonProperty
+    @DynamoDBTypeConvertedEnum
     @Valid
     @ApiModelProperty(required = true)
     private MoveType moveType;
 
     @JsonProperty
+    @DynamoDBTypeConvertedEnum
     @Valid
     @ApiModelProperty(value = "Indicates full container load or less than container load")
     private ServiceType serviceType;
@@ -226,49 +235,49 @@ public class BookingRequestContract implements Contract {
     @ApiModelProperty(value = "Not used")
     private boolean notifyMe;
 
-
+    @DynamoDBIgnore
     @JsonIgnore
     public Optional<TransactionParty> getSinglePartyOfType(PartyRole pr) {
         return this.parties.stream().filter(x -> x.calcPartyRole() == pr).findFirst();
     }
 
-
+    @DynamoDBIgnore
     public String getPartyID(PartyRole pr) {
         return getSinglePartyOfType(pr).map(x -> x.getPartyINTTRACompanyId()).orElse(null);
     }
 
-
+    @DynamoDBIgnore
     @JsonIgnore
     public String getCarrierId() {
         return getPartyID(PartyRole.Carrier);
     }
 
-
+    @DynamoDBIgnore
     @JsonIgnore
     public String getShipperId() {
         return getPartyID(PartyRole.Shipper);
     }
 
-
+    @DynamoDBIgnore
     @JsonIgnore
     public String getSenderID() {
         return senderID;
     }
 
-
+    @DynamoDBIgnore
     @JsonIgnore
     public String getForwarderId() {
         return getPartyID(PartyRole.Forwarder);
     }
 
-
+    @DynamoDBIgnore
     @JsonIgnore
     public String getBookerId() {
         return getPartyID(PartyRole.Booker);
     }
 
     @Override
-
+    @DynamoDBIgnore
     @JsonIgnore
     public Party getCarrier() {
         Optional<TransactionParty> party = getSinglePartyOfType(PartyRole.Carrier);
@@ -278,7 +287,7 @@ public class BookingRequestContract implements Contract {
         return null;
     }
 
-
+    @DynamoDBIgnore
     @JsonIgnore
     public Party getBooker() {
         Optional<TransactionParty> party = getSinglePartyOfType(PartyRole.Booker);
@@ -289,7 +298,7 @@ public class BookingRequestContract implements Contract {
     }
 
     @Override
-
+    @DynamoDBIgnore
     @JsonIgnore
     public BookingState getBookingStateValue() {
         return this.getBookingState();
@@ -332,12 +341,12 @@ public class BookingRequestContract implements Contract {
 
     @Override
     @JsonIgnore
-
+    @DynamoDBIgnore
     public List<TransactionParty> getTransactionParties() {
         return this.parties;
     }
 
-
+    @DynamoDBIgnore
     @JsonIgnore
     public TransactionParty getParty(PartyRole partyRole) {
         Optional<TransactionParty> party = getSinglePartyOfType(partyRole);
@@ -379,7 +388,7 @@ public class BookingRequestContract implements Contract {
      * used by email
      */
     @JsonIgnore
-
+    @DynamoDBIgnore
     public List<Charge> getAllCharges() {
         return parties.stream()
             .map(party -> party.getCharges())

@@ -3,7 +3,7 @@ package com.inttra.mercury.booking.lambda;
 import com.amazonaws.services.lambda.runtime.events.SNSEvent.SNS;
 import com.amazonaws.services.lambda.runtime.events.SQSEvent;
 import com.amazonaws.services.lambda.runtime.events.SQSEvent.SQSMessage;
-import com.inttra.mercury.cloudsdk.storage.api.StorageClient;
+import com.amazonaws.services.s3.AmazonS3;
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationContext;
@@ -60,7 +60,7 @@ public class S3ArchiveHandlerTest {
 
 		BookingDetailDao bookingDetailDao = mock(BookingDetailDao.class);
 
-		StorageClient s3 = mock(StorageClient.class);
+		AmazonS3 s3 = mock(AmazonS3.class);
 
 		S3ArchiveHandler handler = new S3ArchiveHandler(bookingDetailDao, "S3ArchiveHandlerTest", s3);
 		handler.handle(sqsEvent);
@@ -96,7 +96,7 @@ public class S3ArchiveHandlerTest {
 		BookingDetailDao bookingDetailDao = mock(BookingDetailDao.class);
 		when(bookingDetailDao.findByBookingId(eq("BOOKING_1naHIlb"))).thenReturn(Collections.singletonList(bookingDetail));
 
-		StorageClient s3 = mock(StorageClient.class);
+		AmazonS3 s3 = mock(AmazonS3.class);
 
 		S3ArchiveHandler handler = new S3ArchiveHandler(bookingDetailDao, "S3ArchiveHandlerTest", s3);
 		handler.handle(sqsEvent);
@@ -134,7 +134,7 @@ public class S3ArchiveHandlerTest {
 		BookingDetailDao bookingDetailDao = mock(BookingDetailDao.class);
 		when(bookingDetailDao.findByBookingId(eq("BOOKING_1naHIlb"))).thenReturn(Collections.singletonList(bookingDetail));
 
-		StorageClient s3 = mock(StorageClient.class);
+		AmazonS3 s3 = mock(AmazonS3.class);
 
 		S3ArchiveHandler handler = new S3ArchiveHandler(bookingDetailDao, "S3ArchiveHandlerTest", "SOS3ArchiveHandlerTest", s3, "https://www.alpha.inttra.com/portal/delphi/cloudbk/save", "tntInt", "/inttra/int/booking/config/tntEnabled", "SNSTopicArn", mock(SNSClient.class));
 		boolean result = handler.handle(sqsEvent);
@@ -166,7 +166,7 @@ public class S3ArchiveHandlerTest {
 		
 		BookingDetailDao bookingDetailDao = mock(BookingDetailDao.class);
 		when(bookingDetailDao.findByBookingId(any())).thenReturn(Collections.singletonList(bookingDetail));
-		StorageClient s3 = mock(StorageClient.class);
+		AmazonS3 s3 = mock(AmazonS3.class);
 		S3ArchiveHandler handler = new S3ArchiveHandler(bookingDetailDao, "S3ArchiveHandlerTest", s3);
 		handler.writeToS3(Collections.singletonList(bookingDetail));
 		String key = String.format( "2018/09/24/11/%s_%s", bookingDetail.getBookingId(), bookingDetail.getSequenceNumber());
@@ -219,7 +219,7 @@ public class S3ArchiveHandlerTest {
 		BookingDetailDao bookingDetailDao = Mockito.mock(BookingDetailDao.class);
 		when(bookingDetailDao.findByBookingId(eq("BOOKING_1naHIlb"))).thenReturn(Collections.singletonList(bookingDetail));
 
-		StorageClient s3 = Mockito.mock(StorageClient.class);
+		AmazonS3 s3 = Mockito.mock(AmazonS3.class);
 
 		S3ArchiveHandler handler = new S3ArchiveHandler(bookingDetailDao, "S3ArchiveHandlerTest", "SOS3ArchiveHandlerTest", s3, "https://www.alpha.inttra.com/portal/delphi/cloudbk/save", "tntInt", "/inttra/int/booking/config/tntEnabled", null,  mock(SNSClient.class));
 		boolean result = handler.handle(sqsEvent);
@@ -262,7 +262,7 @@ public class S3ArchiveHandlerTest {
 		BookingDetailDao bookingDetailDao = Mockito.mock(BookingDetailDao.class);
 		when(bookingDetailDao.findByBookingId(eq("BOOKING_1naHIlb"))).thenReturn(Collections.singletonList(bookingDetail));
 
-		StorageClient s3 = Mockito.mock(StorageClient.class);
+		AmazonS3 s3 = Mockito.mock(AmazonS3.class);
 
 		S3ArchiveHandler handler = new S3ArchiveHandler(bookingDetailDao, "S3ArchiveHandlerTest", "SOS3ArchiveHandlerTest", s3, "https://www.alpha.inttra.com/portal/delphi/cloudbk/save", "tntInt", "/inttra/int/booking/config/tntEnabled", null,  mock(SNSClient.class));
 		boolean result = handler.handle(sqsEvent);

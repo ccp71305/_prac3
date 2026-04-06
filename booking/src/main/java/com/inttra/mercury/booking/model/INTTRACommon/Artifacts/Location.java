@@ -1,5 +1,7 @@
 package com.inttra.mercury.booking.model.INTTRACommon.Artifacts;
 
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.google.common.base.Strings;
@@ -29,6 +31,7 @@ import static java.util.stream.Collectors.joining;
 @NoArgsConstructor
 @AllArgsConstructor
 @EqualsAndHashCode
+@DynamoDBDocument
 @JsonPropertyOrder({
     "locationType",
     "locationDate",
@@ -121,7 +124,7 @@ public class Location {
      * Used by email
      */
     @JsonIgnore
-
+    @DynamoDBIgnore
     public String getFormattedLocation() {
         String countryString = null;
         if (country != null) {

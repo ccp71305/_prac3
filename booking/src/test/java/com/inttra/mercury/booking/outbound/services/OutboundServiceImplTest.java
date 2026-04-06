@@ -30,7 +30,7 @@ import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.outbound.model.MultiVersionAttributes;
 import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.booking.validation.ValidationError;
-import com.inttra.mercury.booking.config.BookingEmailConfig;
+import com.inttra.mercury.email.module.EmailSenderConfig;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -81,7 +81,7 @@ class OutboundServiceImplTest {
                 mock(MigrationLogic.class),
                 mock(WebHookService.class),
                 mock(IntegrationProfileFormatService.class),
-                mock(BookingEmailConfig.class),
+                mock(EmailSenderConfig.class),
                 mock(PartyNameAddressFormatter.class),
                 mock(ServiceHelper.class),
                 mock(WatermillConfig.class),
@@ -156,7 +156,7 @@ class OutboundServiceImplTest {
                 mock(MigrationLogic.class),
                 mock(WebHookService.class),
                 mock(IntegrationProfileFormatService.class),
-                mock(BookingEmailConfig.class),
+                mock(EmailSenderConfig.class),
                 mock(PartyNameAddressFormatter.class),
                 serviceHelper,
                 mock(WatermillConfig.class),
@@ -232,7 +232,7 @@ class OutboundServiceImplTest {
                 mock(MigrationLogic.class),
                 mock(WebHookService.class),
                 mock(IntegrationProfileFormatService.class),
-                mock(BookingEmailConfig.class),
+                mock(EmailSenderConfig.class),
                 mock(PartyNameAddressFormatter.class),
                 serviceHelper,
                 mock(WatermillConfig.class),
@@ -306,7 +306,7 @@ class OutboundServiceImplTest {
                 mock(MigrationLogic.class),
                 mock(WebHookService.class),
                 mock(IntegrationProfileFormatService.class),
-                mock(BookingEmailConfig.class),
+                mock(EmailSenderConfig.class),
                 mock(PartyNameAddressFormatter.class),
                 serviceHelper,
                 mock(WatermillConfig.class),
@@ -390,7 +390,7 @@ class OutboundServiceImplTest {
                 mock(MigrationLogic.class),
                 mock(WebHookService.class),
                 mock(IntegrationProfileFormatService.class),
-                mock(BookingEmailConfig.class),
+                mock(EmailSenderConfig.class),
                 mock(PartyNameAddressFormatter.class),
                 serviceHelper,
                 mock(WatermillConfig.class),

@@ -9,11 +9,11 @@ import io.searchbox.core.Delete;
 import io.searchbox.core.DocumentResult;
 import io.searchbox.core.Get;
 import io.searchbox.core.Index;
+import org.eclipse.jetty.io.RuntimeIOException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
-import java.io.UncheckedIOException;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -59,15 +59,15 @@ class IndexerUnitTest {
         when(mockBooking.getInttraReferenceNumber()).thenReturn("INTTRA123");
         when(mockJestClient.execute(any(Index.class))).thenReturn(conflictResult);
 
-        UncheckedIOException exception = assertThrows(UncheckedIOException.class, () -> indexer.index(mockBooking));
-        assertEquals("Retry again...Conflict!!!", exception.getCause().getMessage());
+        RuntimeIOException exception = assertThrows(RuntimeIOException.class, () -> indexer.index(mockBooking));
+        assertEquals("Retry again...Conflict!!!", exception.getMessage());
     }
 
     @Test
     void index_throwsRuntimeIOExceptionOnIOException() throws IOException {
         when(mockJestClient.execute(any(Index.class))).thenThrow(new IOException("IO error"));
 
-        assertThrows(UncheckedIOException.class, () -> indexer.index(mockBooking));
+        assertThrows(RuntimeIOException.class, () -> indexer.index(mockBooking));
     }
 
     @Test
@@ -107,6 +107,6 @@ class IndexerUnitTest {
     void delete_throwsRuntimeIOExceptionOnIOException() throws IOException {
         when(mockJestClient.execute(any(Delete.class))).thenThrow(new IOException("IO error"));
 
-        assertThrows(UncheckedIOException.class, () -> indexer.delete("bookingId"));
+        assertThrows(RuntimeIOException.class, () -> indexer.delete("bookingId"));
     }
 }

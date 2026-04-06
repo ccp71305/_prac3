@@ -11,7 +11,7 @@ import com.inttra.mercury.booking.model.Common.Types.VolumeType;
 import com.inttra.mercury.booking.model.Common.Types.WeightType;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType;
-import com.inttra.mercury.booking.config.BookingEmailConfig;
+import com.inttra.mercury.email.module.EmailSenderConfig;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
@@ -31,7 +31,7 @@ import static org.mockito.Mockito.when;
 class ConfirmPendingEmailVariablesConverterTest {
 
     @Mock
-    private BookingEmailConfig mockEmailSenderConfig;
+    private EmailSenderConfig mockEmailSenderConfig;
 
     @Mock
     private Clock mockClock;

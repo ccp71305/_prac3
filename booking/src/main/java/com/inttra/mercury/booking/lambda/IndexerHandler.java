@@ -1,7 +1,7 @@
 package com.inttra.mercury.booking.lambda;
 
-import com.amazonaws.services.lambda.runtime.events.models.dynamodb.AttributeValue;
-import com.amazonaws.services.lambda.runtime.events.models.dynamodb.OperationType;
+import com.amazonaws.services.dynamodbv2.model.AttributeValue;
+import com.amazonaws.services.dynamodbv2.model.OperationType;
 import com.amazonaws.services.lambda.runtime.events.DynamodbEvent;
 import com.amazonaws.services.lambda.runtime.events.DynamodbEvent.DynamodbStreamRecord;
 import com.amazonaws.services.lambda.runtime.events.SNSEvent.SNS;
@@ -15,7 +15,7 @@ import com.inttra.mercury.booking.elasticsearch.IndexedBooking;
 import com.inttra.mercury.booking.elasticsearch.Indexer;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
-import com.inttra.mercury.cloudsdk.aws.module.JestModule;
+import com.inttra.mercury.module.JestModule;
 import io.searchbox.client.JestClient;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -84,7 +84,7 @@ public class IndexerHandler {
 				String bookingId = keys.get("bookingId").getS();
 				String sequenceNumber = keys.get("sequenceNumber").getS();
 
-				switch (OperationType.valueOf(dynamoDbRecord.getEventName())) {
+				switch (OperationType.fromValue(dynamoDbRecord.getEventName())) {
 				case INSERT:
 				case MODIFY:
 					Retry<String, Booking> bookingRetry = new Retry<String, Booking>(maxRetries, this::getBooking);

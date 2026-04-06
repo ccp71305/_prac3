@@ -1,5 +1,7 @@
 package com.inttra.mercury.booking.model.request.artifacts;
 
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.inttra.mercury.booking.model.Common.Artifacts.Volume;
 import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.EquipmentReference;
@@ -17,6 +19,7 @@ import lombok.NoArgsConstructor;
 
 @Data
 @NoArgsConstructor
+@DynamoDBDocument
 public class BREquipment {
 
     private Integer count;
@@ -27,9 +30,9 @@ public class BREquipment {
 
     private EquipmentSizeCode equipmentSizeCode;
 
-    private EquipmentSupplierType supplierType;
+    @DynamoDBTypeConvertedEnum private EquipmentSupplierType supplierType;
 
-    private ServiceType serviceType;
+    @DynamoDBTypeConvertedEnum private ServiceType serviceType;
 
     private Boolean fullIndicator;
 
