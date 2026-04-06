@@ -12,6 +12,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.security.Principal;
 import java.util.List;
 import java.util.Set;
 
@@ -68,6 +69,52 @@ class DivisionsResourceUnitTest {
         when(securityContext.getUserPrincipal()).thenReturn(inttraPrincipal);
         when(inttraPrincipal.getCompanyId()).thenReturn(2000);
         when(inttraPrincipal.getAllRoles()).thenReturn(Set.of("NETWORK_ADMIN"));
+
+        assertThrows(WebApplicationException.class,
+                () -> divisionsResource.getDivisions(securityContext, 9001, 9999));
+
+        verify(externalDivisionsService, never()).getDivisions(9001, 9999);
+    }
+
+    @Test
+    void getDivisions_nullSecurityContext_throwsForbidden() {
+        assertThrows(WebApplicationException.class,
+                () -> divisionsResource.getDivisions(null, 9001, 9999));
+
+        verify(externalDivisionsService, never()).getDivisions(9001, 9999);
+    }
+
+    @Test
+    void getDivisions_nonInttraPrincipal_throwsForbidden() {
+        Principal nonInttraPrincipal = () -> "test-user";
+        when(securityContext.getUserPrincipal()).thenReturn(nonInttraPrincipal);
+
+        assertThrows(WebApplicationException.class,
+                () -> divisionsResource.getDivisions(securityContext, 9001, 9999));
+
+        verify(externalDivisionsService, never()).getDivisions(9001, 9999);
+    }
+
+    @Test
+    void getDivisions_wtgInternalRole_success() {
+        when(securityContext.getUserPrincipal()).thenReturn(inttraPrincipal);
+        when(inttraPrincipal.getCompanyId()).thenReturn(1000);
+        when(inttraPrincipal.getAllRoles()).thenReturn(Set.of("WTG_INTERNAL"));
+        when(externalDivisionsService.getDivisions(9001, 9999))
+                .thenReturn(List.of(Division.builder().inttraCompanyId(2222).name("WTG Internal Division").build()));
+
+        List<Division> result = divisionsResource.getDivisions(securityContext, 9001, 9999);
+
+        assertEquals(1, result.size());
+        assertEquals(2222, result.get(0).getInttraCompanyId());
+        verify(externalDivisionsService).getDivisions(9001, 9999);
+    }
+
+    @Test
+    void getDivisions_companyMatchesButRoleMissing_throwsForbidden() {
+        when(securityContext.getUserPrincipal()).thenReturn(inttraPrincipal);
+        when(inttraPrincipal.getCompanyId()).thenReturn(1000);
+        when(inttraPrincipal.getAllRoles()).thenReturn(Set.of("COMPANY_USER_ADMIN"));
 
         assertThrows(WebApplicationException.class,
                 () -> divisionsResource.getDivisions(securityContext, 9001, 9999));

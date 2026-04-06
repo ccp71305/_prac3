@@ -12,6 +12,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
@@ -106,6 +107,23 @@ class DivisionsServiceTest {
     }
 
     @Test
+    void testGetDivisions_globalParentCompanyNotFound_throwsNotFound() {
+        NetworkParticipant primaryNetworkParticipant = NetworkParticipant.builder()
+                .id(100)
+                .inttraCompanyId(1234)
+                .globalParentId(200)
+                .name("Primary")
+                .build();
+
+        when(networkParticipantReadService.getUserPreferredCompanyId(9001)).thenReturn(1234);
+        when(networkParticipantReadService.getNetworkParticipantByInttraCompanyIdOrThrow(1234)).thenReturn(primaryNetworkParticipant);
+        when(networkParticipantReadService.getNetworkParticipantByInttraCompanyIdOrThrow(9999))
+                .thenThrow(new NotFoundException("Company not found"));
+
+        assertThrows(NotFoundException.class, () -> externalDivisionsService.getDivisions(9001, 9999));
+    }
+
+    @Test
     void testGetDivisions_primaryNetworkParticipantNotInGlobalParent_throwsBadRequest() {
         NetworkParticipant primaryNetworkParticipant = NetworkParticipant.builder()
                 .id(100)
@@ -150,6 +168,62 @@ class DivisionsServiceTest {
         assertEquals(1, divisions.size());
         assertContainsDivision(divisions, 1234, "Primary");
         verify(networkParticipantReadService).getNetworkParticipantChildren(eq(100));
+    }
+
+    @Test
+    void testGetDivisions_nullChildNetworkParticipants_returnsPrimaryOnly() {
+        NetworkParticipant primaryNetworkParticipant = NetworkParticipant.builder()
+                .id(100)
+                .inttraCompanyId(1234)
+                .globalParentId(200)
+                .name("Primary")
+                .build();
+        NetworkParticipant globalNetworkParticipant = NetworkParticipant.builder()
+                .id(200)
+                .inttraCompanyId(9999)
+                .name("Global Parent")
+                .build();
+
+        when(networkParticipantReadService.getUserPreferredCompanyId(9001)).thenReturn(1234);
+        when(networkParticipantReadService.getNetworkParticipantByInttraCompanyIdOrThrow(1234)).thenReturn(primaryNetworkParticipant);
+        when(networkParticipantReadService.getNetworkParticipantByInttraCompanyIdOrThrow(9999)).thenReturn(globalNetworkParticipant);
+        when(networkParticipantReadService.getNetworkParticipantChildren(100)).thenReturn(null);
+
+        List<Division> divisions = externalDivisionsService.getDivisions(9001, 9999);
+
+        assertEquals(1, divisions.size());
+        assertContainsDivision(divisions, 1234, "Primary");
+    }
+
+    @Test
+    void testGetDivisions_nullChildNetworkParticipantEntries_areIgnored() {
+        NetworkParticipant primaryNetworkParticipant = NetworkParticipant.builder()
+                .id(100)
+                .inttraCompanyId(1234)
+                .globalParentId(200)
+                .name("Primary")
+                .build();
+        NetworkParticipant globalNetworkParticipant = NetworkParticipant.builder()
+                .id(200)
+                .inttraCompanyId(9999)
+                .name("Global Parent")
+                .build();
+        NetworkParticipant childNetworkParticipant = NetworkParticipant.builder()
+                .inttraCompanyId(5678)
+                .name("Child A")
+                .build();
+
+        when(networkParticipantReadService.getUserPreferredCompanyId(9001)).thenReturn(1234);
+        when(networkParticipantReadService.getNetworkParticipantByInttraCompanyIdOrThrow(1234)).thenReturn(primaryNetworkParticipant);
+        when(networkParticipantReadService.getNetworkParticipantByInttraCompanyIdOrThrow(9999)).thenReturn(globalNetworkParticipant);
+        when(networkParticipantReadService.getNetworkParticipantChildren(100))
+                .thenReturn(Arrays.asList(null, childNetworkParticipant));
+
+        List<Division> divisions = externalDivisionsService.getDivisions(9001, 9999);
+
+        assertEquals(2, divisions.size());
+        assertContainsDivision(divisions, 1234, "Primary");
+        assertContainsDivision(divisions, 5678, "Child A");
     }
 
     @Test
@@ -236,6 +310,63 @@ class DivisionsServiceTest {
         assertContainsDivision(divisions, 5678, "Child A");
         assertFalse(divisions.stream().anyMatch(division ->
                 division.getInttraCompanyId().equals(1234) && "Primary Duplicate".equals(division.getName())));
+    }
+
+    @Test
+    void testGetDivisions_duplicateChildCompanyId_keepsFirstChildValue() {
+        NetworkParticipant primaryNetworkParticipant = NetworkParticipant.builder()
+                .id(100)
+                .inttraCompanyId(1234)
+                .globalParentId(200)
+                .name("Primary")
+                .build();
+        NetworkParticipant globalNetworkParticipant = NetworkParticipant.builder()
+                .id(200)
+                .inttraCompanyId(9999)
+                .name("Global Parent")
+                .build();
+        NetworkParticipant firstChildNetworkParticipant = NetworkParticipant.builder()
+                .inttraCompanyId(5678)
+                .name("Child A")
+                .build();
+        NetworkParticipant secondChildNetworkParticipant = NetworkParticipant.builder()
+                .inttraCompanyId(5678)
+                .name("Child B")
+                .build();
+
+        when(networkParticipantReadService.getUserPreferredCompanyId(9001)).thenReturn(1234);
+        when(networkParticipantReadService.getNetworkParticipantByInttraCompanyIdOrThrow(1234)).thenReturn(primaryNetworkParticipant);
+        when(networkParticipantReadService.getNetworkParticipantByInttraCompanyIdOrThrow(9999)).thenReturn(globalNetworkParticipant);
+        when(networkParticipantReadService.getNetworkParticipantChildren(100))
+                .thenReturn(List.of(firstChildNetworkParticipant, secondChildNetworkParticipant));
+
+        List<Division> divisions = externalDivisionsService.getDivisions(9001, 9999);
+
+        assertEquals(2, divisions.size());
+        assertContainsDivision(divisions, 5678, "Child A");
+        assertFalse(divisions.stream().anyMatch(division ->
+                division.getInttraCompanyId().equals(5678) && "Child B".equals(division.getName())));
+    }
+
+    @Test
+    void testGetDivisions_primaryWithNullGlobalParentId_throwsBadRequest() {
+        NetworkParticipant primaryNetworkParticipant = NetworkParticipant.builder()
+                .id(100)
+                .inttraCompanyId(1234)
+                .globalParentId(null)
+                .name("Primary")
+                .build();
+        NetworkParticipant globalNetworkParticipant = NetworkParticipant.builder()
+                .id(200)
+                .inttraCompanyId(9999)
+                .name("Global Parent")
+                .build();
+
+        when(networkParticipantReadService.getUserPreferredCompanyId(9001)).thenReturn(1234);
+        when(networkParticipantReadService.getNetworkParticipantByInttraCompanyIdOrThrow(1234)).thenReturn(primaryNetworkParticipant);
+        when(networkParticipantReadService.getNetworkParticipantByInttraCompanyIdOrThrow(9999)).thenReturn(globalNetworkParticipant);
+
+        assertThrows(BadRequestException.class, () -> externalDivisionsService.getDivisions(9001, 9999));
     }
 
     private void assertContainsDivision(List<Division> divisions, Integer inttraCompanyId, String name) {
