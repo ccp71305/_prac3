@@ -376,6 +376,17 @@ public class UserDao {
         return mapperReadOnly.getNetworkParticipantIdForCompany(inttraCompanyId);
     }
 
+    /**
+     * Fetches submodule entitlements for a network participant scoped by module name.
+     */
+    public List<String> getSubmodulesForNetworkParticipant(int networkParticipantId, String moduleName) {
+        return mapperReadOnly.getSubmodulesForNetworkParticipant(networkParticipantId, moduleName);
+    }
+
+    public Integer getGlobalParentInttraCompanyId(int networkParticipantId) {
+        return mapperReadOnly.getGlobalParentInttraCompanyId(networkParticipantId);
+    }
+
     public void auditSuspendOrUnSuspendedUser(Integer userId, String loggedInUserId) {
         mapper.auditSuspendOrUnSuspendedUser(userId, loggedInUserId);
     }

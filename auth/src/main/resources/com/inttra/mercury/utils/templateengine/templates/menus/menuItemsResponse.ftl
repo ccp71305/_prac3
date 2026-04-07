@@ -172,6 +172,11 @@
             itemLabel: ${langBundle['header.label.intransitvisibility']}
             itemLinkUrl: ${intransitvisibilityLink}
     </#if>
+    <#if showBlumeVisibilityLink?? && showBlumeVisibilityLink && blumeVisibilityLink?has_content>
+          - itemName: blumeVisibility
+            itemLabel: Blume Visibility
+            itemLinkUrl: ${blumeVisibilityLink}
+    </#if>
 <#if roles?contains("3020")>
   - itemName: analyze
     itemLabel: ${langBundle['header.label.analyze']}

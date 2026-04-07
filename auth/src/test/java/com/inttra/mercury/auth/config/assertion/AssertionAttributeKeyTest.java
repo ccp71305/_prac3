@@ -3,6 +3,7 @@ package com.inttra.mercury.auth.config.assertion;
 import com.inttra.mercury.auth.model.Address;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.model.UserAttribute;
+import com.inttra.mercury.utils.misc.Constants;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -236,18 +237,67 @@ class AssertionAttributeKeyTest {
         for (AssertionAttributeKey key : AssertionAttributeKey.values()) {
             try {
                 Object result = key.extractValue(null);
-                // Only STREET_ADDRESS and WT_ENTERPRISE_CODE are null-safe
-                if (key == AssertionAttributeKey.STREET_ADDRESS || key == AssertionAttributeKey.WT_ENTERPRISE_CODE) {
+                // Null-safe keys are expected to return null or empty values.
+                if (key == AssertionAttributeKey.STREET_ADDRESS
+                        || key == AssertionAttributeKey.WT_ENTERPRISE_CODE
+                        || key == AssertionAttributeKey.SSO_ROLES
+                        || key == AssertionAttributeKey.GLOBAL_PARENT_COMPANY_ID) {
                     assertNull(result);
                 } else {
                     fail("Expected NullPointerException for key: " + key);
                 }
             } catch (NullPointerException npe) {
                 // Expected for keys that do not handle null user
-                    if (key == AssertionAttributeKey.STREET_ADDRESS || key == AssertionAttributeKey.WT_ENTERPRISE_CODE) {
+                    if (key == AssertionAttributeKey.STREET_ADDRESS
+                            || key == AssertionAttributeKey.WT_ENTERPRISE_CODE
+                            || key == AssertionAttributeKey.SSO_ROLES
+                            || key == AssertionAttributeKey.GLOBAL_PARENT_COMPANY_ID) {
                         fail("Did not expect NullPointerException for key: " + key);
                     }
             }
         }
+    }
+
+    @Test
+    @DisplayName("Test SSO_ROLES extraction with comma-separated values")
+    void testSsoRolesExtractionWithCommaSeparatedValues() {
+        User user = User.builder()
+                .userAttributes(List.of(UserAttribute.builder()
+                        .attributeTypeCode(Constants.SSO_ROLES_KEY)
+                        .value("BlumeVisibilityDashboard, BlumeDnD")
+                        .build()))
+                .build();
+
+        Object extracted = AssertionAttributeKey.SSO_ROLES.extractValue(user);
+
+        assertNotNull(extracted);
+        assertTrue(extracted instanceof List);
+        assertEquals(List.of("BlumeVisibilityDashboard", "BlumeDnD"), extracted);
+    }
+
+    @Test
+    @DisplayName("Test SSO_ROLES extraction with no attribute returns empty list")
+    void testSsoRolesExtractionWithNoAttributeReturnsEmptyList() {
+        User user = User.builder().userAttributes(Collections.emptyList()).build();
+
+        Object extracted = AssertionAttributeKey.SSO_ROLES.extractValue(user);
+
+        assertNotNull(extracted);
+        assertEquals(Collections.emptyList(), extracted);
+    }
+
+    @Test
+    @DisplayName("Test GLOBAL_PARENT_COMPANY_ID extraction")
+    void testGlobalParentCompanyIdExtraction() {
+        User user = User.builder()
+                .userAttributes(List.of(UserAttribute.builder()
+                        .attributeTypeCode(Constants.GLOBAL_PARENT_COMPANY_ID_KEY)
+                        .value("1000")
+                        .build()))
+                .build();
+
+        Object extracted = AssertionAttributeKey.GLOBAL_PARENT_COMPANY_ID.extractValue(user);
+
+        assertEquals("1000", extracted);
     }
 }

@@ -14,7 +14,10 @@ import org.opensaml.saml2.core.Attribute;
 import org.opensaml.saml2.core.AttributeStatement;
 
 import java.util.Collections;
+import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 @Slf4j
 public class ExtendedAttributeCustomizationHandler implements CustomizationHandler {
@@ -57,8 +60,22 @@ public class ExtendedAttributeCustomizationHandler implements CustomizationHandl
                     String attributeName = entry.getValue();
                     Object attributeValue = attributeKey.extractValue(user);
                     if (attributeValue != null) {
+                        List<String> values;
+                        if (attributeValue instanceof List<?>) {
+                            values = ((List<?>) attributeValue).stream()
+                                    .filter(Objects::nonNull)
+                                    .map(String::valueOf)
+                                    .collect(Collectors.toList());
+                        } else {
+                            values = Collections.singletonList(attributeValue.toString());
+                        }
+
+                        if (values.isEmpty()) {
+                            continue;
+                        }
+
                         Attribute attribute = SAMLMessageBuilder.buildAttribute(attributeName, Attribute.BASIC,
-                                Collections.singletonList(attributeValue.toString()));
+                                values);
                         attributeStatement.getAttributes().add(attribute);
                     }
                 }
