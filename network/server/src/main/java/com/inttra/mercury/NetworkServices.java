@@ -71,6 +71,7 @@ import com.inttra.mercury.emailservice.resource.BlacklistEmailResource;
 import com.inttra.mercury.excel.module.ExcelModule;
 import com.inttra.mercury.exception.NetworkServiceExceptionMapper;
 import com.inttra.mercury.externalservice.module.ExternalServiceModule;
+import com.inttra.mercury.externalservice.divisions.resource.DivisionsResource;
 import com.inttra.mercury.externalservice.eori.persistance.mapper.EORIValidationResultMapper;
 import com.inttra.mercury.externalservice.eori.resource.EORIServiceResource;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapper;
@@ -330,6 +331,7 @@ public class NetworkServices {
                                 AuditTrailResource.class,
                                 DomainWhitelistResource.class,
                                 PaymentTermsResource.class,
+                                DivisionsResource.class,
                                 EORIServiceResource.class,
                                 StatusResource.class,
                                 ParticipantAddOnsResource.class,

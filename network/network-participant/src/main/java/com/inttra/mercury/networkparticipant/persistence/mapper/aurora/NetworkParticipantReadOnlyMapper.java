@@ -59,6 +59,9 @@ public interface NetworkParticipantReadOnlyMapper {
     })
     NetworkParticipant selectById(int id);
 
+        @Select("SELECT uc.inttraCompanyId FROM Network.UserCompany uc WHERE uc.userId = #{userId} AND uc.preferred = 1 LIMIT 1")
+        Integer getUserPreferredCompanyId(@Param("userId") int userId);
+
     @Select("select a.Id as id, a.NetworkParticipantId as networkParticipantId, a.type as type, " +
             "a.street1 as street1, a.street2 as street2, a.street3 as street3, a.postalCode as postalCode," +
             "a.city as city, a.subdivision as subdivision, a.country as country, a.latitude as latitude, " +

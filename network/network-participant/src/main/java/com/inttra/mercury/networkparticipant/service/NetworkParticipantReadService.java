@@ -8,6 +8,7 @@ import com.inttra.mercury.networkparticipant.model.ModuleType;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantSearchAttributes;
 
+import jakarta.ws.rs.NotFoundException;
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.Response;
 import lombok.extern.slf4j.Slf4j;
@@ -40,6 +41,28 @@ public class NetworkParticipantReadService {
                 .type(ParticipantIdentifierType.INTTRACompanyId)
                 .inttraCompanyId(String.valueOf(inttraCompanyId)).build();
         return networkParticipantService.getNetworkParticipant(identifier);
+    }
+
+    /**
+     * Resolves a network participant for the given INTTRA company id.
+     *
+     * <p>Used by read flows that should fail fast when the company cannot be resolved.</p>
+     *
+     * @param inttraCompanyId INTTRA company identifier
+     * @return resolved network participant
+     * @throws NotFoundException when the input is null or no participant is found
+     */
+    public NetworkParticipant getNetworkParticipantByInttraCompanyIdOrThrow(Integer inttraCompanyId) {
+        if (inttraCompanyId == null) {
+            throw new NotFoundException("Company not found");
+        }
+
+        return getNetworkParticipantByINTTRACompanyId(inttraCompanyId)
+                .orElseThrow(() -> new NotFoundException("Company not found"));
+    }
+
+    public Integer getUserPreferredCompanyId(int userId) {
+        return networkParticipantService.getUserPreferredCompanyId(userId);
     }
 
     public Optional<NetworkParticipant> getNetworkParticipant(ParticipantIdentifier identifier) {
