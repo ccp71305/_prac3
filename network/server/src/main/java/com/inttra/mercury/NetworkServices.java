@@ -15,6 +15,9 @@ import com.inttra.mercury.alias.service.LocationAliasService;
 import com.inttra.mercury.alias.service.ParticipantAliasInttraService;
 import com.inttra.mercury.alias.service.ParticipantAliasMercuryService;
 import com.inttra.mercury.alias.service.ParticipantAliasService;
+import com.inttra.mercury.alliancepartner.persistance.AlliancePartnerMapper;
+import com.inttra.mercury.alliancepartner.resources.AlliancePartnerResource;
+import com.inttra.mercury.alliancepartner.services.AlliancePartnerService;
 import com.inttra.mercury.audittrail.persistance.mapper.AuditTrailMapper;
 import com.inttra.mercury.audittrail.persistance.mapper.AuditTrailReadOnlyMapper;
 import com.inttra.mercury.audittrail.resource.AuditTrailResource;
@@ -258,7 +261,8 @@ public class NetworkServices {
                                 PaymentTermsMapper.class,
                                 EORIValidationResultMapper.class,
                                 CarrierEBLProviderConnectionMapper.class,
-                                EBLProviderMapper.class, StatusMapper.class,ParticipantAddOnsMapper.class,CommercialEntityMapper.class);
+                                EBLProviderMapper.class, StatusMapper.class,ParticipantAddOnsMapper.class,CommercialEntityMapper.class,
+                                AlliancePartnerMapper.class);
 
                 // Add mapper classes to XlogDB
                 List<Class<?>> xlogDBMapperClasses = Arrays.asList(XlogMapper.class);
@@ -335,7 +339,8 @@ public class NetworkServices {
                                 EORIServiceResource.class,
                                 StatusResource.class,
                                 ParticipantAddOnsResource.class,
-                                CommercialEntityResource.class));
+                                CommercialEntityResource.class,
+                                AlliancePartnerResource.class));
 
                 List<Task> taskList = new ArrayList<>(Arrays.asList(
                                 new CountryMasterDataUpload(),
@@ -364,7 +369,8 @@ public class NetworkServices {
                                 EBLProviderService.class,
                                 StatusService.class,
                                 ParticipantAddOnsService.class,
-                                CommercialEntityService.class);
+                                CommercialEntityService.class,
+                                AlliancePartnerService.class);
 
                 List<Class<?>> transactionalServiceForInttraDB = Arrays.asList(
                                 com.inttra.mercury.networkparticipant.service.provider.inttra.InttraCompanyService.class,

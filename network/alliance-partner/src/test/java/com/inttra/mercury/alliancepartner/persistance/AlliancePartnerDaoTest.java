@@ -1,0 +1,49 @@
+package com.inttra.mercury.alliancepartner.persistance;
+
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import com.inttra.mercury.alliancepartner.model.AlliancePartner;
+
+@ExtendWith(MockitoExtension.class)
+class AlliancePartnerDaoTest {
+
+    @Mock
+    private AlliancePartnerMapper alliancePartnerMapper;
+
+    private AlliancePartnerDao dao;
+
+    @BeforeEach
+    void setUp() {
+        dao = new AlliancePartnerDao(alliancePartnerMapper);
+    }
+
+    @Test
+    void getAlliancePartner_returnsMapperResult() {
+        AlliancePartner expected = new AlliancePartner();
+        expected.setId(55);
+        when(alliancePartnerMapper.getAlliancePartner(55)).thenReturn(expected);
+
+        AlliancePartner actual = dao.getAlliancePartner(55);
+
+        assertSame(expected, actual);
+        verify(alliancePartnerMapper).getAlliancePartner(55);
+    }
+
+    @Test
+    void insertAlliancePartner_delegatesToMapperAndReturnsPayload() {
+        AlliancePartner payload = new AlliancePartner();
+
+        AlliancePartner actual = dao.insertAlliancePartner(payload);
+
+        assertSame(payload, actual);
+        verify(alliancePartnerMapper).insertAlliancePartner(payload);
+    }
+}
