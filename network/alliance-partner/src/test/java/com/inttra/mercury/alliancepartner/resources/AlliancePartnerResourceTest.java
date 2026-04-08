@@ -7,6 +7,9 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import java.util.Arrays;
+import java.util.List;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -58,6 +61,28 @@ class AlliancePartnerResourceTest {
 
         assertSame(expected, actual);
         verify(alliancePartnerService).getAlliancePartner(10);
+    }
+
+    @Test
+    void searchAlliancePartner_trimsQueryParamsAndDelegatesToService() {
+        AlliancePartner first = new AlliancePartner();
+        first.setId(1);
+        AlliancePartner second = new AlliancePartner();
+        second.setId(2);
+        List<AlliancePartner> expected = Arrays.asList(first, second);
+        when(alliancePartnerService.searchAlliancePartner(123, "Ocean Link", "US", "New York"))
+                .thenReturn(expected);
+
+        List<AlliancePartner> actual = resource.searchAlliancePartner(
+                securityContext,
+                123,
+                "  Ocean Link  ",
+                "  US  ",
+                "  New York  ");
+
+        assertSame(expected, actual);
+        verify(alliancePartnerService).searchAlliancePartner(123, "Ocean Link", "US", "New York");
+        verifyNoInteractions(inttraPrincipal);
     }
 
     @Test

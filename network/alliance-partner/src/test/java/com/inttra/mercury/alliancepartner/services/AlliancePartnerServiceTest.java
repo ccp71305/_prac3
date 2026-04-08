@@ -7,6 +7,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.util.Arrays;
+import java.util.List;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -48,6 +51,21 @@ class AlliancePartnerServiceTest {
 
         assertSame(expected, actual);
         verify(alliancePartnerDao).getAlliancePartner(200);
+    }
+
+    @Test
+    void searchAlliancePartner_returnsDaoResult() {
+        AlliancePartner first = new AlliancePartner();
+        first.setId(11);
+        AlliancePartner second = new AlliancePartner();
+        second.setId(12);
+        List<AlliancePartner> expected = Arrays.asList(first, second);
+        when(alliancePartnerDao.searchAlliancePartner(222, "Blue Water", "US", "Seattle")).thenReturn(expected);
+
+        List<AlliancePartner> actual = service.searchAlliancePartner(222, "Blue Water", "US", "Seattle");
+
+        assertSame(expected, actual);
+        verify(alliancePartnerDao).searchAlliancePartner(222, "Blue Water", "US", "Seattle");
     }
 
     @Test
