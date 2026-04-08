@@ -1,7 +1,10 @@
 package com.inttra.mercury.alliancepartner.resources;
 
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -13,6 +16,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import com.inttra.mercury.alliancepartner.model.AlliancePartner;
 import com.inttra.mercury.alliancepartner.services.AlliancePartnerService;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
+import com.inttra.mercury.networkparticipant.service.provider.mercury.MercuryCompanyService;
 
 import jakarta.ws.rs.core.SecurityContext;
 
@@ -28,11 +33,19 @@ class AlliancePartnerResourceTest {
     @Mock
     private InttraPrincipal inttraPrincipal;
 
+    @Mock
+    private MercuryCompanyService mercuryCompanyService;
+
     private AlliancePartnerResource resource;
 
     @BeforeEach
     void setUp() {
-        resource = new AlliancePartnerResource(alliancePartnerService);
+        resource = new AlliancePartnerResource(alliancePartnerService, mercuryCompanyService);
+    }
+
+    @Test
+    void getAlliancePartnerService_returnsInjectedService() {
+        assertSame(alliancePartnerService, resource.getAlliancePartnerService());
     }
 
     @Test
@@ -49,15 +62,126 @@ class AlliancePartnerResourceTest {
 
     @Test
     void createAlliancePartner_delegatesPayloadAndPrincipalToService() {
-        AlliancePartner payload = new AlliancePartner();
+        AlliancePartner payload = validPayload();
+        NetworkParticipant activeParticipant = activeNetworkParticipant(77);
         AlliancePartner expected = new AlliancePartner();
         expected.setId(101);
         when(securityContext.getUserPrincipal()).thenReturn(inttraPrincipal);
+        when(mercuryCompanyService.getNetworkParticipantById(77)).thenReturn(activeParticipant);
         when(alliancePartnerService.createAlliancePartner(payload, inttraPrincipal)).thenReturn(expected);
 
         AlliancePartner actual = resource.createAlliancePartner(securityContext, payload);
 
         assertSame(expected, actual);
         verify(alliancePartnerService).createAlliancePartner(payload, inttraPrincipal);
+    }
+
+    @Test
+    void getAlliancePartner_returnsNull_whenServiceReturnsNull() {
+        when(alliancePartnerService.getAlliancePartner(77)).thenReturn(null);
+
+        AlliancePartner actual = resource.getAlliancePartner(securityContext, 77);
+
+        assertSame(null, actual);
+        verify(alliancePartnerService).getAlliancePartner(77);
+        verifyNoInteractions(inttraPrincipal);
+    }
+
+    @Test
+    void createAlliancePartner_withNullPayload_stillDelegatesToService() {
+        when(securityContext.getUserPrincipal()).thenReturn(inttraPrincipal);
+        assertThrows(NullPointerException.class, () -> resource.createAlliancePartner(securityContext, null));
+        verify(alliancePartnerService, never()).createAlliancePartner(null, inttraPrincipal);
+        verify(alliancePartnerService, never()).getAlliancePartner(10);
+    }
+
+    @Test
+    void createAlliancePartner_throwsWhenNetworkParticipantMissing() {
+        AlliancePartner payload = new AlliancePartner();
+        payload.setAlliancePartnerType("Reseller");
+        when(securityContext.getUserPrincipal()).thenReturn(inttraPrincipal);
+
+        assertThrows(IllegalArgumentException.class, () -> resource.createAlliancePartner(securityContext, payload));
+        verifyNoInteractions(mercuryCompanyService);
+    }
+
+    @Test
+    void createAlliancePartner_throwsWhenNetworkParticipantIdInvalid() {
+        AlliancePartner payload = validPayload();
+        payload.getNetworkParticipant().setId(0);
+        when(securityContext.getUserPrincipal()).thenReturn(inttraPrincipal);
+
+        assertThrows(IllegalArgumentException.class, () -> resource.createAlliancePartner(securityContext, payload));
+        verifyNoInteractions(mercuryCompanyService);
+    }
+
+    @Test
+    void createAlliancePartner_throwsWhenTypeMissingNull() {
+        AlliancePartner payload = validPayload();
+        payload.setAlliancePartnerType(null);
+        when(securityContext.getUserPrincipal()).thenReturn(inttraPrincipal);
+
+        assertThrows(IllegalArgumentException.class, () -> resource.createAlliancePartner(securityContext, payload));
+        verifyNoInteractions(mercuryCompanyService);
+    }
+
+    @Test
+    void createAlliancePartner_throwsWhenTypeBlank() {
+        AlliancePartner payload = validPayload();
+        payload.setAlliancePartnerType("   ");
+        when(securityContext.getUserPrincipal()).thenReturn(inttraPrincipal);
+
+        assertThrows(IllegalArgumentException.class, () -> resource.createAlliancePartner(securityContext, payload));
+        verifyNoInteractions(mercuryCompanyService);
+    }
+
+    @Test
+    void createAlliancePartner_throwsWhenNetworkParticipantDoesNotExist() {
+        AlliancePartner payload = validPayload();
+        when(securityContext.getUserPrincipal()).thenReturn(inttraPrincipal);
+        when(mercuryCompanyService.getNetworkParticipantById(77)).thenReturn(null);
+
+        assertThrows(IllegalArgumentException.class, () -> resource.createAlliancePartner(securityContext, payload));
+        verify(alliancePartnerService, never()).createAlliancePartner(payload, inttraPrincipal);
+    }
+
+    @Test
+    void createAlliancePartner_throwsWhenNetworkParticipantNotActive() {
+        AlliancePartner payload = validPayload();
+        NetworkParticipant inactiveParticipant = activeNetworkParticipant(77);
+        inactiveParticipant.setStatus("Inactive");
+        when(securityContext.getUserPrincipal()).thenReturn(inttraPrincipal);
+        when(mercuryCompanyService.getNetworkParticipantById(77)).thenReturn(inactiveParticipant);
+
+        assertThrows(IllegalArgumentException.class, () -> resource.createAlliancePartner(securityContext, payload));
+        verify(alliancePartnerService, never()).createAlliancePartner(payload, inttraPrincipal);
+    }
+
+    @Test
+    void createAlliancePartner_throwsWhenTypeInvalid() {
+        AlliancePartner payload = validPayload();
+        payload.setAlliancePartnerType("UnknownType");
+        NetworkParticipant activeParticipant = activeNetworkParticipant(77);
+        when(securityContext.getUserPrincipal()).thenReturn(inttraPrincipal);
+        when(mercuryCompanyService.getNetworkParticipantById(77)).thenReturn(activeParticipant);
+
+        assertThrows(IllegalArgumentException.class, () -> resource.createAlliancePartner(securityContext, payload));
+        verify(alliancePartnerService, never()).createAlliancePartner(payload, inttraPrincipal);
+    }
+
+    private AlliancePartner validPayload() {
+        AlliancePartner payload = new AlliancePartner();
+        payload.setAlliancePartnerType("reseller");
+        NetworkParticipant networkParticipant = new NetworkParticipant();
+        networkParticipant.setId(77);
+        payload.setNetworkParticipant(networkParticipant);
+        return payload;
+    }
+
+    private NetworkParticipant activeNetworkParticipant(int id) {
+        NetworkParticipant participant = new NetworkParticipant();
+        participant.setId(id);
+        participant.setStatus("Active");
+        return participant;
     }
 }

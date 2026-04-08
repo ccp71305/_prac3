@@ -1,5 +1,6 @@
 package com.inttra.mercury.alliancepartner.persistance;
 
+import com.inttra.mercury.alliancepartner.model.AlliancePartner;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 
@@ -15,5 +16,14 @@ public class AlliancePartnerDao {
 
     public AlliancePartnerMapper getMapper() {
         return alliancePartnerMapper;
+    }
+
+    public AlliancePartner getAlliancePartner(Integer id) {
+        return alliancePartnerMapper.getAlliancePartner(id);
+    }
+
+    public AlliancePartner insertAlliancePartner(AlliancePartner alliancePartner) {
+        alliancePartnerMapper.insertAlliancePartner(alliancePartner);
+        return alliancePartner;
     }
 }

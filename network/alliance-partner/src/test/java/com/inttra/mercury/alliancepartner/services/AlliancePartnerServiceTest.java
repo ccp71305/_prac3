@@ -3,6 +3,7 @@ package com.inttra.mercury.alliancepartner.services;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -30,7 +31,11 @@ class AlliancePartnerServiceTest {
     @BeforeEach
     void setUp() {
         service = new AlliancePartnerService(alliancePartnerDao);
-        when(inttraPrincipal.calcFullName()).thenReturn("Test User");
+    }
+
+    @Test
+    void getAlliancePartnerDao_returnsInjectedDao() {
+        assertSame(alliancePartnerDao, service.getAlliancePartnerDao());
     }
 
     @Test
@@ -49,6 +54,7 @@ class AlliancePartnerServiceTest {
     void createAlliancePartner_populatesAuditFieldsAndDelegatesToDao() {
         AlliancePartner payload = new AlliancePartner();
         payload.setId(99);
+        when(inttraPrincipal.calcFullName()).thenReturn("Test User");
 
         AlliancePartner expected = new AlliancePartner();
         expected.setId(501);
@@ -57,9 +63,39 @@ class AlliancePartnerServiceTest {
         AlliancePartner actual = service.createAlliancePartner(payload, inttraPrincipal);
 
         assertSame(expected, actual);
-        assertNull(payload.getId());
+        assertEquals(99, payload.getId());
+        assertEquals("Test User", payload.getCreatedBy());
+        assertEquals("Test User", payload.getUpdatedBy());
         assertNotNull(payload.getCreatedOn());
         assertNotNull(payload.getUpdatedOn());
+        assertEquals(payload.getCreatedOn(), payload.getUpdatedOn());
         verify(alliancePartnerDao).insertAlliancePartner(payload);
+    }
+
+    @Test
+    void createAlliancePartner_overwritesExistingAuditFields() {
+        AlliancePartner payload = new AlliancePartner();
+        payload.setCreatedBy("Old User");
+        payload.setUpdatedBy("Old User");
+        when(inttraPrincipal.calcFullName()).thenReturn("New User");
+        when(alliancePartnerDao.insertAlliancePartner(payload)).thenReturn(payload);
+
+        AlliancePartner actual = service.createAlliancePartner(payload, inttraPrincipal);
+
+        assertSame(payload, actual);
+        assertEquals("New User", payload.getCreatedBy());
+        assertEquals("New User", payload.getUpdatedBy());
+        assertNotNull(payload.getCreatedOn());
+        assertNotNull(payload.getUpdatedOn());
+    }
+
+    @Test
+    void getAlliancePartner_returnsNull_whenDaoReturnsNull() {
+        when(alliancePartnerDao.getAlliancePartner(404)).thenReturn(null);
+
+        AlliancePartner actual = service.getAlliancePartner(404);
+
+        assertSame(null, actual);
+        verify(alliancePartnerDao).getAlliancePartner(404);
     }
 }

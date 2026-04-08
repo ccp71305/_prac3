@@ -1,7 +1,114 @@
 package com.inttra.mercury.alliancepartner.persistance;
 
+import com.inttra.mercury.alliancepartner.model.AlliancePartner;
+import com.inttra.mercury.networkparticipant.model.Address;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
+import org.apache.ibatis.annotations.Insert;
+import org.apache.ibatis.annotations.Many;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.One;
+import org.apache.ibatis.annotations.Options;
+import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Result;
+import org.apache.ibatis.annotations.Results;
+import org.apache.ibatis.annotations.Select;
+
+import java.util.List;
 
 @Mapper
 public interface AlliancePartnerMapper {
+
+        @Select("SELECT id, alliancePartnerName, alliancePartnerType, networkParticipantId, createdBy, createdOn, updatedBy, updatedOn "
+                        + "FROM Network.AlliancePartner WHERE id = #{id}")
+        @Results({
+                        @Result(property = "networkParticipant", column = "networkParticipantId",
+                                        one = @One(select = "getAlliancePartnerNetworkParticipant")),
+                        @Result(property = "associatedNetworkParticipants", column = "id", javaType = List.class,
+                                        many = @Many(select = "getassociatedNetworkParticipants"))
+        })
+        AlliancePartner getAlliancePartner(@Param("id") Integer id);
+
+        @Select({
+                        "SELECT np.Id, np.inttraCompanyId, np.globalId, np.name, np.name1, np.name2, np.registered, np.headquarter, np.globalParentId, np.status,",
+                        "np.createdDate, np.createdBy, np.lastModifiedDate, np.lastModifiedBy",
+                        "FROM Network.NetworkParticipant np",
+                        "WHERE np.Id = #{networkParticipantId}"
+        })
+        @Results({
+                        @Result(column = "Id", property = "id", id = true),
+                        @Result(column = "inttraCompanyId", property = "inttraCompanyId"),
+                        @Result(column = "globalId", property = "globalId"),
+                        @Result(column = "name", property = "name"),
+                        @Result(column = "name1", property = "name1"),
+                        @Result(column = "name2", property = "name2"),
+                        @Result(column = "registered", property = "registered"),
+                        @Result(column = "headquarter", property = "headquarter"),
+                        @Result(column = "globalParentId", property = "globalParentId"),
+                        @Result(property = "address", column = "Id", javaType = List.class,
+                                        many = @Many(select = "getAlliancePartnerNetworkParticipantAddresses")),
+                        @Result(column = "status", property = "status"),
+                        @Result(column = "createdDate", property = "createdDateUtc"),
+                        @Result(column = "createdBy", property = "createdBy"),
+                        @Result(column = "lastModifiedDate", property = "lastModifiedDateUtc"),
+                        @Result(column = "lastModifiedBy", property = "lastModifiedBy")
+        })
+        NetworkParticipant getAlliancePartnerNetworkParticipant(@Param("networkParticipantId") Integer networkParticipantId);
+
+        @Select({
+                        "SELECT np.Id, np.inttraCompanyId, np.globalId, np.name, np.name1, np.name2, np.registered, np.headquarter, np.globalParentId, np.status,",
+                        "np.createdDate, np.createdBy, np.lastModifiedDate, np.lastModifiedBy",
+                        "FROM Network.NetworkParticipant np",
+                        "INNER JOIN Network.AlliancePartnerMap apm ON np.Id = apm.associatedNetworkParticipantId",
+                        "WHERE apm.alliancePartnerId = #{alliancePartnerId}"
+        })
+        @Results(id = "alliancePartnerNetworkParticipantResult", value = {
+                        @Result(column = "Id", property = "id", id = true),
+                        @Result(column = "inttraCompanyId", property = "inttraCompanyId"),
+                        @Result(column = "globalId", property = "globalId"),
+                        @Result(column = "name", property = "name"),
+                        @Result(column = "name1", property = "name1"),
+                        @Result(column = "name2", property = "name2"),
+                        @Result(column = "registered", property = "registered"),
+                        @Result(column = "headquarter", property = "headquarter"),
+                        @Result(column = "globalParentId", property = "globalParentId"),
+                        @Result(property = "address", column = "Id", javaType = List.class,
+                                        many = @Many(select = "getAlliancePartnerNetworkParticipantAddresses")),
+                        @Result(column = "status", property = "status"),
+                        @Result(column = "createdDate", property = "createdDateUtc"),
+                        @Result(column = "createdBy", property = "createdBy"),
+                        @Result(column = "lastModifiedDate", property = "lastModifiedDateUtc"),
+                        @Result(column = "lastModifiedBy", property = "lastModifiedBy")
+        })
+        List<NetworkParticipant> getassociatedNetworkParticipants(@Param("alliancePartnerId") Integer alliancePartnerId);
+
+        @Select({
+                        "SELECT a.Id, a.NetworkParticipantId, a.type, a.street1, a.street2, a.street3, a.postalCode, a.city,",
+                        "a.subdivision, a.country, a.latitude, a.longitude, a.geoLocationId, a.url, a.lastModifiedDate, a.lastModifiedBy",
+                        "FROM Address a",
+                        "WHERE a.NetworkParticipantId = #{networkParticipantId}"
+        })
+        @Results(id = "alliancePartnerNetworkParticipantAddressResult", value = {
+                        @Result(column = "Id", property = "id", id = true),
+                        @Result(column = "NetworkParticipantId", property = "networkParticipantId"),
+                        @Result(column = "type", property = "type"),
+                        @Result(column = "street1", property = "street1"),
+                        @Result(column = "street2", property = "street2"),
+                        @Result(column = "street3", property = "street3"),
+                        @Result(column = "postalCode", property = "postalCode"),
+                        @Result(column = "city", property = "city"),
+                        @Result(column = "subdivision", property = "subdivision"),
+                        @Result(column = "country", property = "country"),
+                        @Result(column = "latitude", property = "latitude"),
+                        @Result(column = "longitude", property = "longitude"),
+                        @Result(column = "geoLocationId", property = "geoLocationId"),
+                        @Result(column = "url", property = "url"),
+                        @Result(column = "lastModifiedDate", property = "lastModifiedDateUtc"),
+                        @Result(column = "lastModifiedBy", property = "lastModifiedBy")
+        })
+        List<Address> getAlliancePartnerNetworkParticipantAddresses(@Param("networkParticipantId") Integer networkParticipantId);
+
+        @Insert("INSERT INTO Network.AlliancePartner (alliancePartnerName, alliancePartnerType, networkParticipantId, createdBy, createdOn, updatedBy, updatedOn) "
+                        + "VALUES (#{alliancePartnerName}, #{alliancePartnerType}, #{networkParticipant.id}, #{createdBy}, #{createdOn}, #{updatedBy}, #{updatedOn})")
+        @Options(useGeneratedKeys = true, keyProperty = "id")
+        void insertAlliancePartner(AlliancePartner alliancePartner);
 }

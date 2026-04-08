@@ -26,6 +26,11 @@ class AlliancePartnerDaoTest {
     }
 
     @Test
+    void getMapper_returnsInjectedMapper() {
+        assertSame(alliancePartnerMapper, dao.getMapper());
+    }
+
+    @Test
     void getAlliancePartner_returnsMapperResult() {
         AlliancePartner expected = new AlliancePartner();
         expected.setId(55);
@@ -45,5 +50,15 @@ class AlliancePartnerDaoTest {
 
         assertSame(payload, actual);
         verify(alliancePartnerMapper).insertAlliancePartner(payload);
+    }
+
+    @Test
+    void getAlliancePartner_returnsNull_whenMapperReturnsNull() {
+        when(alliancePartnerMapper.getAlliancePartner(999)).thenReturn(null);
+
+        AlliancePartner actual = dao.getAlliancePartner(999);
+
+        assertSame(null, actual);
+        verify(alliancePartnerMapper).getAlliancePartner(999);
     }
 }
