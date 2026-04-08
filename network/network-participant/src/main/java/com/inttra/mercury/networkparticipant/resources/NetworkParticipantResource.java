@@ -380,6 +380,14 @@ public class NetworkParticipantResource {
 
     @GET
     @Timed
+    @Path("/entitlements/all")
+    @RolesAllowed({"NETWORK_ADMIN"})
+    public List<Entitlement> getAllAvailbleEntitlements() {
+        return networkParticipantService.getAllAvailableEntitlements();
+    }
+
+    @GET
+    @Timed
     @Path("/entitlementsbyidentifier")
     public List<Entitlement> getEntitlementsByIdentifier(@NotNull @QueryParam("identifierType") IdentifierType identifierType, @QueryParam("identifiervalue") String identifierValue) {
         IdentifierType.validateIdentifierValue(identifierType, identifierValue);

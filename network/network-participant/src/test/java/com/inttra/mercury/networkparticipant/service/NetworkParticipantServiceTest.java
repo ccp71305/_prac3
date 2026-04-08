@@ -43,6 +43,7 @@ import jakarta.ws.rs.core.SecurityContext;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
@@ -1385,6 +1386,117 @@ public void deleteNetworkFunction_shouldCallDaoWithCorrectParameters() {
 
         // Assert
         verify(networkParticipantDao).deleteNetworkFunction(eq(networkParticipantId), eq(expectedFunctionCode));
+    }
+
+    @Test
+    public void getAllAvailableEntitlements_shouldReturnAllEntitlementsWithActiveSubmodules() {
+        List<Entitlement> entitlementsFromDb = Arrays.asList(
+            Entitlement.builder().module(ModuleType.Booking).build(),
+            Entitlement.builder().module(ModuleType.ContainerEvent).build());
+        List<SubModule> bookingSubmodules = Arrays.asList(
+            SubModule.builder().id(11).module(ModuleType.Booking).subModule("BookingFeature").active(true).build());
+        List<SubModule> containerEventSubmodules = Arrays.asList(
+            SubModule.builder().id(21).module(ModuleType.ContainerEvent).subModule("BlumeVisibilityDashboard").active(true).build(),
+            SubModule.builder().id(22).module(ModuleType.ContainerEvent).subModule("InactiveFeature").active(false).build());
+
+        when(entitlementsDao.getAllEntitlements()).thenReturn(entitlementsFromDb);
+        when(entitlementsDao.getSubmodules(ModuleType.Booking)).thenReturn(bookingSubmodules);
+        when(entitlementsDao.getSubmodules(ModuleType.ContainerEvent)).thenReturn(containerEventSubmodules);
+
+        List<Entitlement> result = networkParticipantService.getAllAvailableEntitlements();
+
+        Assert.assertNotNull(result);
+        Assert.assertEquals(2, result.size());
+
+        Entitlement bookingEntitlement = result.stream()
+            .filter(entitlement -> ModuleType.Booking.equals(entitlement.getModule()))
+            .findFirst()
+            .orElse(null);
+        Assert.assertNotNull(bookingEntitlement);
+        Assert.assertEquals(1, bookingEntitlement.getSubModules().size());
+        Assert.assertEquals("BookingFeature", bookingEntitlement.getSubModules().get(0).getSubModule());
+
+        Entitlement containerEventEntitlement = result.stream()
+            .filter(entitlement -> ModuleType.ContainerEvent.equals(entitlement.getModule()))
+            .findFirst()
+            .orElse(null);
+        Assert.assertNotNull(containerEventEntitlement);
+        Assert.assertEquals(1, containerEventEntitlement.getSubModules().size());
+        Assert.assertEquals("BlumeVisibilityDashboard", containerEventEntitlement.getSubModules().get(0).getSubModule());
+
+        verify(entitlementsDao, times(1)).getAllEntitlements();
+        verify(entitlementsDao, times(1)).getSubmodules(ModuleType.Booking);
+        verify(entitlementsDao, times(1)).getSubmodules(ModuleType.ContainerEvent);
+    }
+
+    @Test
+    public void getAllAvailableEntitlements_shouldReturnEmptyListWhenNoEntitlementsConfigured() {
+        when(entitlementsDao.getAllEntitlements()).thenReturn(Collections.emptyList());
+
+        List<Entitlement> result = networkParticipantService.getAllAvailableEntitlements();
+
+        Assert.assertNotNull(result);
+        Assert.assertTrue(result.isEmpty());
+        verify(entitlementsDao, times(1)).getAllEntitlements();
+        verify(entitlementsDao, times(0)).getSubmodules(any(ModuleType.class));
+    }
+
+    @Test
+    public void getAllAvailableEntitlements_shouldReturnEmptyListWhenDaoReturnsNull() {
+        when(entitlementsDao.getAllEntitlements()).thenReturn(null);
+
+        List<Entitlement> result = networkParticipantService.getAllAvailableEntitlements();
+
+        Assert.assertNotNull(result);
+        Assert.assertTrue(result.isEmpty());
+        verify(entitlementsDao, times(1)).getAllEntitlements();
+        verify(entitlementsDao, times(0)).getSubmodules(any(ModuleType.class));
+    }
+
+    @Test
+    public void getAllAvailableEntitlements_shouldSetEmptySubmodulesWhenDaoReturnsNullSubmodules() {
+        List<Entitlement> entitlementsFromDb = Collections.singletonList(
+                Entitlement.builder().module(ModuleType.Booking).build());
+        when(entitlementsDao.getAllEntitlements()).thenReturn(entitlementsFromDb);
+        when(entitlementsDao.getSubmodules(ModuleType.Booking)).thenReturn(null);
+
+        List<Entitlement> result = networkParticipantService.getAllAvailableEntitlements();
+
+        Assert.assertNotNull(result);
+        Assert.assertEquals(1, result.size());
+        Assert.assertNotNull(result.get(0).getSubModules());
+        Assert.assertTrue(result.get(0).getSubModules().isEmpty());
+        verify(entitlementsDao, times(1)).getAllEntitlements();
+        verify(entitlementsDao, times(1)).getSubmodules(ModuleType.Booking);
+    }
+
+    @Test
+    public void getAllAvailableEntitlements_shouldFilterNullAndInactiveSubmodulesAndMapAuditFields() {
+        Date lastModified = new Date();
+        List<Entitlement> entitlementsFromDb = Collections.singletonList(
+                Entitlement.builder().module(ModuleType.Booking).build());
+        List<SubModule> bookingSubmodules = Arrays.asList(
+                null,
+                SubModule.builder().id(10).module(ModuleType.Booking).subModule("InactiveSubmodule").active(false)
+                        .lastModifiedBy("inactive-user").lastModifiedDate(lastModified).build(),
+                SubModule.builder().id(11).module(ModuleType.Booking).subModule("ActiveSubmodule").active(true)
+                        .lastModifiedBy("active-user").lastModifiedDate(lastModified).build());
+
+        when(entitlementsDao.getAllEntitlements()).thenReturn(entitlementsFromDb);
+        when(entitlementsDao.getSubmodules(ModuleType.Booking)).thenReturn(bookingSubmodules);
+
+        List<Entitlement> result = networkParticipantService.getAllAvailableEntitlements();
+
+        Assert.assertNotNull(result);
+        Assert.assertEquals(1, result.size());
+        Assert.assertEquals(1, result.get(0).getSubModules().size());
+        SubModuleEntitlement mappedSubmodule = result.get(0).getSubModules().get(0);
+        Assert.assertEquals(11, mappedSubmodule.getSubmoduleId());
+        Assert.assertEquals("ActiveSubmodule", mappedSubmodule.getSubModule());
+        Assert.assertEquals("active-user", mappedSubmodule.getLastModifiedBy());
+        Assert.assertEquals(lastModified, mappedSubmodule.getLastModifiedDate());
+        verify(entitlementsDao, times(1)).getAllEntitlements();
+        verify(entitlementsDao, times(1)).getSubmodules(ModuleType.Booking);
     }
 
 

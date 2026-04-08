@@ -1311,4 +1311,41 @@ class NetworkParticipantResourceUnitTest {
         verify(networkParticipantService).getSubModuleEntitlements(
                 eq(ModuleType.BillOfLading), any(ParticipantIdentifier.class), eq(true));
     }
+
+    @Test
+    @DisplayName("getAllAvailbleEntitlements - Success")
+    void testGetAllAvailbleEntitlements_Success() {
+        List<Entitlement> entitlements = Arrays.asList(entitlement);
+        when(networkParticipantService.getAllAvailableEntitlements()).thenReturn(entitlements);
+
+        List<Entitlement> result = resourceUnderTest.getAllAvailbleEntitlements();
+
+        assertNotNull(result);
+        assertEquals(1, result.size());
+        verify(networkParticipantService, times(1)).getAllAvailableEntitlements();
+    }
+
+    @Test
+    @DisplayName("getAllAvailbleEntitlements - Empty list")
+    void testGetAllAvailbleEntitlements_EmptyList() {
+        when(networkParticipantService.getAllAvailableEntitlements()).thenReturn(Collections.emptyList());
+
+        List<Entitlement> result = resourceUnderTest.getAllAvailbleEntitlements();
+
+        assertNotNull(result);
+        assertTrue(result.isEmpty());
+        verify(networkParticipantService, times(1)).getAllAvailableEntitlements();
+    }
+
+    @Test
+    @DisplayName("getAllAvailbleEntitlements - Propagates service exception")
+    void testGetAllAvailbleEntitlements_PropagatesServiceException() {
+        when(networkParticipantService.getAllAvailableEntitlements()).thenThrow(new RuntimeException("Service failure"));
+
+        RuntimeException exception = assertThrows(RuntimeException.class,
+                () -> resourceUnderTest.getAllAvailbleEntitlements());
+
+        assertEquals("Service failure", exception.getMessage());
+        verify(networkParticipantService, times(1)).getAllAvailableEntitlements();
+    }
 }
