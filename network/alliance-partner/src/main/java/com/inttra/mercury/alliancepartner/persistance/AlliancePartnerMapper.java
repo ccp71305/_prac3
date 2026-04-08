@@ -18,9 +18,44 @@ import java.util.List;
 @Mapper
 public interface AlliancePartnerMapper {
 
+        @Select({
+                        "<script>",
+                        "SELECT DISTINCT ap.id, ap.alliancePartnerName, ap.alliancePartnerType, ap.networkParticipantId, ap.createdBy, ap.createdOn, ap.updatedBy, ap.updatedOn",
+                        "FROM Network.AlliancePartner ap",
+                        "INNER JOIN Network.NetworkParticipant np ON np.Id = ap.networkParticipantId",
+                        "LEFT JOIN Address a ON a.NetworkParticipantId = np.Id AND a.type = 'Primary'",
+                        "WHERE 1=1",
+                        "<if test='inttraCompanyId != null'>",
+                        "  AND np.inttraCompanyId = #{inttraCompanyId}",
+                        "</if>",
+                        "<if test='name != null'>",
+                        "  AND LOWER(np.name) LIKE CONCAT('%', LOWER(#{name}), '%')",
+                        "</if>",
+                        "<if test='country != null'>",
+                        "  AND LOWER(a.country) LIKE CONCAT('%', LOWER(#{country}), '%')",
+                        "</if>",
+                        "<if test='city != null'>",
+                        "  AND LOWER(a.city) LIKE CONCAT('%', LOWER(#{city}), '%')",
+                        "</if>",
+                        "ORDER BY ap.id DESC",
+                        "</script>"
+        })
+        @Results({
+                        @Result(column = "id", property = "id", id = true),
+                        @Result(property = "networkParticipant", column = "networkParticipantId",
+                                        one = @One(select = "getAlliancePartnerNetworkParticipant")),
+                        @Result(property = "associatedNetworkParticipants", column = "id", javaType = List.class,
+                                        many = @Many(select = "getassociatedNetworkParticipants"))
+        })
+        List<AlliancePartner> searchAlliancePartner(@Param("inttraCompanyId") Integer inttraCompanyId,
+                        @Param("name") String name,
+                        @Param("country") String country,
+                        @Param("city") String city);
+
         @Select("SELECT id, alliancePartnerName, alliancePartnerType, networkParticipantId, createdBy, createdOn, updatedBy, updatedOn "
                         + "FROM Network.AlliancePartner WHERE id = #{id}")
         @Results({
+                        @Result(column = "id", property = "id", id = true),
                         @Result(property = "networkParticipant", column = "networkParticipantId",
                                         one = @One(select = "getAlliancePartnerNetworkParticipant")),
                         @Result(property = "associatedNetworkParticipants", column = "id", javaType = List.class,

@@ -61,6 +61,17 @@ class AlliancePartnerDaoTest {
     }
 
     @Test
+    void searchAlliancePartner_forwardsPartialFiltersToMapper() {
+        List<AlliancePartner> expected = Arrays.asList();
+        when(alliancePartnerMapper.searchAlliancePartner(300, null, null, "Chicago")).thenReturn(expected);
+
+        List<AlliancePartner> actual = dao.searchAlliancePartner(300, null, null, "Chicago");
+
+        assertSame(expected, actual);
+        verify(alliancePartnerMapper).searchAlliancePartner(300, null, null, "Chicago");
+    }
+
+    @Test
     void insertAlliancePartner_delegatesToMapperAndReturnsPayload() {
         AlliancePartner payload = new AlliancePartner();
 

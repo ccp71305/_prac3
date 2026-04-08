@@ -18,9 +18,12 @@ import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.SecurityContext;
+
+import java.util.List;
 
 @Singleton
 @Path("/alliance-partner")
@@ -46,6 +49,20 @@ public class AlliancePartnerResource {
     public AlliancePartner getAlliancePartner(@Context SecurityContext securityContext,
             @PathParam("id") Integer id) {
         return alliancePartnerService.getAlliancePartner(id);
+    }
+
+    @GET
+    @Path("/search")
+    public List<AlliancePartner> searchAlliancePartner(@Context SecurityContext securityContext,
+            @QueryParam("inttraCompanyId") Integer inttraCompanyId,
+            @QueryParam("name") String name,
+            @QueryParam("country") String country,
+            @QueryParam("city") String city) {
+        return alliancePartnerService.searchAlliancePartner(
+                inttraCompanyId,
+                StringUtils.trimToNull(name),
+                StringUtils.trimToNull(country),
+                StringUtils.trimToNull(city));
     }
 
     @POST

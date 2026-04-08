@@ -86,6 +86,37 @@ class AlliancePartnerResourceTest {
     }
 
     @Test
+    void searchAlliancePartner_convertsBlankFiltersToNull() {
+        when(alliancePartnerService.searchAlliancePartner(123, null, null, null)).thenReturn(Arrays.asList());
+
+        List<AlliancePartner> actual = resource.searchAlliancePartner(
+                securityContext,
+                123,
+                "   ",
+                "\t",
+                "");
+
+        assertSame(0, actual.size());
+        verify(alliancePartnerService).searchAlliancePartner(123, null, null, null);
+    }
+
+    @Test
+    void searchAlliancePartner_allowsNullInttraCompanyId() {
+        List<AlliancePartner> expected = Arrays.asList();
+        when(alliancePartnerService.searchAlliancePartner(null, "Carrier", null, "Long Beach")).thenReturn(expected);
+
+        List<AlliancePartner> actual = resource.searchAlliancePartner(
+                securityContext,
+                null,
+                "Carrier",
+                null,
+                "Long Beach");
+
+        assertSame(expected, actual);
+        verify(alliancePartnerService).searchAlliancePartner(null, "Carrier", null, "Long Beach");
+    }
+
+    @Test
     void createAlliancePartner_delegatesPayloadAndPrincipalToService() {
         AlliancePartner payload = validPayload();
         NetworkParticipant activeParticipant = activeNetworkParticipant(77);

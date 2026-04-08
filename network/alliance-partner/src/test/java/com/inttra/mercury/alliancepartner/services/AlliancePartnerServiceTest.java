@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -19,6 +20,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import com.inttra.mercury.alliancepartner.model.AlliancePartner;
 import com.inttra.mercury.alliancepartner.persistance.AlliancePartnerDao;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+
+import jakarta.ws.rs.WebApplicationException;
 
 @ExtendWith(MockitoExtension.class)
 class AlliancePartnerServiceTest {
@@ -66,6 +69,45 @@ class AlliancePartnerServiceTest {
 
         assertSame(expected, actual);
         verify(alliancePartnerDao).searchAlliancePartner(222, "Blue Water", "US", "Seattle");
+    }
+
+    @Test
+    void searchAlliancePartner_handlesPartialFilters() {
+        List<AlliancePartner> expected = Arrays.asList();
+        when(alliancePartnerDao.searchAlliancePartner(null, null, "SG", null)).thenReturn(expected);
+
+        List<AlliancePartner> actual = service.searchAlliancePartner(null, null, "SG", null);
+
+        assertSame(expected, actual);
+        verify(alliancePartnerDao).searchAlliancePartner(null, null, "SG", null);
+    }
+
+    @Test
+    void searchAlliancePartner_handlesNameOnlyFilter() {
+        List<AlliancePartner> expected = Arrays.asList();
+        when(alliancePartnerDao.searchAlliancePartner(null, "Harbor", null, null)).thenReturn(expected);
+
+        List<AlliancePartner> actual = service.searchAlliancePartner(null, "Harbor", null, null);
+
+        assertSame(expected, actual);
+        verify(alliancePartnerDao).searchAlliancePartner(null, "Harbor", null, null);
+    }
+
+    @Test
+    void searchAlliancePartner_handlesCityOnlyFilter() {
+        List<AlliancePartner> expected = Arrays.asList();
+        when(alliancePartnerDao.searchAlliancePartner(null, null, null, "Dubai")).thenReturn(expected);
+
+        List<AlliancePartner> actual = service.searchAlliancePartner(null, null, null, "Dubai");
+
+        assertSame(expected, actual);
+        verify(alliancePartnerDao).searchAlliancePartner(null, null, null, "Dubai");
+    }
+
+    @Test
+    void searchAlliancePartner_throwsWhenAllCriteriaMissing() {
+        assertThrows(WebApplicationException.class,
+                () -> service.searchAlliancePartner(null, null, null, null));
     }
 
     @Test

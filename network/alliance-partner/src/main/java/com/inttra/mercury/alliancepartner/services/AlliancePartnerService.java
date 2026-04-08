@@ -5,8 +5,10 @@ import com.inttra.mercury.alliancepartner.persistance.AlliancePartnerDao;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
+import jakarta.ws.rs.WebApplicationException;
 
 import java.util.Date;
+import java.util.List;
 
 @Singleton
 public class AlliancePartnerService {
@@ -24,6 +26,13 @@ public class AlliancePartnerService {
 
     public AlliancePartner getAlliancePartner(Integer id) {
         return alliancePartnerDao.getAlliancePartner(id);
+    }
+
+    public List<AlliancePartner> searchAlliancePartner(Integer inttraCompanyId, String name, String country, String city) {
+        if(inttraCompanyId == null && name == null && country == null && city == null) {
+            throw new WebApplicationException("At least one search criteria must be provided", 400);
+        }
+        return alliancePartnerDao.searchAlliancePartner(inttraCompanyId, name, country, city);
     }
 
     public AlliancePartner createAlliancePartner(AlliancePartner alliancePartner, InttraPrincipal inttraPrincipal) {
