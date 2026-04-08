@@ -495,8 +495,30 @@ public class NetworkParticipantService {
         return networkParticipantDao.getReward(inttraCompanyId);
     }
 
+    public List<Entitlement> getAllAvailableEntitlements() {
+        List<Entitlement> entitlements = Optional.ofNullable(entitlementsDao.getAllEntitlements())
+                .orElse(Collections.emptyList());
+        entitlements.forEach(entitlement -> entitlement.setSubModules(getAvailableSubModuleEntitlements(entitlement.getModule())));
+        return entitlements;
+    }
+
     public List<Entitlement> getAllEntitlements() {
         return entitlementsDao.getAllEntitlements();
+    }
+
+    private List<SubModuleEntitlement> getAvailableSubModuleEntitlements(ModuleType moduleType) {
+        return Optional.ofNullable(entitlementsDao.getSubmodules(moduleType))
+            .orElse(Collections.emptyList())
+            .stream()
+                .filter(Objects::nonNull)
+                .filter(SubModule::isActive)
+                .map(subModule -> SubModuleEntitlement.builder()
+                        .submoduleId(subModule.getId())
+                        .subModule(subModule.getSubModule())
+                        .lastModifiedDate(subModule.getLastModifiedDate())
+                        .lastModifiedBy(subModule.getLastModifiedBy())
+                        .build())
+                .collect(Collectors.toList());
     }
 
     public List<Entitlement> getEntitlementsByEdiId(String ediId) {
