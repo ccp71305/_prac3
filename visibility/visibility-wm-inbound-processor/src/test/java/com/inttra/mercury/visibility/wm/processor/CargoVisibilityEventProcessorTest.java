@@ -5,6 +5,7 @@ import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.inttra.mercury.cargo.visibility.model.CargoVisibilitySubscription;
 import com.inttra.mercury.cargo.visibility.model.TransportLeg;
 import com.inttra.mercury.messaging.model.MetaData;
+import com.inttra.mercury.visibility.common.model.containerEvent.Channel;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventSubmission;
 import com.inttra.mercury.visibility.common.model.containerEvent.EmptyIndicatorCode;
@@ -416,6 +417,125 @@ class CargoVisibilityEventProcessorTest {
         assertThat(submissionCaptor.getValue().getRecipients())
                 .containsExactlyInAnyOrder("company-001", "company-002", "company-003");
     }
+    // --- Real-world CargoVisibility payload with numeric transmissionDateTime and array localEventDateTime ---
+    private static final String REAL_WORLD_CW_PAYLOAD = "{"
+            + "\"transmissionDateTime\": 1775629309.489993932,"
+            + "\"version\": \"1\","
+            + "\"provider\": {"
+            + "    \"type\": \"PROVIDER_TYPE_LOGISTIC_VISIBILITY_VENDOR\","
+            + "    \"idType\": \"\","
+            + "    \"id\": \"\","
+            + "    \"name\": \"CargoVisibility\""
+            + "},"
+            + "\"carrierScac\": \"CMDU\","
+            + "\"eventTypeCode\": \"LOC\","
+            + "\"eventTypeDescription\": \"\","
+            + "\"estimatedIndicator\": false,"
+            + "\"references\": ["
+            + "    {\"referenceType\": \"REFERENCE_TYPE_CARRIER_BOOKING_NUMBER\", \"referenceValue\": \"LPL1504249\"},"
+            + "    {\"referenceType\": \"REFERENCE_TYPE_BILL_OF_LADING_NUMBER\", \"referenceValue\": \"LPL1504249\"}"
+            + "],"
+            + "\"recipients\": [],"
+            + "\"transportationDetails\": {"
+            + "    \"vesselDetails\": {"
+            + "        \"vesselName\": \"COSCO SHIPPING SEINE\","
+            + "        \"imoNumber\": \"9731949\","
+            + "        \"mmsiNumber\": \"477057100\","
+            + "        \"vesselOperator\": \"\","
+            + "        \"vesselCountryFlag\": \"\","
+            + "        \"lastKnownCoordinates\": {\"latitude\": 27.5050633333333, \"longitude\": -47.3687483333333}"
+            + "    },"
+            + "    \"voyageNumber\": \"0WCNKN1MA\","
+            + "    \"transportationLocations\": []"
+            + "},"
+            + "\"comments\": [],"
+            + "\"optionalProperties\": [],"
+            + "\"transactionCategoryType\": \"TRANSACTION_CATEGORY_TYPE_PREMIUM\","
+            + "\"sourceMetaData\": {"
+            + "    \"topic\": \"CARGOWISE-CARGOWISEEVENT\","
+            + "    \"offset\": \"3262\","
+            + "    \"primaryKey\": \"0012063f-9c6a-4adc-bf88-dd1f74b19f72\","
+            + "    \"version\": \"1\","
+            + "    \"originalMessage\": \"\","
+            + "    \"errorDetail\": []"
+            + "},"
+            + "\"localEventDateTime\": [2026, 4, 8, 13, 5, 59],"
+            + "\"primaryKey\": \"CWEventPk-0012063f-9c6a-4adc-bf88-dd1f74b19f72--APISubRef-AF3298C0-C93B-4EAD-A397-AE59D7A8E46C\""
+            + "}";
+
+    @Test
+    @DisplayName("Should FAIL to deserialize real-world payload when ObjectMapper lacks JavaTimeModule")
+    void shouldFailToDeserializeWithoutJavaTimeModule() {
+        // Given - plain ObjectMapper WITHOUT JavaTimeModule (simulates Guice JIT binding / pre-fix behavior)
+        ObjectMapper plainObjectMapper = new ObjectMapper();
+        CargoVisibilityEventProcessor plainProcessor = new CargoVisibilityEventProcessor(
+                plainObjectMapper,
+                containerEventValidator,
+                containerEventDao,
+                subscriptionDao
+        );
+
+        // When / Then - should fail because ZonedDateTime and LocalDateTime cannot be deserialized
+        assertThatThrownBy(() -> plainProcessor.transformAndProcess(REAL_WORLD_CW_PAYLOAD, metaData))
+                .isInstanceOf(Exception.class)
+                .hasMessageContaining("Java 8 date/time type");
+    }
+
+    @Test
+    @DisplayName("Should successfully deserialize real-world payload when ObjectMapper has JavaTimeModule (provideObjectMapper fix)")
+    void shouldDeserializeRealWorldPayloadWithJavaTimeModule() throws Exception {
+        // Given - ObjectMapper WITH JavaTimeModule (simulates provideObjectMapper() in injector)
+        // This is exactly what the @Provides @Singleton provideObjectMapper() method produces
+        ObjectMapper configuredObjectMapper = new ObjectMapper();
+        configuredObjectMapper.registerModule(new JavaTimeModule());
+        CargoVisibilityEventProcessor configuredProcessor = new CargoVisibilityEventProcessor(
+                configuredObjectMapper,
+                containerEventValidator,
+                containerEventDao,
+                subscriptionDao
+        );
+
+        String subscriptionKey = "0012063f-9c6a-4adc-bf88-dd1f74b19f72";
+        Set<String> requestedRecipients = new HashSet<>();
+        requestedRecipients.add(RECIPIENT_COMPANY_ID);
+        CargoVisibilitySubscription subscription = CargoVisibilitySubscription.builder()
+                .hashKey(subscriptionKey)
+                .requestedRecipients(requestedRecipients)
+                .build();
+        when(subscriptionDao.findById(subscriptionKey)).thenReturn(Optional.of(subscription));
+
+        ContainerEvent validatedEvent = new ContainerEvent();
+        validatedEvent.setHashKey(CONTAINER_EVENT_ID);
+        validatedEvent.setContainerEventSubmission(new ContainerEventSubmission());
+        when(containerEventValidator.validate(any(ContainerEventSubmission.class))).thenReturn(validatedEvent);
+        when(containerEventDao.save(any(ContainerEvent.class))).thenReturn(validatedEvent);
+
+        // When
+        Map<String, String> tokens = configuredProcessor.transformAndProcess(REAL_WORLD_CW_PAYLOAD, metaData);
+
+        // Then - verify deserialization succeeded and fields were mapped correctly
+        verify(containerEventValidator).validate(submissionCaptor.capture());
+        ContainerEventSubmission capturedSubmission = submissionCaptor.getValue();
+
+        assertThat(capturedSubmission.getCarrierScac()).isEqualTo("CMDU");
+        assertThat(capturedSubmission.getEventTypeCode()).isEqualTo("LOC");
+        assertThat(capturedSubmission.getPremiumEvent()).isTrue();
+        assertThat(capturedSubmission.getProvider()).isEqualTo("CargoVisibility");
+        assertThat(capturedSubmission.getChannel()).isEqualTo(Channel.WATERMILL);
+
+        // Verify localEventDateTime was deserialized from array [2026,4,8,13,5,59] and mapped
+        assertThat(capturedSubmission.getEventDateTime()).isNotNull();
+        assertThat(capturedSubmission.getEventDateTime().getDateValue()).isEqualTo("20260408130559");
+
+        // Verify references mapped correctly
+        assertThat(capturedSubmission.getReferences()).hasSize(2);
+
+        // Verify recipients populated from subscription
+        assertThat(capturedSubmission.getRecipients()).containsExactly(RECIPIENT_COMPANY_ID);
+
+        assertThat(tokens).containsEntry("containerEventId", CONTAINER_EVENT_ID);
+    }
+
     // --- Payload helpers ---
     private String createCargoVisibilityEventPayload(String subscriptionPrimaryKey) {
         return "{"

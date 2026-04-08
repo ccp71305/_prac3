@@ -5,6 +5,8 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.amazonaws.services.sns.AmazonSNS;
 import com.amazonaws.services.sns.AmazonSNSClientBuilder;
 import com.amazonaws.services.sqs.AmazonSQS;
+import com.fasterxml.jackson.databind.MapperFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.inttra.mercury.config.ServiceDefinition;
@@ -23,9 +25,12 @@ import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.time.ZonedDateTime;
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @ExtendWith(MockitoExtension.class)
 class VisibilityWMEventApplicationInjectorTest {
@@ -73,6 +78,19 @@ class VisibilityWMEventApplicationInjectorTest {
 
         VisibilityWMEventApplicationInjector visibilityPendingApplicationInjector = VisibilityWMEventApplicationInjector.generator(applicationConfig, environment);
         assertNotNull(visibilityPendingApplicationInjector);
+    }
+
+    @Test
+    void testObjectMapperHasJavaTimeModuleRegistered() {
+        VisibilityWMEventApplicationInjectorWrapper visibilityInjector = new VisibilityWMEventApplicationInjectorWrapper(applicationConfig, environment);
+        Injector injector = Guice.createInjector(visibilityInjector);
+        ObjectMapper objectMapper = injector.getInstance(ObjectMapper.class);
+        assertNotNull(objectMapper);
+        assertTrue(objectMapper.isEnabled(MapperFeature.ACCEPT_CASE_INSENSITIVE_PROPERTIES),
+                "ObjectMapper should have case-insensitive properties enabled");
+        // Verify JavaTimeModule is registered by serializing a ZonedDateTime
+        assertDoesNotThrow(() -> objectMapper.writeValueAsString(ZonedDateTime.now()),
+                "ObjectMapper should handle ZonedDateTime with JavaTimeModule registered");
     }
 
     private static class VisibilityWMEventApplicationInjectorWrapper extends VisibilityWMEventApplicationInjector {
