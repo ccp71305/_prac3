@@ -382,7 +382,7 @@ public class NetworkParticipantResource {
     @Timed
     @Path("/entitlements/all")
     @RolesAllowed({"NETWORK_ADMIN"})
-    public List<Entitlement> getAllAvailbleEntitlements() {
+    public List<Entitlement> getAllAvailableEntitlements() {
         return networkParticipantService.getAllAvailableEntitlements();
     }
 
