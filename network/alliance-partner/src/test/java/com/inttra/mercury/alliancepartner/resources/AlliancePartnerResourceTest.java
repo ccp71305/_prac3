@@ -2,11 +2,16 @@ package com.inttra.mercury.alliancepartner.resources;
 
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.mockingDetails;
 
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
 import java.util.Arrays;
 import java.util.List;
 
@@ -23,6 +28,7 @@ import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.service.provider.mercury.MercuryCompanyService;
 
 import jakarta.ws.rs.core.SecurityContext;
+import org.mockito.invocation.Invocation;
 
 @ExtendWith(MockitoExtension.class)
 class AlliancePartnerResourceTest {
@@ -114,6 +120,21 @@ class AlliancePartnerResourceTest {
 
         assertSame(expected, actual);
         verify(alliancePartnerService).searchAlliancePartner(null, "Carrier", null, "Long Beach");
+    }
+
+    @Test
+    void mapPartners_delegatesAlliancePartnerIdAndPayloadToService() {
+        when(securityContext.getUserPrincipal()).thenReturn(inttraPrincipal);
+        AlliancePartner alliancePartner = mapPartnersPayload();
+        alliancePartner.setId(1);
+
+        invokeMapPartners(1, alliancePartner);
+
+        Invocation invocation = findInvocationByMethodName(alliancePartnerService, "mapPartners");
+        assertNotNull(invocation, "Expected AlliancePartnerService.mapPartners(Integer, AlliancePartner, InttraPrincipal) to be invoked");
+        assertEquals(Integer.valueOf(1), invocation.getArgument(0));
+        assertSame(alliancePartner, invocation.getArgument(1));
+        assertSame(inttraPrincipal, invocation.getArgument(2));
     }
 
     @Test
@@ -239,5 +260,51 @@ class AlliancePartnerResourceTest {
         participant.setId(id);
         participant.setStatus("Active");
         return participant;
+    }
+
+    private AlliancePartner mapPartnersPayload() {
+        AlliancePartner alliancePartner = new AlliancePartner();
+        NetworkParticipant networkParticipant = new NetworkParticipant();
+        networkParticipant.setId(101);
+        alliancePartner.setNetworkParticipant(networkParticipant);
+
+        alliancePartner.setAssociatedNetworkParticipants(Arrays.asList(
+                participantWithId(202),
+                participantWithId(303),
+                participantWithId(404)));
+        return alliancePartner;
+    }
+
+    private NetworkParticipant participantWithId(int id) {
+        NetworkParticipant participant = new NetworkParticipant();
+        participant.setId(id);
+        return participant;
+    }
+
+    private AlliancePartner invokeMapPartners(Integer alliancePartnerId, AlliancePartner alliancePartner) {
+        try {
+            Method method = AlliancePartnerResource.class.getMethod("mapPartners", SecurityContext.class, Integer.class,
+                    AlliancePartner.class);
+            return (AlliancePartner) method.invoke(resource, securityContext, alliancePartnerId, alliancePartner);
+        } catch (NoSuchMethodException e) {
+            throw new AssertionError(
+                    "Expected AlliancePartnerResource.mapPartners(SecurityContext, Integer, AlliancePartner) to exist",
+                    e);
+        } catch (IllegalAccessException e) {
+            throw new AssertionError("Unable to access AlliancePartnerResource.mapPartners", e);
+        } catch (InvocationTargetException e) {
+            Throwable cause = e.getCause();
+            if (cause instanceof RuntimeException runtimeException) {
+                throw runtimeException;
+            }
+            throw new AssertionError("AlliancePartnerResource.mapPartners threw checked exception", cause);
+        }
+    }
+
+    private Invocation findInvocationByMethodName(Object mock, String methodName) {
+        return mockingDetails(mock).getInvocations().stream()
+                .filter(invocation -> invocation.getMethod().getName().equals(methodName))
+                .findFirst()
+                .orElse(null);
     }
 }

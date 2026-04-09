@@ -5,9 +5,13 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.mockingDetails;
 
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
 import java.util.Arrays;
 import java.util.List;
 
@@ -22,6 +26,7 @@ import com.inttra.mercury.alliancepartner.persistance.AlliancePartnerDao;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 
 import jakarta.ws.rs.WebApplicationException;
+import org.mockito.invocation.Invocation;
 
 @ExtendWith(MockitoExtension.class)
 class AlliancePartnerServiceTest {
@@ -111,6 +116,22 @@ class AlliancePartnerServiceTest {
     }
 
     @Test
+    void mapPartners_delegatesAlliancePartnerIdPayloadAndUserToDao() {
+        AlliancePartner alliancePartner = new AlliancePartner();
+        alliancePartner.setId(1);
+        when(inttraPrincipal.calcFullName()).thenReturn("Test User");
+
+        invokeMapPartners(1, alliancePartner, inttraPrincipal);
+
+        Invocation invocation = findInvocationByMethodName(alliancePartnerDao, "mapPartners");
+        assertNotNull(invocation,
+                "Expected AlliancePartnerDao.mapPartners(Integer, AlliancePartner, String) to be invoked");
+        assertEquals(Integer.valueOf(1), invocation.getArgument(0));
+        assertSame(alliancePartner, invocation.getArgument(1));
+        assertEquals("Test User", invocation.getArgument(2));
+    }
+
+    @Test
     void createAlliancePartner_populatesAuditFieldsAndDelegatesToDao() {
         AlliancePartner payload = new AlliancePartner();
         payload.setId(99);
@@ -157,5 +178,33 @@ class AlliancePartnerServiceTest {
 
         assertSame(null, actual);
         verify(alliancePartnerDao).getAlliancePartner(404);
+    }
+
+    private AlliancePartner invokeMapPartners(Integer alliancePartnerId, AlliancePartner alliancePartner,
+            InttraPrincipal principal) {
+        try {
+            Method method = AlliancePartnerService.class.getMethod("mapPartners", Integer.class, AlliancePartner.class,
+                    InttraPrincipal.class);
+            return (AlliancePartner) method.invoke(service, alliancePartnerId, alliancePartner, principal);
+        } catch (NoSuchMethodException e) {
+            throw new AssertionError(
+                    "Expected AlliancePartnerService.mapPartners(Integer, AlliancePartner, InttraPrincipal) to exist",
+                    e);
+        } catch (IllegalAccessException e) {
+            throw new AssertionError("Unable to access AlliancePartnerService.mapPartners", e);
+        } catch (InvocationTargetException e) {
+            Throwable cause = e.getCause();
+            if (cause instanceof RuntimeException runtimeException) {
+                throw runtimeException;
+            }
+            throw new AssertionError("AlliancePartnerService.mapPartners threw checked exception", cause);
+        }
+    }
+
+    private Invocation findInvocationByMethodName(Object mock, String methodName) {
+        return mockingDetails(mock).getInvocations().stream()
+                .filter(invocation -> invocation.getMethod().getName().equals(methodName))
+                .findFirst()
+                .orElse(null);
     }
 }
