@@ -13,8 +13,10 @@ import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
+import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
@@ -63,6 +65,26 @@ public class AlliancePartnerResource {
                 StringUtils.trimToNull(name),
                 StringUtils.trimToNull(country),
                 StringUtils.trimToNull(city));
+    }
+
+    @PUT
+    @Path("/{alliancePartnerId}/mapPartners")
+    @RolesAllowed({"COMMERCIAL_ENTITY_PARTNER_MGR"})
+    public AlliancePartner mapPartners(@Context SecurityContext securityContext,
+            @PathParam("alliancePartnerId") Integer alliancePartnerId,
+            AlliancePartner alliancePartner) {
+        InttraPrincipal principal = (InttraPrincipal) securityContext.getUserPrincipal();
+        return alliancePartnerService.mapPartners(alliancePartnerId, alliancePartner, principal);
+    }
+
+    @DELETE
+    @Path("/{alliancePartnerId}/demapPartners/{networkParticipantId}")
+    @RolesAllowed({"COMMERCIAL_ENTITY_PARTNER_MGR"})
+    public AlliancePartner demapPartners(@Context SecurityContext securityContext,
+            @PathParam("alliancePartnerId") Integer alliancePartnerId,
+            @PathParam("networkParticipantId") Integer networkParticipantId) {
+        InttraPrincipal principal = (InttraPrincipal) securityContext.getUserPrincipal();
+        return alliancePartnerService.demapPartners(alliancePartnerId, networkParticipantId, principal);
     }
 
     @POST

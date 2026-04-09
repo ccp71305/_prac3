@@ -138,6 +138,19 @@ class AlliancePartnerResourceTest {
     }
 
     @Test
+    void demapPartners_delegatesIdsAndPrincipalToService() {
+        when(securityContext.getUserPrincipal()).thenReturn(inttraPrincipal);
+        AlliancePartner expected = new AlliancePartner();
+        expected.setId(1);
+        when(alliancePartnerService.demapPartners(1, 202, inttraPrincipal)).thenReturn(expected);
+
+        AlliancePartner actual = resource.demapPartners(securityContext, 1, 202);
+
+        assertSame(expected, actual);
+        verify(alliancePartnerService).demapPartners(1, 202, inttraPrincipal);
+    }
+
+    @Test
     void createAlliancePartner_delegatesPayloadAndPrincipalToService() {
         AlliancePartner payload = validPayload();
         NetworkParticipant activeParticipant = activeNetworkParticipant(77);

@@ -4,6 +4,7 @@ import com.inttra.mercury.alliancepartner.model.AlliancePartner;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 
+import java.sql.Date;
 import java.util.List;
 
 @Singleton
@@ -26,6 +27,21 @@ public class AlliancePartnerDao {
 
     public List<AlliancePartner> searchAlliancePartner(Integer inttraCompanyId, String name, String country, String city) {
         return alliancePartnerMapper.searchAlliancePartner(inttraCompanyId, name, country, city);
+    }
+
+    public AlliancePartner mapPartners(Integer alliancePartnerId, AlliancePartner alliancePartner, String createdBy) {
+        
+        Date currentDate = new Date(System.currentTimeMillis());
+        alliancePartnerMapper.mapPartners(alliancePartnerId, alliancePartner, createdBy,currentDate);
+        return getAlliancePartner(alliancePartnerId);
+    }
+
+    public void demapPartners(Integer alliancePartnerId, Integer networkParticipantId) {
+        alliancePartnerMapper.demapPartners(alliancePartnerId, networkParticipantId);
+    }
+
+    public List<Integer> getMappedAlliancePartnerIdsByNetworkParticipantId(Integer networkParticipantId) {
+        return alliancePartnerMapper.getMappedAlliancePartnerIdsByNetworkParticipantId(networkParticipantId);
     }
 
     public AlliancePartner insertAlliancePartner(AlliancePartner alliancePartner) {

@@ -103,6 +103,24 @@ class AlliancePartnerDaoTest {
     }
 
     @Test
+    void demapPartners_delegatesAlliancePartnerIdAndNetworkParticipantIdToMapper() {
+        dao.demapPartners(1, 202);
+
+        verify(alliancePartnerMapper).demapPartners(1, 202);
+    }
+
+    @Test
+    void getMappedAlliancePartnerIdsByNetworkParticipantId_returnsMapperResult() {
+        List<Integer> expected = Arrays.asList(1, 2);
+        when(alliancePartnerMapper.getMappedAlliancePartnerIdsByNetworkParticipantId(202)).thenReturn(expected);
+
+        List<Integer> actual = dao.getMappedAlliancePartnerIdsByNetworkParticipantId(202);
+
+        assertSame(expected, actual);
+        verify(alliancePartnerMapper).getMappedAlliancePartnerIdsByNetworkParticipantId(202);
+    }
+
+    @Test
     void getAlliancePartner_returnsNull_whenMapperReturnsNull() {
         when(alliancePartnerMapper.getAlliancePartner(999)).thenReturn(null);
 

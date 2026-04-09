@@ -1,11 +1,12 @@
 package com.inttra.mercury.alliancepartner.services;
 
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.mockingDetails;
@@ -24,6 +25,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import com.inttra.mercury.alliancepartner.model.AlliancePartner;
 import com.inttra.mercury.alliancepartner.persistance.AlliancePartnerDao;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
+import com.inttra.mercury.networkparticipant.service.provider.mercury.MercuryCompanyService;
 
 import jakarta.ws.rs.WebApplicationException;
 import org.mockito.invocation.Invocation;
@@ -37,11 +40,14 @@ class AlliancePartnerServiceTest {
     @Mock
     private InttraPrincipal inttraPrincipal;
 
+    @Mock
+    private MercuryCompanyService mercuryCompanyService;
+
     private AlliancePartnerService service;
 
     @BeforeEach
     void setUp() {
-        service = new AlliancePartnerService(alliancePartnerDao);
+        service = new AlliancePartnerService(alliancePartnerDao, mercuryCompanyService);
     }
 
     @Test
@@ -117,18 +123,331 @@ class AlliancePartnerServiceTest {
 
     @Test
     void mapPartners_delegatesAlliancePartnerIdPayloadAndUserToDao() {
-        AlliancePartner alliancePartner = new AlliancePartner();
-        alliancePartner.setId(1);
+        AlliancePartner alliancePartner = mapPartnersPayload();
+        AlliancePartner existingPartner = existingAlliancePartner(1, 101);
+        AlliancePartner refreshedPartner = new AlliancePartner();
+        refreshedPartner.setId(1);
         when(inttraPrincipal.calcFullName()).thenReturn("Test User");
+        stubActiveParticipants(202, 303, 404);
+        when(alliancePartnerDao.getAlliancePartner(1)).thenReturn(existingPartner, refreshedPartner);
 
-        invokeMapPartners(1, alliancePartner, inttraPrincipal);
+        AlliancePartner actual = invokeMapPartners(1, alliancePartner, inttraPrincipal);
 
         Invocation invocation = findInvocationByMethodName(alliancePartnerDao, "mapPartners");
         assertNotNull(invocation,
                 "Expected AlliancePartnerDao.mapPartners(Integer, AlliancePartner, String) to be invoked");
+        assertSame(refreshedPartner, actual);
         assertEquals(Integer.valueOf(1), invocation.getArgument(0));
         assertSame(alliancePartner, invocation.getArgument(1));
         assertEquals("Test User", invocation.getArgument(2));
+    }
+
+    @Test
+    void mapPartners_removesDuplicatesAndKeepsSameParticipantObjects() {
+        NetworkParticipant first = participantWithId(202);
+        NetworkParticipant duplicate = participantWithId(202);
+        NetworkParticipant third = participantWithId(303);
+
+        AlliancePartner alliancePartner = new AlliancePartner();
+        alliancePartner.setId(1);
+        alliancePartner.setAssociatedNetworkParticipants(Arrays.asList(first, duplicate, third));
+
+        AlliancePartner existingPartner = existingAlliancePartner(1, 101);
+        AlliancePartner refreshedPartner = new AlliancePartner();
+        refreshedPartner.setId(1);
+        when(inttraPrincipal.calcFullName()).thenReturn("Test User");
+        stubActiveParticipants(202, 303);
+        when(alliancePartnerDao.getAlliancePartner(1)).thenReturn(existingPartner, refreshedPartner);
+
+        AlliancePartner actual = invokeMapPartners(1, alliancePartner, inttraPrincipal);
+
+        assertSame(refreshedPartner, actual);
+        assertEquals(2, alliancePartner.getAssociatedNetworkParticipants().size());
+        assertSame(first, alliancePartner.getAssociatedNetworkParticipants().get(0));
+        assertSame(third, alliancePartner.getAssociatedNetworkParticipants().get(1));
+        verify(alliancePartnerDao).mapPartners(1, alliancePartner, "Test User");
+    }
+
+    @Test
+    void mapPartners_throwsWhenParticipantAlreadyMappedToExistingPartner() {
+        AlliancePartner alliancePartner = new AlliancePartner();
+        alliancePartner.setId(1);
+        alliancePartner.setAssociatedNetworkParticipants(Arrays.asList(participantWithId(202), participantWithId(303)));
+
+        AlliancePartner existingPartner = existingAlliancePartner(1, 101);
+        existingPartner.setAssociatedNetworkParticipants(Arrays.asList(participantWithId(202), participantWithId(404)));
+        when(alliancePartnerDao.getAlliancePartner(1)).thenReturn(existingPartner);
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeMapPartners(1, alliancePartner, inttraPrincipal));
+
+        assertEquals(400, exception.getResponse().getStatus());
+        assertTrue(exception.getMessage().contains("already mapped"));
+        verify(alliancePartnerDao, never()).mapPartners(1, alliancePartner, "Test User");
+    }
+
+    @Test
+    void demapPartners_delegatesToDao_whenParticipantMapped() {
+        AlliancePartner existing = new AlliancePartner();
+        existing.setId(1);
+        AlliancePartner refreshed = new AlliancePartner();
+        refreshed.setId(1);
+        when(alliancePartnerDao.getAlliancePartner(1)).thenReturn(existing, refreshed);
+        when(alliancePartnerDao.getMappedAlliancePartnerIdsByNetworkParticipantId(202)).thenReturn(Arrays.asList(1));
+
+        AlliancePartner actual = service.demapPartners(1, 202, inttraPrincipal);
+
+        assertSame(refreshed, actual);
+        verify(alliancePartnerDao).demapPartners(1, 202);
+    }
+
+    @Test
+    void demapPartners_throwsWhenParticipantIsNotMapped() {
+        AlliancePartner existing = new AlliancePartner();
+        existing.setId(1);
+        when(alliancePartnerDao.getAlliancePartner(1)).thenReturn(existing);
+        when(alliancePartnerDao.getMappedAlliancePartnerIdsByNetworkParticipantId(202)).thenReturn(Arrays.asList(2, 3));
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> service.demapPartners(1, 202, inttraPrincipal));
+
+        assertEquals(400, exception.getResponse().getStatus());
+        verify(alliancePartnerDao, never()).demapPartners(1, 202);
+    }
+
+    @Test
+    void demapPartners_throwsWhenAlliancePartnerIdInvalid() {
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> service.demapPartners(0, 202, inttraPrincipal));
+
+        assertEquals(400, exception.getResponse().getStatus());
+        verify(alliancePartnerDao, never()).demapPartners(0, 202);
+    }
+
+    @Test
+    void demapPartners_throwsWhenAlliancePartnerIdNull() {
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> service.demapPartners(null, 202, inttraPrincipal));
+
+        assertEquals(400, exception.getResponse().getStatus());
+    }
+
+    @Test
+    void demapPartners_throwsWhenNetworkParticipantIdInvalid() {
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> service.demapPartners(1, 0, inttraPrincipal));
+
+        assertEquals(400, exception.getResponse().getStatus());
+        verify(alliancePartnerDao, never()).demapPartners(1, 0);
+    }
+
+    @Test
+    void demapPartners_throwsWhenNetworkParticipantIdNull() {
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> service.demapPartners(1, null, inttraPrincipal));
+
+        assertEquals(400, exception.getResponse().getStatus());
+    }
+
+    @Test
+    void demapPartners_throwsWhenAlliancePartnerNotFound() {
+        when(alliancePartnerDao.getAlliancePartner(1)).thenReturn(null);
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> service.demapPartners(1, 202, inttraPrincipal));
+
+        assertEquals(400, exception.getResponse().getStatus());
+        verify(alliancePartnerDao, never()).demapPartners(1, 202);
+    }
+
+    @Test
+    void demapPartners_throwsWhenMappedIdsAreNull() {
+        AlliancePartner existing = new AlliancePartner();
+        existing.setId(1);
+        when(alliancePartnerDao.getAlliancePartner(1)).thenReturn(existing);
+        when(alliancePartnerDao.getMappedAlliancePartnerIdsByNetworkParticipantId(202)).thenReturn(null);
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> service.demapPartners(1, 202, inttraPrincipal));
+
+        assertEquals(400, exception.getResponse().getStatus());
+        verify(alliancePartnerDao, never()).demapPartners(1, 202);
+    }
+
+    @Test
+    void demapPartners_throwsWhenMappedIdsAreEmpty() {
+        AlliancePartner existing = new AlliancePartner();
+        existing.setId(1);
+        when(alliancePartnerDao.getAlliancePartner(1)).thenReturn(existing);
+        when(alliancePartnerDao.getMappedAlliancePartnerIdsByNetworkParticipantId(202)).thenReturn(Arrays.asList());
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> service.demapPartners(1, 202, inttraPrincipal));
+
+        assertEquals(400, exception.getResponse().getStatus());
+        verify(alliancePartnerDao, never()).demapPartners(1, 202);
+    }
+
+    @Test
+    void mapPartners_throwsWhenPathAndPayloadIdDoNotMatch() {
+        AlliancePartner payload = mapPartnersPayload();
+        payload.setId(99);
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeMapPartners(1, payload, inttraPrincipal));
+
+        assertEquals(400, exception.getResponse().getStatus());
+        verify(alliancePartnerDao, never()).mapPartners(1, payload, "Test User");
+    }
+
+    @Test
+    void mapPartners_throwsWhenAlliancePartnerIdNull() {
+        AlliancePartner payload = mapPartnersPayload();
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeMapPartners(null, payload, inttraPrincipal));
+
+        assertEquals(400, exception.getResponse().getStatus());
+    }
+
+    @Test
+    void mapPartners_throwsWhenPayloadNull() {
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeMapPartners(1, null, inttraPrincipal));
+
+        assertEquals(400, exception.getResponse().getStatus());
+    }
+
+    @Test
+    void mapPartners_throwsWhenPayloadIdNull() {
+        AlliancePartner payload = mapPartnersPayload();
+        payload.setId(null);
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeMapPartners(1, payload, inttraPrincipal));
+
+        assertEquals(400, exception.getResponse().getStatus());
+    }
+
+    @Test
+    void mapPartners_throwsWhenAlliancePartnerNotFound() {
+        AlliancePartner payload = mapPartnersPayload();
+        when(alliancePartnerDao.getAlliancePartner(1)).thenReturn(null);
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeMapPartners(1, payload, inttraPrincipal));
+
+        assertEquals(400, exception.getResponse().getStatus());
+        verify(alliancePartnerDao, never()).mapPartners(1, payload, "Test User");
+    }
+
+    @Test
+    void mapPartners_throwsWhenAssociatedParticipantsMissing() {
+        AlliancePartner payload = new AlliancePartner();
+        payload.setId(1);
+        AlliancePartner existing = existingAlliancePartner(1, 101);
+        when(alliancePartnerDao.getAlliancePartner(1)).thenReturn(existing);
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeMapPartners(1, payload, inttraPrincipal));
+
+        assertEquals(400, exception.getResponse().getStatus());
+        verify(alliancePartnerDao, never()).mapPartners(1, payload, "Test User");
+    }
+
+    @Test
+    void mapPartners_throwsWhenAssociatedParticipantsEmpty() {
+        AlliancePartner payload = new AlliancePartner();
+        payload.setId(1);
+        payload.setAssociatedNetworkParticipants(Arrays.asList());
+        AlliancePartner existing = existingAlliancePartner(1, 101);
+        when(alliancePartnerDao.getAlliancePartner(1)).thenReturn(existing);
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeMapPartners(1, payload, inttraPrincipal));
+
+        assertEquals(400, exception.getResponse().getStatus());
+        verify(alliancePartnerDao, never()).mapPartners(1, payload, "Test User");
+    }
+
+    @Test
+    void mapPartners_throwsWhenAssociatedParticipantIdInvalid() {
+        AlliancePartner payload = mapPartnersPayload();
+        payload.getAssociatedNetworkParticipants().get(0).setId(0);
+        AlliancePartner existing = existingAlliancePartner(1, 101);
+        when(alliancePartnerDao.getAlliancePartner(1)).thenReturn(existing);
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeMapPartners(1, payload, inttraPrincipal));
+
+        assertEquals(400, exception.getResponse().getStatus());
+        verify(alliancePartnerDao, never()).mapPartners(1, payload, "Test User");
+    }
+
+    @Test
+    void mapPartners_throwsWhenAssociatedParticipantSameAsPrimary() {
+        AlliancePartner payload = mapPartnersPayload();
+        payload.getAssociatedNetworkParticipants().get(0).setId(101);
+        AlliancePartner existing = existingAlliancePartner(1, 101);
+        when(alliancePartnerDao.getAlliancePartner(1)).thenReturn(existing);
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeMapPartners(1, payload, inttraPrincipal));
+
+        assertEquals(400, exception.getResponse().getStatus());
+        verify(alliancePartnerDao, never()).mapPartners(1, payload, "Test User");
+    }
+
+    @Test
+    void mapPartners_throwsWhenIncomingParticipantNotFound() {
+        AlliancePartner payload = mapPartnersPayload();
+        AlliancePartner existing = existingAlliancePartner(1, 101);
+        when(alliancePartnerDao.getAlliancePartner(1)).thenReturn(existing);
+        when(mercuryCompanyService.getNetworkParticipantById(202)).thenReturn(null);
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeMapPartners(1, payload, inttraPrincipal));
+
+        assertEquals(400, exception.getResponse().getStatus());
+        verify(alliancePartnerDao, never()).mapPartners(1, payload, "Test User");
+    }
+
+    @Test
+    void mapPartners_throwsWhenIncomingParticipantInactive() {
+        AlliancePartner payload = mapPartnersPayload();
+        AlliancePartner existing = existingAlliancePartner(1, 101);
+        NetworkParticipant inactive = participantWithId(202);
+        inactive.setStatus("Inactive");
+        inactive.setName("Company202");
+        inactive.setInttraCompanyId(1202);
+        when(alliancePartnerDao.getAlliancePartner(1)).thenReturn(existing);
+        when(mercuryCompanyService.getNetworkParticipantById(202)).thenReturn(inactive);
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeMapPartners(1, payload, inttraPrincipal));
+
+        assertEquals(400, exception.getResponse().getStatus());
+        verify(alliancePartnerDao, never()).mapPartners(1, payload, "Test User");
+    }
+
+    @Test
+    void mapPartners_allowsNonOverlappingExistingAssociatedParticipants() {
+        AlliancePartner payload = new AlliancePartner();
+        payload.setId(1);
+        payload.setAssociatedNetworkParticipants(Arrays.asList(participantWithId(202)));
+
+        AlliancePartner existing = existingAlliancePartner(1, 101);
+        existing.setAssociatedNetworkParticipants(Arrays.asList(participantWithId(999)));
+        AlliancePartner refreshed = new AlliancePartner();
+        refreshed.setId(1);
+        when(inttraPrincipal.calcFullName()).thenReturn("Test User");
+        stubActiveParticipants(202);
+        when(alliancePartnerDao.getAlliancePartner(1)).thenReturn(existing, refreshed);
+
+        AlliancePartner actual = invokeMapPartners(1, payload, inttraPrincipal);
+
+        assertSame(refreshed, actual);
+        verify(alliancePartnerDao).mapPartners(1, payload, "Test User");
     }
 
     @Test
@@ -140,6 +459,7 @@ class AlliancePartnerServiceTest {
         AlliancePartner expected = new AlliancePartner();
         expected.setId(501);
         when(alliancePartnerDao.insertAlliancePartner(payload)).thenReturn(expected);
+        when(alliancePartnerDao.getAlliancePartner(99)).thenReturn(expected);
 
         AlliancePartner actual = service.createAlliancePartner(payload, inttraPrincipal);
 
@@ -156,10 +476,12 @@ class AlliancePartnerServiceTest {
     @Test
     void createAlliancePartner_overwritesExistingAuditFields() {
         AlliancePartner payload = new AlliancePartner();
+        payload.setId(77);
         payload.setCreatedBy("Old User");
         payload.setUpdatedBy("Old User");
         when(inttraPrincipal.calcFullName()).thenReturn("New User");
         when(alliancePartnerDao.insertAlliancePartner(payload)).thenReturn(payload);
+        when(alliancePartnerDao.getAlliancePartner(77)).thenReturn(payload);
 
         AlliancePartner actual = service.createAlliancePartner(payload, inttraPrincipal);
 
@@ -206,5 +528,36 @@ class AlliancePartnerServiceTest {
                 .filter(invocation -> invocation.getMethod().getName().equals(methodName))
                 .findFirst()
                 .orElse(null);
+    }
+
+    private AlliancePartner mapPartnersPayload() {
+        AlliancePartner alliancePartner = new AlliancePartner();
+        alliancePartner.setId(1);
+        alliancePartner.setAssociatedNetworkParticipants(Arrays.asList(
+                participantWithId(202),
+                participantWithId(303),
+                participantWithId(404)));
+        return alliancePartner;
+    }
+
+    private AlliancePartner existingAlliancePartner(int alliancePartnerId, int networkParticipantId) {
+        AlliancePartner alliancePartner = new AlliancePartner();
+        alliancePartner.setId(alliancePartnerId);
+        alliancePartner.setNetworkParticipant(participantWithId(networkParticipantId));
+        return alliancePartner;
+    }
+
+    private NetworkParticipant participantWithId(int id) {
+        NetworkParticipant participant = new NetworkParticipant();
+        participant.setId(id);
+        return participant;
+    }
+
+    private void stubActiveParticipants(int... participantIds) {
+        for (int participantId : participantIds) {
+            NetworkParticipant participant = participantWithId(participantId);
+            participant.setStatus("Active");
+            when(mercuryCompanyService.getNetworkParticipantById(participantId)).thenReturn(participant);
+        }
     }
 }

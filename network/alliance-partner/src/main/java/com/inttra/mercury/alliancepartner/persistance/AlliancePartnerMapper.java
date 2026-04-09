@@ -3,6 +3,7 @@ package com.inttra.mercury.alliancepartner.persistance;
 import com.inttra.mercury.alliancepartner.model.AlliancePartner;
 import com.inttra.mercury.networkparticipant.model.Address;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
+import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Many;
 import org.apache.ibatis.annotations.Mapper;
@@ -13,6 +14,7 @@ import org.apache.ibatis.annotations.Result;
 import org.apache.ibatis.annotations.Results;
 import org.apache.ibatis.annotations.Select;
 
+import java.util.Date;
 import java.util.List;
 
 @Mapper
@@ -20,7 +22,7 @@ public interface AlliancePartnerMapper {
 
         @Select({
                         "<script>",
-                        "SELECT DISTINCT ap.id, ap.alliancePartnerName, ap.alliancePartnerType, ap.networkParticipantId, ap.createdBy, ap.createdOn, ap.updatedBy, ap.updatedOn",
+                        "SELECT DISTINCT ap.id, np.name AS alliancePartnerName, ap.alliancePartnerType, ap.networkParticipantId, ap.createdBy, ap.createdOn, ap.updatedBy, ap.updatedOn",
                         "FROM Network.AlliancePartner ap",
                         "INNER JOIN Network.NetworkParticipant np ON np.Id = ap.networkParticipantId",
                         "LEFT JOIN Address a ON a.NetworkParticipantId = np.Id AND a.type = 'Primary'",
@@ -52,8 +54,12 @@ public interface AlliancePartnerMapper {
                         @Param("country") String country,
                         @Param("city") String city);
 
-        @Select("SELECT id, alliancePartnerName, alliancePartnerType, networkParticipantId, createdBy, createdOn, updatedBy, updatedOn "
-                        + "FROM Network.AlliancePartner WHERE id = #{id}")
+        @Select({
+                        "SELECT ap.id, np.name AS alliancePartnerName, ap.alliancePartnerType, ap.networkParticipantId, ap.createdBy, ap.createdOn, ap.updatedBy, ap.updatedOn",
+                        "FROM Network.AlliancePartner ap",
+                        "INNER JOIN Network.NetworkParticipant np ON np.Id = ap.networkParticipantId",
+                        "WHERE ap.id = #{id}"
+        })
         @Results({
                         @Result(column = "id", property = "id", id = true),
                         @Result(property = "networkParticipant", column = "networkParticipantId",
@@ -142,8 +148,39 @@ public interface AlliancePartnerMapper {
         })
         List<Address> getAlliancePartnerNetworkParticipantAddresses(@Param("networkParticipantId") Integer networkParticipantId);
 
-        @Insert("INSERT INTO Network.AlliancePartner (alliancePartnerName, alliancePartnerType, networkParticipantId, createdBy, createdOn, updatedBy, updatedOn) "
-                        + "VALUES (#{alliancePartnerName}, #{alliancePartnerType}, #{networkParticipant.id}, #{createdBy}, #{createdOn}, #{updatedBy}, #{updatedOn})")
+        @Insert({
+                        "<script>",
+                        "INSERT INTO Network.AlliancePartnerMap",
+                        "(alliancePartnerId, associatedNetworkParticipantId, createdBy, createdOn)",
+                        "VALUES",
+                        "<foreach item='networkParticipant' collection='alliancePartner.associatedNetworkParticipants' separator=','>",
+                        "(#{alliancePartnerId}, #{networkParticipant.id}, #{createdBy}, #{createdOn})",
+                        "</foreach>",
+                        "</script>"
+        })
+        void mapPartners(@Param("alliancePartnerId") Integer alliancePartnerId,
+                        @Param("alliancePartner") AlliancePartner alliancePartner,
+                        @Param("createdBy") String createdBy,
+                        @Param("createdOn") Date createdOn);
+
+        @Delete({
+                        "DELETE FROM Network.AlliancePartnerMap",
+                        "WHERE alliancePartnerId = #{alliancePartnerId}",
+                        "AND associatedNetworkParticipantId = #{networkParticipantId}"
+        })
+        void demapPartners(@Param("alliancePartnerId") Integer alliancePartnerId,
+                        @Param("networkParticipantId") Integer networkParticipantId);
+
+        @Select({
+                        "SELECT alliancePartnerId",
+                        "FROM Network.AlliancePartnerMap",
+                        "WHERE associatedNetworkParticipantId = #{networkParticipantId}"
+        })
+        List<Integer> getMappedAlliancePartnerIdsByNetworkParticipantId(
+                        @Param("networkParticipantId") Integer networkParticipantId);
+
+        @Insert("INSERT INTO Network.AlliancePartner (alliancePartnerType, networkParticipantId, createdBy, createdOn, updatedBy, updatedOn) "
+                        + "VALUES (#{alliancePartnerType}, #{networkParticipant.id}, #{createdBy}, #{createdOn}, #{updatedBy}, #{updatedOn})")
         @Options(useGeneratedKeys = true, keyProperty = "id")
         void insertAlliancePartner(AlliancePartner alliancePartner);
 }
