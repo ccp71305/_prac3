@@ -1,68 +1,103 @@
 package com.inttra.mercury.booking.carrierspotrates.dao;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
-import com.google.common.collect.ImmutableList;
 import com.inttra.mercury.booking.carrierspotrates.model.canonical.SpotRatesToInttraRefDetail;
 import com.inttra.mercury.booking.dynamodb.Audit;
-import com.inttra.mercury.dynamo.respository.DYNAMO_READ_BEHAVIOUR;
-import com.inttra.mercury.dynamo.respository.DynamoDBCrudRepository;
-import com.inttra.mercury.dynamo.respository.DynamoRepositoryConfig;
-import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKey;
+import com.inttra.mercury.cloudsdk.database.api.DatabaseRepository;
+import com.inttra.mercury.cloudsdk.database.api.id.DefaultPartitionKey;
+import com.inttra.mercury.cloudsdk.database.impl.DefaultQuerySpec;
+import com.inttra.mercury.cloudsdk.database.model.CloudAttributeValue;
 import lombok.extern.slf4j.Slf4j;
 
 import jakarta.inject.Inject;
 import java.time.OffsetDateTime;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.UUID;
 
+/**
+ * Data Access Object for {@link SpotRatesToInttraRefDetail} entities.
+ * Migrated to cloud-sdk's DatabaseRepository using AWS SDK 2.x.
+ */
 @Slf4j
-public class SpotRatesToInttraRefDao extends DynamoDBCrudRepository<SpotRatesToInttraRefDetail, DynamoHashAndSortKey<String, String>> {
+public class SpotRatesToInttraRefDao {
+
     private static final int DAYS_TO_EXPIRE = 400;
 
-    @Inject
-    public SpotRatesToInttraRefDao(DynamoDBMapper dynamoDBMapper,
-                                   DynamoDBMapperConfig dynamoDBMapperConfig) {
-        super(dynamoDBMapper,
-                dynamoDBMapperConfig,
-                DynamoRepositoryConfig
-                        .builder()
-                        .domainType(SpotRatesToInttraRefDetail.class)
-                        .build()
-        );
+    private final DatabaseRepository<SpotRatesToInttraRefDetail, DefaultPartitionKey<String>> repository;
 
+    @Inject
+    public SpotRatesToInttraRefDao(DatabaseRepository<SpotRatesToInttraRefDetail, DefaultPartitionKey<String>> repository) {
+        this.repository = repository;
     }
 
+    /**
+     * Saves a new spot rates to INTTRA reference link.
+     *
+     * @param inttraReferenceNumber the INTTRA reference number
+     * @param audit audit information
+     * @param spotRateId the spot rate ID
+     * @param carrierId the carrier ID
+     * @param priceId the price ID
+     */
     public void saveSpotRatesToInttraRef(String inttraReferenceNumber, Audit audit, String spotRateId, String carrierId, String priceId) {
-
         SpotRatesToInttraRefDetail spotRatesToInttraRefDetail = new SpotRatesToInttraRefDetail(
-                calcRandomUUID(),
-                calcExpiresOn(audit.getCreatedDateUtc())
+            calcRandomUUID(),
+            calcExpiresOn(audit.getCreatedDateUtc())
         );
         spotRatesToInttraRefDetail.setAudit(audit);
         spotRatesToInttraRefDetail.setCarrierId(carrierId);
         spotRatesToInttraRefDetail.setInttraReference(inttraReferenceNumber);
         spotRatesToInttraRefDetail.setSpotRateId(spotRateId);
         spotRatesToInttraRefDetail.setPriceId(priceId);
-        this.save(spotRatesToInttraRefDetail);
+        repository.save(spotRatesToInttraRefDetail);
     }
 
-    // find using hashkey
+    /**
+     * Finds SpotRatesToInttraRefDetail by hash key (partition key) with consistent read.
+     *
+     * @param spotRateLinkKey the spot rate link key (partition key)
+     * @return list of matching entities
+     */
     public List<SpotRatesToInttraRefDetail> findByHashKey(String spotRateLinkKey) {
-        return query(spotRateLinkKey, "spotRateLinkKey = :hashKeyValue", DYNAMO_READ_BEHAVIOUR.CONSISTENT);
+        DefaultQuerySpec querySpec = DefaultQuerySpec.builder()
+            .partitionKeyValue(CloudAttributeValue.ofString(spotRateLinkKey))
+            .consistentRead(true)
+            .build();
+        return repository.query(querySpec);
     }
 
-    // find by offer Id from external API
+    /**
+     * Finds by INTTRA reference number using the GSI.
+     * If found, returns all details for the same link key.
+     *
+     * @param inttraReferenceNumber the INTTRA reference number
+     * @return list of matching entities
+     */
     public List<SpotRatesToInttraRefDetail> findByInttraReference(String inttraReferenceNumber) {
-        List<SpotRatesToInttraRefDetail> spotRatesToInttraRefDetailList = query(SpotRatesToInttraRefDetail.INTTRA_REFERENCE_INDEX, inttraReferenceNumber,
-                null, "inttraReference = :hashKeyValue", DYNAMO_READ_BEHAVIOUR.NOT_CONSISTENT);
-        // take key from first matching offers detail
+        DefaultQuerySpec querySpec = DefaultQuerySpec.builder()
+            .indexName(SpotRatesToInttraRefDetail.INTTRA_REFERENCE_INDEX)
+            .partitionKeyValue(CloudAttributeValue.ofString(inttraReferenceNumber))
+            .build();
+        
+        List<SpotRatesToInttraRefDetail> spotRatesToInttraRefDetailList = repository.query(querySpec);
+        
+        // Take key from first matching detail and get all by hash key
         if (!spotRatesToInttraRefDetailList.isEmpty()) {
             return findByHashKey(spotRatesToInttraRefDetailList.get(0).getSpotRateLinkKey());
         } else {
-            return ImmutableList.of();
+            return Collections.emptyList();
         }
+    }
+
+    /**
+     * Saves a SpotRatesToInttraRefDetail entity directly.
+     *
+     * @param entity the entity to save
+     * @return the saved entity
+     */
+    public SpotRatesToInttraRefDetail save(SpotRatesToInttraRefDetail entity) {
+        return repository.save(entity);
     }
 
     private String calcRandomUUID() {

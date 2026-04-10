@@ -12,6 +12,9 @@ bld_dir=./build_tmp
 mkdir ${bld_dir}
 
 mv ${app_dir}/target/$app_jar ${bld_dir}/${RELEASE_NAME}.jar
+# Move the Lambda-specific shaded JAR (produced by shade-lambda execution)
+#mv ${app_dir}/target/booking-lambdas-1.0.jar ${bld_dir}/${RELEASE_NAME/Booking/Booking-Lambdas}.jar
+mv ${app_dir}/target/booking-lambdas-1.0.jar ${bld_dir}/Booking-Lambdas-${RELEASE}.jar
 mv ${app_dir}/suppressions.xml ${bld_dir}/suppressions.xml
 sed -e "s/\${RELEASE_NAME}/$RELEASE_NAME/g" ${app_dir}/run.sh > ${bld_dir}/run.sh
 

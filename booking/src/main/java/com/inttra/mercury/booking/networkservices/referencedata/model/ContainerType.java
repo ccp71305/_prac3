@@ -1,9 +1,8 @@
 package com.inttra.mercury.booking.networkservices.referencedata.model;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.inttra.mercury.booking.networkservices.Status;
 import java.util.Date;
 import lombok.AllArgsConstructor;
@@ -15,7 +14,6 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-@DynamoDBDocument
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class ContainerType {
 	
@@ -59,12 +57,12 @@ public class ContainerType {
 
     private String displayCategory;
 
-    @DynamoDBTypeConvertedEnum
     private Status statusCode;
 
     private double teu;
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
+    @JsonDeserialize(using = FlexibleDateDeserializer.class)
     private Date lastModifiedDateUtc;
 
     private String lastModifiedBy;

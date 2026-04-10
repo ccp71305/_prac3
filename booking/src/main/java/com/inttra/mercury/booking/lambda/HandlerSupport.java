@@ -1,21 +1,21 @@
 package com.inttra.mercury.booking.lambda;
 
 import ch.qos.logback.classic.Level;
-import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.amazonaws.services.lambda.runtime.events.DynamodbEvent;
 import com.amazonaws.services.lambda.runtime.events.SNSEvent.SNS;
 import com.amazonaws.services.lambda.runtime.events.SQSEvent.SQSMessage;
-import com.amazonaws.services.sns.AmazonSNSClientBuilder;
 import com.fasterxml.jackson.databind.MapperFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.module.SimpleModule;
 import com.fasterxml.jackson.datatype.joda.JodaModule;
 import com.inttra.mercury.booking.common.messaging.SNSClient;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
-import com.inttra.mercury.booking.dynamodb.DynamoSupport;
-import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
+import com.inttra.mercury.booking.model.BookingDetail;
+import com.inttra.mercury.cloudsdk.database.api.DatabaseRepository;
+import com.inttra.mercury.cloudsdk.database.api.id.DefaultCompositeKey;
+import com.inttra.mercury.cloudsdk.database.factory.DynamoRepositoryFactory;
+import com.inttra.mercury.cloudsdk.notification.api.NotificationService;
+import com.inttra.mercury.cloudsdk.notification.factory.NotificationClientFactory;
 import com.inttra.mercury.util.JsonSupport;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
@@ -100,18 +100,25 @@ public class HandlerSupport {
 		return JsonSupport.fromJson(objectMapper, sqsMessage.getBody(), SNS.class);
 	}
 
+	/**
+	 * Create a BookingDetailDao using AWS SDK 2.x Enhanced DynamoDB client.
+	 * Uses the default credential provider chain (suitable for Lambda environments).
+	 * Table name is derived from the {@code dynamoDbEnvironment} environment variable
+	 * with the convention {@code ${dynamoDbEnvironment}_BookingDetail}.
+	 *
+	 * @return a new BookingDetailDao backed by an EnhancedDynamoRepository
+	 * @throws IllegalArgumentException if the dynamoDbEnvironment env var is missing
+	 */
 	public static BookingDetailDao newBookingDetailDao() {
 		String dynamoDbEnvironment = System.getenv(DYNAMODB_ENVIRONMENT_PROPERTY);
-		if (!StringUtils.isBlank(dynamoDbEnvironment)) {
-			AmazonDynamoDB client = DynamoSupport.newClient();
-			DynamoDbConfig dynamoDbConfig = new DynamoDbConfig();
-			dynamoDbConfig.setEnvironment(dynamoDbEnvironment);
-			DynamoDBMapperConfig mapperConfig = DynamoSupport.newDynamoDBMapperConfig(dynamoDbConfig);
-			DynamoDBMapper mapper = DynamoSupport.newMapper(client, dynamoDbConfig);
-			return new BookingDetailDao(mapper, mapperConfig);
-		} else {
-			throw new IllegalArgumentException(String.format("Environment setting for '%s' is missing", DYNAMODB_ENVIRONMENT_PROPERTY));
+		if (StringUtils.isBlank(dynamoDbEnvironment)) {
+			throw new IllegalArgumentException(
+				String.format("Environment setting for '%s' is missing", DYNAMODB_ENVIRONMENT_PROPERTY));
 		}
+		String tableName = dynamoDbEnvironment + "_BookingDetail";
+		DatabaseRepository<BookingDetail, DefaultCompositeKey<String, String>> repository =
+			DynamoRepositoryFactory.createDefaultEnhancedRepository(BookingDetail.class, tableName);
+		return new BookingDetailDao(repository);
 	}
 
 	public static String getTokenEnv() {
@@ -126,8 +133,14 @@ public class HandlerSupport {
 		return System.getenv(TNT_ENABLED);
 	}
 
+	/**
+	 * Creates an SNSClient using cloud-sdk-aws NotificationService.
+	 * Uses the default credential provider chain (suitable for Lambda environments).
+	 * Migrated from AWS SDK 1.x AmazonSNSClientBuilder to cloud-sdk-aws NotificationClientFactory.
+	 */
 	public static SNSClient getSNSClient() {
-		return new SNSClient(AmazonSNSClientBuilder.defaultClient());
+		NotificationService notificationService = NotificationClientFactory.createDefaultClient("default");
+		return new SNSClient(notificationService);
 	}
 
 }

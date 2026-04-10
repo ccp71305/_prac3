@@ -1,15 +1,14 @@
 package com.inttra.mercury.booking.common.listener;
 
-import com.amazonaws.AbortedException;
-import com.amazonaws.services.sqs.model.Message;
-import com.amazonaws.services.sqs.model.ReceiveMessageRequest;
-import com.amazonaws.services.sqs.model.ReceiveMessageResult;
 import com.inttra.mercury.booking.common.messaging.SQSClient;
+import com.inttra.mercury.cloudsdk.messaging.api.QueueMessage;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
-import org.mockito.MockitoAnnotations;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -25,501 +24,395 @@ import java.util.function.Consumer;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 /**
- * Unit tests for SQSListener class to achieve full Sonar coverage.
- * Tests cover all methods, conditions, and edge cases.
+ * Unit tests for SQSListener (cloud-sdk migration).
+ * Tests cover construction, polling, message processing, shutdown, and error handling.
  */
+@ExtendWith(MockitoExtension.class)
 public class SQSListenerTest {
 
     @Mock
     private SQSClient mockSqsClient;
 
-    @Mock
-    private BiConsumer<List<Message>, Consumer<Message>> mockTaskProcessor;
-
     private static final String VALID_QUEUE_URL = "https://sqs.us-east-1.amazonaws.com/123456789/test-queue";
     private static final int WAIT_TIME_SECONDS = 10;
     private static final int MAX_MESSAGES = 5;
 
-    @BeforeEach
-    public void setUp() {
-        MockitoAnnotations.openMocks(this);
-    }
+    // ========================================
+    // Construction tests
+    // ========================================
 
-    @Test
-    public void testConstructor_WithValidQueueUrl() {
-        SQSListener listener = new SQSListener(mockSqsClient, WAIT_TIME_SECONDS, MAX_MESSAGES, 
-                VALID_QUEUE_URL, mockTaskProcessor);
-        
-        assertThat(listener).isNotNull();
-    }
+    @Nested
+    @DisplayName("Constructor")
+    class ConstructorTests {
 
-    @Test
-    public void testConstructor_WithNullQueueUrl_ThrowsException() {
-        assertThatThrownBy(() -> new SQSListener(mockSqsClient, WAIT_TIME_SECONDS, MAX_MESSAGES, 
-                null, mockTaskProcessor))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("Queue URL cannot be null or empty.");
-    }
+        @Test
+        @DisplayName("should create listener with valid queue URL")
+        public void constructor_validQueueUrl() {
+            @SuppressWarnings("unchecked")
+            BiConsumer<List<QueueMessage<String>>, Consumer<QueueMessage<String>>> processor = mock(BiConsumer.class);
 
-    @Test
-    public void testConstructor_WithEmptyQueueUrl_ThrowsException() {
-        assertThatThrownBy(() -> new SQSListener(mockSqsClient, WAIT_TIME_SECONDS, MAX_MESSAGES, 
-                "", mockTaskProcessor))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("Queue URL cannot be null or empty.");
-    }
+            SQSListener listener = new SQSListener(mockSqsClient, WAIT_TIME_SECONDS, MAX_MESSAGES,
+                    VALID_QUEUE_URL, processor);
 
-    @Test
-    public void testShutdown_SetsInterruptedFlag() throws Exception {
-        AtomicBoolean processorCalled = new AtomicBoolean(false);
-        CountDownLatch listenerStarted = new CountDownLatch(1);
-        CountDownLatch shutdownComplete = new CountDownLatch(1);
-        
-        BiConsumer<List<Message>, Consumer<Message>> testProcessor = (messages, consumer) -> {
-            processorCalled.set(true);
-        };
-
-        SQSListener listener = new SQSListener(mockSqsClient, WAIT_TIME_SECONDS, MAX_MESSAGES, 
-                VALID_QUEUE_URL, testProcessor);
-        
-        // Mock empty message list to avoid blocking
-        ReceiveMessageResult emptyResult = new ReceiveMessageResult();
-        emptyResult.setMessages(Collections.emptyList());
-        when(mockSqsClient.receiveMessage(any(ReceiveMessageRequest.class))).thenReturn(emptyResult);
-        
-        // Start listener in separate thread
-        Thread listenerThread = new Thread(() -> {
-            listenerStarted.countDown();
-            listener.startup();
-            shutdownComplete.countDown();
-        });
-        listenerThread.start();
-        
-        // Wait for listener to start
-        assertTrue(listenerStarted.await(2, TimeUnit.SECONDS));
-        
-        // Give it a moment to enter the loop
-        Thread.sleep(100);
-        
-        // Shutdown the listener
-        listener.shutdown();
-        
-        // Wait for shutdown to complete
-        assertTrue(shutdownComplete.await(2, TimeUnit.SECONDS));
-        
-        listenerThread.join(1000);
-        assertFalse(listenerThread.isAlive(), "Listener thread should have stopped");
-    }
-
-    @Test
-    public void testPollAndExecute_WithMessages_ProcessesAndDeletes() throws Exception {
-        Message message1 = new Message();
-        message1.setMessageId("msg-1");
-        message1.setReceiptHandle("receipt-1");
-        message1.setBody("Test message 1");
-
-        Message message2 = new Message();
-        message2.setMessageId("msg-2");
-        message2.setReceiptHandle("receipt-2");
-        message2.setBody("Test message 2");
-
-        List<Message> messages = Arrays.asList(message1, message2);
-        
-        ReceiveMessageResult result = new ReceiveMessageResult();
-        result.setMessages(messages);
-
-        AtomicInteger processedCount = new AtomicInteger(0);
-        List<Message> capturedMessages = new ArrayList<>();
-        
-        BiConsumer<List<Message>, Consumer<Message>> testProcessor = (msgs, consumer) -> {
-            capturedMessages.addAll(msgs);
-            msgs.forEach(msg -> {
-                processedCount.incrementAndGet();
-                consumer.accept(msg);
-            });
-        };
-
-        SQSListener listener = new SQSListener(mockSqsClient, WAIT_TIME_SECONDS, MAX_MESSAGES, 
-                VALID_QUEUE_URL, testProcessor);
-
-        when(mockSqsClient.receiveMessage(any(ReceiveMessageRequest.class))).thenReturn(result);
-
-        ReceiveMessageRequest request = new ReceiveMessageRequest(VALID_QUEUE_URL);
-        request.setWaitTimeSeconds(WAIT_TIME_SECONDS);
-        request.setMaxNumberOfMessages(MAX_MESSAGES);
-
-        listener.pollAndExecute(request);
-
-        assertThat(capturedMessages).hasSize(2);
-        assertThat(processedCount.get()).isEqualTo(2);
-        
-        verify(mockSqsClient, times(1)).receiveMessage(any(ReceiveMessageRequest.class));
-        verify(mockSqsClient, times(1)).deleteMessage(VALID_QUEUE_URL, "receipt-1");
-        verify(mockSqsClient, times(1)).deleteMessage(VALID_QUEUE_URL, "receipt-2");
-    }
-
-    @Test
-    public void testPollAndExecute_WithEmptyMessages_DoesNotProcess() throws Exception {
-        ReceiveMessageResult emptyResult = new ReceiveMessageResult();
-        emptyResult.setMessages(Collections.emptyList());
-
-        AtomicBoolean processorCalled = new AtomicBoolean(false);
-        
-        BiConsumer<List<Message>, Consumer<Message>> testProcessor = (messages, consumer) -> {
-            processorCalled.set(true);
-        };
-
-        SQSListener listener = new SQSListener(mockSqsClient, WAIT_TIME_SECONDS, MAX_MESSAGES, 
-                VALID_QUEUE_URL, testProcessor);
-
-        when(mockSqsClient.receiveMessage(any(ReceiveMessageRequest.class))).thenReturn(emptyResult);
-
-        ReceiveMessageRequest request = new ReceiveMessageRequest(VALID_QUEUE_URL);
-        listener.pollAndExecute(request);
-
-        assertFalse(processorCalled.get(), "Processor should not be called for empty message list");
-        verify(mockSqsClient, never()).deleteMessage(anyString(), anyString());
-    }
-
-    @Test
-    public void testStartup_ProcessesMessagesInLoop() throws Exception {
-        Message message = new Message();
-        message.setMessageId("msg-1");
-        message.setReceiptHandle("receipt-1");
-        message.setBody("Test message");
-
-        ReceiveMessageResult resultWithMessage = new ReceiveMessageResult();
-        resultWithMessage.setMessages(Collections.singletonList(message));
-
-        ReceiveMessageResult emptyResult = new ReceiveMessageResult();
-        emptyResult.setMessages(Collections.emptyList());
-
-        AtomicInteger processedCount = new AtomicInteger(0);
-        CountDownLatch messageProcessed = new CountDownLatch(1);
-        
-        BiConsumer<List<Message>, Consumer<Message>> testProcessor = (messages, consumer) -> {
-            messages.forEach(msg -> {
-                processedCount.incrementAndGet();
-                consumer.accept(msg);
-                messageProcessed.countDown();
-            });
-        };
-
-        SQSListener listener = new SQSListener(mockSqsClient, WAIT_TIME_SECONDS, MAX_MESSAGES, 
-                VALID_QUEUE_URL, testProcessor);
-
-        // Return message once, then empty results
-        when(mockSqsClient.receiveMessage(any(ReceiveMessageRequest.class)))
-                .thenReturn(resultWithMessage)
-                .thenReturn(emptyResult);
-
-        Thread listenerThread = new Thread(() -> listener.startup());
-        listenerThread.start();
-
-        // Wait for message to be processed
-        assertTrue(messageProcessed.await(2, TimeUnit.SECONDS));
-        
-        // Shutdown after processing
-        listener.shutdown();
-        listenerThread.join(2000);
-
-        assertThat(processedCount.get()).isGreaterThanOrEqualTo(1);
-        verify(mockSqsClient, atLeastOnce()).receiveMessage(any(ReceiveMessageRequest.class));
-    }
-
-    @Test
-    public void testStartup_HandlesAbortedException() throws Exception {
-        AtomicBoolean exceptionCaught = new AtomicBoolean(false);
-        
-        BiConsumer<List<Message>, Consumer<Message>> testProcessor = (messages, consumer) -> {
-            // No-op processor
-        };
-
-        SQSListener listener = new SQSListener(mockSqsClient, WAIT_TIME_SECONDS, MAX_MESSAGES, 
-                VALID_QUEUE_URL, testProcessor);
-
-        when(mockSqsClient.receiveMessage(any(ReceiveMessageRequest.class)))
-                .thenAnswer(invocation -> {
-                    exceptionCaught.set(true);
-                    throw new AbortedException("Aborted");
-                });
-
-        Thread listenerThread = new Thread(() -> listener.startup());
-        listenerThread.start();
-
-        // Wait for exception to be caught
-        Thread.sleep(500);
-        
-        // Thread should have stopped due to AbortedException setting interrupted flag
-        listenerThread.join(2000);
-        
-        assertTrue(exceptionCaught.get(), "AbortedException should have been thrown");
-        assertFalse(listenerThread.isAlive(), "Thread should be stopped after AbortedException");
-    }
-
-
-
-    @Test
-    public void testStartup_HandlesGenericException_ContinuesProcessing() throws Exception {
-        AtomicInteger callCount = new AtomicInteger(0);
-        CountDownLatch secondCallMade = new CountDownLatch(2);
-        
-        BiConsumer<List<Message>, Consumer<Message>> testProcessor = (messages, consumer) -> {
-            // No-op processor
-        };
-
-        SQSListener listener = new SQSListener(mockSqsClient, WAIT_TIME_SECONDS, MAX_MESSAGES, 
-                VALID_QUEUE_URL, testProcessor);
-
-        ReceiveMessageResult emptyResult = new ReceiveMessageResult();
-        emptyResult.setMessages(Collections.emptyList());
-
-        when(mockSqsClient.receiveMessage(any(ReceiveMessageRequest.class)))
-                .thenAnswer(invocation -> {
-                    int count = callCount.incrementAndGet();
-                    secondCallMade.countDown();
-                    if (count == 1) {
-                        throw new RuntimeException("Simulated exception");
-                    }
-                    return emptyResult;
-                });
-
-        Thread listenerThread = new Thread(() -> listener.startup());
-        listenerThread.start();
-
-        // Wait for second call (after exception)
-        assertTrue(secondCallMade.await(2, TimeUnit.SECONDS), 
-                "Listener should continue processing after generic exception");
-        
-        listener.shutdown();
-        listenerThread.join(2000);
-
-        assertThat(callCount.get()).isGreaterThanOrEqualTo(2);
-    }
-
-    @Test
-    public void testStartup_ThreadInterrupt_StopsListener() throws Exception {
-        CountDownLatch listenerStarted = new CountDownLatch(1);
-        
-        BiConsumer<List<Message>, Consumer<Message>> testProcessor = (messages, consumer) -> {
-            // No-op processor
-        };
-
-        SQSListener listener = new SQSListener(mockSqsClient, WAIT_TIME_SECONDS, MAX_MESSAGES, 
-                VALID_QUEUE_URL, testProcessor);
-
-        ReceiveMessageResult emptyResult = new ReceiveMessageResult();
-        emptyResult.setMessages(Collections.emptyList());
-        
-        when(mockSqsClient.receiveMessage(any(ReceiveMessageRequest.class)))
-                .thenAnswer(invocation -> {
-                    listenerStarted.countDown();
-                    return emptyResult;
-                });
-
-        Thread listenerThread = new Thread(() -> listener.startup());
-        listenerThread.start();
-
-        // Wait for listener to start
-        assertTrue(listenerStarted.await(2, TimeUnit.SECONDS));
-        
-        // Interrupt the thread
-        listenerThread.interrupt();
-        
-        listenerThread.join(2000);
-        assertFalse(listenerThread.isAlive(), "Thread should stop when interrupted");
-    }
-
-    @Test
-    public void testCreateRequestParams_SetsCorrectValues() throws Exception {
-        SQSListener listener = new SQSListener(mockSqsClient, WAIT_TIME_SECONDS, MAX_MESSAGES, 
-                VALID_QUEUE_URL, mockTaskProcessor);
-
-        ReceiveMessageResult result = new ReceiveMessageResult();
-        result.setMessages(Collections.emptyList());
-        
-        ArgumentCaptor<ReceiveMessageRequest> requestCaptor = 
-                ArgumentCaptor.forClass(ReceiveMessageRequest.class);
-        
-        when(mockSqsClient.receiveMessage(requestCaptor.capture())).thenReturn(result);
-
-        ReceiveMessageRequest request = new ReceiveMessageRequest(VALID_QUEUE_URL);
-        request.setWaitTimeSeconds(WAIT_TIME_SECONDS);
-        request.setMaxNumberOfMessages(MAX_MESSAGES);
-        
-        listener.pollAndExecute(request);
-
-        ReceiveMessageRequest capturedRequest = requestCaptor.getValue();
-        assertThat(capturedRequest.getQueueUrl()).isEqualTo(VALID_QUEUE_URL);
-        assertThat(capturedRequest.getWaitTimeSeconds()).isEqualTo(WAIT_TIME_SECONDS);
-        assertThat(capturedRequest.getMaxNumberOfMessages()).isEqualTo(MAX_MESSAGES);
-    }
-
-    @Test
-    public void testMultipleShutdownCalls_AreSafe() throws Exception {
-        SQSListener listener = new SQSListener(mockSqsClient, WAIT_TIME_SECONDS, MAX_MESSAGES, 
-                VALID_QUEUE_URL, mockTaskProcessor);
-
-        ReceiveMessageResult emptyResult = new ReceiveMessageResult();
-        emptyResult.setMessages(Collections.emptyList());
-        when(mockSqsClient.receiveMessage(any(ReceiveMessageRequest.class))).thenReturn(emptyResult);
-
-        Thread listenerThread = new Thread(() -> listener.startup());
-        listenerThread.start();
-        
-        Thread.sleep(100);
-        
-        // Call shutdown multiple times
-        listener.shutdown();
-        listener.shutdown();
-        listener.shutdown();
-        
-        listenerThread.join(2000);
-        assertFalse(listenerThread.isAlive(), "Thread should stop after shutdown");
-    }
-
-    @Test
-    public void testStartup_WithDifferentWaitTimes() throws Exception {
-        int shortWaitTime = 1;
-        
-        BiConsumer<List<Message>, Consumer<Message>> testProcessor = (messages, consumer) -> {
-            // No-op processor
-        };
-
-        SQSListener listener = new SQSListener(mockSqsClient, shortWaitTime, MAX_MESSAGES, 
-                VALID_QUEUE_URL, testProcessor);
-
-        ReceiveMessageResult emptyResult = new ReceiveMessageResult();
-        emptyResult.setMessages(Collections.emptyList());
-        
-        when(mockSqsClient.receiveMessage(any(ReceiveMessageRequest.class))).thenReturn(emptyResult);
-
-        Thread listenerThread = new Thread(() -> listener.startup());
-        listenerThread.start();
-        
-        Thread.sleep(100);
-        
-        listener.shutdown();
-        listenerThread.join(2000);
-        
-        assertFalse(listenerThread.isAlive());
-        verify(mockSqsClient, atLeastOnce()).receiveMessage(any(ReceiveMessageRequest.class));
-    }
-
-    @Test
-    public void testStartup_WithMaxMessages() throws Exception {
-        int maxMsgs = 10;
-        
-        List<Message> messages = new ArrayList<>();
-        for (int i = 0; i < maxMsgs; i++) {
-            Message msg = new Message();
-            msg.setMessageId("msg-" + i);
-            msg.setReceiptHandle("receipt-" + i);
-            messages.add(msg);
+            assertThat(listener).isNotNull();
         }
 
-        ReceiveMessageResult result = new ReceiveMessageResult();
-        result.setMessages(messages);
+        @Test
+        @DisplayName("should throw when queue URL is null")
+        public void constructor_nullQueueUrl_throws() {
+            @SuppressWarnings("unchecked")
+            BiConsumer<List<QueueMessage<String>>, Consumer<QueueMessage<String>>> processor = mock(BiConsumer.class);
 
-        ReceiveMessageResult emptyResult = new ReceiveMessageResult();
-        emptyResult.setMessages(Collections.emptyList());
+            assertThatThrownBy(() -> new SQSListener(mockSqsClient, WAIT_TIME_SECONDS, MAX_MESSAGES,
+                    null, processor))
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessage("Queue URL cannot be null or empty.");
+        }
 
-        AtomicInteger totalProcessed = new AtomicInteger(0);
-        CountDownLatch allProcessed = new CountDownLatch(maxMsgs);
-        
-        BiConsumer<List<Message>, Consumer<Message>> testProcessor = (msgs, consumer) -> {
-            msgs.forEach(msg -> {
-                totalProcessed.incrementAndGet();
-                consumer.accept(msg);
-                allProcessed.countDown();
-            });
-        };
+        @Test
+        @DisplayName("should throw when queue URL is empty")
+        public void constructor_emptyQueueUrl_throws() {
+            @SuppressWarnings("unchecked")
+            BiConsumer<List<QueueMessage<String>>, Consumer<QueueMessage<String>>> processor = mock(BiConsumer.class);
 
-        SQSListener listener = new SQSListener(mockSqsClient, WAIT_TIME_SECONDS, maxMsgs, 
-                VALID_QUEUE_URL, testProcessor);
-
-        when(mockSqsClient.receiveMessage(any(ReceiveMessageRequest.class)))
-                .thenReturn(result)
-                .thenReturn(emptyResult);
-
-        Thread listenerThread = new Thread(() -> listener.startup());
-        listenerThread.start();
-
-        assertTrue(allProcessed.await(3, TimeUnit.SECONDS));
-        
-        listener.shutdown();
-        listenerThread.join(2000);
-
-        assertThat(totalProcessed.get()).isEqualTo(maxMsgs);
-        verify(mockSqsClient, times(maxMsgs)).deleteMessage(eq(VALID_QUEUE_URL), anyString());
+            assertThatThrownBy(() -> new SQSListener(mockSqsClient, WAIT_TIME_SECONDS, MAX_MESSAGES,
+                    "", processor))
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessage("Queue URL cannot be null or empty.");
+        }
     }
 
-    @Test
-    public void testSubmitMessage_WithProcessorException_HandledGracefully() throws Exception {
-        Message message = new Message();
-        message.setMessageId("msg-1");
-        message.setReceiptHandle("receipt-1");
+    // ========================================
+    // pollAndExecute tests
+    // ========================================
 
-        ReceiveMessageResult result = new ReceiveMessageResult();
-        result.setMessages(Collections.singletonList(message));
+    @Nested
+    @DisplayName("pollAndExecute")
+    class PollAndExecuteTests {
 
-        AtomicBoolean exceptionThrown = new AtomicBoolean(false);
-        
-        BiConsumer<List<Message>, Consumer<Message>> faultyProcessor = (messages, consumer) -> {
-            exceptionThrown.set(true);
-            throw new RuntimeException("Processor failure");
-        };
+        @Test
+        @DisplayName("should process messages and delete them via callback")
+        @SuppressWarnings("unchecked")
+        public void pollAndExecute_withMessages_processesAndDeletes() throws Exception {
+            QueueMessage<String> msg1 = mock(QueueMessage.class);
+            when(msg1.getReceiptHandle()).thenReturn("receipt-1");
 
-        SQSListener listener = new SQSListener(mockSqsClient, WAIT_TIME_SECONDS, MAX_MESSAGES, 
-                VALID_QUEUE_URL, faultyProcessor);
+            QueueMessage<String> msg2 = mock(QueueMessage.class);
+            when(msg2.getReceiptHandle()).thenReturn("receipt-2");
 
-        when(mockSqsClient.receiveMessage(any(ReceiveMessageRequest.class))).thenReturn(result);
+            List<QueueMessage<String>> messages = Arrays.asList(msg1, msg2);
 
-        ReceiveMessageRequest request = new ReceiveMessageRequest(VALID_QUEUE_URL);
-        
-        // Should not throw exception - handled in startup loop
-        assertThatThrownBy(() -> listener.pollAndExecute(request))
-                .isInstanceOf(RuntimeException.class)
-                .hasMessage("Processor failure");
-        
-        assertTrue(exceptionThrown.get());
-    }
+            AtomicInteger processedCount = new AtomicInteger(0);
+            List<QueueMessage<String>> capturedMessages = new ArrayList<>();
 
-    @Test
-    public void testStartup_WithBothInterruptedFlagAndThreadInterrupt() throws Exception {
-        CountDownLatch listenerStarted = new CountDownLatch(1);
-        
-        BiConsumer<List<Message>, Consumer<Message>> testProcessor = (messages, consumer) -> {
-            // No-op processor
-        };
-
-        SQSListener listener = new SQSListener(mockSqsClient, WAIT_TIME_SECONDS, MAX_MESSAGES, 
-                VALID_QUEUE_URL, testProcessor);
-
-        ReceiveMessageResult emptyResult = new ReceiveMessageResult();
-        emptyResult.setMessages(Collections.emptyList());
-        
-        when(mockSqsClient.receiveMessage(any(ReceiveMessageRequest.class)))
-                .thenAnswer(invocation -> {
-                    listenerStarted.countDown();
-                    return emptyResult;
+            BiConsumer<List<QueueMessage<String>>, Consumer<QueueMessage<String>>> testProcessor = (msgs, consumer) -> {
+                capturedMessages.addAll(msgs);
+                msgs.forEach(msg -> {
+                    processedCount.incrementAndGet();
+                    consumer.accept(msg);
                 });
+            };
 
-        Thread listenerThread = new Thread(() -> listener.startup());
-        listenerThread.start();
+            SQSListener listener = new SQSListener(mockSqsClient, WAIT_TIME_SECONDS, MAX_MESSAGES,
+                    VALID_QUEUE_URL, testProcessor);
 
-        assertTrue(listenerStarted.await(2, TimeUnit.SECONDS));
-        
-        // Set both interrupt mechanisms
-        listener.shutdown();
-        listenerThread.interrupt();
-        
-        listenerThread.join(2000);
-        assertFalse(listenerThread.isAlive(), "Thread should stop with both interrupt methods");
+            when(mockSqsClient.receiveMessage(VALID_QUEUE_URL, MAX_MESSAGES, WAIT_TIME_SECONDS))
+                    .thenReturn(messages);
+
+            listener.pollAndExecute();
+
+            assertThat(capturedMessages).hasSize(2);
+            assertThat(processedCount.get()).isEqualTo(2);
+
+            verify(mockSqsClient).receiveMessage(VALID_QUEUE_URL, MAX_MESSAGES, WAIT_TIME_SECONDS);
+            verify(mockSqsClient).deleteMessage(VALID_QUEUE_URL, "receipt-1");
+            verify(mockSqsClient).deleteMessage(VALID_QUEUE_URL, "receipt-2");
+        }
+
+        @Test
+        @DisplayName("should not invoke processor when no messages")
+        @SuppressWarnings("unchecked")
+        public void pollAndExecute_noMessages_doesNotProcess() throws Exception {
+            AtomicBoolean processorCalled = new AtomicBoolean(false);
+
+            BiConsumer<List<QueueMessage<String>>, Consumer<QueueMessage<String>>> testProcessor = (msgs, consumer) -> {
+                processorCalled.set(true);
+            };
+
+            SQSListener listener = new SQSListener(mockSqsClient, WAIT_TIME_SECONDS, MAX_MESSAGES,
+                    VALID_QUEUE_URL, testProcessor);
+
+            when(mockSqsClient.receiveMessage(VALID_QUEUE_URL, MAX_MESSAGES, WAIT_TIME_SECONDS))
+                    .thenReturn(Collections.emptyList());
+
+            listener.pollAndExecute();
+
+            assertFalse(processorCalled.get(), "Processor should not be called for empty message list");
+            verify(mockSqsClient, never()).deleteMessage(anyString(), anyString());
+        }
+
+        @Test
+        @DisplayName("should propagate processor exception")
+        @SuppressWarnings("unchecked")
+        public void pollAndExecute_processorThrows() throws Exception {
+            QueueMessage<String> msg = mock(QueueMessage.class);
+
+            BiConsumer<List<QueueMessage<String>>, Consumer<QueueMessage<String>>> faultyProcessor = (msgs, consumer) -> {
+                throw new RuntimeException("Processor failure");
+            };
+
+            SQSListener listener = new SQSListener(mockSqsClient, WAIT_TIME_SECONDS, MAX_MESSAGES,
+                    VALID_QUEUE_URL, faultyProcessor);
+
+            when(mockSqsClient.receiveMessage(VALID_QUEUE_URL, MAX_MESSAGES, WAIT_TIME_SECONDS))
+                    .thenReturn(Collections.singletonList(msg));
+
+            assertThatThrownBy(() -> listener.pollAndExecute())
+                    .isInstanceOf(RuntimeException.class)
+                    .hasMessage("Processor failure");
+        }
+    }
+
+    // ========================================
+    // shutdown tests
+    // ========================================
+
+    @Nested
+    @DisplayName("shutdown")
+    class ShutdownTests {
+
+        @Test
+        @DisplayName("should stop listener when shutdown is called")
+        @SuppressWarnings("unchecked")
+        public void shutdown_stopsListener() throws Exception {
+            CountDownLatch listenerStarted = new CountDownLatch(1);
+            CountDownLatch shutdownComplete = new CountDownLatch(1);
+
+            BiConsumer<List<QueueMessage<String>>, Consumer<QueueMessage<String>>> testProcessor = (msgs, consumer) -> {};
+
+            SQSListener listener = new SQSListener(mockSqsClient, WAIT_TIME_SECONDS, MAX_MESSAGES,
+                    VALID_QUEUE_URL, testProcessor);
+
+            when(mockSqsClient.receiveMessage(VALID_QUEUE_URL, MAX_MESSAGES, WAIT_TIME_SECONDS))
+                    .thenAnswer(invocation -> {
+                        listenerStarted.countDown();
+                        return Collections.emptyList();
+                    });
+
+            Thread listenerThread = new Thread(() -> {
+                listener.startup();
+                shutdownComplete.countDown();
+            });
+            listenerThread.start();
+
+            assertTrue(listenerStarted.await(2, TimeUnit.SECONDS));
+            Thread.sleep(100);
+
+            listener.shutdown();
+
+            assertTrue(shutdownComplete.await(2, TimeUnit.SECONDS));
+            listenerThread.join(1000);
+            assertFalse(listenerThread.isAlive(), "Listener thread should have stopped");
+        }
+
+        @Test
+        @DisplayName("multiple shutdown calls are safe")
+        @SuppressWarnings("unchecked")
+        public void shutdown_multipleCalls_safe() throws Exception {
+            BiConsumer<List<QueueMessage<String>>, Consumer<QueueMessage<String>>> testProcessor = (msgs, consumer) -> {};
+
+            SQSListener listener = new SQSListener(mockSqsClient, WAIT_TIME_SECONDS, MAX_MESSAGES,
+                    VALID_QUEUE_URL, testProcessor);
+
+            when(mockSqsClient.receiveMessage(VALID_QUEUE_URL, MAX_MESSAGES, WAIT_TIME_SECONDS))
+                    .thenReturn(Collections.emptyList());
+
+            Thread listenerThread = new Thread(() -> listener.startup());
+            listenerThread.start();
+            Thread.sleep(100);
+
+            listener.shutdown();
+            listener.shutdown();
+            listener.shutdown();
+
+            listenerThread.join(2000);
+            assertFalse(listenerThread.isAlive(), "Thread should stop after shutdown");
+        }
+    }
+
+    // ========================================
+    // startup loop tests
+    // ========================================
+
+    @Nested
+    @DisplayName("startup")
+    class StartupTests {
+
+        @Test
+        @DisplayName("should process messages in loop until shutdown")
+        @SuppressWarnings("unchecked")
+        public void startup_processesInLoop() throws Exception {
+            QueueMessage<String> message = mock(QueueMessage.class);
+            when(message.getReceiptHandle()).thenReturn("receipt-1");
+
+            AtomicInteger processedCount = new AtomicInteger(0);
+            CountDownLatch messageProcessed = new CountDownLatch(1);
+
+            BiConsumer<List<QueueMessage<String>>, Consumer<QueueMessage<String>>> testProcessor = (msgs, consumer) -> {
+                msgs.forEach(msg -> {
+                    processedCount.incrementAndGet();
+                    consumer.accept(msg);
+                    messageProcessed.countDown();
+                });
+            };
+
+            SQSListener listener = new SQSListener(mockSqsClient, WAIT_TIME_SECONDS, MAX_MESSAGES,
+                    VALID_QUEUE_URL, testProcessor);
+
+            when(mockSqsClient.receiveMessage(VALID_QUEUE_URL, MAX_MESSAGES, WAIT_TIME_SECONDS))
+                    .thenReturn(Collections.singletonList(message))
+                    .thenReturn(Collections.emptyList());
+
+            Thread listenerThread = new Thread(() -> listener.startup());
+            listenerThread.start();
+
+            assertTrue(messageProcessed.await(2, TimeUnit.SECONDS));
+
+            listener.shutdown();
+            listenerThread.join(2000);
+
+            assertThat(processedCount.get()).isGreaterThanOrEqualTo(1);
+            verify(mockSqsClient, atLeastOnce()).receiveMessage(VALID_QUEUE_URL, MAX_MESSAGES, WAIT_TIME_SECONDS);
+        }
+
+        @Test
+        @DisplayName("should handle generic exceptions and continue processing")
+        @SuppressWarnings("unchecked")
+        public void startup_handlesGenericException_continues() throws Exception {
+            AtomicInteger callCount = new AtomicInteger(0);
+            CountDownLatch secondCallMade = new CountDownLatch(2);
+
+            BiConsumer<List<QueueMessage<String>>, Consumer<QueueMessage<String>>> testProcessor = (msgs, consumer) -> {};
+
+            SQSListener listener = new SQSListener(mockSqsClient, WAIT_TIME_SECONDS, MAX_MESSAGES,
+                    VALID_QUEUE_URL, testProcessor);
+
+            when(mockSqsClient.receiveMessage(VALID_QUEUE_URL, MAX_MESSAGES, WAIT_TIME_SECONDS))
+                    .thenAnswer(invocation -> {
+                        int count = callCount.incrementAndGet();
+                        secondCallMade.countDown();
+                        if (count == 1) {
+                            throw new RuntimeException("Simulated exception");
+                        }
+                        return Collections.emptyList();
+                    });
+
+            Thread listenerThread = new Thread(() -> listener.startup());
+            listenerThread.start();
+
+            assertTrue(secondCallMade.await(2, TimeUnit.SECONDS),
+                    "Listener should continue processing after generic exception");
+
+            listener.shutdown();
+            listenerThread.join(2000);
+
+            assertThat(callCount.get()).isGreaterThanOrEqualTo(2);
+        }
+
+        @Test
+        @DisplayName("should stop listener when thread is interrupted")
+        @SuppressWarnings("unchecked")
+        public void startup_threadInterrupt_stopsListener() throws Exception {
+            CountDownLatch listenerStarted = new CountDownLatch(1);
+
+            BiConsumer<List<QueueMessage<String>>, Consumer<QueueMessage<String>>> testProcessor = (msgs, consumer) -> {};
+
+            SQSListener listener = new SQSListener(mockSqsClient, WAIT_TIME_SECONDS, MAX_MESSAGES,
+                    VALID_QUEUE_URL, testProcessor);
+
+            when(mockSqsClient.receiveMessage(VALID_QUEUE_URL, MAX_MESSAGES, WAIT_TIME_SECONDS))
+                    .thenAnswer(invocation -> {
+                        listenerStarted.countDown();
+                        return Collections.emptyList();
+                    });
+
+            Thread listenerThread = new Thread(() -> listener.startup());
+            listenerThread.start();
+
+            assertTrue(listenerStarted.await(2, TimeUnit.SECONDS));
+
+            listenerThread.interrupt();
+
+            listenerThread.join(2000);
+            assertFalse(listenerThread.isAlive(), "Thread should stop when interrupted");
+        }
+
+        @Test
+        @DisplayName("should handle InterruptedException and stop")
+        @SuppressWarnings("unchecked")
+        public void startup_interruptedException_stops() throws Exception {
+            BiConsumer<List<QueueMessage<String>>, Consumer<QueueMessage<String>>> testProcessor = (msgs, consumer) -> {};
+
+            SQSListener listener = new SQSListener(mockSqsClient, WAIT_TIME_SECONDS, MAX_MESSAGES,
+                    VALID_QUEUE_URL, testProcessor);
+
+            when(mockSqsClient.receiveMessage(VALID_QUEUE_URL, MAX_MESSAGES, WAIT_TIME_SECONDS))
+                    .thenAnswer(invocation -> {
+                        throw new InterruptedException("Thread interrupted");
+                    });
+
+            Thread listenerThread = new Thread(() -> listener.startup());
+            listenerThread.start();
+
+            listenerThread.join(2000);
+            assertFalse(listenerThread.isAlive(), "Thread should stop after InterruptedException");
+        }
+
+        @Test
+        @DisplayName("should process batch of max messages")
+        @SuppressWarnings("unchecked")
+        public void startup_processesMaxMessages() throws Exception {
+            int maxMsgs = 10;
+
+            List<QueueMessage<String>> messages = new ArrayList<>();
+            for (int i = 0; i < maxMsgs; i++) {
+                QueueMessage<String> msg = mock(QueueMessage.class);
+                when(msg.getReceiptHandle()).thenReturn("receipt-" + i);
+                messages.add(msg);
+            }
+
+            AtomicInteger totalProcessed = new AtomicInteger(0);
+            CountDownLatch allProcessed = new CountDownLatch(maxMsgs);
+
+            BiConsumer<List<QueueMessage<String>>, Consumer<QueueMessage<String>>> testProcessor = (msgs, consumer) -> {
+                msgs.forEach(msg -> {
+                    totalProcessed.incrementAndGet();
+                    consumer.accept(msg);
+                    allProcessed.countDown();
+                });
+            };
+
+            SQSListener listener = new SQSListener(mockSqsClient, WAIT_TIME_SECONDS, maxMsgs,
+                    VALID_QUEUE_URL, testProcessor);
+
+            when(mockSqsClient.receiveMessage(VALID_QUEUE_URL, maxMsgs, WAIT_TIME_SECONDS))
+                    .thenReturn(messages)
+                    .thenReturn(Collections.emptyList());
+
+            Thread listenerThread = new Thread(() -> listener.startup());
+            listenerThread.start();
+
+            assertTrue(allProcessed.await(3, TimeUnit.SECONDS));
+
+            listener.shutdown();
+            listenerThread.join(2000);
+
+            assertThat(totalProcessed.get()).isEqualTo(maxMsgs);
+            verify(mockSqsClient, times(maxMsgs)).deleteMessage(eq(VALID_QUEUE_URL), anyString());
+        }
     }
 }

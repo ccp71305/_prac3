@@ -1,6 +1,5 @@
 package com.inttra.mercury.booking.inbound;
 
-import com.amazonaws.services.sqs.model.Message;
 import com.codahale.metrics.annotation.Timed;
 import com.fasterxml.jackson.core.JsonFactory;
 import com.fasterxml.jackson.core.JsonParser;
@@ -57,6 +56,7 @@ import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.booking.validation.ValidationError;
+import com.inttra.mercury.cloudsdk.messaging.api.QueueMessage;
 import com.inttra.mercury.util.CollectionSupport;
 import jakarta.inject.Named;
 import jakarta.validation.constraints.NotNull;
@@ -140,7 +140,7 @@ public class BookingProcessorTask {
     }
 
     @Timed
-	public Future<?> process(List<Message> messages, Consumer<Message> successCallback) {
+	public Future<?> process(List<QueueMessage<String>> messages, Consumer<QueueMessage<String>> successCallback) {
         return executor.submit(() -> {execute(messages, successCallback);});
     }
 
@@ -169,12 +169,12 @@ public class BookingProcessorTask {
 	}
 
 	@Timed
-    public BookingResult execute(Message message, Consumer<Message> successCallback) {
+    public BookingResult execute(QueueMessage<String> message, Consumer<QueueMessage<String>> successCallback) {
     	return execute(message, successCallback, new ArrayList<ValidationError>());
     }
     
     @Timed
-    public BookingResult execute(Message message, Consumer<Message> successCallback, List<ValidationError> errors) {
+    public BookingResult execute(QueueMessage<String> message, Consumer<QueueMessage<String>> successCallback, List<ValidationError> errors) {
     	MetaData metaData = null;
     	Event inbound = null;
     	boolean success = true;
@@ -182,7 +182,7 @@ public class BookingProcessorTask {
     	Map<String, String> tokens = new HashMap<>();
     	tokens.put(EventGenerator.TOKEN_IGNORED, "false");
     	try {
-    		metaData = Json.fromJsonString(message.getBody(), MetaData.class);
+    		metaData = Json.fromJsonString(message.getPayload(), MetaData.class);
     		String bucketName = metaData.getBucket();
     		String fileName = metaData.getFileName();
     		String responseString;
@@ -445,7 +445,7 @@ public class BookingProcessorTask {
 
     }
 
-    private BookingResult executeCPD(MetaData metaData, Message message, Map<String, String> tokens, String annotations, String contextCode, boolean isStructuralError, String responseString, List<ValidationError> errors) throws Exception {
+    private BookingResult executeCPD(MetaData metaData, QueueMessage<String> message, Map<String, String> tokens, String annotations, String contextCode, boolean isStructuralError, String responseString, List<ValidationError> errors) throws Exception {
     	ConfirmPendingMessage carrierRequest = customDeserialize(ConfirmPendingMessage.class, responseString, errors);
 
 	    //throw error if State is missing
@@ -488,9 +488,8 @@ public class BookingProcessorTask {
 					
 					metaData.getProjections().put(MetaData.Projection.IS_NON_INTTRA_BOOKING, String.valueOf(Boolean.TRUE));
 					log.info("Proceed to process non-inttra booking for Carrier for workflowId {}",Booking.getWorkflowId(metaData));
-					// serialize and set Message body
-					String metaDataToJson = Json.toJsonString(metaData);
-					message.setBody(metaDataToJson);
+					// metaData object is already updated with IS_NON_INTTRA_BOOKING projection above;
+					// QueueMessage is immutable, so we no longer call message.setBody() here.
 					if (identityIsInttra()) {
 						// TODO redirect to NIB SQS to separate NIB and INTTRA booking processing - separate story
 					}
@@ -582,10 +581,10 @@ public class BookingProcessorTask {
 	}
     
     @Timed
-    public void execute(List<Message> messages, Consumer<Message> successCallback) {
+    public void execute(List<QueueMessage<String>> messages, Consumer<QueueMessage<String>> successCallback) {
     	log.debug("Processing Messages: ");
     	if (messages != null && !messages.isEmpty()) {
-    		for (Message message : messages) {
+    		for (QueueMessage<String> message : messages) {
     			try {
     				execute(message, successCallback);
     			} catch (Exception e) {

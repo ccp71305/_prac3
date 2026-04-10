@@ -1,6 +1,6 @@
 package com.inttra.mercury.booking.service;
 
-import com.amazonaws.services.dynamodbv2.model.AmazonDynamoDBException;
+import software.amazon.awssdk.services.dynamodb.model.DynamoDbException;
 import com.google.common.base.Strings;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.carrierspotrates.model.canonical.SaveSpotRateRef;
@@ -49,8 +49,7 @@ import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.booking.validation.ValidationContext;
-import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
-import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKey;
+import com.inttra.mercury.booking.exceptions.DBRecordNotFoundException;
 import com.inttra.mercury.util.CollectionSupport;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
@@ -326,7 +325,7 @@ public class BookingService {
                 log.info("Saving to db for workflowId {}",Booking.getWorkflowId(metaData));
                 bookingDetailDao.save(detail);
                 break;
-            } catch (AmazonDynamoDBException awsException) {
+            } catch (DynamoDbException awsException) {
                 ++noOfRetries;
                 if (noOfRetries > config.getDynamoExceptionMaxRetryCount()) {
                     log.error("Retries exhausted for workflowId {}", Booking.getWorkflowId(metaData));
@@ -1084,11 +1083,7 @@ public class BookingService {
     public BookingResult delete(String inttraRef) throws DBRecordNotFoundException {
         Booking booking = getBooking(inttraRef);
         for (BookingDetail bookingDetail : booking.getDetails()) {
-            final DynamoHashAndSortKey<String, String> id = BookingDetail.builder()
-                    .bookingId(bookingDetail.getBookingId())
-                    .sequenceNumber(bookingDetail.getSequenceNumber())
-                    .build();
-            bookingDetailDao.deleteById(id);
+            bookingDetailDao.delete(bookingDetail.getBookingId(), bookingDetail.getSequenceNumber());
             log.info(String.format("Deleted booking with bookingID: %s, sequenceNumber: %s, sequenceNumber: %s",
                     bookingDetail.getBookingId(), bookingDetail.getInttraReferenceNumber(), bookingDetail.getSequenceNumber()));
         }

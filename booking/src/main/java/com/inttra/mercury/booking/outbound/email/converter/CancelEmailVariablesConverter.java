@@ -4,19 +4,19 @@ import com.google.inject.Inject;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
-import com.inttra.mercury.email.module.EmailSenderConfig;
+import com.inttra.mercury.booking.config.BookingEmailConfig;
 
 import java.time.Clock;
 import java.util.HashMap;
 import java.util.Map;
 
 public class CancelEmailVariablesConverter {
-    private EmailSenderConfig emailSenderConfig;
+    private BookingEmailConfig bookingEmailConfig;
     private Clock clock;
 
     @Inject
-    public CancelEmailVariablesConverter(EmailSenderConfig emailSenderConfig, Clock clock) {
-        this.emailSenderConfig = emailSenderConfig;
+    public CancelEmailVariablesConverter(BookingEmailConfig bookingEmailConfig, Clock clock) {
+        this.bookingEmailConfig = bookingEmailConfig;
         this.clock = clock;
     }
 
@@ -25,7 +25,7 @@ public class CancelEmailVariablesConverter {
                                        Integer version) {
         Map<String, Object> vars = new HashMap<>();
 
-        vars.put("sourceEmail", emailSenderConfig.getSourceEmail());
+        vars.put("sourceEmail", bookingEmailConfig.getSourceEmail());
         vars.put("ProcessedTimeInGMT", VariablesConverterSupport.generateProcessedTime(clock));
         vars.put("Contract", contract);
         vars.put("Channel", channel);

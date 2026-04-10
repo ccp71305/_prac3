@@ -2,7 +2,6 @@ package com.inttra.mercury.booking.model.INTTRACommon.Artifacts;
 
 import java.time.LocalDateTime;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
@@ -16,7 +15,6 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = true)
-@DynamoDBDocument
 @AllArgsConstructor
 public class LocationDate extends Date {
 

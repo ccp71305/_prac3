@@ -1,7 +1,5 @@
 package com.inttra.mercury.booking.outbound.services;
 
-import com.amazonaws.services.s3.model.PutObjectResult;
-import com.amazonaws.services.sqs.model.SendMessageResult;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.booking.common.event.DummyEventPublisher;
@@ -53,11 +51,8 @@ public class TransformerServiceTest {
         SQSClient sqsClient = Mockito.mock(SQSClient.class);
         S3WorkspaceService s3Service = Mockito.mock(S3WorkspaceService.class);
         IntegrationProfileFormatService ipfService = Mockito.mock(IntegrationProfileFormatService.class);
-        PutObjectResult putObjectResult = new PutObjectResult();
-        SendMessageResult sendMessageResult = new SendMessageResult();
-
         Mockito.when(s3Service.putObject(Mockito.anyString(), Mockito.anyString(), Mockito.anyString()))
-                .thenReturn(putObjectResult);
+                .thenReturn(true);
         Mockito.doNothing().when(sqsClient).sendMessage(Mockito.anyString(), Mockito.anyString());
 
         EventGenerator eventGenerator = new EventGenerator();
