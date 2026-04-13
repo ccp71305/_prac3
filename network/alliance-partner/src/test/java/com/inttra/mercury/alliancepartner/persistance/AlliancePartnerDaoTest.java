@@ -19,6 +19,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.inttra.mercury.alliancepartner.model.AlliancePartner;
+import com.inttra.mercury.alliancepartner.model.AlliancePartnerType;
 
 import org.mockito.invocation.Invocation;
 
@@ -130,6 +131,28 @@ class AlliancePartnerDaoTest {
         verify(alliancePartnerMapper).getAlliancePartner(999);
     }
 
+    @Test
+    void editAlliancePartner_delegatesToMapperAndReturnsRefreshedEntity() {
+        AlliancePartner payload = new AlliancePartner();
+        payload.setId(42);
+        payload.setAlliancePartnerType(AlliancePartnerType.RESELLER.getValue());
+
+        AlliancePartner refreshed = new AlliancePartner();
+        refreshed.setId(42);
+        refreshed.setAlliancePartnerType(AlliancePartnerType.INTERMEDIARY.getValue());
+        when(alliancePartnerMapper.getAlliancePartner(42)).thenReturn(refreshed);
+
+        AlliancePartner actual = invokeEditAlliancePartner(42, payload, "testUser");
+
+        assertSame(refreshed, actual);
+        Invocation invocation = findInvocationByMethodName(alliancePartnerMapper, "editAlliancePartner");
+        assertNotNull(invocation,
+                "Expected AlliancePartnerMapper.editAlliancePartner(Integer, AlliancePartner, String, Date) to be invoked");
+        assertEquals(Integer.valueOf(42), invocation.getArgument(0));
+        assertSame(payload, invocation.getArgument(1));
+        assertEquals("testUser", invocation.getArgument(2));
+    }
+
     private void invokeMapPartners(Integer alliancePartnerId, AlliancePartner alliancePartner, String updatedBy) {
         try {
             Method method = AlliancePartnerDao.class.getMethod("mapPartners", Integer.class, AlliancePartner.class,
@@ -147,6 +170,27 @@ class AlliancePartnerDaoTest {
                 throw runtimeException;
             }
             throw new AssertionError("AlliancePartnerDao.mapPartners threw checked exception", cause);
+        }
+    }
+
+    private AlliancePartner invokeEditAlliancePartner(Integer alliancePartnerId, AlliancePartner alliancePartner,
+            String updatedBy) {
+        try {
+            Method method = AlliancePartnerDao.class.getMethod("editAlliancePartner", Integer.class,
+                    AlliancePartner.class, String.class);
+            return (AlliancePartner) method.invoke(dao, alliancePartnerId, alliancePartner, updatedBy);
+        } catch (NoSuchMethodException e) {
+            throw new AssertionError(
+                    "Expected AlliancePartnerDao.editAlliancePartner(Integer, AlliancePartner, String) to exist",
+                    e);
+        } catch (IllegalAccessException e) {
+            throw new AssertionError("Unable to access AlliancePartnerDao.editAlliancePartner", e);
+        } catch (InvocationTargetException e) {
+            Throwable cause = e.getCause();
+            if (cause instanceof RuntimeException runtimeException) {
+                throw runtimeException;
+            }
+            throw new AssertionError("AlliancePartnerDao.editAlliancePartner threw checked exception", cause);
         }
     }
 

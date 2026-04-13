@@ -23,6 +23,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.inttra.mercury.alliancepartner.model.AlliancePartner;
+import com.inttra.mercury.alliancepartner.model.AlliancePartnerType;
 import com.inttra.mercury.alliancepartner.persistance.AlliancePartnerDao;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
@@ -493,6 +494,95 @@ class AlliancePartnerServiceTest {
     }
 
     @Test
+    void editAlliancePartner_normalizesTypeAndDelegatesToDao() {
+        AlliancePartner payload = new AlliancePartner();
+        payload.setId(12);
+        payload.setAlliancePartnerType("  intermediary  ");
+        when(inttraPrincipal.calcFullName()).thenReturn("Test User");
+
+        AlliancePartner refreshed = new AlliancePartner();
+        refreshed.setId(12);
+        refreshed.setAlliancePartnerType(AlliancePartnerType.INTERMEDIARY.getValue());
+        when(alliancePartnerDao.getAlliancePartner(12)).thenReturn(refreshed);
+
+        AlliancePartner actual = invokeEditAlliancePartner(12, payload, inttraPrincipal);
+
+        assertSame(refreshed, actual);
+        Invocation invocation = findInvocationByMethodName(alliancePartnerDao, "editAlliancePartner");
+        assertNotNull(invocation,
+                "Expected AlliancePartnerDao.editAlliancePartner(Integer, AlliancePartner, String) to be invoked");
+        assertEquals(Integer.valueOf(12), invocation.getArgument(0));
+        assertSame(payload, invocation.getArgument(1));
+        assertEquals("Test User", invocation.getArgument(2));
+        assertEquals(AlliancePartnerType.INTERMEDIARY.getValue(), payload.getAlliancePartnerType());
+    }
+
+    @Test
+    void editAlliancePartner_throwsWhenPathAndPayloadIdDoNotMatch() {
+        AlliancePartner payload = new AlliancePartner();
+        payload.setId(99);
+        payload.setAlliancePartnerType("Reseller");
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeEditAlliancePartner(1, payload, inttraPrincipal));
+
+        assertEquals(400, exception.getResponse().getStatus());
+        verify(alliancePartnerDao, never()).getAlliancePartner(1);
+    }
+
+    @Test
+    void editAlliancePartner_throwsWhenTypeMissingNull() {
+        AlliancePartner payload = new AlliancePartner();
+        payload.setId(1);
+        payload.setAlliancePartnerType(null);
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeEditAlliancePartner(1, payload, inttraPrincipal));
+
+        assertEquals(400, exception.getResponse().getStatus());
+        verify(alliancePartnerDao, never()).getAlliancePartner(1);
+    }
+
+    @Test
+    void editAlliancePartner_throwsWhenTypeBlank() {
+        AlliancePartner payload = new AlliancePartner();
+        payload.setId(1);
+        payload.setAlliancePartnerType("   ");
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeEditAlliancePartner(1, payload, inttraPrincipal));
+
+        assertEquals(400, exception.getResponse().getStatus());
+        verify(alliancePartnerDao, never()).getAlliancePartner(1);
+    }
+
+    @Test
+    void editAlliancePartner_throwsWhenTypeInvalid() {
+        AlliancePartner payload = new AlliancePartner();
+        payload.setId(1);
+        payload.setAlliancePartnerType("invalid-type");
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeEditAlliancePartner(1, payload, inttraPrincipal));
+
+        assertEquals(400, exception.getResponse().getStatus());
+        verify(alliancePartnerDao, never()).getAlliancePartner(1);
+    }
+
+    @Test
+    void editAlliancePartner_throwsWhenAlliancePartnerNotFound() {
+        AlliancePartner payload = new AlliancePartner();
+        payload.setId(1);
+        payload.setAlliancePartnerType("Reseller");
+        when(alliancePartnerDao.getAlliancePartner(1)).thenReturn(null);
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeEditAlliancePartner(1, payload, inttraPrincipal));
+
+        assertEquals(400, exception.getResponse().getStatus());
+    }
+
+    @Test
     void getAlliancePartner_returnsNull_whenDaoReturnsNull() {
         when(alliancePartnerDao.getAlliancePartner(404)).thenReturn(null);
 
@@ -520,6 +610,27 @@ class AlliancePartnerServiceTest {
                 throw runtimeException;
             }
             throw new AssertionError("AlliancePartnerService.mapPartners threw checked exception", cause);
+        }
+    }
+
+    private AlliancePartner invokeEditAlliancePartner(Integer alliancePartnerId, AlliancePartner alliancePartner,
+            InttraPrincipal principal) {
+        try {
+            Method method = AlliancePartnerService.class.getMethod("editAlliancePartner", Integer.class,
+                    AlliancePartner.class, InttraPrincipal.class);
+            return (AlliancePartner) method.invoke(service, alliancePartnerId, alliancePartner, principal);
+        } catch (NoSuchMethodException e) {
+            throw new AssertionError(
+                    "Expected AlliancePartnerService.editAlliancePartner(Integer, AlliancePartner, InttraPrincipal) to exist",
+                    e);
+        } catch (IllegalAccessException e) {
+            throw new AssertionError("Unable to access AlliancePartnerService.editAlliancePartner", e);
+        } catch (InvocationTargetException e) {
+            Throwable cause = e.getCause();
+            if (cause instanceof RuntimeException runtimeException) {
+                throw runtimeException;
+            }
+            throw new AssertionError("AlliancePartnerService.editAlliancePartner threw checked exception", cause);
         }
     }
 

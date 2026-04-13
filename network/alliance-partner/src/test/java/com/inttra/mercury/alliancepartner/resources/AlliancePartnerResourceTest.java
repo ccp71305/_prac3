@@ -22,6 +22,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.inttra.mercury.alliancepartner.model.AlliancePartner;
+import com.inttra.mercury.alliancepartner.model.AlliancePartnerType;
 import com.inttra.mercury.alliancepartner.services.AlliancePartnerService;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
@@ -164,6 +165,57 @@ class AlliancePartnerResourceTest {
 
         assertSame(expected, actual);
         verify(alliancePartnerService).createAlliancePartner(payload, inttraPrincipal);
+    }
+
+    @Test
+    void editAlliancePartner_delegatesIdPayloadAndPrincipalToService() {
+        when(securityContext.getUserPrincipal()).thenReturn(inttraPrincipal);
+        AlliancePartner payload = new AlliancePartner();
+        payload.setId(99);
+        payload.setAlliancePartnerType("intermediary");
+
+        AlliancePartner actual = invokeEditAlliancePartner(99, payload);
+
+        assertSame(null, actual);
+        Invocation invocation = findInvocationByMethodName(alliancePartnerService, "editAlliancePartner");
+        assertNotNull(invocation,
+                "Expected AlliancePartnerService.editAlliancePartner(Integer, AlliancePartner, InttraPrincipal) to be invoked");
+        assertEquals(Integer.valueOf(99), invocation.getArgument(0));
+        assertSame(payload, invocation.getArgument(1));
+        assertSame(inttraPrincipal, invocation.getArgument(2));
+    }
+
+    @Test
+    void editAlliancePartner_throwsWhenTypeMissingNull() {
+        when(securityContext.getUserPrincipal()).thenReturn(inttraPrincipal);
+        AlliancePartner payload = new AlliancePartner();
+        payload.setId(99);
+        payload.setAlliancePartnerType(null);
+
+        assertThrows(IllegalArgumentException.class, () -> invokeEditAlliancePartner(99, payload));
+        assertSame(null, findInvocationByMethodName(alliancePartnerService, "editAlliancePartner"));
+    }
+
+    @Test
+    void editAlliancePartner_throwsWhenTypeBlank() {
+        when(securityContext.getUserPrincipal()).thenReturn(inttraPrincipal);
+        AlliancePartner payload = new AlliancePartner();
+        payload.setId(99);
+        payload.setAlliancePartnerType("   ");
+
+        assertThrows(IllegalArgumentException.class, () -> invokeEditAlliancePartner(99, payload));
+        assertSame(null, findInvocationByMethodName(alliancePartnerService, "editAlliancePartner"));
+    }
+
+    @Test
+    void editAlliancePartner_throwsWhenTypeInvalid() {
+        when(securityContext.getUserPrincipal()).thenReturn(inttraPrincipal);
+        AlliancePartner payload = new AlliancePartner();
+        payload.setId(99);
+        payload.setAlliancePartnerType("not-a-valid-type");
+
+        assertThrows(IllegalArgumentException.class, () -> invokeEditAlliancePartner(99, payload));
+        assertSame(null, findInvocationByMethodName(alliancePartnerService, "editAlliancePartner"));
     }
 
     @Test
@@ -311,6 +363,26 @@ class AlliancePartnerResourceTest {
                 throw runtimeException;
             }
             throw new AssertionError("AlliancePartnerResource.mapPartners threw checked exception", cause);
+        }
+    }
+
+    private AlliancePartner invokeEditAlliancePartner(Integer alliancePartnerId, AlliancePartner alliancePartner) {
+        try {
+            Method method = AlliancePartnerResource.class.getMethod("editAlliancePartner", SecurityContext.class,
+                    Integer.class, AlliancePartner.class);
+            return (AlliancePartner) method.invoke(resource, securityContext, alliancePartnerId, alliancePartner);
+        } catch (NoSuchMethodException e) {
+            throw new AssertionError(
+                    "Expected AlliancePartnerResource.editAlliancePartner(SecurityContext, Integer, AlliancePartner) to exist",
+                    e);
+        } catch (IllegalAccessException e) {
+            throw new AssertionError("Unable to access AlliancePartnerResource.editAlliancePartner", e);
+        } catch (InvocationTargetException e) {
+            Throwable cause = e.getCause();
+            if (cause instanceof RuntimeException runtimeException) {
+                throw runtimeException;
+            }
+            throw new AssertionError("AlliancePartnerResource.editAlliancePartner threw checked exception", cause);
         }
     }
 
