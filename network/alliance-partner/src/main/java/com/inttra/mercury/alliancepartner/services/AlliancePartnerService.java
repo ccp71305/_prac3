@@ -3,6 +3,7 @@ package com.inttra.mercury.alliancepartner.services;
 import com.inttra.mercury.alliancepartner.model.AlliancePartner;
 import com.inttra.mercury.alliancepartner.model.AlliancePartnerType;
 import com.inttra.mercury.alliancepartner.persistance.AlliancePartnerDao;
+import com.inttra.mercury.audittrail.service.AuditTrailService;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
@@ -27,11 +28,14 @@ public class AlliancePartnerService {
 
     private final AlliancePartnerDao alliancePartnerDao;
     private final MercuryCompanyService mercuryCompanyService;
+    private final AuditTrailService auditTrailService;
 
     @Inject
-    public AlliancePartnerService(AlliancePartnerDao alliancePartnerDao, MercuryCompanyService mercuryCompanyService) {
+    public AlliancePartnerService(AlliancePartnerDao alliancePartnerDao, MercuryCompanyService mercuryCompanyService,
+            AuditTrailService auditTrailService) {
         this.alliancePartnerDao = alliancePartnerDao;
         this.mercuryCompanyService = mercuryCompanyService;
+        this.auditTrailService = auditTrailService;
     }
 
     public AlliancePartnerDao getAlliancePartnerDao() {
@@ -56,8 +60,12 @@ public class AlliancePartnerService {
             InttraPrincipal inttraPrincipal) {
 
         validatePartnerMapping(alliancePartnerId, alliancePartner);
+        AlliancePartner existingAlliancePartner = alliancePartnerDao.getAlliancePartner(alliancePartnerId);
         alliancePartnerDao.mapPartners(alliancePartnerId, alliancePartner, inttraPrincipal.calcFullName());
-        return alliancePartnerDao.getAlliancePartner(alliancePartnerId);
+        AlliancePartner updatedAlliancePartner = alliancePartnerDao.getAlliancePartner(alliancePartnerId);
+        auditTrailService
+            .addAuditTrails(existingAlliancePartner.getAuditTrailsOnUpdate(inttraPrincipal, updatedAlliancePartner));
+        return updatedAlliancePartner;
     }
 
     @Transactional
@@ -87,7 +95,9 @@ public class AlliancePartnerService {
         }
 
         alliancePartnerDao.demapPartners(alliancePartnerId, networkParticipantId);
-        return alliancePartnerDao.getAlliancePartner(alliancePartnerId);
+        AlliancePartner updatedAlliancePartner = alliancePartnerDao.getAlliancePartner(alliancePartnerId);
+        auditTrailService.addAuditTrails(existingPartner.getAuditTrailsOnUpdate(inttraPrincipal, updatedAlliancePartner));
+        return updatedAlliancePartner;
     }
 
     private void validatePartnerMapping(Integer alliancePartnerId, AlliancePartner alliancePartner) {
@@ -185,7 +195,9 @@ public class AlliancePartnerService {
         alliancePartner.setCreatedOn(now);
         alliancePartner.setUpdatedOn(now);
         alliancePartnerDao.insertAlliancePartner(alliancePartner);
-        return alliancePartnerDao.getAlliancePartner(alliancePartner.getId());
+        AlliancePartner createdAlliancePartner = alliancePartnerDao.getAlliancePartner(alliancePartner.getId());
+        auditTrailService.addAuditTrails(createdAlliancePartner.getAuditTrailsOnCreation(inttraPrincipal));
+        return createdAlliancePartner;
     }
 
     @Transactional
@@ -217,7 +229,9 @@ public class AlliancePartnerService {
             throw new WebApplicationException("No changes detected in AlliancePartnerType",
                     Response.Status.BAD_REQUEST);
         }
-        return alliancePartnerDao.editAlliancePartner(alliancePartnerId, alliancePartner,
-                inttraPrincipal.calcFullName());
+        AlliancePartner updatedAlliancePartner = alliancePartnerDao.editAlliancePartner(alliancePartnerId, alliancePartner,
+            inttraPrincipal.calcFullName());
+        auditTrailService.addAuditTrails(existingAlliancePartner.getAuditTrailsOnUpdate(inttraPrincipal, updatedAlliancePartner));
+        return updatedAlliancePartner;
     }
 }
