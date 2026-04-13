@@ -20,7 +20,8 @@ public enum EntityType {
     User("User"),
     ParticipantAddOn("ParticipantAddOn"),
     Subscription("Subscription"),
-    CommercialEntity("CommercialEntity");
+    CommercialEntity("CommercialEntity"),
+    AlliancePartner("AlliancePartner");
 
     @Getter
     private String typeCode;
