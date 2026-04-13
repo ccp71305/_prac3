@@ -168,6 +168,21 @@ class AlliancePartnerResourceTest {
     }
 
     @Test
+    void createAlliancePartner_normalizesTypeAndReplacesPayloadNetworkParticipant() {
+        AlliancePartner payload = validPayload();
+        NetworkParticipant activeParticipant = activeNetworkParticipant(77);
+        activeParticipant.setName("Primary NP");
+        when(securityContext.getUserPrincipal()).thenReturn(inttraPrincipal);
+        when(mercuryCompanyService.getNetworkParticipantById(77)).thenReturn(activeParticipant);
+
+        resource.createAlliancePartner(securityContext, payload);
+
+        assertSame(activeParticipant, payload.getNetworkParticipant());
+        assertEquals(AlliancePartnerType.RESELLER.getValue(), payload.getAlliancePartnerType());
+        verify(alliancePartnerService).createAlliancePartner(payload, inttraPrincipal);
+    }
+
+    @Test
     void editAlliancePartner_delegatesIdPayloadAndPrincipalToService() {
         when(securityContext.getUserPrincipal()).thenReturn(inttraPrincipal);
         AlliancePartner payload = new AlliancePartner();

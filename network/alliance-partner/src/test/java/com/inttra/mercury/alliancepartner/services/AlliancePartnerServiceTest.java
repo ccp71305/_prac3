@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -25,6 +26,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import com.inttra.mercury.alliancepartner.model.AlliancePartner;
 import com.inttra.mercury.alliancepartner.model.AlliancePartnerType;
 import com.inttra.mercury.alliancepartner.persistance.AlliancePartnerDao;
+import com.inttra.mercury.audittrail.service.AuditTrailService;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.service.provider.mercury.MercuryCompanyService;
@@ -44,11 +46,14 @@ class AlliancePartnerServiceTest {
     @Mock
     private MercuryCompanyService mercuryCompanyService;
 
+    @Mock
+    private AuditTrailService auditTrailService;
+
     private AlliancePartnerService service;
 
     @BeforeEach
     void setUp() {
-        service = new AlliancePartnerService(alliancePartnerDao, mercuryCompanyService);
+        service = new AlliancePartnerService(alliancePartnerDao, mercuryCompanyService, auditTrailService);
     }
 
     @Test
@@ -141,6 +146,7 @@ class AlliancePartnerServiceTest {
         assertEquals(Integer.valueOf(1), invocation.getArgument(0));
         assertSame(alliancePartner, invocation.getArgument(1));
         assertEquals("Test User", invocation.getArgument(2));
+        verify(auditTrailService).addAuditTrails(any());
     }
 
     @Test
@@ -200,6 +206,7 @@ class AlliancePartnerServiceTest {
 
         assertSame(refreshed, actual);
         verify(alliancePartnerDao).demapPartners(1, 202);
+        verify(auditTrailService).addAuditTrails(any());
     }
 
     @Test
@@ -452,6 +459,27 @@ class AlliancePartnerServiceTest {
     }
 
     @Test
+    void mapPartners_allowsEmptyExistingAssociatedParticipants() {
+        AlliancePartner payload = new AlliancePartner();
+        payload.setId(1);
+        payload.setAssociatedNetworkParticipants(Arrays.asList(participantWithId(202)));
+
+        AlliancePartner existing = existingAlliancePartner(1, 101);
+        existing.setAssociatedNetworkParticipants(Arrays.asList());
+        AlliancePartner refreshed = new AlliancePartner();
+        refreshed.setId(1);
+        when(inttraPrincipal.calcFullName()).thenReturn("Test User");
+        stubActiveParticipants(202);
+        when(alliancePartnerDao.getAlliancePartner(1)).thenReturn(existing, refreshed);
+
+        AlliancePartner actual = invokeMapPartners(1, payload, inttraPrincipal);
+
+        assertSame(refreshed, actual);
+        verify(alliancePartnerDao).mapPartners(1, payload, "Test User");
+        verify(auditTrailService).addAuditTrails(any());
+    }
+
+    @Test
     void createAlliancePartner_populatesAuditFieldsAndDelegatesToDao() {
         AlliancePartner payload = new AlliancePartner();
         payload.setId(99);
@@ -472,6 +500,7 @@ class AlliancePartnerServiceTest {
         assertNotNull(payload.getUpdatedOn());
         assertEquals(payload.getCreatedOn(), payload.getUpdatedOn());
         verify(alliancePartnerDao).insertAlliancePartner(payload);
+        verify(auditTrailService).addAuditTrails(any());
     }
 
     @Test
@@ -520,6 +549,7 @@ class AlliancePartnerServiceTest {
         assertSame(payload, invocation.getArgument(1));
         assertEquals("Test User", invocation.getArgument(2));
         assertEquals(AlliancePartnerType.INTERMEDIARY.getValue(), payload.getAlliancePartnerType());
+        verify(auditTrailService).addAuditTrails(any());
     }
 
     @Test
