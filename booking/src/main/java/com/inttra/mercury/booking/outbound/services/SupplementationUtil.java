@@ -12,9 +12,11 @@ import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.EquipmentReference;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.EquipmentReferenceType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.EquipmentSizeCodeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.ArrayList;
@@ -194,6 +196,92 @@ public class SupplementationUtil {
     private static boolean isBookingNumberOrShipmentId(BCReference reference) {
         return BCReferenceType.ShipmentID.name().equals(reference.calcReferenceType())
             || BCReferenceType.BookingNumber.name().equals(reference.calcReferenceType());
+    }
+
+    /**
+     * trim and remove null value all references on the outbound contract:
+     * - Header references (BRReference / BCReference)
+     * - Cargo references (GoodsReference inside PackageDetails)
+     * - Equipment references (EquipmentReference inside Equipment)
+     *
+     * For each: remove null elements, remove entries with blank values,
+     * and trim leading/trailing whitespace from valid values.
+     * This prevents invalid OB EDIFACT RFF segments like RFF+FF' (no value after qualifier).
+     */
+    static void trimAndFilterReferences(Contract contract) {
+        trimAndFilterHeaderReferences(contract);
+        trimAndFilterCargoReferences(contract);
+        trimAndFilterEquipmentReferences(contract);
+    }
+
+    /**
+     * trim and remove null value header-level references (BRReference for customer, BCReference for carrier).
+     */
+    private static void trimAndFilterHeaderReferences(Contract contract) {
+        if (contract instanceof BookingRequestContract) {
+            BookingRequestContract brc = (BookingRequestContract) contract;
+            if (brc.getReferences() != null) {
+                brc.getReferences().removeIf(ref -> ref == null || StringUtils.isBlank(ref.getReferenceValue()));
+                brc.getReferences().forEach(ref -> ref.setReferenceValue(ref.getReferenceValue().trim()));
+            }
+        } else if (contract instanceof ConfirmPendingMessage) {
+            ConfirmPendingMessage cpm = (ConfirmPendingMessage) contract;
+            if (cpm.getReferences() != null) {
+                cpm.getReferences().removeIf(ref -> ref == null || StringUtils.isBlank(ref.getReferenceValue()));
+                cpm.getReferences().forEach(ref -> ref.setReferenceValue(ref.getReferenceValue().trim()));
+            }
+        } else if (contract instanceof DeclineReplaceMessage) {
+            DeclineReplaceMessage drm = (DeclineReplaceMessage) contract;
+            if (drm.getReferences() != null) {
+                drm.getReferences().removeIf(ref -> ref == null || StringUtils.isBlank(ref.getReferenceValue()));
+                drm.getReferences().forEach(ref -> ref.setReferenceValue(ref.getReferenceValue().trim()));
+            }
+        }
+    }
+
+    /**
+     * trim and remove null value cargo-level references (GoodsReference inside each PackageDetails).
+     */
+    private static void trimAndFilterCargoReferences(Contract contract) {
+        List<PackageDetails> packageDetailsList = contract.calcPackageDetails();
+        if (packageDetailsList != null) {
+            for (PackageDetails pkg : packageDetailsList) {
+                if (pkg != null && pkg.getGoodsReferences() != null) {
+                    pkg.getGoodsReferences().removeIf(ref -> ref == null || StringUtils.isBlank(ref.getValue()));
+                    pkg.getGoodsReferences().forEach(ref -> ref.setValue(ref.getValue().trim()));
+                }
+            }
+        }
+    }
+
+    /**
+     * trim and remove null value equipment-level references (EquipmentReference inside each Equipment).
+     */
+    private static void trimAndFilterEquipmentReferences(Contract contract) {
+        List<Equipment> equipmentList = contract.calcEquipment();
+        if (equipmentList != null) {
+            for (Equipment equip : equipmentList) {
+                if (equip != null && equip.getReferences() != null) {
+                    equip.getReferences().removeIf(ref -> ref == null || StringUtils.isBlank(ref.getEquipmentReferenceValue()));
+                    equip.getReferences().forEach(ref -> ref.setEquipmentReferenceValue(ref.getEquipmentReferenceValue().trim()));
+                }
+            }
+        }
+    }
+
+    /**
+     * trim and remove null value customer BRReferences:
+     * removes null elements, removes refs with blank values, trims valid values.
+     * Returns a new sanitized list (or empty list if input is null).
+     */
+    public static List<BRReference> trimAndFilterCustomerReferences(List<BRReference> references) {
+        if (references == null) {
+            return new ArrayList<>();
+        }
+        return references.stream()
+            .filter(ref -> ref != null && StringUtils.isNotBlank(ref.getReferenceValue()))
+            .peek(ref -> ref.setReferenceValue(ref.getReferenceValue().trim()))
+            .collect(Collectors.toList());
     }
 
     public static void supplementBooker(Contract contract, Booking booking) {
