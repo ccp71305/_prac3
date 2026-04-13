@@ -62,5 +62,9 @@
   {
     "preferenceName": "SI_PREFERENCE_EDI_SEND_6_DIGITS_HS_CODE",
     "preferenceDisplayName": "EDI Send 6 Digits HS Code"
+  },
+  {
+    "preferenceName": "SI_PREFERENCE_EDI_SEND_GOODS_DECLARATION_NUMBER",
+    "preferenceDisplayName": "EDI Send Goods Declaration Number"
   }
 ]
