@@ -96,6 +96,17 @@ public class AlliancePartnerResource {
         return alliancePartnerService.createAlliancePartner(alliancePartner, principal);
     }
 
+    @PUT
+    @Path("/{alliancePartnerId}")
+    @RolesAllowed({"COMMERCIAL_ENTITY_PARTNER_MGR"})
+    public AlliancePartner editAlliancePartner(@Context SecurityContext securityContext,
+            @PathParam("alliancePartnerId") Integer alliancePartnerId,
+            AlliancePartner alliancePartner) {
+        InttraPrincipal principal = (InttraPrincipal) securityContext.getUserPrincipal();
+        validateAlliancePartnerTypeForEdit(alliancePartner);
+        return alliancePartnerService.editAlliancePartner(alliancePartnerId, alliancePartner, principal);
+    }
+
     private void validateAlliancePartner(AlliancePartner alliancePartner) {
         if (alliancePartner.getNetworkParticipant() == null) {
             throw new IllegalArgumentException("NetworkParticipant must not be null");
@@ -124,5 +135,18 @@ public class AlliancePartnerResource {
        }else{
             alliancePartner.setAlliancePartnerType(AlliancePartnerType.normalize(alliancePartner.getAlliancePartnerType()));
        }
+    }
+
+    private void validateAlliancePartnerTypeForEdit(AlliancePartner alliancePartner) {
+        if (alliancePartner == null) {
+            throw new IllegalArgumentException("AlliancePartner payload must be provided");
+        }
+        if (alliancePartner.getAlliancePartnerType() == null || StringUtils.isBlank(alliancePartner.getAlliancePartnerType())) {
+            throw new IllegalArgumentException("AlliancePartnerType must be provided");
+        }
+        if (!AlliancePartnerType.isValid(alliancePartner.getAlliancePartnerType())) {
+            throw new IllegalArgumentException("Invalid AlliancePartnerType: " + alliancePartner.getAlliancePartnerType());
+        }
+        alliancePartner.setAlliancePartnerType(AlliancePartnerType.normalize(alliancePartner.getAlliancePartnerType()));
     }
 }

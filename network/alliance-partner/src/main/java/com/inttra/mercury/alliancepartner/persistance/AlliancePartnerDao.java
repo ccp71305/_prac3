@@ -48,4 +48,10 @@ public class AlliancePartnerDao {
         alliancePartnerMapper.insertAlliancePartner(alliancePartner);
         return alliancePartner;
     }
+
+    public AlliancePartner editAlliancePartner(Integer alliancePartnerId, AlliancePartner alliancePartner, String updatedBy) {
+        Date currentDate = new Date(System.currentTimeMillis());
+        alliancePartnerMapper.editAlliancePartner(alliancePartnerId, alliancePartner, updatedBy, currentDate);
+        return getAlliancePartner(alliancePartnerId);
+    }
 }

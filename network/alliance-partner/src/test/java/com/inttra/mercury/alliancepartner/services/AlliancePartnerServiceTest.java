@@ -500,10 +500,15 @@ class AlliancePartnerServiceTest {
         payload.setAlliancePartnerType("  intermediary  ");
         when(inttraPrincipal.calcFullName()).thenReturn("Test User");
 
+        AlliancePartner existing = new AlliancePartner();
+        existing.setId(12);
+        existing.setAlliancePartnerType(AlliancePartnerType.RESELLER.getValue());
+
         AlliancePartner refreshed = new AlliancePartner();
         refreshed.setId(12);
         refreshed.setAlliancePartnerType(AlliancePartnerType.INTERMEDIARY.getValue());
-        when(alliancePartnerDao.getAlliancePartner(12)).thenReturn(refreshed);
+        when(alliancePartnerDao.getAlliancePartner(12)).thenReturn(existing);
+        when(alliancePartnerDao.editAlliancePartner(12, payload, "Test User")).thenReturn(refreshed);
 
         AlliancePartner actual = invokeEditAlliancePartner(12, payload, inttraPrincipal);
 
@@ -580,6 +585,73 @@ class AlliancePartnerServiceTest {
                 () -> invokeEditAlliancePartner(1, payload, inttraPrincipal));
 
         assertEquals(400, exception.getResponse().getStatus());
+    }
+
+    @Test
+    void editAlliancePartner_throwsWhenAlliancePartnerIdNull() {
+        AlliancePartner payload = new AlliancePartner();
+        payload.setId(null);
+        payload.setAlliancePartnerType("Reseller");
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeEditAlliancePartner(null, payload, inttraPrincipal));
+
+        assertEquals(400, exception.getResponse().getStatus());
+        verify(alliancePartnerDao, never()).getAlliancePartner(null);
+    }
+
+    @Test
+    void editAlliancePartner_throwsWhenAlliancePartnerIdInvalid() {
+        AlliancePartner payload = new AlliancePartner();
+        payload.setId(0);
+        payload.setAlliancePartnerType("Reseller");
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeEditAlliancePartner(0, payload, inttraPrincipal));
+
+        assertEquals(400, exception.getResponse().getStatus());
+        verify(alliancePartnerDao, never()).getAlliancePartner(0);
+    }
+
+    @Test
+    void editAlliancePartner_throwsWhenPayloadNull() {
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeEditAlliancePartner(1, null, inttraPrincipal));
+
+        assertEquals(400, exception.getResponse().getStatus());
+        verify(alliancePartnerDao, never()).getAlliancePartner(1);
+    }
+
+    @Test
+    void editAlliancePartner_throwsWhenPayloadIdNull() {
+        AlliancePartner payload = new AlliancePartner();
+        payload.setId(null);
+        payload.setAlliancePartnerType("Reseller");
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeEditAlliancePartner(1, payload, inttraPrincipal));
+
+        assertEquals(400, exception.getResponse().getStatus());
+        verify(alliancePartnerDao, never()).getAlliancePartner(1);
+    }
+
+    @Test
+    void editAlliancePartner_throwsWhenTypeUnchanged() {
+        AlliancePartner payload = new AlliancePartner();
+        payload.setId(1);
+        payload.setAlliancePartnerType("Reseller");
+
+        AlliancePartner existing = new AlliancePartner();
+        existing.setId(1);
+        existing.setAlliancePartnerType(AlliancePartnerType.RESELLER.getValue());
+        when(alliancePartnerDao.getAlliancePartner(1)).thenReturn(existing);
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeEditAlliancePartner(1, payload, inttraPrincipal));
+
+        assertEquals(400, exception.getResponse().getStatus());
+        assertTrue(exception.getMessage().contains("No changes detected"));
+        verify(alliancePartnerDao, never()).editAlliancePartner(1, payload, null);
     }
 
     @Test

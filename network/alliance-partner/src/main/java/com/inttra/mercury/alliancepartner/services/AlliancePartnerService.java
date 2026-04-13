@@ -1,6 +1,7 @@
 package com.inttra.mercury.alliancepartner.services;
 
 import com.inttra.mercury.alliancepartner.model.AlliancePartner;
+import com.inttra.mercury.alliancepartner.model.AlliancePartnerType;
 import com.inttra.mercury.alliancepartner.persistance.AlliancePartnerDao;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import jakarta.inject.Inject;
@@ -15,6 +16,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import org.apache.commons.lang3.StringUtils;
 import org.mybatis.guice.transactional.Transactional;
 
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
@@ -184,5 +186,38 @@ public class AlliancePartnerService {
         alliancePartner.setUpdatedOn(now);
         alliancePartnerDao.insertAlliancePartner(alliancePartner);
         return alliancePartnerDao.getAlliancePartner(alliancePartner.getId());
+    }
+
+    @Transactional
+    public AlliancePartner editAlliancePartner(Integer alliancePartnerId, AlliancePartner alliancePartner,
+            InttraPrincipal inttraPrincipal) {
+        if (alliancePartnerId == null || alliancePartnerId <= 0 || alliancePartner == null
+                || alliancePartner.getId() == null || !alliancePartnerId.equals(alliancePartner.getId())) {
+            throw new WebApplicationException("Path parameter id and payload id must match",
+                    Response.Status.BAD_REQUEST);
+        }
+        if (StringUtils.isBlank(alliancePartner.getAlliancePartnerType())) {
+            throw new WebApplicationException("AlliancePartnerType must be provided", Response.Status.BAD_REQUEST);
+        }
+        if (!AlliancePartnerType.isValid(alliancePartner.getAlliancePartnerType())) {
+            throw new WebApplicationException(
+                    "Invalid AlliancePartnerType: " + alliancePartner.getAlliancePartnerType(),
+                    Response.Status.BAD_REQUEST);
+        }
+        alliancePartner.setAlliancePartnerType(AlliancePartnerType.normalize(alliancePartner.getAlliancePartnerType()));
+
+        AlliancePartner existingAlliancePartner = alliancePartnerDao.getAlliancePartner(alliancePartnerId);
+        if (existingAlliancePartner == null) {
+            throw new WebApplicationException("Alliance Partner with id " + alliancePartnerId + " does not exist",
+                    Response.Status.BAD_REQUEST);
+        }
+
+        if (existingAlliancePartner.getAlliancePartnerType()
+                .equalsIgnoreCase(alliancePartner.getAlliancePartnerType())) {
+            throw new WebApplicationException("No changes detected in AlliancePartnerType",
+                    Response.Status.BAD_REQUEST);
+        }
+        return alliancePartnerDao.editAlliancePartner(alliancePartnerId, alliancePartner,
+                inttraPrincipal.calcFullName());
     }
 }

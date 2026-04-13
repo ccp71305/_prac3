@@ -219,6 +219,14 @@ class AlliancePartnerResourceTest {
     }
 
     @Test
+    void editAlliancePartner_throwsWhenPayloadNull() {
+        when(securityContext.getUserPrincipal()).thenReturn(inttraPrincipal);
+
+        assertThrows(IllegalArgumentException.class, () -> invokeEditAlliancePartner(99, null));
+        assertSame(null, findInvocationByMethodName(alliancePartnerService, "editAlliancePartner"));
+    }
+
+    @Test
     void getAlliancePartner_returnsNull_whenServiceReturnsNull() {
         when(alliancePartnerService.getAlliancePartner(77)).thenReturn(null);
 
