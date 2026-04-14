@@ -28,6 +28,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.junit.MockitoJUnitRunner;
 import static org.junit.Assert.assertEquals;
 
+import jakarta.ws.rs.ForbiddenException;
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.SecurityContext;
 
@@ -96,6 +97,11 @@ public class CompanyServiceTest {
         companyService = new CompanyService(inttraCompanyService, mercuryCompanyService, complianceScreeningService,
                 geographyService, userService,
                 networkParticipantDao, auditTrailService, notificationService);
+
+        // Default mock: logged-in user is INTTRA admin (companyId=1000)
+        NetworkParticipant inttraNp = NetworkParticipant.builder().id(119).inttraCompanyId(1000).build();
+        when(mercuryCompanyService.getLoggedInUserNetworkParticipantSupplier(any(InttraPrincipal.class)))
+                .thenReturn(() -> Optional.of(inttraNp));
     }
 
     /**
@@ -115,6 +121,7 @@ public class CompanyServiceTest {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
         companyService.createOrUpdateNetworkIdentifier(inttraPrincipal, 101, identifier);
         verify(mercuryCompanyService, times(2)).getNetworkParticipantById(eq(101));
+        verify(mercuryCompanyService, times(1)).getLoggedInUserNetworkParticipantSupplier(eq(inttraPrincipal));
         verify(mercuryCompanyService, times(1)).getIdentifier(eq(101), eq(NetworkParticipantIdentifierType.scacCode));
         verify(mercuryCompanyService, times(1)).upsertNetworkIdentifier(eq(inttraPrincipal), eq(identifier),
                 eq(testNp));
@@ -211,6 +218,7 @@ public class CompanyServiceTest {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
         companyService.createOrUpdateNetworkIdentifier(inttraPrincipal, 101, newIdentifier);
         verify(mercuryCompanyService, times(2)).getNetworkParticipantById(eq(101));
+        verify(mercuryCompanyService, times(1)).getLoggedInUserNetworkParticipantSupplier(eq(inttraPrincipal));
         verify(mercuryCompanyService, times(1)).getIdentifier(eq(101), eq(NetworkParticipantIdentifierType.scacCode));
         verify(mercuryCompanyService, times(1)).upsertNetworkIdentifier(eq(inttraPrincipal), eq(newIdentifier),
                 eq(testNp));
@@ -429,6 +437,7 @@ public class CompanyServiceTest {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
         companyService.createOrUpdateNetworkIdentifier(inttraPrincipal, 101, identifier);
         verify(mercuryCompanyService, times(2)).getNetworkParticipantById(eq(101));
+        verify(mercuryCompanyService, times(1)).getLoggedInUserNetworkParticipantSupplier(eq(inttraPrincipal));
         verify(mercuryCompanyService, times(1)).getIdentifier(eq(101),
                 eq(NetworkParticipantIdentifierType.governmentTaxId));
         verify(mercuryCompanyService, times(1)).upsertNetworkIdentifier(eq(inttraPrincipal), eq(identifier),
@@ -437,6 +446,114 @@ public class CompanyServiceTest {
                 eq(802441));
         verifyNoMoreInteractions(mercuryCompanyService, inttraCompanyService, complianceScreeningService,
                 geographyService);
+    }
+
+    /**
+     * COMPANY_USER_ADMIN can update governmentTaxId for own company
+     */
+    @Test
+    public void createOrUpdateNetworkIdentifier_companyAdmin_governmentTaxId_ownCompany() {
+        User companyAdmin = User.builder().userId(200).networkParticipantId(101).companyId(802441)
+                .roles(new HashSet<>(Arrays.asList(COMPANY_USER_ADMIN_ROLE)))
+                .build();
+
+        NetworkParticipant loggedInUserNp = NetworkParticipant.builder().id(101).inttraCompanyId(802441).build();
+        NetworkParticipant testNp = NetworkParticipant.builder().id(101).inttraCompanyId(802441).build();
+
+        when(mercuryCompanyService.getLoggedInUserNetworkParticipantSupplier(eq(companyAdmin)))
+                .thenReturn(() -> Optional.of(loggedInUserNp));
+        when(mercuryCompanyService.getNetworkParticipantById(101)).thenReturn(testNp);
+
+        Identifier<NetworkParticipantIdentifierType> identifier = Identifier.<NetworkParticipantIdentifierType>builder()
+                .parentId(101)
+                .type(NetworkParticipantIdentifierType.governmentTaxId)
+                .value("TAX123")
+                .build();
+
+        companyService.createOrUpdateNetworkIdentifier(companyAdmin, 101, identifier);
+
+        verify(mercuryCompanyService, times(1)).upsertNetworkIdentifier(eq(companyAdmin), eq(identifier), eq(testNp));
+        verify(inttraCompanyService, times(1)).updateGovernmentTaxId(eq(companyAdmin), eq("TAX123"), eq(802441));
+    }
+
+    /**
+     * COMPANY_USER_ADMIN can update governmentTaxId for child company (parent-child relationship)
+     */
+    @Test
+    public void createOrUpdateNetworkIdentifier_companyAdmin_governmentTaxId_childCompany() {
+        User companyAdmin = User.builder().userId(200).networkParticipantId(100).companyId(802440)
+                .roles(new HashSet<>(Arrays.asList(COMPANY_USER_ADMIN_ROLE)))
+                .build();
+
+        NetworkParticipant loggedInUserNp = NetworkParticipant.builder().id(100).inttraCompanyId(802440).build();
+        NetworkParticipant childNp = NetworkParticipant.builder().id(101).inttraCompanyId(802441).build();
+
+        when(mercuryCompanyService.getLoggedInUserNetworkParticipantSupplier(eq(companyAdmin)))
+                .thenReturn(() -> Optional.of(loggedInUserNp));
+        when(mercuryCompanyService.getNetworkParticipantById(101)).thenReturn(childNp);
+        when(mercuryCompanyService.checkIfParentChildRelationshipExists(100, 101)).thenReturn(true);
+
+        Identifier<NetworkParticipantIdentifierType> identifier = Identifier.<NetworkParticipantIdentifierType>builder()
+                .parentId(101)
+                .type(NetworkParticipantIdentifierType.governmentTaxId)
+                .value("CHILD_TAX123")
+                .build();
+
+        companyService.createOrUpdateNetworkIdentifier(companyAdmin, 101, identifier);
+
+        verify(mercuryCompanyService, times(1)).upsertNetworkIdentifier(eq(companyAdmin), eq(identifier), eq(childNp));
+        verify(inttraCompanyService, times(1)).updateGovernmentTaxId(eq(companyAdmin), eq("CHILD_TAX123"), eq(802441));
+    }
+
+    /**
+     * COMPANY_USER_ADMIN cannot update non-governmentTaxId identifier types
+     */
+    @Test(expected = ForbiddenException.class)
+    public void createOrUpdateNetworkIdentifier_companyAdmin_nonGovernmentTaxId_forbidden() {
+        User companyAdmin = User.builder().userId(200).networkParticipantId(101).companyId(802441)
+                .roles(new HashSet<>(Arrays.asList(COMPANY_USER_ADMIN_ROLE)))
+                .build();
+
+        NetworkParticipant loggedInUserNp = NetworkParticipant.builder().id(101).inttraCompanyId(802441).build();
+        NetworkParticipant testNp = NetworkParticipant.builder().id(101).inttraCompanyId(802441).build();
+
+        when(mercuryCompanyService.getLoggedInUserNetworkParticipantSupplier(eq(companyAdmin)))
+                .thenReturn(() -> Optional.of(loggedInUserNp));
+        when(mercuryCompanyService.getNetworkParticipantById(101)).thenReturn(testNp);
+
+        Identifier<NetworkParticipantIdentifierType> identifier = Identifier.<NetworkParticipantIdentifierType>builder()
+                .parentId(101)
+                .type(NetworkParticipantIdentifierType.scacCode)
+                .value("SCAC123")
+                .build();
+
+        companyService.createOrUpdateNetworkIdentifier(companyAdmin, 101, identifier);
+    }
+
+    /**
+     * COMPANY_USER_ADMIN cannot update identifier for unrelated company (no parent-child relationship)
+     */
+    @Test(expected = ForbiddenException.class)
+    public void createOrUpdateNetworkIdentifier_companyAdmin_unrelatedCompany_forbidden() {
+        User companyAdmin = User.builder().userId(200).networkParticipantId(100).companyId(802440)
+                .roles(new HashSet<>(Arrays.asList(COMPANY_USER_ADMIN_ROLE)))
+                .build();
+
+        NetworkParticipant loggedInUserNp = NetworkParticipant.builder().id(100).inttraCompanyId(802440).build();
+        NetworkParticipant unrelatedNp = NetworkParticipant.builder().id(999).inttraCompanyId(999999).build();
+
+        when(mercuryCompanyService.getLoggedInUserNetworkParticipantSupplier(eq(companyAdmin)))
+                .thenReturn(() -> Optional.of(loggedInUserNp));
+        when(mercuryCompanyService.getNetworkParticipantById(999)).thenReturn(unrelatedNp);
+        when(mercuryCompanyService.checkIfParentChildRelationshipExists(100, 999)).thenReturn(false);
+
+        Identifier<NetworkParticipantIdentifierType> identifier = Identifier.<NetworkParticipantIdentifierType>builder()
+                .parentId(999)
+                .type(NetworkParticipantIdentifierType.governmentTaxId)
+                .value("TAX_UNRELATED")
+                .build();
+
+        companyService.createOrUpdateNetworkIdentifier(companyAdmin, 999, identifier);
     }
 
     @Test()
