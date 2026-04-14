@@ -171,6 +171,19 @@ public class CompanyService {
             throw new IllegalArgumentException("No NetworkParticipant found with id : " + networkParticipantId);
         }
 
+        /**
+         * Access Validation
+         * 1. Validate if the loggedIn User is either INTTRA admin or Company User Admin
+         * 2. Check for parent-child relationship between the logged-in user's NP and the NP being updated
+         * 3. COMPANY_USER_ADMIN can only update governmentTaxId identifier type
+         */
+        NetworkParticipant loggedInUserNp = validateLoggedInUserAsAdmin(inttraPrincipal, mercuryCompanyService.getLoggedInUserNetworkParticipantSupplier(inttraPrincipal));
+        validateCompanyRelationship(loggedInUserNp, npBefore);
+
+        if (!loggedInUserNp.isINTTRA() && !NetworkParticipantIdentifierType.governmentTaxId.equals(identifier.getType())) {
+            throw new ForbiddenException("Logged user is not allowed to perform this action.");
+        }
+
         if (identifier == null || identifier.getType() == null || Strings.isNullOrEmpty(identifier.getValue())) {
             throw new IllegalArgumentException("Identifier Type and Value are required.");
         }

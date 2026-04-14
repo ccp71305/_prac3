@@ -131,7 +131,7 @@ public class CompanyResource {
     @PUT
     @Timed
     @Path("/{networkparticipantid}/companyidentifier")
-    @RolesAllowed({NETWORK_ADMIN_ROLE})
+    @RolesAllowed({NETWORK_ADMIN_ROLE, COMPANY_USER_ADMIN_ROLE})
     public Identifier<NetworkParticipantIdentifierType> upsertNetworkIdentifier(@Context SecurityContext context, @NotNull Identifier<NetworkParticipantIdentifierType> identifier, @PathParam("networkparticipantid") Integer networkParticipantId) {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
         return companyService.createOrUpdateNetworkIdentifier(inttraPrincipal,networkParticipantId, identifier);
