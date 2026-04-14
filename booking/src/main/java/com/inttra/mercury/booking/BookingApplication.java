@@ -13,13 +13,13 @@ import com.inttra.mercury.booking.config.BookingAppLifecycleListener;
 import com.inttra.mercury.booking.config.BookingApplicationInjector;
 import com.inttra.mercury.booking.config.BookingApplicationModule;
 import com.inttra.mercury.booking.config.BookingConfig;
+import com.inttra.mercury.booking.config.BookingDynamoModule;
+import com.inttra.mercury.booking.config.BookingMessagingModule;
 import com.inttra.mercury.booking.config.InboundServiceModule;
 import com.inttra.mercury.booking.config.LocalCacheModule;
 import com.inttra.mercury.booking.config.OutboundServiceModule;
 import com.inttra.mercury.booking.config.SystemUTCClockModule;
-import com.inttra.mercury.booking.dynamodb.CreateTables;
-import com.inttra.mercury.booking.dynamodb.DeleteTables;
-import com.inttra.mercury.booking.dynamodb.S3Archive;
+import com.inttra.mercury.booking.dynamodb.BookingDynamoDbAdminCommand;
 import com.inttra.mercury.booking.elasticsearch.CreateIndex;
 import com.inttra.mercury.booking.elasticsearch.DeleteIndex;
 import com.inttra.mercury.booking.exceptions.AuthorizationException;
@@ -35,9 +35,9 @@ import com.inttra.mercury.booking.dgs.resource.DangerousGoodsResource;
 import com.inttra.mercury.booking.resources.SearchResource;
 import com.inttra.mercury.booking.service.BookingValidationException;
 import com.inttra.mercury.booking.template.TemplateResource;
-import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
-import com.inttra.mercury.email.module.EmailSenderModule;
-import com.inttra.mercury.module.JestModule;
+import com.inttra.mercury.booking.exceptions.DBRecordNotFoundException;
+import com.inttra.mercury.booking.config.BookingEmailSenderModule;
+import com.inttra.mercury.cloudsdk.aws.module.JestModule;
 import com.inttra.mercury.util.CollectionSupport;
 import com.palominolabs.metrics.guice.MetricsInstrumentationModule;
 import io.dropwizard.core.setup.Environment;
@@ -161,12 +161,14 @@ public class BookingApplication {
 	public static InttraServer<BookingConfig> newServer() {
 		InttraServer server = InttraServer.<BookingConfig>builder()
 				.moduleGenerator(BookingApplicationInjector::generator)
-				// Custom Commands
-				.command(new CreateTables()) 
-				.command(new DeleteTables())
+				// AWS SDK 2.x modules
+				.moduleGenerator((c, e) -> new BookingDynamoModule(c, e))
+				.moduleGenerator((c, e) -> new BookingMessagingModule(c))
+				// Custom Commands - DynamoDB table management (SDK 2.x)
+				.command(new BookingDynamoDbAdminCommand())
+				// Custom Commands - Elasticsearch
 				.command(new CreateIndex())
 				.command(new DeleteIndex())
-				.command(new S3Archive())
 				// Custom Exception Mappers
 				.exceptionMappers(getExceptionMappers()) 
 				.configurationClass(BookingConfig.class)
@@ -175,7 +177,7 @@ public class BookingApplication {
 				.moduleGenerator((c, e) -> MetricsInstrumentationModule.builder().withMetricRegistry(e.metrics()).build())
 				.moduleGenerator((c, e) -> new JestModule(c.getElasticsearchConfig()))
 				.moduleGenerator((c, e) -> new SystemUTCClockModule())
-				.moduleGenerator((c, e) -> new EmailSenderModule(c.getEmailSenderConfig(), e))
+				.moduleGenerator((c, e) -> new BookingEmailSenderModule(c, e))
 				.moduleGenerator((c, e) -> new OutboundServiceModule(c.getAppianWayConfig(), e))
 				// Manage processor service after outbound service into life cycle in order to be cleaned up first
 				.moduleGenerator((c, e) -> new InboundServiceModule(e))

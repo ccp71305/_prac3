@@ -1,6 +1,5 @@
 package com.inttra.mercury.booking.outbound.model;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -17,7 +16,6 @@ import java.util.Map;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-@DynamoDBDocument
 public class NotificationCollector {
     
     private List<String> pushNTEmails;

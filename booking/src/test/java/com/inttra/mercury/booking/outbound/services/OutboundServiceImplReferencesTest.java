@@ -34,7 +34,7 @@ import com.inttra.mercury.booking.outbound.email.OutboundEmailSender;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.booking.validation.ValidationError;
-import com.inttra.mercury.email.module.EmailSenderConfig;
+import com.inttra.mercury.booking.config.BookingEmailConfig;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -85,7 +85,7 @@ class OutboundServiceImplReferencesTest {
                 mock(MigrationLogic.class),
                 mock(WebHookService.class),
                 mock(IntegrationProfileFormatService.class),
-                mock(EmailSenderConfig.class),
+                mock(BookingEmailConfig.class),
                 mock(PartyNameAddressFormatter.class),
                 mock(ServiceHelper.class),
                 mock(WatermillConfig.class),

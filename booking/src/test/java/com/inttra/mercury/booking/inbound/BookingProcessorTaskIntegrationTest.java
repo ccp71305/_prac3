@@ -1,6 +1,6 @@
 package com.inttra.mercury.booking.inbound;
 
-import com.amazonaws.services.sqs.model.Message;
+import com.inttra.mercury.cloudsdk.messaging.api.QueueMessage;
 import com.inttra.mercury.booking.AbstractIntegrationTest;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.common.event.EventLogger;
@@ -73,8 +73,8 @@ public class BookingProcessorTaskIntegrationTest extends AbstractIntegrationTest
             ConfirmPendingMessage confirm = TestSupport.getJsonResource("confirm_ca2000.json", ConfirmPendingMessage.class);
 
             //When
-            Message message = mock(Message.class);
-            when(message.getBody()).thenReturn(Json.toJsonString(metaData));
+            QueueMessage<String> message = mock(QueueMessage.class);
+            when(message.getPayload()).thenReturn(Json.toJsonString(metaData));
 
             log.error(Json.toJsonString(confirm));
             when(s3WorkspaceService.getContent(anyString(), anyString())).thenReturn(Json.toJsonString(confirm));
@@ -110,8 +110,8 @@ public class BookingProcessorTaskIntegrationTest extends AbstractIntegrationTest
             ConfirmPendingMessage confirm = TestSupport.getJsonResource("confirm_ca2000.json", ConfirmPendingMessage.class);
 
             //When
-            Message message = mock(Message.class);
-            when(message.getBody()).thenReturn(Json.toJsonString(metaData));
+            QueueMessage<String> message = mock(QueueMessage.class);
+            when(message.getPayload()).thenReturn(Json.toJsonString(metaData));
 
             when(s3WorkspaceService.getContent(anyString(), anyString())).thenReturn(Json.toJsonString(confirm));
             when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
@@ -151,8 +151,8 @@ public class BookingProcessorTaskIntegrationTest extends AbstractIntegrationTest
             ConfirmPendingMessage confirm = TestSupport.getJsonResource("confirm_missingunloc.json", ConfirmPendingMessage.class);
 
             //When
-            Message message = mock(Message.class);
-            when(message.getBody()).thenReturn(Json.toJsonString(metaData));
+            QueueMessage<String> message = mock(QueueMessage.class);
+            when(message.getPayload()).thenReturn(Json.toJsonString(metaData));
 
             when(s3WorkspaceService.getContent(anyString(), anyString())).thenReturn(Json.toJsonString(confirm));
             when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
@@ -189,8 +189,8 @@ public class BookingProcessorTaskIntegrationTest extends AbstractIntegrationTest
             ConfirmPendingMessage confirm = TestSupport.getJsonResource("confirm_mastersupplement.json", ConfirmPendingMessage.class);
 
             //When
-            Message message = mock(Message.class);
-            when(message.getBody()).thenReturn(Json.toJsonString(metaData));
+            QueueMessage<String> message = mock(QueueMessage.class);
+            when(message.getPayload()).thenReturn(Json.toJsonString(metaData));
 
             when(s3WorkspaceService.getContent(anyString(), anyString())).thenReturn(Json.toJsonString(confirm));
             when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());

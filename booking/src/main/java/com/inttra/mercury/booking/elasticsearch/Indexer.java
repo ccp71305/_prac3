@@ -12,12 +12,12 @@ import io.searchbox.core.Index;
 import io.searchbox.params.Parameters;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
-import org.eclipse.jetty.io.RuntimeIOException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import jakarta.inject.Inject;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 
 
 @Slf4j
@@ -58,10 +58,10 @@ public class Indexer {
 			if (result != null && !result.isSucceeded() && result.getResponseCode() == 409) {
 				log.error(String.format("Conflict while updating ES Record inttraReference : %s , Result : %s",
 						booking.getInttraReferenceNumber(), result));
-				throw new RuntimeIOException("Retry again...Conflict!!!");
+				throw new UncheckedIOException(new IOException("Retry again...Conflict!!!"));
 			}
 		} catch (IOException e) {
-			throw new RuntimeIOException(e);
+			throw new UncheckedIOException(e);
 		}
 
 		logger.info(String.format("Indexed booking %s", indexedBooking.getId()));
@@ -92,7 +92,7 @@ public class Indexer {
 			logger.info(String.format("Deleted booking %s", id));
 			return result;
 		} catch (IOException e) {
-			throw new RuntimeIOException(e);
+			throw new UncheckedIOException(e);
 		}
 	}
 

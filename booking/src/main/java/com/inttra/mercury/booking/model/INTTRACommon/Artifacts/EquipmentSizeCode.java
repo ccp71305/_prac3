@@ -1,6 +1,5 @@
 package com.inttra.mercury.booking.model.INTTRACommon.Artifacts;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.EquipmentSizeCodeType;
@@ -16,7 +15,6 @@ import java.util.Arrays;
 @NoArgsConstructor
 @AllArgsConstructor
 @JsonPropertyOrder({"sizeCodeType", "sizeCodeValue", "sizeCodeDescription"})
-@DynamoDBDocument
 @Builder
 public class EquipmentSizeCode {
     private String sizeCodeType;

@@ -1,7 +1,6 @@
 package com.inttra.mercury.booking.config;
 
 import com.google.inject.AbstractModule;
-import com.inttra.mercury.email.service.EmailTemplatesLoader;
 import com.inttra.mercury.security.XSSFilter;
 import com.inttra.mercury.security.XSSInterceptor;
 import io.dropwizard.core.setup.Environment;
@@ -17,7 +16,6 @@ public class BookingApplicationModule extends AbstractModule {
     public BookingApplicationModule(Environment environment) {
         this.environment =  environment;
     }
-    private List<String> emailTemplateList;
     @Override
     protected void configure() {
         /**
@@ -30,9 +28,6 @@ public class BookingApplicationModule extends AbstractModule {
         this.environment.jersey().register(XSSInterceptor.class);
         this.environment.jersey().register(XSSFilter.class);
 
-        // Load Booking Specific Email Templates
-        emailTemplateList = Arrays.asList("RequestAmendTemplate.json", "CancelTemplate.json", "DeclineReplaceTemplate.json"
-                ,"InternalErrorTemplate.json", "PendingConfirmTemplate.json", "ValidationErrorTemplate.json");
-        bind(EmailTemplatesLoader.class).toInstance(new EmailTemplatesLoader(emailTemplateList));
+        // Email templates are now loaded by BookingEmailSenderModule via cloud-sdk EmailClientFactory
     }
 }

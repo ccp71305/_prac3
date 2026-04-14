@@ -1,7 +1,5 @@
 package com.inttra.mercury.booking.model.INTTRACommon.Artifacts;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.google.common.base.Strings;
 import com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods;
@@ -26,7 +24,6 @@ import java.util.stream.Collectors;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-@DynamoDBDocument
 @Builder
 public class PackageDetails {
     @JsonIgnore
@@ -187,7 +184,7 @@ public class PackageDetails {
      * Used by email template
      */
     @JsonIgnore
-    @DynamoDBIgnore
+
     public Map<String, List<GoodsReference>> getSplittedGoodsReference() {
         if(this.goodsReferences != null) {
             return this.goodsReferences.stream()
@@ -211,7 +208,7 @@ public class PackageDetails {
     }
 
     @JsonIgnore
-    @DynamoDBIgnore
+
     public boolean hasDangerousGoods() {
     if (this.getDangerousGoods() != null && !this.getDangerousGoods().isEmpty()
         && this.getDangerousGoods().stream().anyMatch(dangerousGoods -> !Strings.isNullOrEmpty(dangerousGoods.getCode()))) {

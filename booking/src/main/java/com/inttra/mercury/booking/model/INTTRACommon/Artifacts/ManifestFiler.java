@@ -1,6 +1,5 @@
 package com.inttra.mercury.booking.model.INTTRACommon.Artifacts;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ManifestFilerType;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiModelProperty;
@@ -11,7 +10,6 @@ import jakarta.validation.constraints.Size;
 
 @Data
 @NoArgsConstructor
-@DynamoDBDocument
 public class ManifestFiler {
     public static final String ERROR_999990 = "999990";
 

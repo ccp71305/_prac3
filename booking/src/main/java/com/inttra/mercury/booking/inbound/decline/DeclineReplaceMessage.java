@@ -1,8 +1,5 @@
 package com.inttra.mercury.booking.inbound.decline;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -32,7 +29,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-@DynamoDBDocument
 @Data
 @NoArgsConstructor
 @JsonIgnoreProperties(ignoreUnknown = true)
@@ -40,7 +36,6 @@ public class DeclineReplaceMessage implements Contract {
     @JsonIgnore
     public static final String ERROR_999990 = "999990";
 
-    @DynamoDBTypeConvertedEnum
     @JsonProperty
     @Valid
     private BookingState bookingState;
@@ -52,7 +47,6 @@ public class DeclineReplaceMessage implements Contract {
     private String payloadID;
 
     @JsonProperty
-    @DynamoDBTypeConvertedEnum
     @ApiModelProperty(readOnly = true, value ="Submitted channel")
     private Channel channel;
 
@@ -94,7 +88,7 @@ public class DeclineReplaceMessage implements Contract {
      * Hack to send shipment ID outbound in Decline Replace messages
      * Should not be part of incoming contract as carrier will never send. 
      */
-    @DynamoDBIgnore
+
     @JsonProperty
     private String shipmentId;
 
@@ -107,7 +101,7 @@ public class DeclineReplaceMessage implements Contract {
     private List<BCReference> references = new ArrayList<>();
     
     @JsonIgnore
-    @DynamoDBIgnore
+
     public TransactionParty getSingleParty(PartyRole partyRole) {
         return this.parties
                 .stream()
@@ -116,7 +110,7 @@ public class DeclineReplaceMessage implements Contract {
                 .orElse(null);
     }
 
-    @DynamoDBIgnore
+
     @JsonIgnore
     @Override
     public BookingState getBookingStateValue() {
@@ -129,7 +123,6 @@ public class DeclineReplaceMessage implements Contract {
 
   @Override
   @JsonIgnore
-  @DynamoDBIgnore
   public String getCarrierId() {
     TransactionParty party = getSingleParty(PartyRole.Carrier);
     if (party != null) {
@@ -140,48 +133,42 @@ public class DeclineReplaceMessage implements Contract {
 
   @Override
   @JsonIgnore
-  @DynamoDBIgnore
   public String getShipperId() {
     return null;
   }
 
   @Override
   @JsonIgnore
-  @DynamoDBIgnore
   public String getForwarderId() {
     return null;
   }
 
   @Override
   @JsonIgnore
-  @DynamoDBIgnore
   public String getBookerId() {
     return null;
   }
 
   @Override
   @JsonIgnore
-  @DynamoDBIgnore
   public Party getCarrier() {
     return getSingleParty(PartyRole.Carrier);
   }
 
   @Override
   @JsonIgnore
-  @DynamoDBIgnore
   public String getCarrierReferenceNumber() {
     return this.carrierReferenceNumber;
   }
 
   @Override
   @JsonIgnore
-  @DynamoDBIgnore
   public Party getBooker() {
       Optional<TransactionParty> party = getSinglePartyOfType(PartyRole.Booker);
       return party.orElse(null);
   }
 
-    @DynamoDBIgnore
+
     @JsonIgnore
     public Optional<TransactionParty> getSinglePartyOfType(PartyRole pr) {
         return this.parties.stream().filter(x -> x.calcPartyRole() == pr).findFirst();
@@ -189,14 +176,12 @@ public class DeclineReplaceMessage implements Contract {
 
   @Override
   @JsonIgnore
-  @DynamoDBIgnore
   public Party getParty(PartyRole partyRole) {
     return getSingleParty(partyRole);
   }
 
   @Override
   @JsonIgnore
-  @DynamoDBIgnore
   public List<TransactionParty> getTransactionParties() {
     return this.parties;
   }

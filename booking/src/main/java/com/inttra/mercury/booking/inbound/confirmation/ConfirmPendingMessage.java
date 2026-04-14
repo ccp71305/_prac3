@@ -1,8 +1,5 @@
 package com.inttra.mercury.booking.inbound.confirmation;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCCharge;
@@ -41,7 +38,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-@DynamoDBDocument
 @Data
 @NoArgsConstructor
 public class ConfirmPendingMessage implements Contract {
@@ -49,7 +45,6 @@ public class ConfirmPendingMessage implements Contract {
     @JsonIgnore
     public static final String ERROR_999990 = "999990";
 
-    @DynamoDBTypeConvertedEnum
     @JsonProperty
     @Valid
     private BookingState bookingState;
@@ -61,7 +56,6 @@ public class ConfirmPendingMessage implements Contract {
     private String payloadID;
 
     @JsonProperty
-    @DynamoDBTypeConvertedEnum
     @ApiModelProperty(readOnly = true, value ="Submitted channel")
     private Channel channel;
 
@@ -219,43 +213,43 @@ public class ConfirmPendingMessage implements Contract {
     @JsonProperty
     private boolean reinstated;
 
-    @DynamoDBIgnore
+
     @JsonIgnore
     public Optional<TransactionParty> getSinglePartyOfType(PartyRole pr) {
         return this.parties.stream().filter(x -> x.calcPartyRole() == pr).findFirst();
     }
 
-    @DynamoDBIgnore
+
     @JsonIgnore
     public String getPartyID(PartyRole pr) {
         return getSinglePartyOfType(pr).map(x -> x.getPartyINTTRACompanyId()).orElse(null);
     }
 
-    @DynamoDBIgnore
+
     @JsonIgnore
     public String getCarrierId() {
         return getPartyID(PartyRole.Carrier);
     }
 
-    @DynamoDBIgnore
+
     @JsonIgnore
     public String getShipperId() {
         return getPartyID(PartyRole.Shipper);
     }
 
-    @DynamoDBIgnore
+
     @JsonIgnore
     public String getForwarderId() {
         return getPartyID(PartyRole.Forwarder);
     }
 
-    @DynamoDBIgnore
+
     @JsonIgnore
     public String getBookerId() {
         return getPartyID(PartyRole.Booker);
     }
 
-    @DynamoDBIgnore
+
     @JsonIgnore
     public Party getCarrier() {
         Optional<TransactionParty> party = getSinglePartyOfType(PartyRole.Carrier);
@@ -266,7 +260,7 @@ public class ConfirmPendingMessage implements Contract {
     }
 
 
-    @DynamoDBIgnore
+
     @JsonIgnore
     public Party getBooker() {
         Optional<TransactionParty> party = getSinglePartyOfType(PartyRole.Booker);
@@ -276,7 +270,7 @@ public class ConfirmPendingMessage implements Contract {
         return null;
     }
 
-    @DynamoDBIgnore
+
     @JsonIgnore
     @Override
     public BookingState getBookingStateValue() {
@@ -284,7 +278,7 @@ public class ConfirmPendingMessage implements Contract {
     }
 
     @Override
-    @DynamoDBIgnore
+
     @JsonIgnore
     public String getShipmentId() {
         if (references != null) {
@@ -323,7 +317,7 @@ public class ConfirmPendingMessage implements Contract {
         return this.parties;
     }
 
-    @DynamoDBIgnore
+
     @JsonIgnore
     public Party getParty(PartyRole partyRole) {
         Optional<TransactionParty> party = getSinglePartyOfType(partyRole);
