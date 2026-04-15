@@ -142,5 +142,11 @@
     "attDisplayName": "Send Party Identification Code",
     "preferenceName": "SI_PREFERENCE_GRP_INCLUDE_FIELDS_PARTY_IDENTIFICATION_CODE",
     "preferenceDisplayName": "SI_PREFERENCE_GRP_INCLUDE_FIELDS_PARTY_IDENTIFICATION_CODE"
+  },
+  {
+    "attName": "send_goods_declaration_number",
+    "attDisplayName": "Send Goods Declaration Number",
+    "preferenceName": "SI_PREFERENCE_GRP_INCLUDE_FIELDS_GOODS_DECLARATION_NUMBER",
+    "preferenceDisplayName": "SI_PREFERENCE_GRP_INCLUDE_FIELDS_GOODS_DECLARATION_NUMBER"
   }
 ]
