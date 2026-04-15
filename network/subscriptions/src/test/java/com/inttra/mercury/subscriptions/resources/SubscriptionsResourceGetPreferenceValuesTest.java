@@ -645,17 +645,17 @@ class SubscriptionsResourceGetPreferenceValuesTest {
     }
 
     @Test
-    @DisplayName("Test first GroupedPreference contains exactly 22 Preference objects")
-    void testFirstGroupedPreferenceContains22Preferences() {
-        log.debug("Testing first GroupedPreference contains exactly 22 Preference objects");
+    @DisplayName("Test first GroupedPreference contains exactly 25 Preference objects")
+    void testFirstGroupedPreferenceContains25Preferences() {
+        log.debug("Testing first GroupedPreference contains exactly 25 Preference objects");
         List<GroupedPreference> result = subscriptionsResource
                 .getPreferenceValuesForFieldInclusion("shipping-instruction");
 
         assertAll(
                 () -> assertFalse(result.isEmpty(), "Result should not be empty"),
                 () -> assertNotNull(result.get(0).getPreferences(), "First GroupedPreference should have preferences"),
-                () -> assertEquals(24, result.get(0).getPreferences().size(),
-                        "First GroupedPreference should contain exactly 23 Preference objects"));
+                () -> assertEquals(25, result.get(0).getPreferences().size(),
+                        "First GroupedPreference should contain exactly 25 Preference objects"));
     }
 
     @Test
@@ -673,9 +673,9 @@ class SubscriptionsResourceGetPreferenceValuesTest {
     }
 
     @Test
-    @DisplayName("Test ShippingInstruction module returns total of 23 Preference objects")
+    @DisplayName("Test ShippingInstruction module returns total of 26 Preference objects")
     void testShippingInstructionReturnsTotalOf23Preferences() {
-        log.debug("Testing ShippingInstruction returns total of 23 Preference objects across all GroupedPreferences");
+        log.debug("Testing ShippingInstruction returns total of 26 Preference objects across all GroupedPreferences");
         List<GroupedPreference> result = subscriptionsResource
                 .getPreferenceValuesForFieldInclusion("shipping-instruction");
 
@@ -683,8 +683,8 @@ class SubscriptionsResourceGetPreferenceValuesTest {
                 .mapToInt(gp -> gp.getPreferences() != null ? gp.getPreferences().size() : 0)
                 .sum();
 
-        assertEquals(25, totalPreferences,
-                "ShippingInstruction should return total of 25 Preference objects (24 + 1)");
+        assertEquals(26, totalPreferences,
+                "ShippingInstruction should return total of 26 Preference objects (25 + 1)");
     }
 
     @Test
@@ -743,8 +743,8 @@ class SubscriptionsResourceGetPreferenceValuesTest {
                         "First group name should be SI_PREFERENCE_INCLUDE_IN_CARRIER_EDI"),
                 () -> assertEquals("SI_PREFERENCE_EDI_SUPPRESS_TO_FTX", result.get(1).getGroupName(),
                         "Second group name should be SI_PREFERENCE_EDI_SUPPRESS_TO_FTX"),
-                () -> assertEquals(24, result.get(0).getPreferences().size(),
-                        "First group should have 24 preferences"),
+                () -> assertEquals(25, result.get(0).getPreferences().size(),
+                        "First group should have 25 preferences"),
                 () -> assertEquals(1, result.get(1).getPreferences().size(), "Second group should have 1 preference"));
     }
 
@@ -790,9 +790,9 @@ class SubscriptionsResourceGetPreferenceValuesTest {
         int count3 = result3.stream().mapToInt(gp -> gp.getPreferences().size()).sum();
 
         assertAll(
-                () -> assertEquals(25, count1, "First call should return 25 Preferences"),
-                () -> assertEquals(25, count2, "Second call should return 25 Preferences"),
-                () -> assertEquals(25, count3, "Third call should return 25 Preferences"),
+                () -> assertEquals(26, count1, "First call should return 26 Preferences"),
+                () -> assertEquals(26, count2, "Second call should return 26 Preferences"),
+                () -> assertEquals(26, count3, "Third call should return 26 Preferences"),
                 () -> assertEquals(count1, count2, "First and second counts should match"),
                 () -> assertEquals(count2, count3, "Second and third counts should match"));
     }
@@ -809,7 +809,7 @@ class SubscriptionsResourceGetPreferenceValuesTest {
             List<GroupedPreference> result = subscriptionsResource
                     .getPreferenceValuesForFieldInclusion("shipping-instruction");
             int totalPreferences = result.stream().mapToInt(gp -> gp.getPreferences().size()).sum();
-            assertEquals(25, totalPreferences, "Should always return 25 Preferences");
+            assertEquals(26, totalPreferences, "Should always return 26 Preferences");
         }
 
         long duration = System.currentTimeMillis() - startTime;
