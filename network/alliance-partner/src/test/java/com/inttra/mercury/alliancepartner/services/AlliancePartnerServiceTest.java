@@ -25,6 +25,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.inttra.mercury.alliancepartner.model.AlliancePartner;
 import com.inttra.mercury.alliancepartner.model.AlliancePartnerType;
+import com.inttra.mercury.alliancepartner.model.Partnership;
 import com.inttra.mercury.alliancepartner.persistance.AlliancePartnerDao;
 import com.inttra.mercury.audittrail.service.AuditTrailService;
 import com.inttra.mercury.auth.model.InttraPrincipal;
@@ -80,51 +81,51 @@ class AlliancePartnerServiceTest {
         AlliancePartner second = new AlliancePartner();
         second.setId(12);
         List<AlliancePartner> expected = Arrays.asList(first, second);
-        when(alliancePartnerDao.searchAlliancePartner(222, "Blue Water", "US", "Seattle")).thenReturn(expected);
+        when(alliancePartnerDao.searchAlliancePartner(222, "Blue Water", "US", "Seattle", null, null)).thenReturn(expected);
 
-        List<AlliancePartner> actual = service.searchAlliancePartner(222, "Blue Water", "US", "Seattle");
+        List<AlliancePartner> actual = service.searchAlliancePartner(222, "Blue Water", "US", "Seattle", null, null);
 
         assertSame(expected, actual);
-        verify(alliancePartnerDao).searchAlliancePartner(222, "Blue Water", "US", "Seattle");
+        verify(alliancePartnerDao).searchAlliancePartner(222, "Blue Water", "US", "Seattle", null, null);
     }
 
     @Test
     void searchAlliancePartner_handlesPartialFilters() {
         List<AlliancePartner> expected = Arrays.asList();
-        when(alliancePartnerDao.searchAlliancePartner(null, null, "SG", null)).thenReturn(expected);
+        when(alliancePartnerDao.searchAlliancePartner(null, null, "SG", null, null, null)).thenReturn(expected);
 
-        List<AlliancePartner> actual = service.searchAlliancePartner(null, null, "SG", null);
+        List<AlliancePartner> actual = service.searchAlliancePartner(null, null, "SG", null, null, null);
 
         assertSame(expected, actual);
-        verify(alliancePartnerDao).searchAlliancePartner(null, null, "SG", null);
+        verify(alliancePartnerDao).searchAlliancePartner(null, null, "SG", null, null, null);
     }
 
     @Test
     void searchAlliancePartner_handlesNameOnlyFilter() {
         List<AlliancePartner> expected = Arrays.asList();
-        when(alliancePartnerDao.searchAlliancePartner(null, "Harbor", null, null)).thenReturn(expected);
+        when(alliancePartnerDao.searchAlliancePartner(null, "Harbor", null, null, null, null)).thenReturn(expected);
 
-        List<AlliancePartner> actual = service.searchAlliancePartner(null, "Harbor", null, null);
+        List<AlliancePartner> actual = service.searchAlliancePartner(null, "Harbor", null, null, null, null);
 
         assertSame(expected, actual);
-        verify(alliancePartnerDao).searchAlliancePartner(null, "Harbor", null, null);
+        verify(alliancePartnerDao).searchAlliancePartner(null, "Harbor", null, null, null, null);
     }
 
     @Test
     void searchAlliancePartner_handlesCityOnlyFilter() {
         List<AlliancePartner> expected = Arrays.asList();
-        when(alliancePartnerDao.searchAlliancePartner(null, null, null, "Dubai")).thenReturn(expected);
+        when(alliancePartnerDao.searchAlliancePartner(null, null, null, "Dubai", null, null)).thenReturn(expected);
 
-        List<AlliancePartner> actual = service.searchAlliancePartner(null, null, null, "Dubai");
+        List<AlliancePartner> actual = service.searchAlliancePartner(null, null, null, "Dubai", null, null);
 
         assertSame(expected, actual);
-        verify(alliancePartnerDao).searchAlliancePartner(null, null, null, "Dubai");
+        verify(alliancePartnerDao).searchAlliancePartner(null, null, null, "Dubai", null, null);
     }
 
     @Test
     void searchAlliancePartner_throwsWhenAllCriteriaMissing() {
         assertThrows(WebApplicationException.class,
-                () -> service.searchAlliancePartner(null, null, null, null));
+                () -> service.searchAlliancePartner(null, null, null, null, null, null));
     }
 
     @Test
@@ -692,6 +693,88 @@ class AlliancePartnerServiceTest {
 
         assertSame(null, actual);
         verify(alliancePartnerDao).getAlliancePartner(404);
+    }
+
+    @Test
+    void getPartnerships_usesNetworkParticipantIdWhenProvided() {
+        Partnership partnership = new Partnership();
+        partnership.setPartnerName("Partner A");
+        List<Partnership> expected = Arrays.asList(partnership);
+        when(alliancePartnerDao.getPartnerships(202)).thenReturn(expected);
+
+        List<Partnership> actual = service.getPartnerships(5001, 202);
+
+        assertSame(expected, actual);
+        verify(alliancePartnerDao).getPartnerships(202);
+        verify(mercuryCompanyService, never()).getNetworkParticipantByInttraCompanyId(any());
+    }
+
+    @Test
+    void getPartnerships_resolvesNetworkParticipantIdFromInttraCompanyId() {
+        NetworkParticipant networkParticipant = new NetworkParticipant();
+        networkParticipant.setId(303);
+        Partnership partnership = new Partnership();
+        partnership.setPartnerName("Partner B");
+        List<Partnership> expected = Arrays.asList(partnership);
+        when(mercuryCompanyService.getNetworkParticipantByInttraCompanyId("7001")).thenReturn(networkParticipant);
+        when(alliancePartnerDao.getPartnerships(303)).thenReturn(expected);
+
+        List<Partnership> actual = service.getPartnerships(7001, null);
+
+        assertSame(expected, actual);
+        verify(mercuryCompanyService).getNetworkParticipantByInttraCompanyId("7001");
+        verify(alliancePartnerDao).getPartnerships(303);
+    }
+
+    @Test
+    void getPartnerships_throwsWhenInttraCompanyIdNotFound() {
+        when(mercuryCompanyService.getNetworkParticipantByInttraCompanyId("7001")).thenReturn(null);
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> service.getPartnerships(7001, null));
+
+        assertEquals(400, exception.getResponse().getStatus());
+        verify(alliancePartnerDao, never()).getPartnerships(any());
+    }
+
+    @Test
+    void getPartnerships_throwsWhenResolvedNetworkParticipantIdInvalid() {
+        NetworkParticipant networkParticipant = new NetworkParticipant();
+        networkParticipant.setId(0);
+        when(mercuryCompanyService.getNetworkParticipantByInttraCompanyId("7001")).thenReturn(networkParticipant);
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> service.getPartnerships(7001, null));
+
+        assertEquals(400, exception.getResponse().getStatus());
+        verify(alliancePartnerDao, never()).getPartnerships(any());
+    }
+
+    @Test
+    void getPartnerships_withBothParamsNull_delegatesNullToDao() {
+        List<Partnership> expected = Arrays.asList();
+        when(alliancePartnerDao.getPartnerships(null)).thenReturn(expected);
+
+        List<Partnership> actual = service.getPartnerships(null, null);
+
+        assertSame(expected, actual);
+        verify(alliancePartnerDao).getPartnerships(null);
+        verify(mercuryCompanyService, never()).getNetworkParticipantByInttraCompanyId(any());
+    }
+
+    @Test
+    void findAlliancePartnerByNetworkParticipantIdAndType_delegatesToDao() {
+        AlliancePartner expected = new AlliancePartner();
+        expected.setId(321);
+        when(alliancePartnerDao.findAlliancePartnerByNetworkParticipantIdAndType(77, AlliancePartnerType.RESELLER.getValue()))
+                .thenReturn(expected);
+
+        AlliancePartner actual = service.findAlliancePartnerByNetworkParticipantIdAndType(77,
+                AlliancePartnerType.RESELLER.getValue());
+
+        assertSame(expected, actual);
+        verify(alliancePartnerDao).findAlliancePartnerByNetworkParticipantIdAndType(77,
+                AlliancePartnerType.RESELLER.getValue());
     }
 
     private AlliancePartner invokeMapPartners(Integer alliancePartnerId, AlliancePartner alliancePartner,
