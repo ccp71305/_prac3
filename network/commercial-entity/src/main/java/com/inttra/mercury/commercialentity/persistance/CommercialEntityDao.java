@@ -30,6 +30,10 @@ public class CommercialEntityDao {
         return commercialEntityMapper.searchCommercialEntity(inttraCompanyId, companyLegalName, country, city);
     }
 
+     public List<CommercialEntity> exportCommercialEntities(List<Integer> commercialEntityIds) {
+        return commercialEntityMapper.exportCommercialEntities(commercialEntityIds);
+    }
+
     public List<CommercialEntityContract> searchContracts(String contractNameOrNumber) {
         return commercialEntityMapper.searchContracts(contractNameOrNumber);
     }
