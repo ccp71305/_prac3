@@ -144,36 +144,6 @@ jerseyClient:
   retries: 2
   timeout: 2s
 
-metrics:
-  frequency: 30 second
-  reporters:
-    - type: datadog
-      host: https://app.datadoghq.com/api/
-      tags:
-        - visibility:prod
-      transport:
-        type: http
-        apiKey: 6e7a9baece7a210a6b377b816338620a
-      useRegexFilters: true
-      includes:
-        - .*inbound.resource.*      # Resource File List
-        - .*cache.*                 # Cache List
-        - .*jvm.memory.heap.*       # JVM Heap Memory
-        - .*jvm.memory.total.*      # JVM Total Memory
-        - .*jvm.threads.*           # JVM Threads
-        - .*-connections.*          # INTTRA Server connections
-      excludes:
-        - .*request.filtering       # Not sure what this metric represents, so it was excluded.
-        - .*response.filtering      # Not sure what this metric represents, so it was excluded.
-        - .*timer                   # Not sure what this metric represents, so it was excluded.
-        - .*total                   # Not sure what this metric represents, so it was excluded.
-      includesAttributes:
-        - COUNT                     # Attributes of a Metric
-        - STDDEV                    # Attributes of a Metric
-      expansions:
-        - COUNT                     # For Datadog library, expansions is used instead of includesAttributes. Should be same values
-        - STD_DEV                   # For Datadog library, expansions is used instead of includesAttributes. Should be same values
-
 serviceDefinitions:
   - name: auth
     uri: https://api.inttra.com/auth
