@@ -326,9 +326,24 @@ class CargoVisibilitySubscriptionPublisherTaskTest {
         assertThat(subscription.getBillOfLadingNumber()).isEqualTo("BL888");
         assertThat(subscription.getRequestedRecipients()).containsExactlyInAnyOrder("PARTY1", "PARTY2");
         assertThat(subscription.getState()).isEqualTo(SubscriptionState.SUBMITTED);
+        assertThat(subscription.isEnableLocationTracking()).isFalse();
         assertThat(subscription.getCreatedOn()).isNotNull();
         assertThat(subscription.getModifiedOn()).isNotNull();
         assertThat(subscription.getExpiresOn()).isNotNull();
+    }
+
+    @Test
+    void buildNewSubscription_shouldAlwaysDisableLocationTracking() {
+        // Arrange
+        String bookingNumber = "BN-TRACK-TEST";
+        String billOfLadingNumber = "BL-TRACK-TEST";
+        Set<String> recipients = new HashSet<>(Collections.singletonList("PARTY1"));
+
+        // Act
+        CargoVisibilitySubscription subscription = task.buildNewSubscription(bookingNumber, billOfLadingNumber, recipients);
+
+        // Assert - Location tracking must always be disabled
+        assertThat(subscription.isEnableLocationTracking()).isFalse();
     }
 
     @Test
