@@ -44,6 +44,7 @@
   "network/ums/": "network/ums", 
   "network/xlog/": "network/xlog", 
   "network/commercial-entity/": "network/commercial-entity", 
+  "network/alliance-partner/": "network/alliance-partner", 
   "oceanschedules-loader/": "oceanschedules-loader", 
   "oceanschedules-process/maps/lib/": "oceanschedules-process/maps/lib",
   "oceanschedules-process/common/": "oceanschedules-process/common", 
