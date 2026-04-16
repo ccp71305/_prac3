@@ -4,6 +4,7 @@ import org.apache.commons.lang3.StringUtils;
 
 import com.inttra.mercury.alliancepartner.model.AlliancePartner;
 import com.inttra.mercury.alliancepartner.model.AlliancePartnerType;
+import com.inttra.mercury.alliancepartner.model.Partnership;
 import com.inttra.mercury.alliancepartner.services.AlliancePartnerService;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.networkparticipant.service.provider.mercury.MercuryCompanyService;
@@ -56,17 +57,30 @@ public class AlliancePartnerResource {
     @GET
     @Path("/search")
     public List<AlliancePartner> searchAlliancePartner(@Context SecurityContext securityContext,
-            @QueryParam("inttraCompanyId") Integer inttraCompanyId,
-            @QueryParam("name") String name,
+            @QueryParam("partnerCompanyId") Integer partnerCompanyId,
+            @QueryParam("partnerCompanyName") String partnerCompanyName,
             @QueryParam("country") String country,
-            @QueryParam("city") String city) {
+            @QueryParam("city") String city,
+            @QueryParam("associatedCompanyId") Integer associatedCompanyId,
+            @QueryParam("associatedCompanyName") String associatedCompanyName) {
         return alliancePartnerService.searchAlliancePartner(
-                inttraCompanyId,
-                StringUtils.trimToNull(name),
+                partnerCompanyId,
+                StringUtils.trimToNull(partnerCompanyName),
                 StringUtils.trimToNull(country),
-                StringUtils.trimToNull(city));
+                StringUtils.trimToNull(city),
+                associatedCompanyId,
+                StringUtils.trimToNull(associatedCompanyName));
     }
-
+    @GET
+    @Path("/partnerships")
+    public List<Partnership> getPartnerships(@Context SecurityContext securityContext,
+            @QueryParam("inttraCompanyId") Integer inttraCompanyId,
+            @QueryParam("networkParticipantId") Integer networkParticipantId) {
+        if (inttraCompanyId == null && networkParticipantId == null) {
+            throw new IllegalArgumentException("Either inttraCompanyId or networkParticipantId must be provided");
+        }
+        return alliancePartnerService.getPartnerships(inttraCompanyId, networkParticipantId);
+    }
     @PUT
     @Path("/{alliancePartnerId}/mapPartners")
     @RolesAllowed({"COMMERCIAL_ENTITY_PARTNER_MGR"})
@@ -134,6 +148,16 @@ public class AlliancePartnerResource {
             throw new IllegalArgumentException("Invalid AlliancePartnerType: " + alliancePartner.getAlliancePartnerType());
        }else{
             alliancePartner.setAlliancePartnerType(AlliancePartnerType.normalize(alliancePartner.getAlliancePartnerType()));
+       }
+
+       // Check if an alliance partner already exists for this network participant and type
+       AlliancePartner existingAlliancePartner = alliancePartnerService.findAlliancePartnerByNetworkParticipantIdAndType(
+           alliancePartner.getNetworkParticipant().getId(), 
+           alliancePartner.getAlliancePartnerType());
+       
+       if (existingAlliancePartner != null) {
+           throw new IllegalArgumentException("An alliance partner already exists for network participant " + 
+               alliancePartner.getNetworkParticipant().getId() + " with type " + alliancePartner.getAlliancePartnerType());
        }
     }
 

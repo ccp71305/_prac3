@@ -2,6 +2,7 @@ package com.inttra.mercury.alliancepartner.services;
 
 import com.inttra.mercury.alliancepartner.model.AlliancePartner;
 import com.inttra.mercury.alliancepartner.model.AlliancePartnerType;
+import com.inttra.mercury.alliancepartner.model.Partnership;
 import com.inttra.mercury.alliancepartner.persistance.AlliancePartnerDao;
 import com.inttra.mercury.audittrail.service.AuditTrailService;
 import com.inttra.mercury.auth.model.InttraPrincipal;
@@ -46,13 +47,14 @@ public class AlliancePartnerService {
         return alliancePartnerDao.getAlliancePartner(id);
     }
 
-    public List<AlliancePartner> searchAlliancePartner(Integer inttraCompanyId, String name, String country,
-            String city) {
-        if (inttraCompanyId == null && name == null && country == null && city == null) {
+    public List<AlliancePartner> searchAlliancePartner(Integer partnerCompanyId, String partnerCompanyName, String country,
+            String city, Integer associatedCompanyId, String associatedCompanyName) {
+        if (partnerCompanyId == null && StringUtils.isBlank(partnerCompanyName) && StringUtils.isBlank(country) && StringUtils.isBlank(city)
+                && associatedCompanyId == null && StringUtils.isBlank(associatedCompanyName)) {
             throw new WebApplicationException("At least one search criteria must be provided",
                     Response.Status.BAD_REQUEST);
         }
-        return alliancePartnerDao.searchAlliancePartner(inttraCompanyId, name, country, city);
+        return alliancePartnerDao.searchAlliancePartner(partnerCompanyId, partnerCompanyName, country, city, associatedCompanyId, associatedCompanyName);
     }
 
     @Transactional
@@ -233,5 +235,24 @@ public class AlliancePartnerService {
             inttraPrincipal.calcFullName());
         auditTrailService.addAuditTrails(existingAlliancePartner.getAuditTrailsOnUpdate(inttraPrincipal, updatedAlliancePartner));
         return updatedAlliancePartner;
+    }
+
+    public AlliancePartner findAlliancePartnerByNetworkParticipantIdAndType(Integer networkParticipantId, String alliancePartnerType) {
+        return alliancePartnerDao.findAlliancePartnerByNetworkParticipantIdAndType(networkParticipantId, alliancePartnerType);
+    }
+
+    public List<Partnership> getPartnerships(Integer inttraCompanyId, Integer networkParticipantId) {
+        Integer resolvedNetworkParticipantId = networkParticipantId;
+        if (resolvedNetworkParticipantId == null && inttraCompanyId != null) {
+            NetworkParticipant networkParticipant = mercuryCompanyService
+                    .getNetworkParticipantByInttraCompanyId(inttraCompanyId.toString());
+            if (networkParticipant == null || networkParticipant.getId() <= 0) {
+                throw new WebApplicationException(
+                        "Network Participant not found for inttraCompanyId: " + inttraCompanyId,
+                        Response.Status.BAD_REQUEST);
+            }
+            resolvedNetworkParticipantId = networkParticipant.getId();
+        }
+        return alliancePartnerDao.getPartnerships(resolvedNetworkParticipantId);
     }
 }

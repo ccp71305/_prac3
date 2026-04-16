@@ -1,6 +1,7 @@
 package com.inttra.mercury.alliancepartner.persistance;
 
 import com.inttra.mercury.alliancepartner.model.AlliancePartner;
+import com.inttra.mercury.alliancepartner.model.Partnership;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 
@@ -25,8 +26,8 @@ public class AlliancePartnerDao {
         return alliancePartnerMapper.getAlliancePartner(id);
     }
 
-    public List<AlliancePartner> searchAlliancePartner(Integer inttraCompanyId, String name, String country, String city) {
-        return alliancePartnerMapper.searchAlliancePartner(inttraCompanyId, name, country, city);
+    public List<AlliancePartner> searchAlliancePartner(Integer partnerCompanyId, String partnerCompanyName, String country, String city, Integer associatedCompanyId, String associatedCompanyName) {
+        return alliancePartnerMapper.searchAlliancePartner(partnerCompanyId, partnerCompanyName, country, city, associatedCompanyId, associatedCompanyName);
     }
 
     public AlliancePartner mapPartners(Integer alliancePartnerId, AlliancePartner alliancePartner, String createdBy) {
@@ -53,5 +54,13 @@ public class AlliancePartnerDao {
         Date currentDate = new Date(System.currentTimeMillis());
         alliancePartnerMapper.editAlliancePartner(alliancePartnerId, alliancePartner, updatedBy, currentDate);
         return getAlliancePartner(alliancePartnerId);
+    }
+
+    public AlliancePartner findAlliancePartnerByNetworkParticipantIdAndType(Integer networkParticipantId, String alliancePartnerType) {
+        return alliancePartnerMapper.findAlliancePartnerByNetworkParticipantIdAndType(networkParticipantId, alliancePartnerType);
+    }
+
+    public List<Partnership> getPartnerships(Integer networkParticipantId) {
+        return alliancePartnerMapper.getPartnerships(networkParticipantId);
     }
 }
