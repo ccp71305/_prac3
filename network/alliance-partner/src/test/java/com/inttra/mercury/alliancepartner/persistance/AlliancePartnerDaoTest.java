@@ -20,6 +20,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.inttra.mercury.alliancepartner.model.AlliancePartner;
 import com.inttra.mercury.alliancepartner.model.AlliancePartnerType;
+import com.inttra.mercury.alliancepartner.model.Partnership;
 
 import org.mockito.invocation.Invocation;
 
@@ -60,23 +61,23 @@ class AlliancePartnerDaoTest {
         AlliancePartner second = new AlliancePartner();
         second.setId(22);
         List<AlliancePartner> expected = Arrays.asList(first, second);
-        when(alliancePartnerMapper.searchAlliancePartner(300, "Atlas", "US", "Chicago")).thenReturn(expected);
+        when(alliancePartnerMapper.searchAlliancePartner(300, "Atlas", "US", "Chicago", null, null)).thenReturn(expected);
 
-        List<AlliancePartner> actual = dao.searchAlliancePartner(300, "Atlas", "US", "Chicago");
+        List<AlliancePartner> actual = dao.searchAlliancePartner(300, "Atlas", "US", "Chicago", null, null);
 
         assertSame(expected, actual);
-        verify(alliancePartnerMapper).searchAlliancePartner(300, "Atlas", "US", "Chicago");
+        verify(alliancePartnerMapper).searchAlliancePartner(300, "Atlas", "US", "Chicago", null, null);
     }
 
     @Test
     void searchAlliancePartner_forwardsPartialFiltersToMapper() {
         List<AlliancePartner> expected = Arrays.asList();
-        when(alliancePartnerMapper.searchAlliancePartner(300, null, null, "Chicago")).thenReturn(expected);
+        when(alliancePartnerMapper.searchAlliancePartner(300, null, null, "Chicago", null, null)).thenReturn(expected);
 
-        List<AlliancePartner> actual = dao.searchAlliancePartner(300, null, null, "Chicago");
+        List<AlliancePartner> actual = dao.searchAlliancePartner(300, null, null, "Chicago", null, null);
 
         assertSame(expected, actual);
-        verify(alliancePartnerMapper).searchAlliancePartner(300, null, null, "Chicago");
+        verify(alliancePartnerMapper).searchAlliancePartner(300, null, null, "Chicago", null, null);
     }
 
     @Test
@@ -120,6 +121,34 @@ class AlliancePartnerDaoTest {
         assertSame(expected, actual);
         verify(alliancePartnerMapper).getMappedAlliancePartnerIdsByNetworkParticipantId(202);
     }
+
+    @Test
+    void getPartnerships_returnsMapperResult() {
+        Partnership partnership = new Partnership();
+        partnership.setPartnerName("Ocean Link");
+        List<Partnership> expected = Arrays.asList(partnership);
+        when(alliancePartnerMapper.getPartnerships(202)).thenReturn(expected);
+
+        List<Partnership> actual = dao.getPartnerships(202);
+
+        assertSame(expected, actual);
+        verify(alliancePartnerMapper).getPartnerships(202);
+    }
+
+        @Test
+        void findAlliancePartnerByNetworkParticipantIdAndType_returnsMapperResult() {
+        AlliancePartner expected = new AlliancePartner();
+        expected.setId(91);
+        when(alliancePartnerMapper.findAlliancePartnerByNetworkParticipantIdAndType(77,
+            AlliancePartnerType.RESELLER.getValue())).thenReturn(expected);
+
+        AlliancePartner actual = dao.findAlliancePartnerByNetworkParticipantIdAndType(77,
+            AlliancePartnerType.RESELLER.getValue());
+
+        assertSame(expected, actual);
+        verify(alliancePartnerMapper).findAlliancePartnerByNetworkParticipantIdAndType(77,
+            AlliancePartnerType.RESELLER.getValue());
+        }
 
     @Test
     void getAlliancePartner_returnsNull_whenMapperReturnsNull() {

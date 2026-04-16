@@ -183,6 +183,9 @@
     "network/commercial-entity": [
     "network/server"
   ],
+    "network/alliance-partner": [
+    "network/server"
+  ],  
   "oceanschedules-process/common": [
     "oceanschedules-process/inbound", 
     "oceanschedules-process/outbound", 

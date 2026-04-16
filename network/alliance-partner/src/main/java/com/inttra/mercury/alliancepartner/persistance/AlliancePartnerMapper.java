@@ -1,6 +1,7 @@
 package com.inttra.mercury.alliancepartner.persistance;
 
 import com.inttra.mercury.alliancepartner.model.AlliancePartner;
+import com.inttra.mercury.alliancepartner.model.Partnership;
 import com.inttra.mercury.networkparticipant.model.Address;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import org.apache.ibatis.annotations.Delete;
@@ -27,12 +28,26 @@ public interface AlliancePartnerMapper {
                         "FROM Network.AlliancePartner ap",
                         "INNER JOIN Network.NetworkParticipant np ON np.Id = ap.networkParticipantId",
                         "LEFT JOIN Address a ON a.NetworkParticipantId = np.Id AND a.type = 'Primary'",
-                        "WHERE 1=1",
-                        "<if test='inttraCompanyId != null'>",
-                        "  AND np.inttraCompanyId = #{inttraCompanyId}",
+                        "<if test='associatedCompanyId != null or associatedCompanyName != null'>",
+                        "  LEFT JOIN Network.AlliancePartnerMap apm ON apm.alliancePartnerId = ap.id",
+                        "  LEFT JOIN Network.NetworkParticipant associatedNp ON associatedNp.Id = apm.associatedNetworkParticipantId",
                         "</if>",
-                        "<if test='name != null'>",
-                        "  AND LOWER(np.name) LIKE CONCAT('%', LOWER(#{name}), '%')",
+                        "WHERE 1=1",
+                        "<if test='partnerCompanyId != null'>",
+                        "  AND np.inttraCompanyId = #{partnerCompanyId}",
+                        "</if>",
+                        "<if test='associatedCompanyId != null or associatedCompanyName != null'>",
+                        "  <choose>",
+                        "    <when test='associatedCompanyId != null' >",
+                        "      AND associatedNp.inttraCompanyId = #{associatedCompanyId}",
+                        "    </when>",
+                        "    <when test='associatedCompanyName != null'>",
+                        "      AND LOWER(associatedNp.name) LIKE CONCAT('%', LOWER(#{associatedCompanyName}), '%')",
+                        "    </when>",
+                        "  </choose>",
+                        "</if>",
+                        "<if test='partnerCompanyName != null'>",
+                        "  AND LOWER(np.name) LIKE CONCAT('%', LOWER(#{partnerCompanyName}), '%')",
                         "</if>",
                         "<if test='country != null'>",
                         "  AND LOWER(a.country) LIKE CONCAT('%', LOWER(#{country}), '%')",
@@ -40,7 +55,7 @@ public interface AlliancePartnerMapper {
                         "<if test='city != null'>",
                         "  AND LOWER(a.city) LIKE CONCAT('%', LOWER(#{city}), '%')",
                         "</if>",
-                        "ORDER BY ap.id DESC",
+                        "ORDER BY ap.id",
                         "</script>"
         })
         @Results({
@@ -50,10 +65,12 @@ public interface AlliancePartnerMapper {
                         @Result(property = "associatedNetworkParticipants", column = "id", javaType = List.class,
                                         many = @Many(select = "getassociatedNetworkParticipants"))
         })
-        List<AlliancePartner> searchAlliancePartner(@Param("inttraCompanyId") Integer inttraCompanyId,
-                        @Param("name") String name,
+        List<AlliancePartner> searchAlliancePartner(@Param("partnerCompanyId") Integer partnerCompanyId,
+                        @Param("partnerCompanyName") String partnerCompanyName,
                         @Param("country") String country,
-                        @Param("city") String city);
+                        @Param("city") String city,
+                        @Param("associatedCompanyId") Integer associatedCompanyId,
+                        @Param("associatedCompanyName") String associatedCompanyName);
 
         @Select({
                         "SELECT ap.id, np.name AS alliancePartnerName, ap.alliancePartnerType, ap.networkParticipantId, ap.createdBy, ap.createdOn, ap.updatedBy, ap.updatedOn",
@@ -196,4 +213,47 @@ public interface AlliancePartnerMapper {
                         @Param("alliancePartner") AlliancePartner alliancePartner,
                         @Param("updatedBy") String updatedBy,
                         @Param("updatedOn") Date updatedOn);
+
+        @Select({
+                        "SELECT ap.id, np.name AS alliancePartnerName, ap.alliancePartnerType, ap.networkParticipantId, ap.createdBy, ap.createdOn, ap.updatedBy, ap.updatedOn",
+                        "FROM Network.AlliancePartner ap",
+                        "INNER JOIN Network.NetworkParticipant np ON np.Id = ap.networkParticipantId",
+                        "WHERE ap.networkParticipantId = #{networkParticipantId}",
+                        "AND ap.alliancePartnerType = #{alliancePartnerType}"
+        })
+        @Results({
+                        @Result(column = "id", property = "id", id = true),
+                        @Result(property = "networkParticipant", column = "networkParticipantId",
+                                        one = @One(select = "getAlliancePartnerNetworkParticipant")),
+                        @Result(property = "associatedNetworkParticipants", column = "id", javaType = List.class,
+                                        many = @Many(select = "getassociatedNetworkParticipants"))
+        })
+        AlliancePartner findAlliancePartnerByNetworkParticipantIdAndType(
+                        @Param("networkParticipantId") Integer networkParticipantId,
+                        @Param("alliancePartnerType") String alliancePartnerType);
+
+        @Select({
+                        "<script>",
+                        "SELECT np.name AS partnerName, np.inttraCompanyId AS partnerCompanyId,",
+                        "ap.alliancePartnerType AS partnerType, CONCAT(np.name,'(',np.inttraCompanyId,')','(',ap.alliancePartnerType,')') AS displayName",
+                        "FROM Network.AlliancePartner ap",
+                        "INNER JOIN Network.NetworkParticipant np ON ap.networkParticipantId = np.Id",
+                        "INNER JOIN Network.AlliancePartnerMap apm ON apm.alliancePartnerId = ap.id",
+                        "WHERE apm.associatedNetworkParticipantId = #{networkParticipantId}",
+                        "UNION",
+                        "SELECT np.name AS partnerName, np.inttraCompanyId AS partnerCompanyId,",
+                        "'AssociatedCompany' AS partnerType, CONCAT(np.name,'(',np.inttraCompanyId,')') AS displayName",
+                        "FROM Network.AlliancePartnerMap apm",
+                        "INNER JOIN Network.NetworkParticipant np ON apm.associatedNetworkParticipantId = np.id",
+                        "INNER JOIN Network.AlliancePartner ap ON apm.alliancePartnerId = ap.id",
+                        "WHERE ap.networkParticipantId = #{networkParticipantId}",
+                        "</script>"
+        })
+        @Results({
+                        @Result(column = "partnerName", property = "partnerName"),
+                        @Result(column = "partnerCompanyId", property = "partnerCompanyId"),
+                        @Result(column = "partnerType", property = "partnerType"),
+                        @Result(column = "displayName", property = "displayName")
+        })
+        List<Partnership> getPartnerships(@Param("networkParticipantId") Integer networkParticipantId);
 }

@@ -23,6 +23,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.inttra.mercury.alliancepartner.model.AlliancePartner;
 import com.inttra.mercury.alliancepartner.model.AlliancePartnerType;
+import com.inttra.mercury.alliancepartner.model.Partnership;
 import com.inttra.mercury.alliancepartner.services.AlliancePartnerService;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
@@ -71,13 +72,59 @@ class AlliancePartnerResourceTest {
     }
 
     @Test
+    void getPartnerships_delegatesToService() {
+        Partnership partnership = new Partnership();
+        partnership.setPartnerName("Partner A");
+        List<Partnership> expected = Arrays.asList(partnership);
+        when(alliancePartnerService.getPartnerships(7001, null)).thenReturn(expected);
+
+        List<Partnership> actual = resource.getPartnerships(securityContext, 7001, null);
+
+        assertSame(expected, actual);
+        verify(alliancePartnerService).getPartnerships(7001, null);
+    }
+
+    @Test
+    void getPartnerships_withNetworkParticipantIdOnly_delegatesToService() {
+        Partnership partnership = new Partnership();
+        partnership.setPartnerName("Partner B");
+        List<Partnership> expected = Arrays.asList(partnership);
+        when(alliancePartnerService.getPartnerships(null, 202)).thenReturn(expected);
+
+        List<Partnership> actual = resource.getPartnerships(securityContext, null, 202);
+
+        assertSame(expected, actual);
+        verify(alliancePartnerService).getPartnerships(null, 202);
+    }
+
+    @Test
+    void getPartnerships_withBothParams_delegatesToService() {
+        Partnership partnership = new Partnership();
+        partnership.setPartnerName("Partner C");
+        List<Partnership> expected = Arrays.asList(partnership);
+        when(alliancePartnerService.getPartnerships(7001, 202)).thenReturn(expected);
+
+        List<Partnership> actual = resource.getPartnerships(securityContext, 7001, 202);
+
+        assertSame(expected, actual);
+        verify(alliancePartnerService).getPartnerships(7001, 202);
+    }
+
+    @Test
+    void getPartnerships_throwsWhenBothParamsMissing() {
+        assertThrows(IllegalArgumentException.class,
+                () -> resource.getPartnerships(securityContext, null, null));
+        verify(alliancePartnerService, never()).getPartnerships(null, null);
+    }
+
+    @Test
     void searchAlliancePartner_trimsQueryParamsAndDelegatesToService() {
         AlliancePartner first = new AlliancePartner();
         first.setId(1);
         AlliancePartner second = new AlliancePartner();
         second.setId(2);
         List<AlliancePartner> expected = Arrays.asList(first, second);
-        when(alliancePartnerService.searchAlliancePartner(123, "Ocean Link", "US", "New York"))
+        when(alliancePartnerService.searchAlliancePartner(123, "Ocean Link", "US", "New York", null, null))
                 .thenReturn(expected);
 
         List<AlliancePartner> actual = resource.searchAlliancePartner(
@@ -85,42 +132,48 @@ class AlliancePartnerResourceTest {
                 123,
                 "  Ocean Link  ",
                 "  US  ",
-                "  New York  ");
+            "  New York  ",
+            null,
+            null);
 
         assertSame(expected, actual);
-        verify(alliancePartnerService).searchAlliancePartner(123, "Ocean Link", "US", "New York");
+        verify(alliancePartnerService).searchAlliancePartner(123, "Ocean Link", "US", "New York", null, null);
         verifyNoInteractions(inttraPrincipal);
     }
 
     @Test
     void searchAlliancePartner_convertsBlankFiltersToNull() {
-        when(alliancePartnerService.searchAlliancePartner(123, null, null, null)).thenReturn(Arrays.asList());
+        when(alliancePartnerService.searchAlliancePartner(123, null, null, null, null, null)).thenReturn(Arrays.asList());
 
         List<AlliancePartner> actual = resource.searchAlliancePartner(
                 securityContext,
                 123,
                 "   ",
                 "\t",
-                "");
+            "",
+            null,
+            null);
 
         assertSame(0, actual.size());
-        verify(alliancePartnerService).searchAlliancePartner(123, null, null, null);
+        verify(alliancePartnerService).searchAlliancePartner(123, null, null, null, null, null);
     }
 
     @Test
     void searchAlliancePartner_allowsNullInttraCompanyId() {
         List<AlliancePartner> expected = Arrays.asList();
-        when(alliancePartnerService.searchAlliancePartner(null, "Carrier", null, "Long Beach")).thenReturn(expected);
+        when(alliancePartnerService.searchAlliancePartner(null, "Carrier", null, "Long Beach", null, null)).thenReturn(expected);
 
         List<AlliancePartner> actual = resource.searchAlliancePartner(
                 securityContext,
                 null,
                 "Carrier",
                 null,
-                "Long Beach");
+            "Long Beach",
+            null,
+            null);
 
         assertSame(expected, actual);
-        verify(alliancePartnerService).searchAlliancePartner(null, "Carrier", null, "Long Beach");
+        verify(alliancePartnerService).searchAlliancePartner(null, "Carrier", null, "Long Beach", null, null);
     }
 
     @Test
@@ -332,6 +385,42 @@ class AlliancePartnerResourceTest {
 
         assertThrows(IllegalArgumentException.class, () -> resource.createAlliancePartner(securityContext, payload));
         verify(alliancePartnerService, never()).createAlliancePartner(payload, inttraPrincipal);
+    }
+
+    @Test
+    void createAlliancePartner_throwsWhenDuplicateAlliancePartnerExists() {
+        AlliancePartner payload = validPayload();
+        payload.setAlliancePartnerType("Reseller");
+        NetworkParticipant activeParticipant = activeNetworkParticipant(77);
+        AlliancePartner existingAlliancePartner = new AlliancePartner();
+        existingAlliancePartner.setId(999);
+        when(securityContext.getUserPrincipal()).thenReturn(inttraPrincipal);
+        when(mercuryCompanyService.getNetworkParticipantById(77)).thenReturn(activeParticipant);
+        when(alliancePartnerService.findAlliancePartnerByNetworkParticipantIdAndType(77, AlliancePartnerType.RESELLER.getValue()))
+                .thenReturn(existingAlliancePartner);
+
+        assertThrows(IllegalArgumentException.class, () -> resource.createAlliancePartner(securityContext, payload));
+        verify(alliancePartnerService, never()).createAlliancePartner(payload, inttraPrincipal);
+    }
+
+    @Test
+    void createAlliancePartner_callsDuplicateCheckWithNormalizedType() {
+        AlliancePartner payload = validPayload();
+        payload.setAlliancePartnerType("  intermediary ");
+        NetworkParticipant activeParticipant = activeNetworkParticipant(77);
+        AlliancePartner created = new AlliancePartner();
+        created.setId(123);
+        when(securityContext.getUserPrincipal()).thenReturn(inttraPrincipal);
+        when(mercuryCompanyService.getNetworkParticipantById(77)).thenReturn(activeParticipant);
+        when(alliancePartnerService.findAlliancePartnerByNetworkParticipantIdAndType(77, AlliancePartnerType.INTERMEDIARY.getValue()))
+                .thenReturn(null);
+        when(alliancePartnerService.createAlliancePartner(payload, inttraPrincipal)).thenReturn(created);
+
+        AlliancePartner actual = resource.createAlliancePartner(securityContext, payload);
+
+        assertSame(created, actual);
+        verify(alliancePartnerService).findAlliancePartnerByNetworkParticipantIdAndType(77,
+                AlliancePartnerType.INTERMEDIARY.getValue());
     }
 
     private AlliancePartner validPayload() {
