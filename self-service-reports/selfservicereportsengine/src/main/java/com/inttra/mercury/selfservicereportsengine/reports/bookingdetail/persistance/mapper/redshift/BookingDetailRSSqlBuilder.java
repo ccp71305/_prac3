@@ -56,8 +56,9 @@ public class BookingDetailRSSqlBuilder {
             if(startToEndRange == null || !startToEndRange.hasBoth()) {
                 throw new IllegalArgumentException("Missing Start - to - end date values");
             }
-            WHERE(SqlUtils.buildDateClause(getBookingDateTypeColumnName(bookingDateTypeParam), startToEndRange, REDSHIFT_DATETIME_FORMAT));
-
+            if(!bookingDateTypeParam.equalsIgnoreCase("<ANY>")) {
+                WHERE(SqlUtils.buildDateClause(getBookingDateTypeColumnName(bookingDateTypeParam), startToEndRange, REDSHIFT_DATETIME_FORMAT));
+            }
 
             // add booking creation date where clause
             DateRange bookingCreationDateRange = requestParameters.getDateRange(DateRangeName.BookingCreation);

@@ -618,6 +618,50 @@ public class BookingDetailRSSqlBuilderTest {
         assertTrue("SQL should contain booker filter", sql.contains("br.booker_id"));
     }
 
+    // ============= bookingDateTypeParam <ANY> Tests =============
+
+    @Test
+    public void testBuildFilterSqlQuery_WithBookingDateTypeAny_DoesNotThrow() {
+        // When bookingDateTypeParam equals "<ANY>", getBookingDateTypeColumnName is never called — no exception expected
+        RequestParameters params = createBaseRequestParameters();
+        params.getRequestParameterList().add(RequestParameter.builder()
+                .name(Parameter.BOOKING_DATE_TYPE)
+                .value("<ANY>")
+                .build());
+        addStartToEndDateRange(params);
+        addBookingCreationDateRange(params);
+
+        assertNotNull(sqlBuilder.buildFilterSqlQuery(params, createLocationCodes()));
+    }
+
+    @Test
+    public void testBuildFilterSqlQuery_WithBookingDateTypeAnyLowerCase_DoesNotThrow() {
+        // equalsIgnoreCase check: "<any>" must also bypass getBookingDateTypeColumnName
+        RequestParameters params = createBaseRequestParameters();
+        params.getRequestParameterList().add(RequestParameter.builder()
+                .name(Parameter.BOOKING_DATE_TYPE)
+                .value("<any>")
+                .build());
+        addStartToEndDateRange(params);
+        addBookingCreationDateRange(params);
+
+        assertNotNull(sqlBuilder.buildFilterSqlQuery(params, createLocationCodes()));
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void testBuildFilterSqlQuery_WithUnsupportedBookingDateType_ThrowsIllegalArgumentException() {
+        // When bookingDateTypeParam is not "<ANY>" and not a supported value, getBookingDateTypeColumnName throws
+        RequestParameters params = createBaseRequestParameters();
+        params.getRequestParameterList().add(RequestParameter.builder()
+                .name(Parameter.BOOKING_DATE_TYPE)
+                .value("<UNSUPPORTED>")
+                .build());
+        addStartToEndDateRange(params);
+        addBookingCreationDateRange(params);
+
+        sqlBuilder.buildFilterSqlQuery(params, createLocationCodes());
+    }
+
     // ============= Helper Methods =============
 
     private RequestParameters createBaseRequestParameters() {
