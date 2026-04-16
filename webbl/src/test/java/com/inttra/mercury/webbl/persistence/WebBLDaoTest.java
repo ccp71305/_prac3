@@ -16,13 +16,15 @@ import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -100,6 +102,34 @@ class WebBLDaoTest {
         verify(mapper, never()).updateWebBLProcessRequests(anyList(), anyString());
     }
 
+    @Test
+    void claimAndLoadRequests_shouldBatchUpdatesInChunksOf1000_whenOver1000Rows() {
+        int totalRows = 2500;
+        List<WebBLProcessRequest> locked = IntStream.rangeClosed(1, totalRows)
+                .mapToObj(i -> WebBLProcessRequest.builder().webBLFeedId(i).blId(i + 100).build())
+                .collect(Collectors.toList());
+        when(mapper.selectForClaimWebBLProcessRequests()).thenReturn(locked);
+
+        List<WebBLProcessRequest> result = dao.claimAndLoadRequests();
+
+        assertThat(result).hasSize(totalRows);
+        // 2500 rows → 3 batches: 1000 + 1000 + 500
+        verify(mapper, times(3)).updateWebBLProcessRequests(anyList(), anyString());
+    }
+
+    @Test
+    void claimAndLoadRequests_shouldCallUpdateOnce_whenExactly1000Rows() {
+        List<WebBLProcessRequest> locked = IntStream.rangeClosed(1, 1000)
+                .mapToObj(i -> WebBLProcessRequest.builder().webBLFeedId(i).blId(i + 100).build())
+                .collect(Collectors.toList());
+        when(mapper.selectForClaimWebBLProcessRequests()).thenReturn(locked);
+
+        List<WebBLProcessRequest> result = dao.claimAndLoadRequests();
+
+        assertThat(result).hasSize(1000);
+        verify(mapper, times(1)).updateWebBLProcessRequests(anyList(), anyString());
+    }
+
     // --- updateWebBLProcessRequests ---
 
     @Test
@@ -107,6 +137,19 @@ class WebBLDaoTest {
         List<WebBLProcessRequest> reqs = List.of(new WebBLProcessRequest());
         dao.updateWebBLProcessRequests(reqs, "DONE");
         verify(mapper).updateWebBLProcessRequests(reqs, "DONE");
+    }
+
+    @Test
+    void updateWebBLProcessRequests_shouldBatchUpdatesInChunksOf1000_whenOver1000Rows() {
+        int totalRows = 1500;
+        List<WebBLProcessRequest> reqs = IntStream.rangeClosed(1, totalRows)
+                .mapToObj(i -> WebBLProcessRequest.builder().webBLFeedId(i).blId(i).build())
+                .collect(Collectors.toList());
+
+        dao.updateWebBLProcessRequests(reqs, "COMPLETED");
+
+        // 1500 rows → 2 batches: 1000 + 500
+        verify(mapper, times(2)).updateWebBLProcessRequests(anyList(), anyString());
     }
 
     // --- purgeWebBLProcessRequests ---

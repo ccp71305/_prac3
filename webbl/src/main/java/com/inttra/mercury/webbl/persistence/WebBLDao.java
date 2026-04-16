@@ -1,5 +1,6 @@
 package com.inttra.mercury.webbl.persistence;
 
+import com.google.common.collect.Lists;
 import com.google.inject.Inject;
 import com.inttra.mercury.webbl.model.BLDocumentDetails;
 import com.inttra.mercury.webbl.model.ProcessRequest;
@@ -22,6 +23,13 @@ import static com.inttra.mercury.webbl.util.MappingUtils.populateParties;
 
 @Slf4j
 public class WebBLDao {
+
+    /**
+     * Oracle limits the number of expressions in an {@code IN (...)} clause to 1000 (ORA-01795).
+     * Any list larger than this must be partitioned into batches before being passed to a mapper
+     * method that builds an {@code IN} clause via MyBatis {@code <foreach>}.
+     */
+    static final int ORACLE_IN_CLAUSE_LIMIT = 1000;
 
     @Inject
     WebBLMapper mapper;
@@ -54,7 +62,8 @@ public class WebBLDao {
     public List<WebBLProcessRequest> claimAndLoadRequests() {
         List<WebBLProcessRequest> requests = mapper.selectForClaimWebBLProcessRequests();
         if (requests != null && !requests.isEmpty()) {
-            mapper.updateWebBLProcessRequests(requests, ProcessRequest.IN_PROCESSING.name());
+            Lists.partition(requests, ORACLE_IN_CLAUSE_LIMIT)
+                    .forEach(batch -> mapper.updateWebBLProcessRequests(batch, ProcessRequest.IN_PROCESSING.name()));
             log.info("Claimed {} WebBL rows for processing", requests.size());
             return requests;
         }
@@ -63,7 +72,8 @@ public class WebBLDao {
     }
 
     public void updateWebBLProcessRequests(List<WebBLProcessRequest> processRequests, String status) {
-        mapper.updateWebBLProcessRequests(processRequests, status);
+        Lists.partition(processRequests, ORACLE_IN_CLAUSE_LIMIT)
+                .forEach(batch -> mapper.updateWebBLProcessRequests(batch, status));
     }
 
     public Integer purgeWebBLProcessRequests() {
