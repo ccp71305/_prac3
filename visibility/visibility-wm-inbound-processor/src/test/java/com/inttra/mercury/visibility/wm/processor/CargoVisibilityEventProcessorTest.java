@@ -86,7 +86,7 @@ class CargoVisibilityEventProcessorTest {
                 .hashKey(SUBSCRIPTION_PRIMARY_KEY)
                 .requestedRecipients(requestedRecipients)
                 .build();
-        when(subscriptionDao.findById(SUBSCRIPTION_PRIMARY_KEY)).thenReturn(Optional.of(subscription));
+        when(subscriptionDao.findBySubscriptionReference(SUBSCRIPTION_PRIMARY_KEY)).thenReturn(Optional.of(subscription));
         ContainerEvent validatedEvent = new ContainerEvent();
         validatedEvent.setHashKey(CONTAINER_EVENT_ID);
         validatedEvent.setContainerEventSubmission(new ContainerEventSubmission());
@@ -95,7 +95,7 @@ class CargoVisibilityEventProcessorTest {
         // When
         Map<String, String> tokens = processor.transformAndProcess(payload, metaData);
         // Then
-        verify(subscriptionDao).findById(SUBSCRIPTION_PRIMARY_KEY);
+        verify(subscriptionDao).findBySubscriptionReference(SUBSCRIPTION_PRIMARY_KEY);
         verify(containerEventValidator).validate(submissionCaptor.capture());
         ContainerEventSubmission capturedSubmission = submissionCaptor.getValue();
         assertThat(capturedSubmission.getRecipients()).containsExactly(RECIPIENT_COMPANY_ID);
@@ -106,7 +106,7 @@ class CargoVisibilityEventProcessorTest {
     void shouldProcessWithoutRecipientsWhenSubscriptionNotFound() throws Exception {
         // Given
         String payload = createCargoVisibilityEventPayload(SUBSCRIPTION_PRIMARY_KEY);
-        when(subscriptionDao.findById(SUBSCRIPTION_PRIMARY_KEY)).thenReturn(Optional.empty());
+        when(subscriptionDao.findBySubscriptionReference(SUBSCRIPTION_PRIMARY_KEY)).thenReturn(Optional.empty());
         ContainerEvent validatedEvent = new ContainerEvent();
         validatedEvent.setHashKey(CONTAINER_EVENT_ID);
         validatedEvent.setContainerEventSubmission(new ContainerEventSubmission());
@@ -115,7 +115,7 @@ class CargoVisibilityEventProcessorTest {
         // When
         Map<String, String> tokens = processor.transformAndProcess(payload, metaData);
         // Then
-        verify(subscriptionDao).findById(SUBSCRIPTION_PRIMARY_KEY);
+        verify(subscriptionDao).findBySubscriptionReference(SUBSCRIPTION_PRIMARY_KEY);
         verify(containerEventValidator).validate(submissionCaptor.capture());
         ContainerEventSubmission capturedSubmission = submissionCaptor.getValue();
         assertThat(capturedSubmission.getRecipients()).isNullOrEmpty();
@@ -130,7 +130,7 @@ class CargoVisibilityEventProcessorTest {
                 .hashKey(SUBSCRIPTION_PRIMARY_KEY)
                 .requestedRecipients(null)
                 .build();
-        when(subscriptionDao.findById(SUBSCRIPTION_PRIMARY_KEY)).thenReturn(Optional.of(subscription));
+        when(subscriptionDao.findBySubscriptionReference(SUBSCRIPTION_PRIMARY_KEY)).thenReturn(Optional.of(subscription));
         ContainerEvent validatedEvent = new ContainerEvent();
         validatedEvent.setHashKey(CONTAINER_EVENT_ID);
         validatedEvent.setContainerEventSubmission(new ContainerEventSubmission());
@@ -152,7 +152,7 @@ class CargoVisibilityEventProcessorTest {
                 .hashKey(SUBSCRIPTION_PRIMARY_KEY)
                 .requestedRecipients(Collections.emptySet())
                 .build();
-        when(subscriptionDao.findById(SUBSCRIPTION_PRIMARY_KEY)).thenReturn(Optional.of(subscription));
+        when(subscriptionDao.findBySubscriptionReference(SUBSCRIPTION_PRIMARY_KEY)).thenReturn(Optional.of(subscription));
         ContainerEvent validatedEvent = new ContainerEvent();
         validatedEvent.setHashKey(CONTAINER_EVENT_ID);
         validatedEvent.setContainerEventSubmission(new ContainerEventSubmission());
@@ -178,7 +178,7 @@ class CargoVisibilityEventProcessorTest {
         // When
         Map<String, String> tokens = processor.transformAndProcess(payload, metaData);
         // Then
-        verify(subscriptionDao, never()).findById(anyString());
+        verify(subscriptionDao, never()).findBySubscriptionReference(anyString());
         assertThat(tokens).containsEntry("containerEventId", CONTAINER_EVENT_ID);
     }
     @Test
@@ -194,7 +194,7 @@ class CargoVisibilityEventProcessorTest {
         // When
         Map<String, String> tokens = processor.transformAndProcess(payload, metaData);
         // Then
-        verify(subscriptionDao, never()).findById(anyString());
+        verify(subscriptionDao, never()).findBySubscriptionReference(anyString());
         assertThat(tokens).containsEntry("containerEventId", CONTAINER_EVENT_ID);
     }
     @Test
@@ -205,7 +205,7 @@ class CargoVisibilityEventProcessorTest {
         // When / Then
         assertThatThrownBy(() -> processor.transformAndProcess(invalidPayload, metaData))
                 .isInstanceOf(Exception.class);
-        verify(subscriptionDao, never()).findById(anyString());
+        verify(subscriptionDao, never()).findBySubscriptionReference(anyString());
         verify(containerEventValidator, never()).validate(any());
     }
     @Test
@@ -213,7 +213,7 @@ class CargoVisibilityEventProcessorTest {
     void shouldMapCarrierScacAndEventTypeCodeToSubmission() throws Exception {
         // Given
         String payload = createCargoVisibilityEventPayload(SUBSCRIPTION_PRIMARY_KEY);
-        when(subscriptionDao.findById(anyString())).thenReturn(Optional.empty());
+        when(subscriptionDao.findBySubscriptionReference(anyString())).thenReturn(Optional.empty());
         ContainerEvent validatedEvent = new ContainerEvent();
         validatedEvent.setHashKey(CONTAINER_EVENT_ID);
         validatedEvent.setContainerEventSubmission(new ContainerEventSubmission());
@@ -232,7 +232,7 @@ class CargoVisibilityEventProcessorTest {
     void shouldMapEventLocationToSubmission() throws Exception {
         // Given
         String payload = createCargoVisibilityEventPayload(SUBSCRIPTION_PRIMARY_KEY);
-        when(subscriptionDao.findById(anyString())).thenReturn(Optional.empty());
+        when(subscriptionDao.findBySubscriptionReference(anyString())).thenReturn(Optional.empty());
         ContainerEvent validatedEvent = new ContainerEvent();
         validatedEvent.setHashKey(CONTAINER_EVENT_ID);
         validatedEvent.setContainerEventSubmission(new ContainerEventSubmission());
@@ -253,7 +253,7 @@ class CargoVisibilityEventProcessorTest {
     void shouldMapEquipmentDetailsToSubmission() throws Exception {
         // Given
         String payload = createCargoVisibilityEventPayload(SUBSCRIPTION_PRIMARY_KEY);
-        when(subscriptionDao.findById(anyString())).thenReturn(Optional.empty());
+        when(subscriptionDao.findBySubscriptionReference(anyString())).thenReturn(Optional.empty());
         ContainerEvent validatedEvent = new ContainerEvent();
         validatedEvent.setHashKey(CONTAINER_EVENT_ID);
         validatedEvent.setContainerEventSubmission(new ContainerEventSubmission());
@@ -274,7 +274,7 @@ class CargoVisibilityEventProcessorTest {
     void shouldMapReferencesToSubmissionWithEnumConversion() throws Exception {
         // Given
         String payload = createCargoVisibilityEventPayload(SUBSCRIPTION_PRIMARY_KEY);
-        when(subscriptionDao.findById(anyString())).thenReturn(Optional.empty());
+        when(subscriptionDao.findBySubscriptionReference(anyString())).thenReturn(Optional.empty());
         ContainerEvent validatedEvent = new ContainerEvent();
         validatedEvent.setHashKey(CONTAINER_EVENT_ID);
         validatedEvent.setContainerEventSubmission(new ContainerEventSubmission());
@@ -296,7 +296,7 @@ class CargoVisibilityEventProcessorTest {
     void shouldMapEventDateTimeFromLocalEventDateTime() throws Exception {
         // Given
         String payload = createCargoVisibilityEventPayload(SUBSCRIPTION_PRIMARY_KEY);
-        when(subscriptionDao.findById(anyString())).thenReturn(Optional.empty());
+        when(subscriptionDao.findBySubscriptionReference(anyString())).thenReturn(Optional.empty());
         ContainerEvent validatedEvent = new ContainerEvent();
         validatedEvent.setHashKey(CONTAINER_EVENT_ID);
         validatedEvent.setContainerEventSubmission(new ContainerEventSubmission());
@@ -329,7 +329,7 @@ class CargoVisibilityEventProcessorTest {
                 + "\"provider\":{\"type\":\"PROVIDER_TYPE_CARRIER\",\"name\":\"MAERSK\"},"
                 + "\"sourceMetaData\":{\"primaryKey\":\"" + SUBSCRIPTION_PRIMARY_KEY + "\"}"
                 + "}";
-        when(subscriptionDao.findById(anyString())).thenReturn(Optional.empty());
+        when(subscriptionDao.findBySubscriptionReference(anyString())).thenReturn(Optional.empty());
         ContainerEvent validatedEvent = new ContainerEvent();
         validatedEvent.setHashKey(CONTAINER_EVENT_ID);
         validatedEvent.setContainerEventSubmission(new ContainerEventSubmission());
@@ -360,7 +360,7 @@ class CargoVisibilityEventProcessorTest {
                 + "\"provider\":{\"type\":\"PROVIDER_TYPE_CARRIER\",\"name\":\"MAERSK\"},"
                 + "\"sourceMetaData\":{\"primaryKey\":\"" + SUBSCRIPTION_PRIMARY_KEY + "\"}"
                 + "}";
-        when(subscriptionDao.findById(anyString())).thenReturn(Optional.empty());
+        when(subscriptionDao.findBySubscriptionReference(anyString())).thenReturn(Optional.empty());
         ContainerEvent validatedEvent = new ContainerEvent();
         validatedEvent.setHashKey(CONTAINER_EVENT_ID);
         validatedEvent.setContainerEventSubmission(new ContainerEventSubmission());
@@ -378,7 +378,7 @@ class CargoVisibilityEventProcessorTest {
     void shouldSetMetadataOnContainerEventBeforeSaving() throws Exception {
         // Given
         String payload = createCargoVisibilityEventPayload(SUBSCRIPTION_PRIMARY_KEY);
-        when(subscriptionDao.findById(anyString())).thenReturn(Optional.empty());
+        when(subscriptionDao.findBySubscriptionReference(anyString())).thenReturn(Optional.empty());
         ContainerEvent validatedEvent = new ContainerEvent();
         validatedEvent.setHashKey(CONTAINER_EVENT_ID);
         validatedEvent.setContainerEventSubmission(new ContainerEventSubmission());
@@ -404,7 +404,7 @@ class CargoVisibilityEventProcessorTest {
                 .hashKey(SUBSCRIPTION_PRIMARY_KEY)
                 .requestedRecipients(requestedRecipients)
                 .build();
-        when(subscriptionDao.findById(SUBSCRIPTION_PRIMARY_KEY)).thenReturn(Optional.of(subscription));
+        when(subscriptionDao.findBySubscriptionReference(SUBSCRIPTION_PRIMARY_KEY)).thenReturn(Optional.of(subscription));
         ContainerEvent validatedEvent = new ContainerEvent();
         validatedEvent.setHashKey(CONTAINER_EVENT_ID);
         validatedEvent.setContainerEventSubmission(new ContainerEventSubmission());
@@ -502,7 +502,7 @@ class CargoVisibilityEventProcessorTest {
                 .hashKey(subscriptionKey)
                 .requestedRecipients(requestedRecipients)
                 .build();
-        when(subscriptionDao.findById(subscriptionKey)).thenReturn(Optional.of(subscription));
+        when(subscriptionDao.findBySubscriptionReference(subscriptionKey)).thenReturn(Optional.of(subscription));
 
         ContainerEvent validatedEvent = new ContainerEvent();
         validatedEvent.setHashKey(CONTAINER_EVENT_ID);
@@ -638,7 +638,7 @@ class CargoVisibilityEventProcessorTest {
                                 .build())
                         .build()))
                 .build();
-        when(subscriptionDao.findById(SUBSCRIPTION_PRIMARY_KEY)).thenReturn(Optional.of(subscription));
+        when(subscriptionDao.findBySubscriptionReference(SUBSCRIPTION_PRIMARY_KEY)).thenReturn(Optional.of(subscription));
         ContainerEvent validatedEvent = new ContainerEvent();
         validatedEvent.setHashKey(CONTAINER_EVENT_ID);
         validatedEvent.setContainerEventSubmission(new ContainerEventSubmission());
@@ -677,7 +677,7 @@ class CargoVisibilityEventProcessorTest {
                                         .build())
                                 .build()))
                 .build();
-        when(subscriptionDao.findById(SUBSCRIPTION_PRIMARY_KEY)).thenReturn(Optional.of(subscription));
+        when(subscriptionDao.findBySubscriptionReference(SUBSCRIPTION_PRIMARY_KEY)).thenReturn(Optional.of(subscription));
         ContainerEvent validatedEvent = new ContainerEvent();
         validatedEvent.setHashKey(CONTAINER_EVENT_ID);
         validatedEvent.setContainerEventSubmission(new ContainerEventSubmission());
@@ -708,7 +708,7 @@ class CargoVisibilityEventProcessorTest {
                                 .build())
                         .build()))
                 .build();
-        when(subscriptionDao.findById(SUBSCRIPTION_PRIMARY_KEY)).thenReturn(Optional.of(subscription));
+        when(subscriptionDao.findBySubscriptionReference(SUBSCRIPTION_PRIMARY_KEY)).thenReturn(Optional.of(subscription));
         ContainerEvent validatedEvent = new ContainerEvent();
         validatedEvent.setHashKey(CONTAINER_EVENT_ID);
         validatedEvent.setContainerEventSubmission(new ContainerEventSubmission());
@@ -727,7 +727,7 @@ class CargoVisibilityEventProcessorTest {
     void shouldNotSupplementEventLocationWhenSubscriptionIsEmpty() throws Exception {
         // Given - no eventLocation and no subscription
         String payload = createPayloadWithoutEventLocation(SUBSCRIPTION_PRIMARY_KEY);
-        when(subscriptionDao.findById(SUBSCRIPTION_PRIMARY_KEY)).thenReturn(Optional.empty());
+        when(subscriptionDao.findBySubscriptionReference(SUBSCRIPTION_PRIMARY_KEY)).thenReturn(Optional.empty());
         ContainerEvent validatedEvent = new ContainerEvent();
         validatedEvent.setHashKey(CONTAINER_EVENT_ID);
         validatedEvent.setContainerEventSubmission(new ContainerEventSubmission());
@@ -748,7 +748,7 @@ class CargoVisibilityEventProcessorTest {
                 .hashKey(SUBSCRIPTION_PRIMARY_KEY)
                 .transportLegs(null)
                 .build();
-        when(subscriptionDao.findById(SUBSCRIPTION_PRIMARY_KEY)).thenReturn(Optional.of(subscription));
+        when(subscriptionDao.findBySubscriptionReference(SUBSCRIPTION_PRIMARY_KEY)).thenReturn(Optional.of(subscription));
         ContainerEvent validatedEvent = new ContainerEvent();
         validatedEvent.setHashKey(CONTAINER_EVENT_ID);
         validatedEvent.setContainerEventSubmission(new ContainerEventSubmission());
@@ -769,7 +769,7 @@ class CargoVisibilityEventProcessorTest {
                 .hashKey(SUBSCRIPTION_PRIMARY_KEY)
                 .transportLegs(Collections.emptyList())
                 .build();
-        when(subscriptionDao.findById(SUBSCRIPTION_PRIMARY_KEY)).thenReturn(Optional.of(subscription));
+        when(subscriptionDao.findBySubscriptionReference(SUBSCRIPTION_PRIMARY_KEY)).thenReturn(Optional.of(subscription));
         ContainerEvent validatedEvent = new ContainerEvent();
         validatedEvent.setHashKey(CONTAINER_EVENT_ID);
         validatedEvent.setContainerEventSubmission(new ContainerEventSubmission());
@@ -793,7 +793,7 @@ class CargoVisibilityEventProcessorTest {
                         .endLocation(null)
                         .build()))
                 .build();
-        when(subscriptionDao.findById(SUBSCRIPTION_PRIMARY_KEY)).thenReturn(Optional.of(subscription));
+        when(subscriptionDao.findBySubscriptionReference(SUBSCRIPTION_PRIMARY_KEY)).thenReturn(Optional.of(subscription));
         ContainerEvent validatedEvent = new ContainerEvent();
         validatedEvent.setHashKey(CONTAINER_EVENT_ID);
         validatedEvent.setContainerEventSubmission(new ContainerEventSubmission());
@@ -820,7 +820,7 @@ class CargoVisibilityEventProcessorTest {
                                 .build())
                         .build()))
                 .build();
-        when(subscriptionDao.findById(SUBSCRIPTION_PRIMARY_KEY)).thenReturn(Optional.of(subscription));
+        when(subscriptionDao.findBySubscriptionReference(SUBSCRIPTION_PRIMARY_KEY)).thenReturn(Optional.of(subscription));
         ContainerEvent validatedEvent = new ContainerEvent();
         validatedEvent.setHashKey(CONTAINER_EVENT_ID);
         validatedEvent.setContainerEventSubmission(new ContainerEventSubmission());
@@ -847,7 +847,7 @@ class CargoVisibilityEventProcessorTest {
                                 .build())
                         .build()))
                 .build();
-        when(subscriptionDao.findById(SUBSCRIPTION_PRIMARY_KEY)).thenReturn(Optional.of(subscription));
+        when(subscriptionDao.findBySubscriptionReference(SUBSCRIPTION_PRIMARY_KEY)).thenReturn(Optional.of(subscription));
         ContainerEvent validatedEvent = new ContainerEvent();
         validatedEvent.setHashKey(CONTAINER_EVENT_ID);
         validatedEvent.setContainerEventSubmission(new ContainerEventSubmission());
@@ -877,7 +877,7 @@ class CargoVisibilityEventProcessorTest {
                                 .build())
                         .build()))
                 .build();
-        when(subscriptionDao.findById(SUBSCRIPTION_PRIMARY_KEY)).thenReturn(Optional.of(subscription));
+        when(subscriptionDao.findBySubscriptionReference(SUBSCRIPTION_PRIMARY_KEY)).thenReturn(Optional.of(subscription));
         ContainerEvent validatedEvent = new ContainerEvent();
         validatedEvent.setHashKey(CONTAINER_EVENT_ID);
         validatedEvent.setContainerEventSubmission(new ContainerEventSubmission());
@@ -908,7 +908,7 @@ class CargoVisibilityEventProcessorTest {
                                 .build())
                         .build()))
                 .build();
-        when(subscriptionDao.findById(SUBSCRIPTION_PRIMARY_KEY)).thenReturn(Optional.of(subscription));
+        when(subscriptionDao.findBySubscriptionReference(SUBSCRIPTION_PRIMARY_KEY)).thenReturn(Optional.of(subscription));
         ContainerEvent validatedEvent = new ContainerEvent();
         validatedEvent.setHashKey(CONTAINER_EVENT_ID);
         validatedEvent.setContainerEventSubmission(new ContainerEventSubmission());
@@ -934,7 +934,7 @@ class CargoVisibilityEventProcessorTest {
                 .transportLegs(null)
                 .destinationUNLOC("CNSHA")
                 .build();
-        when(subscriptionDao.findById(SUBSCRIPTION_PRIMARY_KEY)).thenReturn(Optional.of(subscription));
+        when(subscriptionDao.findBySubscriptionReference(SUBSCRIPTION_PRIMARY_KEY)).thenReturn(Optional.of(subscription));
         ContainerEvent validatedEvent = new ContainerEvent();
         validatedEvent.setHashKey(CONTAINER_EVENT_ID);
         validatedEvent.setContainerEventSubmission(new ContainerEventSubmission());
@@ -959,7 +959,7 @@ class CargoVisibilityEventProcessorTest {
                 .transportLegs(Collections.emptyList())
                 .destinationUNLOC("DEHAM")
                 .build();
-        when(subscriptionDao.findById(SUBSCRIPTION_PRIMARY_KEY)).thenReturn(Optional.of(subscription));
+        when(subscriptionDao.findBySubscriptionReference(SUBSCRIPTION_PRIMARY_KEY)).thenReturn(Optional.of(subscription));
         ContainerEvent validatedEvent = new ContainerEvent();
         validatedEvent.setHashKey(CONTAINER_EVENT_ID);
         validatedEvent.setContainerEventSubmission(new ContainerEventSubmission());
@@ -987,7 +987,7 @@ class CargoVisibilityEventProcessorTest {
                         .build()))
                 .destinationUNLOC("GBLON")
                 .build();
-        when(subscriptionDao.findById(SUBSCRIPTION_PRIMARY_KEY)).thenReturn(Optional.of(subscription));
+        when(subscriptionDao.findBySubscriptionReference(SUBSCRIPTION_PRIMARY_KEY)).thenReturn(Optional.of(subscription));
         ContainerEvent validatedEvent = new ContainerEvent();
         validatedEvent.setHashKey(CONTAINER_EVENT_ID);
         validatedEvent.setContainerEventSubmission(new ContainerEventSubmission());
@@ -1018,7 +1018,7 @@ class CargoVisibilityEventProcessorTest {
                         .build()))
                 .destinationUNLOC("JPTYO")
                 .build();
-        when(subscriptionDao.findById(SUBSCRIPTION_PRIMARY_KEY)).thenReturn(Optional.of(subscription));
+        when(subscriptionDao.findBySubscriptionReference(SUBSCRIPTION_PRIMARY_KEY)).thenReturn(Optional.of(subscription));
         ContainerEvent validatedEvent = new ContainerEvent();
         validatedEvent.setHashKey(CONTAINER_EVENT_ID);
         validatedEvent.setContainerEventSubmission(new ContainerEventSubmission());
@@ -1043,7 +1043,7 @@ class CargoVisibilityEventProcessorTest {
                 .transportLegs(null)
                 .destinationUNLOC(null)
                 .build();
-        when(subscriptionDao.findById(SUBSCRIPTION_PRIMARY_KEY)).thenReturn(Optional.of(subscription));
+        when(subscriptionDao.findBySubscriptionReference(SUBSCRIPTION_PRIMARY_KEY)).thenReturn(Optional.of(subscription));
         ContainerEvent validatedEvent = new ContainerEvent();
         validatedEvent.setHashKey(CONTAINER_EVENT_ID);
         validatedEvent.setContainerEventSubmission(new ContainerEventSubmission());
@@ -1065,7 +1065,7 @@ class CargoVisibilityEventProcessorTest {
                 .transportLegs(Collections.emptyList())
                 .destinationUNLOC("  ")
                 .build();
-        when(subscriptionDao.findById(SUBSCRIPTION_PRIMARY_KEY)).thenReturn(Optional.of(subscription));
+        when(subscriptionDao.findBySubscriptionReference(SUBSCRIPTION_PRIMARY_KEY)).thenReturn(Optional.of(subscription));
         ContainerEvent validatedEvent = new ContainerEvent();
         validatedEvent.setHashKey(CONTAINER_EVENT_ID);
         validatedEvent.setContainerEventSubmission(new ContainerEventSubmission());
@@ -1093,7 +1093,7 @@ class CargoVisibilityEventProcessorTest {
                         .build()))
                 .destinationUNLOC("CNSHA")
                 .build();
-        when(subscriptionDao.findById(SUBSCRIPTION_PRIMARY_KEY)).thenReturn(Optional.of(subscription));
+        when(subscriptionDao.findBySubscriptionReference(SUBSCRIPTION_PRIMARY_KEY)).thenReturn(Optional.of(subscription));
         ContainerEvent validatedEvent = new ContainerEvent();
         validatedEvent.setHashKey(CONTAINER_EVENT_ID);
         validatedEvent.setContainerEventSubmission(new ContainerEventSubmission());

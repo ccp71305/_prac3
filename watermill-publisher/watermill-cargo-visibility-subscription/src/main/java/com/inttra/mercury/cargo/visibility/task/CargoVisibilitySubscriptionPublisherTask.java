@@ -498,7 +498,7 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
         subscription.setExpiresOn(calculateExpirationDate(now));
         subscription.setRequestedRecipients(eligibleRecipients);
         subscription.setState(SubscriptionState.SUBMITTED);
-        subscription.setEnableLocationTracking(true);
+        subscription.setEnableLocationTracking(false);
 
         return subscription;
     }

@@ -79,7 +79,7 @@ public class CargoVisibilityEventProcessor implements MessageTypeProcessor {
             return;
         }
         Optional<CargoVisibilitySubscription> subscription =
-                subscriptionDao.findById(sourceMetaData.getPrimaryKey());
+                subscriptionDao.findBySubscriptionReference(sourceMetaData.getPrimaryKey());
         populateRecipientsFromSubscription(subscription, submission, sourceMetaData);
         supplementEventLocation(subscription, submission);
 
