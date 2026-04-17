@@ -479,5 +479,223 @@ class CargoVisibilityServiceBuildSubscriptionTest {
         assertThat(subscription.getCarrierScac()).isEqualTo("HLCU");
         assertThat(subscription.getCarrierIntttraId()).isEqualTo("800123");
     }
-}
 
+    @Test
+    @DisplayName("should_setOriginAndDestinationUNLOC_when_locationsProvided")
+    void shouldSetOriginAndDestinationUnlocWhenLocationsProvided() {
+        // Given
+        CargoVisibilityRequest request = CargoVisibilityRequest.builder()
+                .carrierScac("MSCU")
+                .bookingNumber("BN123")
+                .startLocationUnloc("USLAX")
+                .endLocationUnloc("CNSHA")
+                .build();
+        List<CargoVisibilityRequest> requests = List.of(request);
+
+        when(networkParticipant.getName()).thenReturn("MSC");
+        when(networkParticipant.getInttraCompanyId()).thenReturn("800541");
+        when(networkParticipant.getScacCode()).thenReturn("MSCU");
+        when(validator.validateAndGetCarrier("MSCU")).thenReturn(networkParticipant);
+        doNothing().when(validator).validateRequest(any());
+        doNothing().when(validator).validatePermission(any(), any());
+
+        // When
+        service.processJsonSubmission(requests, actor);
+
+        // Then
+        verify(s3WorkspaceService, times(2)).putObject(anyString(), anyString(), contentCaptor.capture());
+
+        List<String> capturedContents = contentCaptor.getAllValues();
+        String subscriptionJson = capturedContents.get(1);
+
+        CargoVisibilitySubscription subscription = Json.fromJsonString(subscriptionJson, CargoVisibilitySubscription.class);
+        assertThat(subscription.getOriginUNLOC()).isEqualTo("USLAX");
+        assertThat(subscription.getDestinationUNLOC()).isEqualTo("CNSHA");
+    }
+
+    @Test
+    @DisplayName("should_notSetLocations_when_locationsAreNull")
+    void shouldNotSetLocationsWhenLocationsAreNull() {
+        // Given
+        CargoVisibilityRequest request = CargoVisibilityRequest.builder()
+                .carrierScac("MSCU")
+                .bookingNumber("BN123")
+                .build();
+        List<CargoVisibilityRequest> requests = List.of(request);
+
+        when(networkParticipant.getName()).thenReturn("MSC");
+        when(networkParticipant.getInttraCompanyId()).thenReturn("800541");
+        when(networkParticipant.getScacCode()).thenReturn("MSCU");
+        when(validator.validateAndGetCarrier("MSCU")).thenReturn(networkParticipant);
+        doNothing().when(validator).validateRequest(any());
+        doNothing().when(validator).validatePermission(any(), any());
+
+        // When
+        service.processJsonSubmission(requests, actor);
+
+        // Then
+        verify(s3WorkspaceService, times(2)).putObject(anyString(), anyString(), contentCaptor.capture());
+
+        List<String> capturedContents = contentCaptor.getAllValues();
+        String subscriptionJson = capturedContents.get(1);
+
+        CargoVisibilitySubscription subscription = Json.fromJsonString(subscriptionJson, CargoVisibilitySubscription.class);
+        assertThat(subscription.getOriginUNLOC()).isNull();
+        assertThat(subscription.getDestinationUNLOC()).isNull();
+    }
+
+    @Test
+    @DisplayName("should_notSetLocations_when_locationsAreEmpty")
+    void shouldNotSetLocationsWhenLocationsAreEmpty() {
+        // Given
+        CargoVisibilityRequest request = CargoVisibilityRequest.builder()
+                .carrierScac("MSCU")
+                .bookingNumber("BN123")
+                .startLocationUnloc("")
+                .endLocationUnloc("")
+                .build();
+        List<CargoVisibilityRequest> requests = List.of(request);
+
+        when(networkParticipant.getName()).thenReturn("MSC");
+        when(networkParticipant.getInttraCompanyId()).thenReturn("800541");
+        when(networkParticipant.getScacCode()).thenReturn("MSCU");
+        when(validator.validateAndGetCarrier("MSCU")).thenReturn(networkParticipant);
+        doNothing().when(validator).validateRequest(any());
+        doNothing().when(validator).validatePermission(any(), any());
+
+        // When
+        service.processJsonSubmission(requests, actor);
+
+        // Then
+        verify(s3WorkspaceService, times(2)).putObject(anyString(), anyString(), contentCaptor.capture());
+
+        List<String> capturedContents = contentCaptor.getAllValues();
+        String subscriptionJson = capturedContents.get(1);
+
+        CargoVisibilitySubscription subscription = Json.fromJsonString(subscriptionJson, CargoVisibilitySubscription.class);
+        assertThat(subscription.getOriginUNLOC()).isNull();
+        assertThat(subscription.getDestinationUNLOC()).isNull();
+    }
+
+    @Test
+    @DisplayName("should_notSetLocations_when_locationsAreWhitespaceOnly")
+    void shouldNotSetLocationsWhenLocationsAreWhitespaceOnly() {
+        // Given
+        CargoVisibilityRequest request = CargoVisibilityRequest.builder()
+                .carrierScac("MSCU")
+                .bookingNumber("BN123")
+                .startLocationUnloc("   ")
+                .endLocationUnloc("   ")
+                .build();
+        List<CargoVisibilityRequest> requests = List.of(request);
+
+        when(networkParticipant.getName()).thenReturn("MSC");
+        when(networkParticipant.getInttraCompanyId()).thenReturn("800541");
+        when(networkParticipant.getScacCode()).thenReturn("MSCU");
+        when(validator.validateAndGetCarrier("MSCU")).thenReturn(networkParticipant);
+        doNothing().when(validator).validateRequest(any());
+        doNothing().when(validator).validatePermission(any(), any());
+
+        // When
+        service.processJsonSubmission(requests, actor);
+
+        // Then
+        verify(s3WorkspaceService, times(2)).putObject(anyString(), anyString(), contentCaptor.capture());
+
+        List<String> capturedContents = contentCaptor.getAllValues();
+        String subscriptionJson = capturedContents.get(1);
+
+        CargoVisibilitySubscription subscription = Json.fromJsonString(subscriptionJson, CargoVisibilitySubscription.class);
+        assertThat(subscription.getOriginUNLOC()).isNull();
+        assertThat(subscription.getDestinationUNLOC()).isNull();
+    }
+
+    @Test
+    @DisplayName("should_trimLocationWhitespace_when_locationsHavePadding")
+    void shouldTrimLocationWhitespaceWhenLocationsHavePadding() {
+        // Given
+        CargoVisibilityRequest request = CargoVisibilityRequest.builder()
+                .carrierScac("MSCU")
+                .bookingNumber("BN123")
+                .startLocationUnloc("  USLAX  ")
+                .endLocationUnloc("  CNSHA  ")
+                .build();
+        List<CargoVisibilityRequest> requests = List.of(request);
+
+        when(networkParticipant.getName()).thenReturn("MSC");
+        when(networkParticipant.getInttraCompanyId()).thenReturn("800541");
+        when(networkParticipant.getScacCode()).thenReturn("MSCU");
+        when(validator.validateAndGetCarrier("MSCU")).thenReturn(networkParticipant);
+        doNothing().when(validator).validateRequest(any());
+        doNothing().when(validator).validatePermission(any(), any());
+
+        // When
+        service.processJsonSubmission(requests, actor);
+
+        // Then
+        verify(s3WorkspaceService, times(2)).putObject(anyString(), anyString(), contentCaptor.capture());
+
+        List<String> capturedContents = contentCaptor.getAllValues();
+        String subscriptionJson = capturedContents.get(1);
+
+        CargoVisibilitySubscription subscription = Json.fromJsonString(subscriptionJson, CargoVisibilitySubscription.class);
+        assertThat(subscription.getOriginUNLOC()).isEqualTo("USLAX");
+        assertThat(subscription.getDestinationUNLOC()).isEqualTo("CNSHA");
+    }
+
+    @Test
+    @DisplayName("should_includeLocationsInSuccessResponse_when_locationsProvided")
+    void shouldIncludeLocationsInSuccessResponseWhenLocationsProvided() {
+        // Given
+        CargoVisibilityRequest request = CargoVisibilityRequest.builder()
+                .carrierScac("MSCU")
+                .bookingNumber("BN123")
+                .startLocationUnloc("USLAX")
+                .endLocationUnloc("CNSHA")
+                .build();
+        List<CargoVisibilityRequest> requests = List.of(request);
+
+        when(networkParticipant.getName()).thenReturn("MSC");
+        when(networkParticipant.getInttraCompanyId()).thenReturn("800541");
+        when(networkParticipant.getScacCode()).thenReturn("MSCU");
+        when(validator.validateAndGetCarrier("MSCU")).thenReturn(networkParticipant);
+        doNothing().when(validator).validateRequest(any());
+        doNothing().when(validator).validatePermission(any(), any());
+
+        // When
+        CargoVisibilityBatchResponse response = service.processJsonSubmission(requests, actor);
+
+        // Then
+        assertThat(response.getItems()).hasSize(1);
+        assertThat(response.getItems().get(0).getStartLocationUnloc()).isEqualTo("USLAX");
+        assertThat(response.getItems().get(0).getEndLocationUnloc()).isEqualTo("CNSHA");
+        assertThat(response.getItems().get(0).getStatus()).isEqualTo("ACCEPTED");
+    }
+
+    @Test
+    @DisplayName("should_includeLocationsInErrorResponse_when_validationFails")
+    void shouldIncludeLocationsInErrorResponseWhenValidationFails() {
+        // Given
+        CargoVisibilityRequest request = CargoVisibilityRequest.builder()
+                .carrierScac("INVALID")
+                .bookingNumber("BN123")
+                .startLocationUnloc("USLAX")
+                .endLocationUnloc("CNSHA")
+                .build();
+        List<CargoVisibilityRequest> requests = List.of(request);
+
+        when(validator.validateAndGetCarrier("INVALID"))
+                .thenThrow(new IllegalArgumentException("Invalid carrier"));
+        doNothing().when(validator).validateRequest(any());
+        doNothing().when(validator).validatePermission(any(), any());
+
+        // When
+        CargoVisibilityBatchResponse response = service.processJsonSubmission(requests, actor);
+
+        // Then
+        assertThat(response.getItems()).hasSize(1);
+        assertThat(response.getItems().get(0).getStartLocationUnloc()).isEqualTo("USLAX");
+        assertThat(response.getItems().get(0).getEndLocationUnloc()).isEqualTo("CNSHA");
+        assertThat(response.getItems().get(0).getStatus()).isEqualTo("REJECTED");
+    }
+}

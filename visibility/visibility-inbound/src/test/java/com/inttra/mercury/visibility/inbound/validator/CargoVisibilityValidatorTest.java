@@ -3,6 +3,8 @@ package com.inttra.mercury.visibility.inbound.validator;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.visibility.common.logging.EventLogHandler;
+import com.inttra.mercury.visibility.common.networkservices.geography.GeographyResolutionService;
+import com.inttra.mercury.visibility.common.networkservices.geography.model.Geography;
 import com.inttra.mercury.visibility.common.networkservices.participant.ParticipantService;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.visibility.inbound.exception.CargoVisibilityPermissionException;
@@ -39,6 +41,9 @@ class CargoVisibilityValidatorTest {
     private ParticipantService participantService;
 
     @Mock
+    private GeographyResolutionService geographyResolutionService;
+
+    @Mock
     private EventLogHandler eventLogHandler;
 
     @Mock
@@ -54,7 +59,7 @@ class CargoVisibilityValidatorTest {
 
     @BeforeEach
     void setUp() {
-        validator = new CargoVisibilityValidator(participantService, eventLogHandler);
+        validator = new CargoVisibilityValidator(participantService, geographyResolutionService, eventLogHandler);
     }
 
     // ========================================
@@ -520,6 +525,216 @@ class CargoVisibilityValidatorTest {
 
         assertThatThrownBy(() -> validator.validateRequest(invalidRequest))
                 .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    // ========================================
+    // Location Validation Tests (AC1, AC2, AC3)
+    // ========================================
+
+    @Test
+    @DisplayName("AC1: should_pass_when_noLocationsProvided")
+    void shouldPassWhenNoLocationsProvided() {
+        // Given - AC1: locations are optional
+        CargoVisibilityRequest request = CargoVisibilityRequest.builder()
+                .carrierScac("MSCU")
+                .bookingNumber("BN123")
+                .build();
+
+        // When/Then - should not throw
+        validator.validateRequest(request);
+    }
+
+    @Test
+    @DisplayName("AC1: should_pass_when_bothLocationsAreNull")
+    void shouldPassWhenBothLocationsAreNull() {
+        // Given
+        CargoVisibilityRequest request = CargoVisibilityRequest.builder()
+                .carrierScac("MSCU")
+                .bookingNumber("BN123")
+                .startLocationUnloc(null)
+                .endLocationUnloc(null)
+                .build();
+
+        // When/Then - should not throw
+        validator.validateRequest(request);
+    }
+
+    @Test
+    @DisplayName("AC1: should_pass_when_bothLocationsAreEmpty")
+    void shouldPassWhenBothLocationsAreEmpty() {
+        // Given
+        CargoVisibilityRequest request = CargoVisibilityRequest.builder()
+                .carrierScac("MSCU")
+                .bookingNumber("BN123")
+                .startLocationUnloc("")
+                .endLocationUnloc("")
+                .build();
+
+        // When/Then - should not throw (treated as not provided)
+        validator.validateRequest(request);
+    }
+
+    @Test
+    @DisplayName("AC1: should_pass_when_bothLocationsAreBlank")
+    void shouldPassWhenBothLocationsAreBlank() {
+        // Given
+        CargoVisibilityRequest request = CargoVisibilityRequest.builder()
+                .carrierScac("MSCU")
+                .bookingNumber("BN123")
+                .startLocationUnloc("   ")
+                .endLocationUnloc("   ")
+                .build();
+
+        // When/Then - should not throw (treated as not provided)
+        validator.validateRequest(request);
+    }
+
+    @Test
+    @DisplayName("AC2: should_throwException_when_onlyStartLocationProvided")
+    void shouldThrowExceptionWhenOnlyStartLocationProvided() {
+        // Given - AC2: all-or-nothing
+        CargoVisibilityRequest request = CargoVisibilityRequest.builder()
+                .carrierScac("MSCU")
+                .bookingNumber("BN123")
+                .startLocationUnloc("USNYC")
+                .build();
+
+        // When/Then
+        assertThatThrownBy(() -> validator.validateRequest(request))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Both startLocationUnloc and endLocationUnloc must be provided when location information is included");
+    }
+
+    @Test
+    @DisplayName("AC2: should_throwException_when_onlyEndLocationProvided")
+    void shouldThrowExceptionWhenOnlyEndLocationProvided() {
+        // Given
+        CargoVisibilityRequest request = CargoVisibilityRequest.builder()
+                .carrierScac("MSCU")
+                .bookingNumber("BN123")
+                .endLocationUnloc("SGSIN")
+                .build();
+
+        // When/Then
+        assertThatThrownBy(() -> validator.validateRequest(request))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Both startLocationUnloc and endLocationUnloc must be provided when location information is included");
+    }
+
+    @Test
+    @DisplayName("AC2: should_throwException_when_startLocationProvidedButEndIsEmpty")
+    void shouldThrowExceptionWhenStartLocationProvidedButEndIsEmpty() {
+        // Given
+        CargoVisibilityRequest request = CargoVisibilityRequest.builder()
+                .carrierScac("MSCU")
+                .bookingNumber("BN123")
+                .startLocationUnloc("USNYC")
+                .endLocationUnloc("")
+                .build();
+
+        // When/Then
+        assertThatThrownBy(() -> validator.validateRequest(request))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Both startLocationUnloc and endLocationUnloc must be provided when location information is included");
+    }
+
+    @Test
+    @DisplayName("AC2: should_throwException_when_startLocationProvidedButEndIsBlank")
+    void shouldThrowExceptionWhenStartLocationProvidedButEndIsBlank() {
+        // Given
+        CargoVisibilityRequest request = CargoVisibilityRequest.builder()
+                .carrierScac("MSCU")
+                .bookingNumber("BN123")
+                .startLocationUnloc("USNYC")
+                .endLocationUnloc("   ")
+                .build();
+
+        // When/Then
+        assertThatThrownBy(() -> validator.validateRequest(request))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Both startLocationUnloc and endLocationUnloc must be provided when location information is included");
+    }
+
+    @Test
+    @DisplayName("AC3: should_pass_when_bothLocationsAreValidUnlocCodes")
+    void shouldPassWhenBothLocationsAreValidUnlocCodes() {
+        // Given - AC3: valid UNECE Location codes
+        when(geographyResolutionService.getGeographyByUnlocCode("USNYC"))
+                .thenReturn(Optional.of(Geography.builder().locationName("New York").unLocode("USNYC").build()));
+        when(geographyResolutionService.getGeographyByUnlocCode("SGSIN"))
+                .thenReturn(Optional.of(Geography.builder().locationName("Singapore").unLocode("SGSIN").build()));
+
+        CargoVisibilityRequest request = CargoVisibilityRequest.builder()
+                .carrierScac("MSCU")
+                .bookingNumber("BN123")
+                .startLocationUnloc("USNYC")
+                .endLocationUnloc("SGSIN")
+                .build();
+
+        // When/Then - should not throw
+        validator.validateRequest(request);
+    }
+
+    @Test
+    @DisplayName("AC3: should_throwException_when_startLocationIsInvalidUnloc")
+    void shouldThrowExceptionWhenStartLocationIsInvalidUnloc() {
+        // Given
+        when(geographyResolutionService.getGeographyByUnlocCode("XXXXX"))
+                .thenReturn(Optional.empty());
+
+        CargoVisibilityRequest request = CargoVisibilityRequest.builder()
+                .carrierScac("MSCU")
+                .bookingNumber("BN123")
+                .startLocationUnloc("XXXXX")
+                .endLocationUnloc("SGSIN")
+                .build();
+
+        // When/Then
+        assertThatThrownBy(() -> validator.validateRequest(request))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Invalid UNLOC Code : XXXXX");
+    }
+
+    @Test
+    @DisplayName("AC3: should_throwException_when_endLocationIsInvalidUnloc")
+    void shouldThrowExceptionWhenEndLocationIsInvalidUnloc() {
+        // Given
+        when(geographyResolutionService.getGeographyByUnlocCode("USNYC"))
+                .thenReturn(Optional.of(Geography.builder().locationName("New York").unLocode("USNYC").build()));
+        when(geographyResolutionService.getGeographyByUnlocCode("ZZZZZ"))
+                .thenReturn(Optional.empty());
+
+        CargoVisibilityRequest request = CargoVisibilityRequest.builder()
+                .carrierScac("MSCU")
+                .bookingNumber("BN123")
+                .startLocationUnloc("USNYC")
+                .endLocationUnloc("ZZZZZ")
+                .build();
+
+        // When/Then
+        assertThatThrownBy(() -> validator.validateRequest(request))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Invalid UNLOC Code : ZZZZZ");
+    }
+
+    @Test
+    @DisplayName("AC3: should_trimLocationCodes_beforeValidation")
+    void shouldTrimLocationCodesBeforeValidation() {
+        // Given
+        when(geographyResolutionService.getGeographyByUnlocCode("USNYC"))
+                .thenReturn(Optional.of(Geography.builder().locationName("New York").unLocode("USNYC").build()));
+        when(geographyResolutionService.getGeographyByUnlocCode("SGSIN"))
+                .thenReturn(Optional.of(Geography.builder().locationName("Singapore").unLocode("SGSIN").build()));
+
+        CargoVisibilityRequest request = CargoVisibilityRequest.builder()
+                .carrierScac("MSCU")
+                .bookingNumber("BN123")
+                .startLocationUnloc("  USNYC  ")
+                .endLocationUnloc("  SGSIN  ")
+                .build();
+
+        // When/Then - should not throw
+        validator.validateRequest(request);
     }
 }
 
