@@ -4,6 +4,7 @@ import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.visibility.common.logging.EventLogHandler;
+import com.inttra.mercury.visibility.common.networkservices.geography.GeographyResolutionService;
 import com.inttra.mercury.visibility.common.networkservices.participant.ParticipantService;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.visibility.inbound.exception.CargoVisibilityPermissionException;
@@ -33,8 +34,11 @@ public class CargoVisibilityValidator {
     private static final String ERROR_AT_LEAST_ONE_REFERENCE_NON_EMPTY = "At least one of bookingNumber or billOfLadingNumber must be non-empty";
     private static final String ERROR_BOOKING_NUMBER_LENGTH = "BookingNumber must not be greater than %d characters";
     private static final String ERROR_BOL_LENGTH = "BillOfLadingNumber must not be greater than %d characters";
+    private static final String ERROR_BOTH_LOCATIONS_REQUIRED = "Both startLocationUnloc and endLocationUnloc must be provided when location information is included";
+    private static final String ERROR_INVALID_UNLOC = "Invalid UNLOC Code : %s";
 
     private final ParticipantService participantService;
+    private final GeographyResolutionService geographyResolutionService;
     private final EventLogHandler eventLogHandler;
 
 
@@ -55,6 +59,7 @@ public class CargoVisibilityValidator {
     public void validateRequest(CargoVisibilityRequest request) {
         validateCarrierScac(request.getCarrierScac());
         validateReferences(request.getBookingNumber(), request.getBillOfLadingNumber());
+        validateLocations(request);
     }
 
     /**
@@ -66,6 +71,25 @@ public class CargoVisibilityValidator {
             throw new IllegalArgumentException(String.format(ERROR_INVALID_CARRIER_SCAC, carrierScac));
         }
         return networkParticipant.get();
+    }
+
+    private void validateLocations(CargoVisibilityRequest request) {
+        boolean hasStart = request.getStartLocationUnloc() != null && !request.getStartLocationUnloc().trim().isEmpty();
+        boolean hasEnd = request.getEndLocationUnloc() != null && !request.getEndLocationUnloc().trim().isEmpty();
+
+        // AC1: locations are optional — if neither provided, skip validation
+        if (!hasStart && !hasEnd) {
+            return;
+        }
+
+        // AC2: all-or-nothing — both must be present if either is provided
+        if (hasStart != hasEnd) {
+            throw new IllegalArgumentException(ERROR_BOTH_LOCATIONS_REQUIRED);
+        }
+
+        // AC3: validate each location is a valid UNECE Location code
+        validateLocation(request.getStartLocationUnloc().trim());
+        validateLocation(request.getEndLocationUnloc().trim());
     }
 
     /**
@@ -102,5 +126,14 @@ public class CargoVisibilityValidator {
         if (hasBol && billOfLadingNumber.trim().length() > MAX_REFERENCE_LENGTH) {
             throw new IllegalArgumentException(String.format(ERROR_BOL_LENGTH, MAX_REFERENCE_LENGTH));
         }
+    }
+
+    private void validateLocation(String unloc) {
+        if (unloc == null || unloc.trim().isEmpty()) {
+            throw new IllegalArgumentException(String.format(ERROR_INVALID_UNLOC, unloc != null ? unloc : ""));
+        }
+
+        geographyResolutionService.getGeographyByUnlocCode(unloc.trim())
+                .orElseThrow(() -> new IllegalArgumentException(String.format(ERROR_INVALID_UNLOC, unloc)));
     }
 }

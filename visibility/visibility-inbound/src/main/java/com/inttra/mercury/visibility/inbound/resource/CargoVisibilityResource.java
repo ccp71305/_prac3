@@ -57,7 +57,7 @@ public class CargoVisibilityResource {
      * Submit cargo visibility data in JSON format (bulk)
      *
      * @param sc       SecurityContext for authentication
-     * @param requests List of CargoVisibilityRequest containing carrier_scac, booking_number, and bill_of_lading_number
+     * @param requests List of CargoVisibilityRequest containing carrier_scac, booking_number, bill_of_lading_number, and optional start_location_unloc, end_location_unloc
      * @return CargoVisibilityResponse with processing status
      */
     @POST
@@ -68,7 +68,7 @@ public class CargoVisibilityResource {
     @RolesAllowed({"NETWORK_USER", "NETWORK_ADMIN"})
     @ApiOperation(
             value = "Submit cargo visibility data in JSON format (bulk)",
-            notes = "Accepts an array of cargo visibility records with carrier SCAC, booking number, and bill of lading number",
+            notes = "Accepts an array of cargo visibility records with carrier SCAC, booking number, bill of lading number, and optional start/end location UNLOC codes",
             response = CargoVisibilityResponse.class
     )
     @ApiImplicitParams({
@@ -112,7 +112,7 @@ public class CargoVisibilityResource {
     @RolesAllowed({"NETWORK_USER", "NETWORK_ADMIN"})
     @ApiOperation(
             value = "Submit cargo visibility data in CSV format",
-            notes = "Accepts CSV file with headers: carrier_scac, booking_number, bill_of_lading_number. Each row represents one cargo visibility entry.",
+            notes = "Accepts CSV file with headers: carrier_scac, booking_number, bill_of_lading_number, and optionally start_location_unloc, end_location_unloc. Each row represents one cargo visibility entry.",
             response = CargoVisibilityBatchResponse.class
     )
     @ApiImplicitParams({

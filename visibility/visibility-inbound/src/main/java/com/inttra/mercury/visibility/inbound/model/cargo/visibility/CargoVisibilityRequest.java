@@ -32,5 +32,11 @@ public class CargoVisibilityRequest {
 
     @JsonProperty("bill_of_lading_number")
     private String billOfLadingNumber;
+
+    @JsonProperty("start_location_unloc")
+    private String startLocationUnloc;
+
+    @JsonProperty("end_location_unloc")
+    private String endLocationUnloc;
 }
 

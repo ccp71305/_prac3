@@ -72,6 +72,8 @@ public class CsvParserUtil {
                 String carrierScac = columns[0].trim();
                 String bookingNumber = columns.length > 1 ? columns[1].trim() : "";
                 String billOfLadingNumber = columns.length > 2 ? columns[2].trim() : "";
+                String startLocationUnloc = columns.length > 3 ? columns[3].trim() : "";
+                String endLocationUnloc = columns.length > 4 ? columns[4].trim() : "";
 
                 // Note: Empty carrierScac will be caught by validation and reported as error in response
                 // Don't skip here - include all records for proper error reporting
@@ -80,6 +82,8 @@ public class CsvParserUtil {
                         .carrierScac(carrierScac.isEmpty() ? null : carrierScac)
                         .bookingNumber(bookingNumber.isEmpty() ? null : bookingNumber)
                         .billOfLadingNumber(billOfLadingNumber.isEmpty() ? null : billOfLadingNumber)
+                        .startLocationUnloc(startLocationUnloc.isEmpty() ? null : startLocationUnloc)
+                        .endLocationUnloc(endLocationUnloc.isEmpty() ? null : endLocationUnloc)
                         .build();
 
                 requests.add(request);
@@ -108,12 +112,12 @@ public class CsvParserUtil {
         String[] columns = trimmedHeader.split(",", -1);
 
         // Expected headers (case-insensitive)
-        String expectedFormat = "carrier_scac,booking_number,bill_of_lading_number";
+        String expectedFormat = "carrier_scac,booking_number,bill_of_lading_number[,start_location_unloc,end_location_unloc]";
 
-        // Check if we have exactly 3 columns
-        if (columns.length != 3) {
+        // Check if we have 3 or 5 columns
+        if (columns.length != 3 && columns.length != 5) {
             String errorMsg = String.format(
-                    "Invalid CSV format: Header must have exactly 3 columns. Expected format: %s. Found: %s",
+                    "Invalid CSV format: Header must have 3 or 5 columns. Expected format: %s. Found: %s",
                     expectedFormat,
                     trimmedHeader.length() > 100 ? trimmedHeader.substring(0, 100) + "..." : trimmedHeader
             );
@@ -130,7 +134,16 @@ public class CsvParserUtil {
         boolean validColumn2 = "booking_number".equals(col2) || "bookingnumber".equals(col2);
         boolean validColumn3 = "bill_of_lading_number".equals(col3) || "billofladingnumber".equals(col3);
 
-        if (!validColumn1 || !validColumn2 || !validColumn3) {
+        boolean validLocationColumns = true;
+        if (columns.length == 5) {
+            String col4 = columns[3].trim().toLowerCase();
+            String col5 = columns[4].trim().toLowerCase();
+            boolean validColumn4 = "start_location_unloc".equals(col4) || "startlocationunloc".equals(col4);
+            boolean validColumn5 = "end_location_unloc".equals(col5) || "endlocationunloc".equals(col5);
+            validLocationColumns = validColumn4 && validColumn5;
+        }
+
+        if (!validColumn1 || !validColumn2 || !validColumn3 || !validLocationColumns) {
             String errorMsg = String.format(
                     "Invalid CSV format: Header columns do not match expected format. Expected: %s. Found: %s",
                     expectedFormat,

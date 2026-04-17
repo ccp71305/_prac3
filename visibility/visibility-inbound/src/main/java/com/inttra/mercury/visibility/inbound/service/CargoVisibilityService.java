@@ -233,6 +233,8 @@ public class CargoVisibilityService {
                 .carrierScac(request.getCarrierScac())
                 .bookingNumber(request.getBookingNumber())
                 .billOfLadingNumber(request.getBillOfLadingNumber())
+                .startLocationUnloc(request.getStartLocationUnloc())
+                .endLocationUnloc(request.getEndLocationUnloc())
                 .build();
     }
 
@@ -361,6 +363,14 @@ public class CargoVisibilityService {
         subscription.setCarrierScac(carrier.getScacCode());
         subscription.setType(SubscriptionSource.CUSTOMER);
 
+        // Set location info
+        if (request.getStartLocationUnloc() != null && !request.getStartLocationUnloc().trim().isEmpty()) {
+            subscription.setOriginUNLOC(request.getStartLocationUnloc().trim());
+        }
+        if (request.getEndLocationUnloc() != null && !request.getEndLocationUnloc().trim().isEmpty()) {
+            subscription.setDestinationUNLOC(request.getEndLocationUnloc().trim());
+        }
+
         // Build references
         List<CargoVisibilityReference> references = new ArrayList<>();
 
@@ -438,6 +448,8 @@ public class CargoVisibilityService {
         tokens.put("scac", request.getCarrierScac());
         tokens.put("carrierBookingReference", request.getBookingNumber());
         tokens.put("billOfLadingReference", request.getBillOfLadingNumber());
+        tokens.put("startLocationUnloc", request.getStartLocationUnloc());
+        tokens.put("endLocationUnloc", request.getEndLocationUnloc());
         return tokens;
     }
 
@@ -449,6 +461,8 @@ public class CargoVisibilityService {
                 .bookingNumber(request.getBookingNumber())
                 .billOfLadingNumber(request.getBillOfLadingNumber())
                 .carrierScac(request.getCarrierScac())
+                .startLocationUnloc(request.getStartLocationUnloc())
+                .endLocationUnloc(request.getEndLocationUnloc())
                 .message(e.getMessage())
                 .status(STATUS_REJECTED)
                 .build();
