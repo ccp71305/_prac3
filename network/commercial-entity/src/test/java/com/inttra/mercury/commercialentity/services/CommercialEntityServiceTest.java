@@ -16,10 +16,17 @@ import static org.mockito.Mockito.when;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -40,6 +47,7 @@ import com.inttra.mercury.networkparticipant.service.provider.mercury.MercuryCom
 
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.Response;
+import jakarta.ws.rs.core.StreamingOutput;
 
 @ExtendWith(MockitoExtension.class)
 class CommercialEntityServiceTest {
@@ -922,6 +930,102 @@ class CommercialEntityServiceTest {
         verify(commercialEntityDao).getCommercialEntityContract(99);
     }
 
+    // -------------------------------------------------------------------------
+    // getCommercialEntityDataToExport - Red-phase tests
+    // -------------------------------------------------------------------------
+
+    @Test
+    void getCommercialEntityDataToExport_returnsXlsxWithExpectedSheets() throws Exception {
+        StreamingOutput streamingOutput = invokeGetCommercialEntityDataToExport(null);
+
+        assertNotNull(streamingOutput);
+
+        byte[] fileBytes = writeStreamingOutput(streamingOutput);
+        assertTrue(fileBytes.length > 0);
+
+        Set<String> entries = getZipEntryNames(fileBytes);
+        assertTrue(entries.contains("xl/workbook.xml"));
+        assertTrue(entries.contains("xl/worksheets/sheet1.xml"));
+
+        String workbookXml = getZipEntryAsString(fileBytes, "xl/workbook.xml");
+        assertNotNull(workbookXml);
+        assertTrue(workbookXml.contains("Commercial Entities"));
+    }
+
+    @Test
+    void getCommercialEntityDataToExport_containsExpectedTemplateLabels() throws Exception {
+        StreamingOutput streamingOutput = invokeGetCommercialEntityDataToExport(null);
+        byte[] fileBytes = writeStreamingOutput(streamingOutput);
+
+        String sharedStringsXml = getZipEntryAsString(fileBytes, "xl/sharedStrings.xml");
+        assertNotNull(sharedStringsXml);
+
+        assertTrue(sharedStringsXml.contains("CE_Row_ID"));
+        assertTrue(sharedStringsXml.contains("Record_Type"));
+        assertTrue(sharedStringsXml.contains("CompanyLegalName*"));
+        assertTrue(sharedStringsXml.contains("ContractNumber*"));
+        assertTrue(sharedStringsXml.contains("InttraCompanyId*"));
+        assertTrue(sharedStringsXml.contains("InttraCompanyName"));
+        assertTrue(sharedStringsXml.contains("LEGEND (do not edit)"));
+        assertTrue(sharedStringsXml.contains("CommercialEntity"));
+        assertTrue(sharedStringsXml.contains("Address"));
+        assertTrue(sharedStringsXml.contains("Contact"));
+        assertTrue(sharedStringsXml.contains("Contract"));
+    }
+
+    @Test
+    void getCommercialEntityDataToExport_withEntities_writesDataRowsIncludingIds() throws Exception {
+        CommercialEntityAddress addr = new CommercialEntityAddress();
+        addr.setId(10);
+        addr.setStreet("1 Test St");
+        addr.setCity("Boston");
+        addr.setCountry("US");
+        addr.setAddressType("BILLING");
+        addr.setPrimary(true);
+
+        CommercialEntityContact contact = new CommercialEntityContact();
+        contact.setId(20);
+        contact.setContactName("Alice");
+        contact.setContactEmail("alice@test.com");
+        contact.setContactType("ADMIN");
+        contact.setPrimary(false);
+
+        CommercialEntityContract contract = new CommercialEntityContract();
+        contract.setId(30);
+        contract.setContractNumber("C-001");
+        contract.setContractName("Test Contract");
+        contract.setContractStatus("ACTIVE");
+
+        NetworkParticipant np = new NetworkParticipant();
+        np.setId(40);
+        np.setInttraCompanyId(999);
+        np.setName("Test Carrier");
+
+        CommercialEntity entity = new CommercialEntity();
+        entity.setId(1);
+        entity.setCompanyLegalName("Test Corp");
+        entity.setStatus("ACTIVE");
+        entity.setAddresses(Arrays.asList(addr));
+        entity.setContacts(Arrays.asList(contact));
+        entity.setContracts(Arrays.asList(contract));
+        entity.setNetworkParticipants(Arrays.asList(np));
+
+        List<Integer> commercialEntityIds = Arrays.asList(1);
+        when(commercialEntityDao.exportCommercialEntities(commercialEntityIds)).thenReturn(Arrays.asList(entity));
+
+        StreamingOutput streamingOutput = invokeGetCommercialEntityDataToExport(commercialEntityIds);
+        byte[] fileBytes = writeStreamingOutput(streamingOutput);
+        String sharedStrings = getZipEntryAsString(fileBytes, "xl/sharedStrings.xml");
+        assertNotNull(sharedStrings);
+
+        assertTrue(sharedStrings.contains("Test Corp"));
+        assertTrue(sharedStrings.contains("CE-001"));
+        assertTrue(sharedStrings.contains("1 Test St"));
+        assertTrue(sharedStrings.contains("Alice"));
+        assertTrue(sharedStrings.contains("C-001"));
+        assertTrue(sharedStrings.contains("Test Carrier"));
+    }
+
     private static CommercialEntity buildCommercialEntityWithChildren() {
         CommercialEntity entity = new CommercialEntity();
         entity.setId(100);
@@ -935,6 +1039,55 @@ class CommercialEntityServiceTest {
         entity.setAddresses(Arrays.asList(address));
         entity.setContacts(Arrays.asList(contact));
         return entity;
+    }
+
+    private StreamingOutput invokeGetCommercialEntityDataToExport(List<Integer> commercialEntityIds) {
+        try {
+            Method method = CommercialEntityService.class.getMethod("getCommercialEntityDataToExport", List.class);
+            return (StreamingOutput) method.invoke(service, commercialEntityIds);
+        } catch (NoSuchMethodException e) {
+            throw new AssertionError(
+                    "Expected CommercialEntityService.getCommercialEntityDataToExport(List) to exist",
+                    e);
+        } catch (IllegalAccessException e) {
+            throw new AssertionError("Unable to access CommercialEntityService.getCommercialEntityDataToExport", e);
+        } catch (InvocationTargetException e) {
+            Throwable cause = e.getCause();
+            if (cause instanceof RuntimeException runtimeException) {
+                throw runtimeException;
+            }
+            throw new AssertionError("CommercialEntityService.getCommercialEntityDataToExport threw checked exception", cause);
+        }
+    }
+
+    private static byte[] writeStreamingOutput(StreamingOutput streamingOutput) throws IOException {
+        ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+        streamingOutput.write(outputStream);
+        outputStream.flush();
+        return outputStream.toByteArray();
+    }
+
+    private static Set<String> getZipEntryNames(byte[] zipBytes) throws IOException {
+        Set<String> entryNames = new LinkedHashSet<>();
+        try (ZipInputStream zipInputStream = new ZipInputStream(new java.io.ByteArrayInputStream(zipBytes))) {
+            ZipEntry entry;
+            while ((entry = zipInputStream.getNextEntry()) != null) {
+                entryNames.add(entry.getName());
+            }
+        }
+        return entryNames;
+    }
+
+    private static String getZipEntryAsString(byte[] zipBytes, String targetEntryName) throws IOException {
+        try (ZipInputStream zipInputStream = new ZipInputStream(new java.io.ByteArrayInputStream(zipBytes))) {
+            ZipEntry entry;
+            while ((entry = zipInputStream.getNextEntry()) != null) {
+                if (targetEntryName.equals(entry.getName())) {
+                    return new String(zipInputStream.readAllBytes(), StandardCharsets.UTF_8);
+                }
+            }
+        }
+        return null;
     }
 
     private CommercialEntity invokeMapCompanies(Integer commercialEntityId, CommercialEntity commercialEntity,

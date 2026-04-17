@@ -75,6 +75,22 @@ public interface CommercialEntityMapper {
                                                   @Param("country") String country,
                                                   @Param("city") String city);
 
+   @Select("<script>"
+		    + "SELECT ce.id, ce.companyLegalName, ce.enterpriseCode, ce.taxId, ce.status, ce.additionalInfo, ce.createdBy, ce.createdOn, ce.updatedBy, ce.updatedOn "
+			+ "FROM CommercialEntity ce "
+			+ "<where>"
+			+ "<if test='commercialEntityIds != null and !commercialEntityIds.isEmpty()'>"
+			+ "ce.id IN "
+			+ "<foreach item='id' collection='commercialEntityIds' open='(' separator=',' close=')'>"
+			+ "#{id}"
+			+ "</foreach>"
+			+ "</if>"
+			+ "</where>"
+			+ "</script>")
+    @ResultMap("commercialEntityResult")
+	List<CommercialEntity> exportCommercialEntities(@Param("commercialEntityIds") List<Integer> commercialEntityIds);
+
+									  
 	    @Select("<script>"
 		    + "SELECT DISTINCT cect.id, cect.contractNumber, cect.contractName, cect.startDate, cect.endDate, cect.contractStatus, cect.createdBy, cect.createdOn, cect.updatedBy, cect.updatedOn "
 		    + "FROM CommercialEntityContract cect "

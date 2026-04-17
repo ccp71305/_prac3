@@ -32,6 +32,7 @@ import com.inttra.mercury.commercialentity.model.CommercialEntity;
 import com.inttra.mercury.commercialentity.model.CommercialEntityAddress;
 import com.inttra.mercury.commercialentity.model.CommercialEntityContract;
 import com.inttra.mercury.commercialentity.model.CommercialEntityContact;
+import com.inttra.mercury.commercialentity.model.CommercialEntityExportRequest;
 import com.inttra.mercury.commercialentity.services.CommercialEntityService;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 
@@ -1254,6 +1255,41 @@ class CommercialEntityResourceTest {
         verify(commercialEntityService).getCommercialEntityContract(99);
     }
 
+    // -------------------------------------------------------------------------
+    // exportCommercialEntityData - Red-phase tests (PUT /export)
+    // -------------------------------------------------------------------------
+
+    @Test
+    void exportCommercialEntityData_throwsForbidden_whenPrincipalIsNotInttraCompany() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(2000));
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+            () -> invokeExportCommercialEntityData(new CommercialEntityExportRequest(Arrays.asList(1, 2))));
+
+        assertEquals(Response.Status.FORBIDDEN.getStatusCode(), exception.getResponse().getStatus());
+        verifyNoInteractions(commercialEntityService);
+    }
+
+    @Test
+    void exportCommercialEntityData_returnsExcelAttachment_andDelegatesToService() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
+        List<Integer> commercialEntityIds = Arrays.asList(1, 2, 3);
+        CommercialEntityExportRequest exportRequest = new CommercialEntityExportRequest(commercialEntityIds);
+
+        Response response = invokeExportCommercialEntityData(exportRequest);
+
+        assertNotNull(response);
+        assertEquals(Response.Status.OK.getStatusCode(), response.getStatus());
+        assertEquals("application/vnd.ms-excel", response.getHeaderString("Content-Type"));
+        assertNotNull(response.getHeaderString("Content-Disposition"));
+        assertTrue(response.getHeaderString("Content-Disposition").startsWith("attachment; filename=CommercialEntityExport-"));
+        assertTrue(response.getHeaderString("Content-Disposition").endsWith(".xlsx"));
+        Invocation invocation = findInvocationByMethodName(commercialEntityService, "getCommercialEntityDataToExport");
+        assertNotNull(invocation,
+                "Expected CommercialEntityService.getCommercialEntityDataToExport() to be invoked");
+        assertEquals(commercialEntityIds, invocation.getArgument(0));
+    }
+
     private static InttraPrincipal principalWithCompanyId(Integer companyId) {
         InttraPrincipal principal = new InttraPrincipal();
         principal.setCompanyId(companyId);
@@ -1734,6 +1770,26 @@ class CommercialEntityResourceTest {
                 throw runtimeException;
             }
             throw new AssertionError("CommercialEntityResource.editCommercialEntity threw checked exception", cause);
+        }
+    }
+
+    private Response invokeExportCommercialEntityData(CommercialEntityExportRequest exportRequest) {
+        try {
+            Method method = CommercialEntityResource.class.getMethod("exportCommercialEntityData",
+                    SecurityContext.class, CommercialEntityExportRequest.class);
+            return (Response) method.invoke(resource, securityContext, exportRequest);
+        } catch (NoSuchMethodException e) {
+            throw new AssertionError(
+                    "Expected CommercialEntityResource.exportCommercialEntityData(SecurityContext, CommercialEntityExportRequest) to exist",
+                    e);
+        } catch (IllegalAccessException e) {
+            throw new AssertionError("Unable to access CommercialEntityResource.exportCommercialEntityData", e);
+        } catch (InvocationTargetException e) {
+            Throwable cause = e.getCause();
+            if (cause instanceof RuntimeException runtimeException) {
+                throw runtimeException;
+            }
+            throw new AssertionError("CommercialEntityResource.exportCommercialEntityData threw checked exception", cause);
         }
     }
 

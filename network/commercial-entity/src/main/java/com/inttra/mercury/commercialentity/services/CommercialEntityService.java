@@ -7,6 +7,7 @@ import com.inttra.mercury.commercialentity.model.CommercialEntityAddress;
 import com.inttra.mercury.commercialentity.model.CommercialEntityContact;
 import com.inttra.mercury.commercialentity.model.CommercialEntityContract;
 import com.inttra.mercury.commercialentity.persistance.CommercialEntityDao;
+import com.inttra.mercury.commercialentity.util.CommercialEntityExportUtil;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.service.provider.mercury.MercuryCompanyService;
 
@@ -19,12 +20,16 @@ import jakarta.ws.rs.core.Response;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
+import java.io.IOException;
+
+import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 
 import org.mybatis.guice.transactional.Transactional;
+import jakarta.ws.rs.core.StreamingOutput;
 
 @Singleton
 public class CommercialEntityService {
-
     private final CommercialEntityDao commercialEntityDao;
     private final MercuryCompanyService mercuryCompanyService;
     private final AuditTrailService auditTrailService;
@@ -432,6 +437,20 @@ public class CommercialEntityService {
 
     public CommercialEntityContract getCommercialEntityContract(Integer contractId) {
         return commercialEntityDao.getCommercialEntityContract(contractId);
+    }
+
+    public StreamingOutput getCommercialEntityDataToExport(List<Integer> commercialEntityIds) {
+        return outputStream -> {
+            try (Workbook workbook = new XSSFWorkbook()) {
+                CommercialEntityExportUtil.buildExportWorkbook(workbook,
+                        commercialEntityDao.exportCommercialEntities(commercialEntityIds));
+                workbook.write(outputStream);
+                outputStream.flush();
+            } catch (IOException exception) {
+                throw new WebApplicationException("Failed to generate commercial entity export file",
+                        Response.Status.BAD_REQUEST);
+            }
+        };
     }
 
     private void buildCommercialEntity(CommercialEntity commercialEntity, InttraPrincipal inttraPrincipal) {

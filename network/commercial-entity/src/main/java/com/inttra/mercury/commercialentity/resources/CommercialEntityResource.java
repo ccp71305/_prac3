@@ -2,6 +2,7 @@ package com.inttra.mercury.commercialentity.resources;
 
 import com.inttra.mercury.commercialentity.model.CommercialEntity;
 import com.inttra.mercury.commercialentity.model.CommercialEntityContract;
+import com.inttra.mercury.commercialentity.model.CommercialEntityExportRequest;
 import com.inttra.mercury.commercialentity.model.CommericalEntityStatusType;
 import com.inttra.mercury.commercialentity.model.ContractStatusType;
 import com.inttra.mercury.commercialentity.services.CommercialEntityService;
@@ -27,6 +28,10 @@ import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.SecurityContext;
+import jakarta.ws.rs.core.StreamingOutput;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -44,6 +49,9 @@ public class CommercialEntityResource {
 
     private static final int MAX_STANDARD_FIELD_LENGTH = 256;
     private static final int MAX_ADDITIONAL_INFO_LENGTH = 1024;
+    private static final String APPLICATION_EXCEL = "application/vnd.ms-excel";
+    private static final String COMMERCIAL_ENTITY_EXPORT_FILE_NAME = "CommercialEntityExport-";
+    private static final String COMMERCIAL_ENTITY_EXPORT_FILE_EXTENSION = ".xlsx";
 
     private final CommercialEntityService commercialEntityService;
 
@@ -310,6 +318,29 @@ public class CommercialEntityResource {
                     Response.Status.NOT_FOUND);
         }
         return contract;
+    }
+
+    @PUT
+    @Path("/export")
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Produces({APPLICATION_EXCEL, MediaType.APPLICATION_JSON})
+    public Response exportCommercialEntityData(@Context SecurityContext securityContext,
+            CommercialEntityExportRequest exportRequest) {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        if (!INTTRA_COMPANY_ID.equalsIgnoreCase(inttraPrincipal.getCompanyId().toString())) {
+            throw new WebApplicationException(Response.Status.FORBIDDEN);
+        }
+
+        StreamingOutput streamingOutput = commercialEntityService.getCommercialEntityDataToExport(
+                exportRequest != null ? exportRequest.getCommercialEntityIds() : null);
+        String fileName = COMMERCIAL_ENTITY_EXPORT_FILE_NAME
+                + LocalDateTime.now(ZoneOffset.UTC).format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"))
+                + COMMERCIAL_ENTITY_EXPORT_FILE_EXTENSION;
+
+        return Response.ok(streamingOutput)
+                .header("Content-Type", APPLICATION_EXCEL)
+                .header("Content-Disposition", "attachment; filename=" + fileName)
+                .build();
     }
 
     private void validateContract(CommercialEntityContract commercialEntityContract) {
