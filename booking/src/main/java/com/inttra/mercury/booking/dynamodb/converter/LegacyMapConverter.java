@@ -66,7 +66,19 @@ final class LegacyMapConverter {
             return av.s();
         }
         if (av.n() != null) {
-            return av.n(); // keep as String — Jackson handles numeric conversion
+            String numStr = av.n();
+            try {
+                if (numStr.contains(".")) {
+                    return Double.parseDouble(numStr);
+                }
+                long val = Long.parseLong(numStr);
+                if (val >= Integer.MIN_VALUE && val <= Integer.MAX_VALUE) {
+                    return (int) val;
+                }
+                return val;
+            } catch (NumberFormatException e) {
+                return numStr;
+            }
         }
         if (av.bool() != null) {
             return av.bool();

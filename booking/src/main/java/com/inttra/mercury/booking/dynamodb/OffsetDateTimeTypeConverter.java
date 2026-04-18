@@ -29,11 +29,25 @@ public class OffsetDateTimeTypeConverter extends StdDeserializer<OffsetDateTime>
     }
 
     public OffsetDateTime unconvert(String date) {
+        if (date == null) return null;
         try {
-            return date != null ? OffsetDateTime.parse(date, DateTimeFormatter.ISO_OFFSET_DATE_TIME) : null;
+            return OffsetDateTime.parse(date, DateTimeFormatter.ISO_OFFSET_DATE_TIME);
         } catch (Exception e) {
+            try {
+                // Handle +0000 (without colon) by normalizing to +00:00
+                String normalized = date.replaceAll("([+-])(\\d{2})(\\d{2})$", "$1$2:$3");
+                if (!normalized.equals(date)) {
+                    return OffsetDateTime.parse(normalized, DateTimeFormatter.ISO_OFFSET_DATE_TIME);
+                }
+            } catch (Exception ignored) {
+                // fall through
+            }
             //For backward compatibility with existing test data.
-            return OffsetDateTime.of(LocalDate.parse(date, DateTimeFormatter.ISO_DATE), LocalTime.MIDNIGHT, ZoneOffset.UTC);
+            try {
+                return OffsetDateTime.of(LocalDate.parse(date, DateTimeFormatter.ISO_DATE), LocalTime.MIDNIGHT, ZoneOffset.UTC);
+            } catch (Exception e2) {
+                throw new IllegalArgumentException("Cannot parse OffsetDateTime from: " + date, e);
+            }
         }
     }
 

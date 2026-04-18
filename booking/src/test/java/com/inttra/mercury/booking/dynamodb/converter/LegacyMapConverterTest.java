@@ -25,10 +25,42 @@ class LegacyMapConverterTest {
         }
 
         @Test
-        @DisplayName("should convert N type to String (for Jackson numeric conversion)")
-        void numberType() {
+        @DisplayName("should convert N type integer to Java Integer")
+        void integerNumberType() {
             AttributeValue av = AttributeValue.builder().n("42").build();
-            assertThat(LegacyMapConverter.toSimpleValue(av)).isEqualTo("42");
+            assertThat(LegacyMapConverter.toSimpleValue(av)).isEqualTo(42);
+        }
+
+        @Test
+        @DisplayName("should convert N type large number to Java Long")
+        void longNumberType() {
+            AttributeValue av = AttributeValue.builder().n(String.valueOf(Long.MAX_VALUE)).build();
+            assertThat(LegacyMapConverter.toSimpleValue(av)).isEqualTo(Long.MAX_VALUE);
+        }
+
+        @Test
+        @DisplayName("should convert N type decimal to Java Double")
+        void decimalNumberType() {
+            AttributeValue av = AttributeValue.builder().n("1.5").build();
+            assertThat(LegacyMapConverter.toSimpleValue(av)).isEqualTo(1.5);
+        }
+
+        @Test
+        @DisplayName("should convert N type 1 to Integer 1 (enables Jackson int→boolean coercion)")
+        void booleanAsNumberOne() {
+            AttributeValue av = AttributeValue.builder().n("1").build();
+            Object result = LegacyMapConverter.toSimpleValue(av);
+            assertThat(result).isEqualTo(1);
+            assertThat(result).isInstanceOf(Integer.class);
+        }
+
+        @Test
+        @DisplayName("should convert N type 0 to Integer 0")
+        void booleanAsNumberZero() {
+            AttributeValue av = AttributeValue.builder().n("0").build();
+            Object result = LegacyMapConverter.toSimpleValue(av);
+            assertThat(result).isEqualTo(0);
+            assertThat(result).isInstanceOf(Integer.class);
         }
 
         @Test
@@ -69,7 +101,7 @@ class LegacyMapConverterTest {
 
             assertThat(result).hasSize(3);
             assertThat(result.get("name")).isEqualTo("John");
-            assertThat(result.get("age")).isEqualTo("30");
+            assertThat(result.get("age")).isEqualTo(30);
             assertThat(result.get("active")).isEqualTo(true);
         }
 
