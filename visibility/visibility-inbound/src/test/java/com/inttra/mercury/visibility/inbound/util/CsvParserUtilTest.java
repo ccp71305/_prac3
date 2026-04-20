@@ -341,7 +341,7 @@ class CsvParserUtilTest {
             });
             assertThat(exception.getMessage())
                     .contains("Invalid CSV format")
-                    .contains("Header must have exactly 3 columns");
+                    .contains("Header must have 3 or 5 columns");
         }
 
         @Test
@@ -358,7 +358,7 @@ class CsvParserUtilTest {
             });
             assertThat(exception.getMessage())
                     .contains("Invalid CSV format")
-                    .contains("Header must have exactly 3 columns");
+                    .contains("Header must have 3 or 5 columns");
         }
 
         @Test
@@ -710,21 +710,23 @@ class CsvParserUtilTest {
         }
 
         @Test
-        @DisplayName("should_handleExtraColumns_when_moreColumnsThanExpected")
-        void shouldHandleExtraColumnsWhenMoreColumnsThanExpected() throws Exception {
+        @DisplayName("should_parseLocationFields_when_extraColumnsPresent")
+        void shouldParseLocationFieldsWhenExtraColumnsPresent() throws Exception {
             // Given
             String csvContent = "carrier_scac,booking_number,bill_of_lading_number\n" +
-                    "MSCU,BN123,BL456,EXTRA1,EXTRA2";
+                    "MSCU,BN123,BL456,USLAX,CNSHA";
             byte[] csvBytes = csvContent.getBytes(StandardCharsets.UTF_8);
 
             // When
             List<CargoVisibilityRequest> requests = csvParserUtil.parseFromBytes(csvBytes);
 
-            // Then - Extra columns should be ignored
+            // Then - Extra columns parsed as location fields
             assertThat(requests).hasSize(1);
             assertThat(requests.get(0).getCarrierScac()).isEqualTo("MSCU");
             assertThat(requests.get(0).getBookingNumber()).isEqualTo("BN123");
             assertThat(requests.get(0).getBillOfLadingNumber()).isEqualTo("BL456");
+            assertThat(requests.get(0).getStartLocationUnloc()).isEqualTo("USLAX");
+            assertThat(requests.get(0).getEndLocationUnloc()).isEqualTo("CNSHA");
         }
 
         @Test
@@ -818,6 +820,281 @@ class CsvParserUtilTest {
             assertThat(request.getCarrierScac()).isNotNull();
             assertThat(request.getBookingNumber()).isNotNull();
             assertThat(request.getBillOfLadingNumber()).isNotNull();
+        }
+    }
+
+    @Nested
+    @DisplayName("Five Column CSV with Location Fields")
+    class FiveColumnCsvTests {
+
+        @Test
+        @DisplayName("should_parseLocationFields_when_fiveColumnHeaderAndData")
+        void shouldParseLocationFieldsWhenFiveColumnHeaderAndData() throws Exception {
+            // Given
+            String csvContent = "carrier_scac,booking_number,bill_of_lading_number,start_location_unloc,end_location_unloc\n" +
+                    "MSCU,BN123,BL456,USLAX,CNSHA\n" +
+                    "MAEU,BN789,BL012,DEHAM,SGSIN";
+            byte[] csvBytes = csvContent.getBytes(StandardCharsets.UTF_8);
+
+            // When
+            List<CargoVisibilityRequest> requests = csvParserUtil.parseFromBytes(csvBytes);
+
+            // Then
+            assertThat(requests).hasSize(2);
+
+            assertThat(requests.get(0).getCarrierScac()).isEqualTo("MSCU");
+            assertThat(requests.get(0).getBookingNumber()).isEqualTo("BN123");
+            assertThat(requests.get(0).getBillOfLadingNumber()).isEqualTo("BL456");
+            assertThat(requests.get(0).getStartLocationUnloc()).isEqualTo("USLAX");
+            assertThat(requests.get(0).getEndLocationUnloc()).isEqualTo("CNSHA");
+
+            assertThat(requests.get(1).getCarrierScac()).isEqualTo("MAEU");
+            assertThat(requests.get(1).getStartLocationUnloc()).isEqualTo("DEHAM");
+            assertThat(requests.get(1).getEndLocationUnloc()).isEqualTo("SGSIN");
+        }
+
+        @Test
+        @DisplayName("should_setLocationsNull_when_fiveColumnHeaderButEmptyLocationData")
+        void shouldSetLocationsNullWhenFiveColumnHeaderButEmptyLocationData() throws Exception {
+            // Given
+            String csvContent = "carrier_scac,booking_number,bill_of_lading_number,start_location_unloc,end_location_unloc\n" +
+                    "MSCU,BN123,BL456,,";
+            byte[] csvBytes = csvContent.getBytes(StandardCharsets.UTF_8);
+
+            // When
+            List<CargoVisibilityRequest> requests = csvParserUtil.parseFromBytes(csvBytes);
+
+            // Then
+            assertThat(requests).hasSize(1);
+            assertThat(requests.get(0).getCarrierScac()).isEqualTo("MSCU");
+            assertThat(requests.get(0).getStartLocationUnloc()).isNull();
+            assertThat(requests.get(0).getEndLocationUnloc()).isNull();
+        }
+
+        @Test
+        @DisplayName("should_setLocationsNull_when_threeColumnCsv")
+        void shouldSetLocationsNullWhenThreeColumnCsv() throws Exception {
+            // Given
+            String csvContent = "carrier_scac,booking_number,bill_of_lading_number\n" +
+                    "MSCU,BN123,BL456";
+            byte[] csvBytes = csvContent.getBytes(StandardCharsets.UTF_8);
+
+            // When
+            List<CargoVisibilityRequest> requests = csvParserUtil.parseFromBytes(csvBytes);
+
+            // Then
+            assertThat(requests).hasSize(1);
+            assertThat(requests.get(0).getStartLocationUnloc()).isNull();
+            assertThat(requests.get(0).getEndLocationUnloc()).isNull();
+        }
+
+        @Test
+        @DisplayName("should_trimLocationFields_when_whitespacePresent")
+        void shouldTrimLocationFieldsWhenWhitespacePresent() throws Exception {
+            // Given
+            String csvContent = "carrier_scac,booking_number,bill_of_lading_number,start_location_unloc,end_location_unloc\n" +
+                    "MSCU,BN123,BL456,  USLAX  ,  CNSHA  ";
+            byte[] csvBytes = csvContent.getBytes(StandardCharsets.UTF_8);
+
+            // When
+            List<CargoVisibilityRequest> requests = csvParserUtil.parseFromBytes(csvBytes);
+
+            // Then
+            assertThat(requests).hasSize(1);
+            assertThat(requests.get(0).getStartLocationUnloc()).isEqualTo("USLAX");
+            assertThat(requests.get(0).getEndLocationUnloc()).isEqualTo("CNSHA");
+        }
+
+        @Test
+        @DisplayName("should_handlePartialLocationData_when_onlyStartProvided")
+        void shouldHandlePartialLocationDataWhenOnlyStartProvided() throws Exception {
+            // Given
+            String csvContent = "carrier_scac,booking_number,bill_of_lading_number,start_location_unloc,end_location_unloc\n" +
+                    "MSCU,BN123,BL456,USLAX,";
+            byte[] csvBytes = csvContent.getBytes(StandardCharsets.UTF_8);
+
+            // When
+            List<CargoVisibilityRequest> requests = csvParserUtil.parseFromBytes(csvBytes);
+
+            // Then
+            assertThat(requests).hasSize(1);
+            assertThat(requests.get(0).getStartLocationUnloc()).isEqualTo("USLAX");
+            assertThat(requests.get(0).getEndLocationUnloc()).isNull();
+        }
+
+        @Test
+        @DisplayName("should_handlePartialLocationData_when_onlyEndProvided")
+        void shouldHandlePartialLocationDataWhenOnlyEndProvided() throws Exception {
+            // Given - data row has only 4 columns (no end location column)
+            String csvContent = "carrier_scac,booking_number,bill_of_lading_number,start_location_unloc,end_location_unloc\n" +
+                    "MSCU,BN123,BL456,,CNSHA";
+            byte[] csvBytes = csvContent.getBytes(StandardCharsets.UTF_8);
+
+            // When
+            List<CargoVisibilityRequest> requests = csvParserUtil.parseFromBytes(csvBytes);
+
+            // Then
+            assertThat(requests).hasSize(1);
+            assertThat(requests.get(0).getStartLocationUnloc()).isNull();
+            assertThat(requests.get(0).getEndLocationUnloc()).isEqualTo("CNSHA");
+        }
+
+        @Test
+        @DisplayName("should_setWhitespaceOnlyLocationsNull_when_whitespaceOnlyValues")
+        void shouldSetWhitespaceOnlyLocationsNullWhenWhitespaceOnlyValues() throws Exception {
+            // Given
+            String csvContent = "carrier_scac,booking_number,bill_of_lading_number,start_location_unloc,end_location_unloc\n" +
+                    "MSCU,BN123,BL456,   ,   ";
+            byte[] csvBytes = csvContent.getBytes(StandardCharsets.UTF_8);
+
+            // When
+            List<CargoVisibilityRequest> requests = csvParserUtil.parseFromBytes(csvBytes);
+
+            // Then
+            assertThat(requests).hasSize(1);
+            assertThat(requests.get(0).getStartLocationUnloc()).isNull();
+            assertThat(requests.get(0).getEndLocationUnloc()).isNull();
+        }
+
+        @Test
+        @DisplayName("should_handleMixedRows_when_fiveColumnHeaderButSomeRowsHaveNoLocations")
+        void shouldHandleMixedRowsWhenFiveColumnHeaderButSomeRowsHaveNoLocations() throws Exception {
+            // Given - 5-column header, but rows vary: some with locations, some with only 3 columns
+            String csvContent = "carrier_scac,booking_number,bill_of_lading_number,start_location_unloc,end_location_unloc\n" +
+                    "MSCU,BN123,BL456,USLAX,CNSHA\n" +
+                    "MAEU,BN789,BL012\n" +
+                    "COSU,BN345,BL678,,\n" +
+                    "HLCU,BN901,BL234,DEHAM,";
+            byte[] csvBytes = csvContent.getBytes(StandardCharsets.UTF_8);
+
+            // When
+            List<CargoVisibilityRequest> requests = csvParserUtil.parseFromBytes(csvBytes);
+
+            // Then
+            assertThat(requests).hasSize(4);
+
+            // Row 1: both locations provided
+            assertThat(requests.get(0).getCarrierScac()).isEqualTo("MSCU");
+            assertThat(requests.get(0).getStartLocationUnloc()).isEqualTo("USLAX");
+            assertThat(requests.get(0).getEndLocationUnloc()).isEqualTo("CNSHA");
+
+            // Row 2: only 3 columns, no location columns at all
+            assertThat(requests.get(1).getCarrierScac()).isEqualTo("MAEU");
+            assertThat(requests.get(1).getBookingNumber()).isEqualTo("BN789");
+            assertThat(requests.get(1).getBillOfLadingNumber()).isEqualTo("BL012");
+            assertThat(requests.get(1).getStartLocationUnloc()).isNull();
+            assertThat(requests.get(1).getEndLocationUnloc()).isNull();
+
+            // Row 3: 5 columns but both locations empty
+            assertThat(requests.get(2).getCarrierScac()).isEqualTo("COSU");
+            assertThat(requests.get(2).getStartLocationUnloc()).isNull();
+            assertThat(requests.get(2).getEndLocationUnloc()).isNull();
+
+            // Row 4: start location provided, end location empty
+            assertThat(requests.get(3).getCarrierScac()).isEqualTo("HLCU");
+            assertThat(requests.get(3).getStartLocationUnloc()).isEqualTo("DEHAM");
+            assertThat(requests.get(3).getEndLocationUnloc()).isNull();
+        }
+    }
+
+    @Nested
+    @DisplayName("Five Column Header Validation Tests")
+    class FiveColumnHeaderValidationTests {
+
+        @Test
+        @DisplayName("should_acceptValidFiveColumnHeader_when_exactFormatUsed")
+        void shouldAcceptValidFiveColumnHeaderWhenExactFormatUsed() throws Exception {
+            // Given
+            String csvContent = "carrier_scac,booking_number,bill_of_lading_number,start_location_unloc,end_location_unloc\n" +
+                    "MSCU,BN123,BL456,USLAX,CNSHA";
+            byte[] csvBytes = csvContent.getBytes(StandardCharsets.UTF_8);
+
+            // When
+            List<CargoVisibilityRequest> requests = csvParserUtil.parseFromBytes(csvBytes);
+
+            // Then
+            assertThat(requests).hasSize(1);
+        }
+
+        @Test
+        @DisplayName("should_acceptValidFiveColumnHeader_when_uppercaseUsed")
+        void shouldAcceptValidFiveColumnHeaderWhenUppercaseUsed() throws Exception {
+            // Given
+            String csvContent = "CARRIER_SCAC,BOOKING_NUMBER,BILL_OF_LADING_NUMBER,START_LOCATION_UNLOC,END_LOCATION_UNLOC\n" +
+                    "MSCU,BN123,BL456,USLAX,CNSHA";
+            byte[] csvBytes = csvContent.getBytes(StandardCharsets.UTF_8);
+
+            // When
+            List<CargoVisibilityRequest> requests = csvParserUtil.parseFromBytes(csvBytes);
+
+            // Then
+            assertThat(requests).hasSize(1);
+        }
+
+        @Test
+        @DisplayName("should_acceptValidFiveColumnHeader_when_noUnderscoreVariantUsed")
+        void shouldAcceptValidFiveColumnHeaderWhenNoUnderscoreVariantUsed() throws Exception {
+            // Given
+            String csvContent = "carrierscac,bookingnumber,billofladingnumber,startlocationunloc,endlocationunloc\n" +
+                    "MSCU,BN123,BL456,USLAX,CNSHA";
+            byte[] csvBytes = csvContent.getBytes(StandardCharsets.UTF_8);
+
+            // When
+            List<CargoVisibilityRequest> requests = csvParserUtil.parseFromBytes(csvBytes);
+
+            // Then
+            assertThat(requests).hasSize(1);
+        }
+
+        @Test
+        @DisplayName("should_throwException_when_fiveColumnHeaderHasWrongFourthColumn")
+        void shouldThrowExceptionWhenFiveColumnHeaderHasWrongFourthColumn() {
+            // Given
+            String csvContent = "carrier_scac,booking_number,bill_of_lading_number,wrong_col,end_location_unloc\n" +
+                    "MSCU,BN123,BL456,USLAX,CNSHA";
+            byte[] csvBytes = csvContent.getBytes(StandardCharsets.UTF_8);
+
+            // When/Then
+            Exception exception = org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class, () -> {
+                csvParserUtil.parseFromBytes(csvBytes);
+            });
+            assertThat(exception.getMessage())
+                    .contains("Invalid CSV format")
+                    .contains("Header columns do not match expected format");
+        }
+
+        @Test
+        @DisplayName("should_throwException_when_fiveColumnHeaderHasWrongFifthColumn")
+        void shouldThrowExceptionWhenFiveColumnHeaderHasWrongFifthColumn() {
+            // Given
+            String csvContent = "carrier_scac,booking_number,bill_of_lading_number,start_location_unloc,wrong_col\n" +
+                    "MSCU,BN123,BL456,USLAX,CNSHA";
+            byte[] csvBytes = csvContent.getBytes(StandardCharsets.UTF_8);
+
+            // When/Then
+            Exception exception = org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class, () -> {
+                csvParserUtil.parseFromBytes(csvBytes);
+            });
+            assertThat(exception.getMessage())
+                    .contains("Invalid CSV format")
+                    .contains("Header columns do not match expected format");
+        }
+
+        @Test
+        @DisplayName("should_throwException_when_headerHasSixColumns")
+        void shouldThrowExceptionWhenHeaderHasSixColumns() {
+            // Given
+            String csvContent = "carrier_scac,booking_number,bill_of_lading_number,start_location_unloc,end_location_unloc,extra\n" +
+                    "MSCU,BN123,BL456,USLAX,CNSHA,X";
+            byte[] csvBytes = csvContent.getBytes(StandardCharsets.UTF_8);
+
+            // When/Then
+            Exception exception = org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class, () -> {
+                csvParserUtil.parseFromBytes(csvBytes);
+            });
+            assertThat(exception.getMessage())
+                    .contains("Invalid CSV format")
+                    .contains("Header must have 3 or 5 columns");
         }
     }
 }

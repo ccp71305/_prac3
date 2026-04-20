@@ -521,6 +521,126 @@ class CargoVisibilityServiceParallelProcessingTest {
     }
 
     // ========================================
+    // Location Fields in Processing Paths
+    // ========================================
+
+    @Test
+    @DisplayName("should_includeLocationsInResponse_when_parallelProcessingWithLocations")
+    void shouldIncludeLocationsInResponseWhenParallelProcessingWithLocations() {
+        // Given: 15 records with locations (triggers parallel processing)
+        List<CargoVisibilityRequest> requests = new ArrayList<>();
+        for (int i = 0; i < 15; i++) {
+            requests.add(createRequestWithLocations("MSCU", "BKG" + i, "BL" + i, "USLAX", "CNSHA"));
+        }
+
+        when(validator.validateAndGetCarrier("MSCU")).thenReturn(networkParticipant);
+        doNothing().when(validator).validateRequest(any());
+        doNothing().when(validator).validatePermission(any(), any());
+
+        // When
+        CargoVisibilityBatchResponse response = service.processJsonSubmission(requests, actor);
+
+        // Then
+        assertThat(response.getItems()).hasSize(15);
+        response.getItems().forEach(item -> {
+            assertThat(item.getStatus()).isEqualTo("ACCEPTED");
+            assertThat(item.getStartLocationUnloc()).isEqualTo("USLAX");
+            assertThat(item.getEndLocationUnloc()).isEqualTo("CNSHA");
+        });
+    }
+
+    @Test
+    @DisplayName("should_includeLocationsInResponse_when_sequentialProcessingWithLocations")
+    void shouldIncludeLocationsInResponseWhenSequentialProcessingWithLocations() {
+        // Given: 5 records with locations (below threshold, sequential)
+        List<CargoVisibilityRequest> requests = new ArrayList<>();
+        for (int i = 0; i < 5; i++) {
+            requests.add(createRequestWithLocations("MSCU", "BKG" + i, "BL" + i, "DEHAM", "SGSIN"));
+        }
+
+        when(validator.validateAndGetCarrier("MSCU")).thenReturn(networkParticipant);
+        doNothing().when(validator).validateRequest(any());
+        doNothing().when(validator).validatePermission(any(), any());
+
+        // When
+        CargoVisibilityBatchResponse response = service.processJsonSubmission(requests, actor);
+
+        // Then
+        assertThat(response.getItems()).hasSize(5);
+        response.getItems().forEach(item -> {
+            assertThat(item.getStatus()).isEqualTo("ACCEPTED");
+            assertThat(item.getStartLocationUnloc()).isEqualTo("DEHAM");
+            assertThat(item.getEndLocationUnloc()).isEqualTo("SGSIN");
+        });
+    }
+
+    @Test
+    @DisplayName("should_includeLocationsInErrorResponse_when_parallelProcessingFails")
+    void shouldIncludeLocationsInErrorResponseWhenParallelProcessingFails() {
+        // Given: 12 records with locations, some with invalid carrier (triggers parallel)
+        List<CargoVisibilityRequest> requests = new ArrayList<>();
+        for (int i = 0; i < 10; i++) {
+            requests.add(createRequestWithLocations("MSCU", "BKG" + i, "BL" + i, "USLAX", "CNSHA"));
+        }
+        requests.add(createRequestWithLocations("INVALID", "BKG100", "BL100", "DEHAM", "SGSIN"));
+        requests.add(createRequestWithLocations("INVALID", "BKG101", "BL101", "DEHAM", "SGSIN"));
+
+        NetworkParticipant mscuCarrier = createNetworkParticipant("MSCU", "MSC");
+        when(validator.validateAndGetCarrier("MSCU")).thenReturn(mscuCarrier);
+        when(validator.validateAndGetCarrier("INVALID"))
+                .thenThrow(new IllegalArgumentException("Invalid carrier"));
+        doNothing().when(validator).validateRequest(any());
+        doNothing().when(validator).validatePermission(any(), any());
+
+        // When
+        CargoVisibilityBatchResponse response = service.processJsonSubmission(requests, actor);
+
+        // Then: rejected responses still include location fields
+        List<com.inttra.mercury.visibility.inbound.model.cargo.visibility.CargoVisibilityResponse> rejected =
+                response.getItems().stream()
+                        .filter(r -> "REJECTED".equals(r.getStatus()))
+                        .toList();
+
+        assertThat(rejected).hasSize(2);
+        rejected.forEach(item -> {
+            assertThat(item.getStartLocationUnloc()).isEqualTo("DEHAM");
+            assertThat(item.getEndLocationUnloc()).isEqualTo("SGSIN");
+        });
+    }
+
+    @Test
+    @DisplayName("should_handleMixedLocationRequests_when_someRecordsHaveNoLocations")
+    void shouldHandleMixedLocationRequestsWhenSomeRecordsHaveNoLocations() {
+        // Given: 5 records, mix of with and without locations (sequential)
+        List<CargoVisibilityRequest> requests = new ArrayList<>();
+        requests.add(createRequestWithLocations("MSCU", "BKG0", "BL0", "USLAX", "CNSHA"));
+        requests.add(createRequest("MSCU", "BKG1", "BL1")); // no locations
+        requests.add(createRequestWithLocations("MSCU", "BKG2", "BL2", "DEHAM", "SGSIN"));
+        requests.add(createRequest("MSCU", "BKG3", "BL3")); // no locations
+        requests.add(createRequestWithLocations("MSCU", "BKG4", "BL4", null, null)); // explicit nulls
+
+        when(validator.validateAndGetCarrier("MSCU")).thenReturn(networkParticipant);
+        doNothing().when(validator).validateRequest(any());
+        doNothing().when(validator).validatePermission(any(), any());
+
+        // When
+        CargoVisibilityBatchResponse response = service.processJsonSubmission(requests, actor);
+
+        // Then
+        assertThat(response.getItems()).hasSize(5);
+        assertThat(response.getItems().get(0).getStartLocationUnloc()).isEqualTo("USLAX");
+        assertThat(response.getItems().get(0).getEndLocationUnloc()).isEqualTo("CNSHA");
+        assertThat(response.getItems().get(1).getStartLocationUnloc()).isNull();
+        assertThat(response.getItems().get(1).getEndLocationUnloc()).isNull();
+        assertThat(response.getItems().get(2).getStartLocationUnloc()).isEqualTo("DEHAM");
+        assertThat(response.getItems().get(2).getEndLocationUnloc()).isEqualTo("SGSIN");
+        assertThat(response.getItems().get(3).getStartLocationUnloc()).isNull();
+        assertThat(response.getItems().get(3).getEndLocationUnloc()).isNull();
+        assertThat(response.getItems().get(4).getStartLocationUnloc()).isNull();
+        assertThat(response.getItems().get(4).getEndLocationUnloc()).isNull();
+    }
+
+    // ========================================
     // Helper Methods
     // ========================================
 
@@ -529,6 +649,17 @@ class CargoVisibilityServiceParallelProcessingTest {
                 .carrierScac(scac)
                 .bookingNumber(bookingNumber)
                 .billOfLadingNumber(bolNumber)
+                .build();
+    }
+
+    private CargoVisibilityRequest createRequestWithLocations(String scac, String bookingNumber, String bolNumber,
+                                                               String startUnloc, String endUnloc) {
+        return CargoVisibilityRequest.builder()
+                .carrierScac(scac)
+                .bookingNumber(bookingNumber)
+                .billOfLadingNumber(bolNumber)
+                .startLocationUnloc(startUnloc)
+                .endLocationUnloc(endUnloc)
                 .build();
     }
 
