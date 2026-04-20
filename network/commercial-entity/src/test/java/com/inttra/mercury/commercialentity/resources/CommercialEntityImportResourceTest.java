@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -89,6 +90,68 @@ class CommercialEntityImportResourceTest {
         verify(commercialEntityImportService, never()).uploadImportFile(any(), any(), any(), any(Long.class));
     }
 
+        @Test
+        void importCommercialEntityData_usesZeroLength_whenContentLengthHeaderMissing() throws Exception {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
+        when(request.getHeader("Content-Length")).thenReturn(null);
+        when(fileDetail.getFileName()).thenReturn("commercial-entity.xlsx");
+        when(commercialEntityImportService.uploadImportFile(any(), any(), eq("commercial-entity.xlsx"), eq(0L)))
+            .thenReturn(99);
+
+        Response response = resource.importCommercialEntityData(
+            securityContext,
+            request,
+            new ByteArrayInputStream("demo".getBytes()),
+            fileDetail);
+
+        assertEquals(Response.Status.ACCEPTED.getStatusCode(), response.getStatus());
+        verify(commercialEntityImportService).uploadImportFile(any(), any(), eq("commercial-entity.xlsx"), eq(0L));
+        }
+
+        @Test
+        void importCommercialEntityData_usesZeroLength_whenContentLengthIsBlankOrNonNumeric() throws Exception {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
+        when(fileDetail.getFileName()).thenReturn("commercial-entity.xlsx");
+        when(commercialEntityImportService.uploadImportFile(any(), any(), eq("commercial-entity.xlsx"), eq(0L)))
+            .thenReturn(100);
+
+        when(request.getHeader("Content-Length")).thenReturn("   ");
+        Response blankHeaderResponse = resource.importCommercialEntityData(
+            securityContext,
+            request,
+            new ByteArrayInputStream("demo".getBytes()),
+            fileDetail);
+        assertEquals(Response.Status.ACCEPTED.getStatusCode(), blankHeaderResponse.getStatus());
+
+        when(request.getHeader("Content-Length")).thenReturn("abc123");
+        Response nonNumericHeaderResponse = resource.importCommercialEntityData(
+            securityContext,
+            request,
+            new ByteArrayInputStream("demo".getBytes()),
+            fileDetail);
+        assertEquals(Response.Status.ACCEPTED.getStatusCode(), nonNumericHeaderResponse.getStatus());
+
+        verify(commercialEntityImportService, times(2))
+            .uploadImportFile(any(), any(), eq("commercial-entity.xlsx"), eq(0L));
+        }
+
+        @Test
+        void importCommercialEntityData_usesZeroLength_whenRequestIsNull() throws Exception {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
+        when(fileDetail.getFileName()).thenReturn("commercial-entity.xlsx");
+        when(commercialEntityImportService.uploadImportFile(any(), any(), eq("commercial-entity.xlsx"), eq(0L)))
+            .thenReturn(101);
+
+        Response response = resource.importCommercialEntityData(
+            securityContext,
+            null,
+            new ByteArrayInputStream("demo".getBytes()),
+            fileDetail);
+
+        assertEquals(Response.Status.ACCEPTED.getStatusCode(), response.getStatus());
+        verify(commercialEntityImportService).uploadImportFile(any(), any(), eq("commercial-entity.xlsx"), eq(0L));
+        }
+
     @Test
     void getImportFiles_returnsServicePayload_whenAuthorized() {
         when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
@@ -105,6 +168,18 @@ class CommercialEntityImportResourceTest {
     }
 
     @Test
+    void getImportFiles_throwsForbidden_whenPrincipalIsNotInttraCompany() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(2000));
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> resource.getImportFiles(securityContext, 25, 0));
+
+        assertEquals(Response.Status.FORBIDDEN.getStatusCode(), exception.getResponse().getStatus());
+        verify(commercialEntityImportService, never()).getImportFilesTotalCount();
+        verify(commercialEntityImportService, never()).getImportFiles(any(Integer.class), any(Integer.class));
+    }
+
+    @Test
     void getStagingDetails_delegatesToService_whenAuthorized() {
         CommercialEntityStagingDetails expected = CommercialEntityStagingDetails.builder().totalCount(1).build();
         when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
@@ -114,6 +189,17 @@ class CommercialEntityImportResourceTest {
 
         assertEquals(expected, actual);
         verify(commercialEntityImportService).getStagingDetails(10, null, 50, 0);
+    }
+
+    @Test
+    void getStagingDetails_throwsForbidden_whenPrincipalIsNotInttraCompany() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(2000));
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> resource.getStagingDetails(securityContext, 10, null, 50, 0));
+
+        assertEquals(Response.Status.FORBIDDEN.getStatusCode(), exception.getResponse().getStatus());
+        verify(commercialEntityImportService, never()).getStagingDetails(any(), any(), any(Integer.class), any(Integer.class));
     }
 
     @Test
@@ -130,6 +216,17 @@ class CommercialEntityImportResourceTest {
     }
 
     @Test
+    void getImportResult_throwsForbidden_whenPrincipalIsNotInttraCompany() {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(2000));
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> resource.getImportResult(securityContext, 7));
+
+        assertEquals(Response.Status.FORBIDDEN.getStatusCode(), exception.getResponse().getStatus());
+        verify(commercialEntityImportService, never()).getResultExcel(any(Integer.class));
+    }
+
+    @Test
     void getImportFileDownloadUrl_returnsTemporaryRedirect_whenAuthorized() throws Exception {
         when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(1000));
         when(commercialEntityImportService.getImportFilePresignedUrl(9)).thenReturn("https://example.com/signed");
@@ -138,6 +235,17 @@ class CommercialEntityImportResourceTest {
 
         assertEquals(Response.Status.TEMPORARY_REDIRECT.getStatusCode(), response.getStatus());
         assertEquals(new URI("https://example.com/signed"), response.getLocation());
+    }
+
+    @Test
+    void getImportFileDownloadUrl_throwsForbidden_whenPrincipalIsNotInttraCompany() throws Exception {
+        when(securityContext.getUserPrincipal()).thenReturn(principalWithCompanyId(2000));
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> resource.getImportFileDownloadUrl(securityContext, 9));
+
+        assertEquals(Response.Status.FORBIDDEN.getStatusCode(), exception.getResponse().getStatus());
+        verify(commercialEntityImportService, never()).getImportFilePresignedUrl(any(Integer.class));
     }
 
     private InttraPrincipal principalWithCompanyId(int companyId) {

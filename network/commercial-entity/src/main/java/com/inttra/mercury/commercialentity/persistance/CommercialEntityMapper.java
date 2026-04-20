@@ -422,4 +422,19 @@ public interface CommercialEntityMapper {
     })
     void deleteCommercialEntityContact(@Param("id") Integer contactId);
 
+	@Delete({
+	    "DELETE FROM CommercialEntityContractMap WHERE commercialEntityId = #{commercialEntityId}"
+	})
+	void deleteCommercialEntityContractMapByCommercialEntityId(@Param("commercialEntityId") Integer commercialEntityId);
+
+	@Delete({
+	    "DELETE FROM CommercialEntityNetworkParticipantMap WHERE commercialEntityId = #{commercialEntityId}"
+	})
+	void deleteCommercialEntityParticipantMapByCommercialEntityId(@Param("commercialEntityId") Integer commercialEntityId);
+
 }
+
+
+
+
+
