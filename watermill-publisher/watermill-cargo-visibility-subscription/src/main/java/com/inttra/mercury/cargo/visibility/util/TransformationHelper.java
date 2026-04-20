@@ -4,6 +4,7 @@ import com.e2open.watermill.proto.logistics.CWReference;
 import com.e2open.watermill.proto.logistics.CWReferenceType;
 import com.e2open.watermill.proto.logistics.CWTransportMode;
 import com.e2open.watermill.proto.logistics.CargowiseSubscription;
+import com.e2open.watermill.proto.logistics.ClientType;
 import com.e2open.watermill.proto.logistics.ContainerModeType;
 import com.e2open.watermill.proto.logistics.INTTRACWSubscriptionRequestChangeEvent;
 import com.e2open.watermill.proto.logistics.MessageType;
@@ -17,6 +18,7 @@ import com.inttra.mercury.cargo.visibility.model.LocationDate;
 import com.inttra.mercury.cargo.visibility.model.LocationDateType;
 import com.inttra.mercury.cargo.visibility.model.ReferenceType;
 import com.inttra.mercury.cargo.visibility.model.SubscriptionState;
+import org.apache.commons.lang3.StringUtils;
 
 import java.time.Instant;
 import java.time.LocalDateTime;
@@ -71,6 +73,14 @@ public class TransformationHelper {
             });
         }
 
+        if (subscription.getClientType() == null) {
+            messageBuilder.setClientType(ClientType.CLIENT_TYPE_UNSPECIFIED);
+        } else if (subscription.getClientType() == com.inttra.mercury.cargo.visibility.model.ClientType.RESTRICTED) {
+            messageBuilder.setClientType(ClientType.CLIENT_TYPE_RESTRICTED);
+        } else if (subscription.getClientType() == com.inttra.mercury.cargo.visibility.model.ClientType.UNRESTRICTED) {
+            messageBuilder.setClientType(ClientType.CLIENT_TYPE_UNRESTRICTED);
+        }
+
         messageBuilder.setEnableLocationTracking(subscription.isEnableLocationTracking());
 
         // Set carrier name only if not null
@@ -110,6 +120,12 @@ public class TransformationHelper {
             } else {
                 messageBuilder.setContainerMode(ContainerModeType.CONTAINER_MODE_TYPE_UNSPECIFIED);
             }
+        }
+
+        if (StringUtils.isNotBlank(subscription.getOriginUNLOC()) && StringUtils.isNotBlank(subscription.getDestinationUNLOC())) {
+            messageBuilder
+                    .setOriginUnloc(subscription.getOriginUNLOC())
+                    .setDestinationUnloc(subscription.getDestinationUNLOC());
         }
         // Build transport legs
         buildTransportLegs(subscription, messageBuilder);

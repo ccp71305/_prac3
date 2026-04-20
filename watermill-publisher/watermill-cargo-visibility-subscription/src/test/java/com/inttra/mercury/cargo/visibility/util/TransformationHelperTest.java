@@ -8,6 +8,7 @@ import com.e2open.watermill.proto.logistics.SubscriptionMessage;
 import com.e2open.watermill.proto.logistics.TransportLeg;
 import com.e2open.watermill.proto.logistics.TransportType;
 import com.inttra.mercury.cargo.visibility.model.CargoVisibilitySubscription;
+import com.inttra.mercury.cargo.visibility.model.ClientType;
 import com.inttra.mercury.cargo.visibility.model.Location;
 import com.inttra.mercury.cargo.visibility.model.LocationDate;
 import com.inttra.mercury.cargo.visibility.model.LocationDateType;
@@ -1118,6 +1119,467 @@ class TransformationHelperTest {
         assertEquals(com.e2open.watermill.proto.logistics.SourceType.SOURCE_TYPE_UNSPECIFIED,
                 nullRequest.getUpserts(0).getSubscription().getSourceType(),
                 "null should map to SOURCE_TYPE_UNSPECIFIED");
+    }
+
+    // ========================================
+    // Origin and Destination UNLOC Tests
+    // ========================================
+
+    @Test
+    @DisplayName("Should populate originUnloc and destinationUnloc when both are provided")
+    void shouldPopulateOriginAndDestinationUnlocWhenBothProvided() {
+        // Given
+        CargoVisibilitySubscription subscription = CargoVisibilitySubscription.builder()
+                .carrierName("TEST_CARRIER")
+                .carrierScac("SCAC")
+                .hashKey("hash-key-123")
+                .carrierBookingNumber("BKG12345")
+                .originUNLOC("USLAX")
+                .destinationUNLOC("CNSHA")
+                .build();
+
+        // When
+        INTTRACWSubscriptionRequestChangeEvent request = TransformationHelper.buildSubscriptionRequest(subscription);
+
+        // Then
+        assertNotNull(request);
+        CargowiseSubscription visibilitySubscription = request.getUpserts(0);
+        SubscriptionMessage message = visibilitySubscription.getSubscription();
+        assertEquals("USLAX", message.getOriginUnloc(), "originUnloc should be set");
+        assertEquals("CNSHA", message.getDestinationUnloc(), "destinationUnloc should be set");
+    }
+
+    @Test
+    @DisplayName("Should not populate originUnloc and destinationUnloc when both are null")
+    void shouldNotPopulateOriginAndDestinationUnlocWhenBothNull() {
+        // Given
+        CargoVisibilitySubscription subscription = CargoVisibilitySubscription.builder()
+                .carrierName("TEST_CARRIER")
+                .carrierScac("SCAC")
+                .hashKey("hash-key-123")
+                .carrierBookingNumber("BKG12345")
+                .originUNLOC(null)
+                .destinationUNLOC(null)
+                .build();
+
+        // When
+        INTTRACWSubscriptionRequestChangeEvent request = TransformationHelper.buildSubscriptionRequest(subscription);
+
+        // Then
+        assertNotNull(request);
+        CargowiseSubscription visibilitySubscription = request.getUpserts(0);
+        SubscriptionMessage message = visibilitySubscription.getSubscription();
+        assertEquals("", message.getOriginUnloc(), "originUnloc should be empty when null");
+        assertEquals("", message.getDestinationUnloc(), "destinationUnloc should be empty when null");
+    }
+
+    @Test
+    @DisplayName("Should not populate originUnloc and destinationUnloc when both are empty")
+    void shouldNotPopulateOriginAndDestinationUnlocWhenBothEmpty() {
+        // Given
+        CargoVisibilitySubscription subscription = CargoVisibilitySubscription.builder()
+                .carrierName("TEST_CARRIER")
+                .carrierScac("SCAC")
+                .hashKey("hash-key-123")
+                .carrierBookingNumber("BKG12345")
+                .originUNLOC("")
+                .destinationUNLOC("")
+                .build();
+
+        // When
+        INTTRACWSubscriptionRequestChangeEvent request = TransformationHelper.buildSubscriptionRequest(subscription);
+
+        // Then
+        assertNotNull(request);
+        CargowiseSubscription visibilitySubscription = request.getUpserts(0);
+        SubscriptionMessage message = visibilitySubscription.getSubscription();
+        assertEquals("", message.getOriginUnloc(), "originUnloc should be empty when blank");
+        assertEquals("", message.getDestinationUnloc(), "destinationUnloc should be empty when blank");
+    }
+
+    @Test
+    @DisplayName("Should not populate originUnloc and destinationUnloc when both are whitespace only")
+    void shouldNotPopulateOriginAndDestinationUnlocWhenBothWhitespace() {
+        // Given
+        CargoVisibilitySubscription subscription = CargoVisibilitySubscription.builder()
+                .carrierName("TEST_CARRIER")
+                .carrierScac("SCAC")
+                .hashKey("hash-key-123")
+                .carrierBookingNumber("BKG12345")
+                .originUNLOC("   ")
+                .destinationUNLOC("   ")
+                .build();
+
+        // When
+        INTTRACWSubscriptionRequestChangeEvent request = TransformationHelper.buildSubscriptionRequest(subscription);
+
+        // Then
+        assertNotNull(request);
+        CargowiseSubscription visibilitySubscription = request.getUpserts(0);
+        SubscriptionMessage message = visibilitySubscription.getSubscription();
+        assertEquals("", message.getOriginUnloc(), "originUnloc should be empty when whitespace-only");
+        assertEquals("", message.getDestinationUnloc(), "destinationUnloc should be empty when whitespace-only");
+    }
+
+    @Test
+    @DisplayName("Should not populate locations when only originUNLOC is provided")
+    void shouldNotPopulateLocationsWhenOnlyOriginProvided() {
+        // Given - all-or-nothing: only origin set, destination null
+        CargoVisibilitySubscription subscription = CargoVisibilitySubscription.builder()
+                .carrierName("TEST_CARRIER")
+                .carrierScac("SCAC")
+                .hashKey("hash-key-123")
+                .carrierBookingNumber("BKG12345")
+                .originUNLOC("USLAX")
+                .destinationUNLOC(null)
+                .build();
+
+        // When
+        INTTRACWSubscriptionRequestChangeEvent request = TransformationHelper.buildSubscriptionRequest(subscription);
+
+        // Then - StringUtils.isNotBlank check requires BOTH to be non-blank
+        assertNotNull(request);
+        CargowiseSubscription visibilitySubscription = request.getUpserts(0);
+        SubscriptionMessage message = visibilitySubscription.getSubscription();
+        assertEquals("", message.getOriginUnloc(), "originUnloc should not be set when destination is null");
+        assertEquals("", message.getDestinationUnloc(), "destinationUnloc should not be set when origin-only");
+    }
+
+    @Test
+    @DisplayName("Should not populate locations when only destinationUNLOC is provided")
+    void shouldNotPopulateLocationsWhenOnlyDestinationProvided() {
+        // Given - all-or-nothing: only destination set, origin null
+        CargoVisibilitySubscription subscription = CargoVisibilitySubscription.builder()
+                .carrierName("TEST_CARRIER")
+                .carrierScac("SCAC")
+                .hashKey("hash-key-123")
+                .carrierBookingNumber("BKG12345")
+                .originUNLOC(null)
+                .destinationUNLOC("CNSHA")
+                .build();
+
+        // When
+        INTTRACWSubscriptionRequestChangeEvent request = TransformationHelper.buildSubscriptionRequest(subscription);
+
+        // Then - StringUtils.isNotBlank check requires BOTH to be non-blank
+        assertNotNull(request);
+        CargowiseSubscription visibilitySubscription = request.getUpserts(0);
+        SubscriptionMessage message = visibilitySubscription.getSubscription();
+        assertEquals("", message.getOriginUnloc(), "originUnloc should not be set when origin is null");
+        assertEquals("", message.getDestinationUnloc(), "destinationUnloc should not be set when destination-only");
+    }
+
+    @Test
+    @DisplayName("Should not populate locations when origin is blank and destination is provided")
+    void shouldNotPopulateLocationsWhenOriginBlankAndDestinationProvided() {
+        // Given
+        CargoVisibilitySubscription subscription = CargoVisibilitySubscription.builder()
+                .carrierName("TEST_CARRIER")
+                .carrierScac("SCAC")
+                .originUNLOC("  ")
+                .destinationUNLOC("CNSHA")
+                .build();
+
+        // When
+        INTTRACWSubscriptionRequestChangeEvent request = TransformationHelper.buildSubscriptionRequest(subscription);
+
+        // Then
+        assertNotNull(request);
+        SubscriptionMessage message = request.getUpserts(0).getSubscription();
+        assertEquals("", message.getOriginUnloc());
+        assertEquals("", message.getDestinationUnloc());
+    }
+
+    @Test
+    @DisplayName("Should populate origin and destination with full subscription fields")
+    void shouldPopulateOriginAndDestinationWithFullSubscriptionFields() {
+        // Given - complete subscription with locations, references, and transport legs
+        List<com.inttra.mercury.cargo.visibility.model.TransportLeg> transportLegs = new ArrayList<>();
+        transportLegs.add(createTransportLeg("1", "VESSEL_ONE", "IMO123", "USNYC", "GBLON",
+                LocalDateTime.of(2025, 12, 10, 10, 0),
+                LocalDateTime.of(2025, 12, 20, 15, 0)));
+
+        Reference blReference = Reference.builder()
+                .referenceType(ReferenceType.BillOfLadingNumber)
+                .referenceValue("BL123456")
+                .build();
+
+        CargoVisibilitySubscription subscription = CargoVisibilitySubscription.builder()
+                .carrierName("MSC")
+                .carrierScac("MSCU")
+                .hashKey("hash-key-456")
+                .carrierBookingNumber("BKG99999")
+                .originUNLOC("DEHAM")
+                .destinationUNLOC("SGSIN")
+                .type(com.inttra.mercury.cargo.visibility.model.SubscriptionSource.CUSTOMER)
+                .clientType(ClientType.UNRESTRICTED)
+                .serviceType("FCL")
+                .references(List.of(blReference))
+                .transportLegs(transportLegs)
+                .build();
+
+        // When
+        INTTRACWSubscriptionRequestChangeEvent request = TransformationHelper.buildSubscriptionRequest(subscription);
+
+        // Then
+        assertNotNull(request);
+        SubscriptionMessage message = request.getUpserts(0).getSubscription();
+
+        // Verify origin and destination
+        assertEquals("DEHAM", message.getOriginUnloc());
+        assertEquals("SGSIN", message.getDestinationUnloc());
+
+        // Verify other fields are also correctly populated
+        assertEquals("MSC", message.getCarrierName());
+        assertEquals("MSCU", message.getCarrierCode());
+        assertEquals(2, message.getReferencesCount());
+        assertEquals(1, message.getTransportLegsCount());
+    }
+
+    // ========================================
+    // ClientType Mapping Tests
+    // ========================================
+
+    @Test
+    @DisplayName("Should map clientType to CLIENT_TYPE_RESTRICTED when clientType is RESTRICTED")
+    void shouldMapClientTypeToRestrictedWhenClientTypeIsRestricted() {
+        // Given - INTTRA-initiated requests should be RESTRICTED
+        CargoVisibilitySubscription subscription = CargoVisibilitySubscription.builder()
+                .carrierName("TEST_CARRIER")
+                .carrierScac("SCAC")
+                .hashKey("hash-key-123")
+                .carrierBookingNumber("BKG12345")
+                .type(com.inttra.mercury.cargo.visibility.model.SubscriptionSource.INTTRA)
+                .clientType(ClientType.RESTRICTED)
+                .build();
+
+        // When
+        INTTRACWSubscriptionRequestChangeEvent request = TransformationHelper.buildSubscriptionRequest(subscription);
+
+        // Then
+        assertNotNull(request);
+        assertEquals(1, request.getUpsertsCount());
+        CargowiseSubscription visibilitySubscription = request.getUpserts(0);
+        SubscriptionMessage message = visibilitySubscription.getSubscription();
+        assertEquals(com.e2open.watermill.proto.logistics.ClientType.CLIENT_TYPE_RESTRICTED,
+                message.getClientType(),
+                "ClientType.RESTRICTED should map to CLIENT_TYPE_RESTRICTED");
+    }
+
+    @Test
+    @DisplayName("Should map clientType to CLIENT_TYPE_UNRESTRICTED when clientType is UNRESTRICTED")
+    void shouldMapClientTypeToUnrestrictedWhenClientTypeIsUnrestricted() {
+        // Given - Customer-initiated requests should be UNRESTRICTED
+        CargoVisibilitySubscription subscription = CargoVisibilitySubscription.builder()
+                .carrierName("TEST_CARRIER")
+                .carrierScac("SCAC")
+                .hashKey("hash-key-123")
+                .carrierBookingNumber("BKG12345")
+                .type(com.inttra.mercury.cargo.visibility.model.SubscriptionSource.CUSTOMER)
+                .clientType(ClientType.UNRESTRICTED)
+                .build();
+
+        // When
+        INTTRACWSubscriptionRequestChangeEvent request = TransformationHelper.buildSubscriptionRequest(subscription);
+
+        // Then
+        assertNotNull(request);
+        assertEquals(1, request.getUpsertsCount());
+        CargowiseSubscription visibilitySubscription = request.getUpserts(0);
+        SubscriptionMessage message = visibilitySubscription.getSubscription();
+        assertEquals(com.e2open.watermill.proto.logistics.ClientType.CLIENT_TYPE_UNRESTRICTED,
+                message.getClientType(),
+                "ClientType.UNRESTRICTED should map to CLIENT_TYPE_UNRESTRICTED");
+    }
+
+    @Test
+    @DisplayName("Should map clientType to CLIENT_TYPE_UNSPECIFIED when clientType is null")
+    void shouldMapClientTypeToUnspecifiedWhenClientTypeIsNull() {
+        // Given
+        CargoVisibilitySubscription subscription = CargoVisibilitySubscription.builder()
+                .carrierName("TEST_CARRIER")
+                .carrierScac("SCAC")
+                .hashKey("hash-key-123")
+                .carrierBookingNumber("BKG12345")
+                .clientType(null)
+                .build();
+
+        // When
+        INTTRACWSubscriptionRequestChangeEvent request = TransformationHelper.buildSubscriptionRequest(subscription);
+
+        // Then
+        assertNotNull(request);
+        assertEquals(1, request.getUpsertsCount());
+        CargowiseSubscription visibilitySubscription = request.getUpserts(0);
+        SubscriptionMessage message = visibilitySubscription.getSubscription();
+        assertEquals(com.e2open.watermill.proto.logistics.ClientType.CLIENT_TYPE_UNSPECIFIED,
+                message.getClientType(),
+                "Null clientType should map to CLIENT_TYPE_UNSPECIFIED");
+    }
+
+    @Test
+    @DisplayName("Should set RESTRICTED clientType for INTTRA-initiated subscription with all fields")
+    void shouldSetRestrictedClientTypeForInttraInitiatedSubscriptionWithAllFields() {
+        // Given - Full INTTRA-initiated subscription
+        List<com.inttra.mercury.cargo.visibility.model.TransportLeg> transportLegs = new ArrayList<>();
+        transportLegs.add(createTransportLeg("1", "VESSEL_ONE", "IMO123", "USNYC", "GBLON",
+                LocalDateTime.of(2025, 12, 10, 10, 0),
+                LocalDateTime.of(2025, 12, 20, 15, 0)));
+
+        Reference blReference = Reference.builder()
+                .referenceType(ReferenceType.BillOfLadingNumber)
+                .referenceValue("BL123456")
+                .build();
+
+        CargoVisibilitySubscription subscription = CargoVisibilitySubscription.builder()
+                .carrierName("TEST_CARRIER")
+                .carrierScac("SCAC")
+                .hashKey("hash-key-123")
+                .carrierBookingNumber("BKG12345")
+                .type(com.inttra.mercury.cargo.visibility.model.SubscriptionSource.INTTRA)
+                .clientType(ClientType.RESTRICTED)
+                .serviceType("FCL")
+                .references(List.of(blReference))
+                .transportLegs(transportLegs)
+                .build();
+
+        // When
+        INTTRACWSubscriptionRequestChangeEvent request = TransformationHelper.buildSubscriptionRequest(subscription);
+
+        // Then
+        assertNotNull(request);
+        CargowiseSubscription visibilitySubscription = request.getUpserts(0);
+        SubscriptionMessage message = visibilitySubscription.getSubscription();
+
+        // Verify clientType
+        assertEquals(com.e2open.watermill.proto.logistics.ClientType.CLIENT_TYPE_RESTRICTED,
+                message.getClientType());
+        // Verify sourceType aligns
+        assertEquals(com.e2open.watermill.proto.logistics.SourceType.SOURCE_TYPE_INTTRA,
+                message.getSourceType());
+        // Verify other fields are also present
+        assertEquals("TEST_CARRIER", message.getCarrierName());
+        assertEquals("SCAC", message.getCarrierCode());
+        assertEquals(2, message.getReferencesCount());
+        assertEquals(1, message.getTransportLegsCount());
+    }
+
+    @Test
+    @DisplayName("Should set UNRESTRICTED clientType for CUSTOMER-initiated subscription with all fields")
+    void shouldSetUnrestrictedClientTypeForCustomerInitiatedSubscriptionWithAllFields() {
+        // Given - Full CUSTOMER-initiated subscription
+        List<com.inttra.mercury.cargo.visibility.model.TransportLeg> transportLegs = new ArrayList<>();
+        transportLegs.add(createTransportLeg("1", "VESSEL_ONE", "IMO123", "USNYC", "GBLON",
+                LocalDateTime.of(2025, 12, 10, 10, 0),
+                LocalDateTime.of(2025, 12, 20, 15, 0)));
+
+        Reference blReference = Reference.builder()
+                .referenceType(ReferenceType.BillOfLadingNumber)
+                .referenceValue("BL789012")
+                .build();
+
+        CargoVisibilitySubscription subscription = CargoVisibilitySubscription.builder()
+                .carrierName("CUSTOMER_CARRIER")
+                .carrierScac("CUST")
+                .hashKey("customer-hash-456")
+                .carrierBookingNumber("CUST-BKG-678")
+                .type(com.inttra.mercury.cargo.visibility.model.SubscriptionSource.CUSTOMER)
+                .clientType(ClientType.UNRESTRICTED)
+                .serviceType("LCL")
+                .references(List.of(blReference))
+                .transportLegs(transportLegs)
+                .build();
+
+        // When
+        INTTRACWSubscriptionRequestChangeEvent request = TransformationHelper.buildSubscriptionRequest(subscription);
+
+        // Then
+        assertNotNull(request);
+        CargowiseSubscription visibilitySubscription = request.getUpserts(0);
+        SubscriptionMessage message = visibilitySubscription.getSubscription();
+
+        // Verify clientType
+        assertEquals(com.e2open.watermill.proto.logistics.ClientType.CLIENT_TYPE_UNRESTRICTED,
+                message.getClientType());
+        // Verify sourceType aligns
+        assertEquals(com.e2open.watermill.proto.logistics.SourceType.SOURCE_TYPE_CUSTOMER,
+                message.getSourceType());
+        // Verify other fields
+        assertEquals("CUSTOMER_CARRIER", message.getCarrierName());
+        assertEquals("CUST", message.getCarrierCode());
+        assertEquals(2, message.getReferencesCount());
+        assertEquals(1, message.getTransportLegsCount());
+    }
+
+    @Test
+    @DisplayName("Should map all ClientType enum values to correct proto ClientType")
+    void shouldMapAllClientTypeEnumValuesToCorrectProtoClientType() {
+        // Test RESTRICTED
+        CargoVisibilitySubscription restrictedSubscription = CargoVisibilitySubscription.builder()
+                .clientType(ClientType.RESTRICTED)
+                .build();
+        INTTRACWSubscriptionRequestChangeEvent restrictedRequest = TransformationHelper.buildSubscriptionRequest(restrictedSubscription);
+        assertEquals(com.e2open.watermill.proto.logistics.ClientType.CLIENT_TYPE_RESTRICTED,
+                restrictedRequest.getUpserts(0).getSubscription().getClientType(),
+                "RESTRICTED should map to CLIENT_TYPE_RESTRICTED");
+
+        // Test UNRESTRICTED
+        CargoVisibilitySubscription unrestrictedSubscription = CargoVisibilitySubscription.builder()
+                .clientType(ClientType.UNRESTRICTED)
+                .build();
+        INTTRACWSubscriptionRequestChangeEvent unrestrictedRequest = TransformationHelper.buildSubscriptionRequest(unrestrictedSubscription);
+        assertEquals(com.e2open.watermill.proto.logistics.ClientType.CLIENT_TYPE_UNRESTRICTED,
+                unrestrictedRequest.getUpserts(0).getSubscription().getClientType(),
+                "UNRESTRICTED should map to CLIENT_TYPE_UNRESTRICTED");
+
+        // Test null
+        CargoVisibilitySubscription nullSubscription = CargoVisibilitySubscription.builder()
+                .clientType(null)
+                .build();
+        INTTRACWSubscriptionRequestChangeEvent nullRequest = TransformationHelper.buildSubscriptionRequest(nullSubscription);
+        assertEquals(com.e2open.watermill.proto.logistics.ClientType.CLIENT_TYPE_UNSPECIFIED,
+                nullRequest.getUpserts(0).getSubscription().getClientType(),
+                "null should map to CLIENT_TYPE_UNSPECIFIED");
+    }
+
+    @Test
+    @DisplayName("Should populate clientType in minimal subscription with RESTRICTED")
+    void shouldPopulateClientTypeInMinimalSubscriptionWithRestricted() {
+        // Given - minimal subscription with only clientType
+        CargoVisibilitySubscription subscription = CargoVisibilitySubscription.builder()
+                .clientType(ClientType.RESTRICTED)
+                .build();
+
+        // When
+        INTTRACWSubscriptionRequestChangeEvent request = TransformationHelper.buildSubscriptionRequest(subscription);
+
+        // Then
+        assertNotNull(request);
+        CargowiseSubscription visibilitySubscription = request.getUpserts(0);
+        SubscriptionMessage message = visibilitySubscription.getSubscription();
+        assertEquals(com.e2open.watermill.proto.logistics.ClientType.CLIENT_TYPE_RESTRICTED,
+                message.getClientType(),
+                "clientType should be populated even when other fields are null");
+    }
+
+    @Test
+    @DisplayName("Should populate clientType in minimal subscription with UNRESTRICTED")
+    void shouldPopulateClientTypeInMinimalSubscriptionWithUnrestricted() {
+        // Given - minimal subscription with only clientType
+        CargoVisibilitySubscription subscription = CargoVisibilitySubscription.builder()
+                .clientType(ClientType.UNRESTRICTED)
+                .build();
+
+        // When
+        INTTRACWSubscriptionRequestChangeEvent request = TransformationHelper.buildSubscriptionRequest(subscription);
+
+        // Then
+        assertNotNull(request);
+        CargowiseSubscription visibilitySubscription = request.getUpserts(0);
+        SubscriptionMessage message = visibilitySubscription.getSubscription();
+        assertEquals(com.e2open.watermill.proto.logistics.ClientType.CLIENT_TYPE_UNRESTRICTED,
+                message.getClientType(),
+                "clientType should be populated even when other fields are null");
     }
 }
 

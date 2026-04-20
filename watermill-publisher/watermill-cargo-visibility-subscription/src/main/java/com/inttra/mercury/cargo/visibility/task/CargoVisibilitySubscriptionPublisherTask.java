@@ -7,6 +7,7 @@ import com.inttra.mercury.cargo.visibility.config.CargoVisibilitySubscriptionCon
 import com.inttra.mercury.cargo.visibility.dao.CargoVisibilitySubscriptionDao;
 import com.inttra.mercury.cargo.visibility.grpc.CargoVisibilitySubscriptionGrpcClient;
 import com.inttra.mercury.cargo.visibility.model.CargoVisibilitySubscription;
+import com.inttra.mercury.cargo.visibility.model.ClientType;
 import com.inttra.mercury.cargo.visibility.model.Location;
 import com.inttra.mercury.cargo.visibility.model.LocationType;
 import com.inttra.mercury.cargo.visibility.model.Reference;
@@ -430,6 +431,7 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
                                                                  Set<String> eligibleRecipients,
                                                                  WatermillBookingDetail bookingDetail) {
         CargoVisibilitySubscription subscription = buildNewSubscription(bookingNumber, billOfLadingNumber, eligibleRecipients);
+        subscription.setClientType(ClientType.RESTRICTED);
         populateFromBookingDetail(subscription, bookingDetail);
         return subscriptionDao.save(subscription);
     }
@@ -448,6 +450,7 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
     private CargoVisibilitySubscription createCustomerSubscription(String bookingNumber, String billOfLadingNumber, Set<String> eligibleRecipients,
                                                                    CargoVisibilitySubscription subscriptionRequest, Map<String, String> tokens) {
         CargoVisibilitySubscription subscription = buildNewSubscription(bookingNumber, billOfLadingNumber, eligibleRecipients);
+        subscription.setClientType(ClientType.UNRESTRICTED);
         populateFromSubscriptionRequest(subscription, subscriptionRequest);
         tokens.put(CARRIER_BOOKING_REFERENCE, bookingNumber);
         tokens.put(CLIENT_REFERENCE, subscription.getHashKey());
@@ -575,6 +578,8 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
         subscription.setCarrierIntttraId(subscriptionRequest.getCarrierIntttraId());
         subscription.setTransportLegs(subscriptionRequest.getTransportLegs());
         subscription.setReferences(subscriptionRequest.getReferences());
+        subscription.setOriginUNLOC(subscriptionRequest.getOriginUNLOC());
+        subscription.setDestinationUNLOC(subscriptionRequest.getDestinationUNLOC());
     }
 
     /**
