@@ -18,6 +18,7 @@ import com.inttra.mercury.cargo.visibility.model.LocationDate;
 import com.inttra.mercury.cargo.visibility.model.LocationDateType;
 import com.inttra.mercury.cargo.visibility.model.ReferenceType;
 import com.inttra.mercury.cargo.visibility.model.SubscriptionState;
+import org.apache.commons.lang3.StringUtils;
 
 import java.time.Instant;
 import java.time.LocalDateTime;
@@ -119,6 +120,12 @@ public class TransformationHelper {
             } else {
                 messageBuilder.setContainerMode(ContainerModeType.CONTAINER_MODE_TYPE_UNSPECIFIED);
             }
+        }
+
+        if (StringUtils.isNotBlank(subscription.getOriginUNLOC()) && StringUtils.isNotBlank(subscription.getDestinationUNLOC())) {
+            messageBuilder
+                    .setOriginUnloc(subscription.getOriginUNLOC())
+                    .setDestinationUnloc(subscription.getDestinationUNLOC());
         }
         // Build transport legs
         buildTransportLegs(subscription, messageBuilder);

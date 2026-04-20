@@ -1122,6 +1122,221 @@ class TransformationHelperTest {
     }
 
     // ========================================
+    // Origin and Destination UNLOC Tests
+    // ========================================
+
+    @Test
+    @DisplayName("Should populate originUnloc and destinationUnloc when both are provided")
+    void shouldPopulateOriginAndDestinationUnlocWhenBothProvided() {
+        // Given
+        CargoVisibilitySubscription subscription = CargoVisibilitySubscription.builder()
+                .carrierName("TEST_CARRIER")
+                .carrierScac("SCAC")
+                .hashKey("hash-key-123")
+                .carrierBookingNumber("BKG12345")
+                .originUNLOC("USLAX")
+                .destinationUNLOC("CNSHA")
+                .build();
+
+        // When
+        INTTRACWSubscriptionRequestChangeEvent request = TransformationHelper.buildSubscriptionRequest(subscription);
+
+        // Then
+        assertNotNull(request);
+        CargowiseSubscription visibilitySubscription = request.getUpserts(0);
+        SubscriptionMessage message = visibilitySubscription.getSubscription();
+        assertEquals("USLAX", message.getOriginUnloc(), "originUnloc should be set");
+        assertEquals("CNSHA", message.getDestinationUnloc(), "destinationUnloc should be set");
+    }
+
+    @Test
+    @DisplayName("Should not populate originUnloc and destinationUnloc when both are null")
+    void shouldNotPopulateOriginAndDestinationUnlocWhenBothNull() {
+        // Given
+        CargoVisibilitySubscription subscription = CargoVisibilitySubscription.builder()
+                .carrierName("TEST_CARRIER")
+                .carrierScac("SCAC")
+                .hashKey("hash-key-123")
+                .carrierBookingNumber("BKG12345")
+                .originUNLOC(null)
+                .destinationUNLOC(null)
+                .build();
+
+        // When
+        INTTRACWSubscriptionRequestChangeEvent request = TransformationHelper.buildSubscriptionRequest(subscription);
+
+        // Then
+        assertNotNull(request);
+        CargowiseSubscription visibilitySubscription = request.getUpserts(0);
+        SubscriptionMessage message = visibilitySubscription.getSubscription();
+        assertEquals("", message.getOriginUnloc(), "originUnloc should be empty when null");
+        assertEquals("", message.getDestinationUnloc(), "destinationUnloc should be empty when null");
+    }
+
+    @Test
+    @DisplayName("Should not populate originUnloc and destinationUnloc when both are empty")
+    void shouldNotPopulateOriginAndDestinationUnlocWhenBothEmpty() {
+        // Given
+        CargoVisibilitySubscription subscription = CargoVisibilitySubscription.builder()
+                .carrierName("TEST_CARRIER")
+                .carrierScac("SCAC")
+                .hashKey("hash-key-123")
+                .carrierBookingNumber("BKG12345")
+                .originUNLOC("")
+                .destinationUNLOC("")
+                .build();
+
+        // When
+        INTTRACWSubscriptionRequestChangeEvent request = TransformationHelper.buildSubscriptionRequest(subscription);
+
+        // Then
+        assertNotNull(request);
+        CargowiseSubscription visibilitySubscription = request.getUpserts(0);
+        SubscriptionMessage message = visibilitySubscription.getSubscription();
+        assertEquals("", message.getOriginUnloc(), "originUnloc should be empty when blank");
+        assertEquals("", message.getDestinationUnloc(), "destinationUnloc should be empty when blank");
+    }
+
+    @Test
+    @DisplayName("Should not populate originUnloc and destinationUnloc when both are whitespace only")
+    void shouldNotPopulateOriginAndDestinationUnlocWhenBothWhitespace() {
+        // Given
+        CargoVisibilitySubscription subscription = CargoVisibilitySubscription.builder()
+                .carrierName("TEST_CARRIER")
+                .carrierScac("SCAC")
+                .hashKey("hash-key-123")
+                .carrierBookingNumber("BKG12345")
+                .originUNLOC("   ")
+                .destinationUNLOC("   ")
+                .build();
+
+        // When
+        INTTRACWSubscriptionRequestChangeEvent request = TransformationHelper.buildSubscriptionRequest(subscription);
+
+        // Then
+        assertNotNull(request);
+        CargowiseSubscription visibilitySubscription = request.getUpserts(0);
+        SubscriptionMessage message = visibilitySubscription.getSubscription();
+        assertEquals("", message.getOriginUnloc(), "originUnloc should be empty when whitespace-only");
+        assertEquals("", message.getDestinationUnloc(), "destinationUnloc should be empty when whitespace-only");
+    }
+
+    @Test
+    @DisplayName("Should not populate locations when only originUNLOC is provided")
+    void shouldNotPopulateLocationsWhenOnlyOriginProvided() {
+        // Given - all-or-nothing: only origin set, destination null
+        CargoVisibilitySubscription subscription = CargoVisibilitySubscription.builder()
+                .carrierName("TEST_CARRIER")
+                .carrierScac("SCAC")
+                .hashKey("hash-key-123")
+                .carrierBookingNumber("BKG12345")
+                .originUNLOC("USLAX")
+                .destinationUNLOC(null)
+                .build();
+
+        // When
+        INTTRACWSubscriptionRequestChangeEvent request = TransformationHelper.buildSubscriptionRequest(subscription);
+
+        // Then - StringUtils.isNotBlank check requires BOTH to be non-blank
+        assertNotNull(request);
+        CargowiseSubscription visibilitySubscription = request.getUpserts(0);
+        SubscriptionMessage message = visibilitySubscription.getSubscription();
+        assertEquals("", message.getOriginUnloc(), "originUnloc should not be set when destination is null");
+        assertEquals("", message.getDestinationUnloc(), "destinationUnloc should not be set when origin-only");
+    }
+
+    @Test
+    @DisplayName("Should not populate locations when only destinationUNLOC is provided")
+    void shouldNotPopulateLocationsWhenOnlyDestinationProvided() {
+        // Given - all-or-nothing: only destination set, origin null
+        CargoVisibilitySubscription subscription = CargoVisibilitySubscription.builder()
+                .carrierName("TEST_CARRIER")
+                .carrierScac("SCAC")
+                .hashKey("hash-key-123")
+                .carrierBookingNumber("BKG12345")
+                .originUNLOC(null)
+                .destinationUNLOC("CNSHA")
+                .build();
+
+        // When
+        INTTRACWSubscriptionRequestChangeEvent request = TransformationHelper.buildSubscriptionRequest(subscription);
+
+        // Then - StringUtils.isNotBlank check requires BOTH to be non-blank
+        assertNotNull(request);
+        CargowiseSubscription visibilitySubscription = request.getUpserts(0);
+        SubscriptionMessage message = visibilitySubscription.getSubscription();
+        assertEquals("", message.getOriginUnloc(), "originUnloc should not be set when origin is null");
+        assertEquals("", message.getDestinationUnloc(), "destinationUnloc should not be set when destination-only");
+    }
+
+    @Test
+    @DisplayName("Should not populate locations when origin is blank and destination is provided")
+    void shouldNotPopulateLocationsWhenOriginBlankAndDestinationProvided() {
+        // Given
+        CargoVisibilitySubscription subscription = CargoVisibilitySubscription.builder()
+                .carrierName("TEST_CARRIER")
+                .carrierScac("SCAC")
+                .originUNLOC("  ")
+                .destinationUNLOC("CNSHA")
+                .build();
+
+        // When
+        INTTRACWSubscriptionRequestChangeEvent request = TransformationHelper.buildSubscriptionRequest(subscription);
+
+        // Then
+        assertNotNull(request);
+        SubscriptionMessage message = request.getUpserts(0).getSubscription();
+        assertEquals("", message.getOriginUnloc());
+        assertEquals("", message.getDestinationUnloc());
+    }
+
+    @Test
+    @DisplayName("Should populate origin and destination with full subscription fields")
+    void shouldPopulateOriginAndDestinationWithFullSubscriptionFields() {
+        // Given - complete subscription with locations, references, and transport legs
+        List<com.inttra.mercury.cargo.visibility.model.TransportLeg> transportLegs = new ArrayList<>();
+        transportLegs.add(createTransportLeg("1", "VESSEL_ONE", "IMO123", "USNYC", "GBLON",
+                LocalDateTime.of(2025, 12, 10, 10, 0),
+                LocalDateTime.of(2025, 12, 20, 15, 0)));
+
+        Reference blReference = Reference.builder()
+                .referenceType(ReferenceType.BillOfLadingNumber)
+                .referenceValue("BL123456")
+                .build();
+
+        CargoVisibilitySubscription subscription = CargoVisibilitySubscription.builder()
+                .carrierName("MSC")
+                .carrierScac("MSCU")
+                .hashKey("hash-key-456")
+                .carrierBookingNumber("BKG99999")
+                .originUNLOC("DEHAM")
+                .destinationUNLOC("SGSIN")
+                .type(com.inttra.mercury.cargo.visibility.model.SubscriptionSource.CUSTOMER)
+                .clientType(ClientType.UNRESTRICTED)
+                .serviceType("FCL")
+                .references(List.of(blReference))
+                .transportLegs(transportLegs)
+                .build();
+
+        // When
+        INTTRACWSubscriptionRequestChangeEvent request = TransformationHelper.buildSubscriptionRequest(subscription);
+
+        // Then
+        assertNotNull(request);
+        SubscriptionMessage message = request.getUpserts(0).getSubscription();
+
+        // Verify origin and destination
+        assertEquals("DEHAM", message.getOriginUnloc());
+        assertEquals("SGSIN", message.getDestinationUnloc());
+
+        // Verify other fields are also correctly populated
+        assertEquals("MSC", message.getCarrierName());
+        assertEquals("MSCU", message.getCarrierCode());
+        assertEquals(2, message.getReferencesCount());
+        assertEquals(1, message.getTransportLegsCount());
+    }
+
+    // ========================================
     // ClientType Mapping Tests
     // ========================================
 

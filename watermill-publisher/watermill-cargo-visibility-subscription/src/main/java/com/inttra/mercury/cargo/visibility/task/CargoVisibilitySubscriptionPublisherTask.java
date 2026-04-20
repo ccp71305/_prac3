@@ -578,6 +578,8 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
         subscription.setCarrierIntttraId(subscriptionRequest.getCarrierIntttraId());
         subscription.setTransportLegs(subscriptionRequest.getTransportLegs());
         subscription.setReferences(subscriptionRequest.getReferences());
+        subscription.setOriginUNLOC(subscriptionRequest.getOriginUNLOC());
+        subscription.setDestinationUNLOC(subscriptionRequest.getDestinationUNLOC());
     }
 
     /**
