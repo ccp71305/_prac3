@@ -56,6 +56,9 @@ public class CargoVisibilitySubscription implements DynamoHashKey<String> {
     @DynamoDBTypeConvertedEnum
     private SubscriptionSource type;
 
+    @DynamoDBTypeConvertedEnum
+    private ClientType clientType;
+
     private String callbackAddress;
 
     @DynamoDBIndexHashKey(globalSecondaryIndexName = SUBSCRIPTION_REFERENCE_INDEX)

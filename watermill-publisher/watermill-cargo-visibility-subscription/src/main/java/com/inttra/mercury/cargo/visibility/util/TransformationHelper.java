@@ -4,6 +4,7 @@ import com.e2open.watermill.proto.logistics.CWReference;
 import com.e2open.watermill.proto.logistics.CWReferenceType;
 import com.e2open.watermill.proto.logistics.CWTransportMode;
 import com.e2open.watermill.proto.logistics.CargowiseSubscription;
+import com.e2open.watermill.proto.logistics.ClientType;
 import com.e2open.watermill.proto.logistics.ContainerModeType;
 import com.e2open.watermill.proto.logistics.INTTRACWSubscriptionRequestChangeEvent;
 import com.e2open.watermill.proto.logistics.MessageType;
@@ -69,6 +70,14 @@ public class TransformationHelper {
                 case INTTRA -> SourceType.SOURCE_TYPE_INTTRA;
                 case CUSTOMER -> SourceType.SOURCE_TYPE_CUSTOMER;
             });
+        }
+
+        if (subscription.getClientType() == null) {
+            messageBuilder.setClientType(ClientType.CLIENT_TYPE_UNSPECIFIED);
+        } else if (subscription.getClientType() == com.inttra.mercury.cargo.visibility.model.ClientType.RESTRICTED) {
+            messageBuilder.setClientType(ClientType.CLIENT_TYPE_RESTRICTED);
+        } else if (subscription.getClientType() == com.inttra.mercury.cargo.visibility.model.ClientType.UNRESTRICTED) {
+            messageBuilder.setClientType(ClientType.CLIENT_TYPE_UNRESTRICTED);
         }
 
         messageBuilder.setEnableLocationTracking(subscription.isEnableLocationTracking());

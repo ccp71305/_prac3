@@ -32,6 +32,8 @@ message SubscriptionMessage {
   bool enable_location_tracking = 13;
   repeated string response_reasons = 14;
   SourceType source_type = 15;
+  // Client type indicating access level to visibility data (restricted/unrestricted)
+  ClientType client_type = 16;
 }
 
 message TransportLeg {
@@ -100,4 +102,11 @@ enum SourceType {
   SOURCE_TYPE_UNSPECIFIED = 0;
   SOURCE_TYPE_INTTRA = 1;
   SOURCE_TYPE_CUSTOMER = 2;
+}
+
+// Client type for the subscription, indicating whether the client is restricted or unrestricted in terms of access to visibility data
+enum ClientType {
+  CLIENT_TYPE_UNSPECIFIED = 0;
+  CLIENT_TYPE_RESTRICTED = 1;
+  CLIENT_TYPE_UNRESTRICTED = 2;
 }
