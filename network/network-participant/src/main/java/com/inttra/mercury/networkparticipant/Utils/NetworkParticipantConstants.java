@@ -1,9 +1,21 @@
 package com.inttra.mercury.networkparticipant.Utils;
 
+import com.inttra.mercury.networkparticipant.model.ModuleType;
+
 import java.util.Arrays;
 import java.util.List;
 
 public class NetworkParticipantConstants {
+
+        public static final List<ModuleType> DEFAULT_VISIBLE_ENTITLEMENTS = List.of(
+                        ModuleType.Network,
+                        ModuleType.Rates,
+                        ModuleType.BillOfLading,
+                        ModuleType.OceanSchedule,
+                        ModuleType.Booking,
+                        ModuleType.ShippingInstruction,
+                        ModuleType.ContainerEvent,
+                        ModuleType.VAS);
 
     public static final String TEMPLATE_NAME_NETWORK_PARTICIPANT_CARRIER_NOTIFICATION_EMAIL = "NetworkParticipant_CarrierNotificationEmail";
     public static final String TEMPLATE_NAME_NETWORK_PARTICIPANT_CUSTOMER_NOTIFICATION_EMAIL = "NetworkParticipant_CustomerNotificationEmail";
