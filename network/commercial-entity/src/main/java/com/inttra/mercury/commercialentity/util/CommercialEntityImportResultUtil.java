@@ -60,8 +60,8 @@ public final class CommercialEntityImportResultUtil {
 
                 // Title row
                 addRow(sheet, rowIndex++, null, "Commercial Entities",
-                        null, null, null, null, null, null, null, null, null,
-                        "ImportStatus", "ValidationMessage");
+                    null, null, null, null, null, null, null, null, null,
+                    null, null);
 
                 // Column header row
                 addRow(sheet, rowIndex++, null,

@@ -401,6 +401,16 @@ public class CommercialEntityImportService {
                 if (participant.getId() <= 0) {
                     throw new IllegalArgumentException("Network Participant ID should be present for mapping");
                 }
+
+              List<Integer> mappedCommercialEntityIds = commercialEntityDao.getMappedCommercialEntityIdsByNetworkParticipantId(participant.getId());
+                if (mappedCommercialEntityIds != null && !mappedCommercialEntityIds.isEmpty()) {
+                    boolean isMappedToAnotherEntity = mappedCommercialEntityIds.stream()
+                            .anyMatch(mappedId -> !mappedId.equals(entity.getId()));
+                    if (isMappedToAnotherEntity) {
+                        throw new IllegalArgumentException("Inttra Company  " + participant.getInttraCompanyId()
+                                + " is already mapped to another Commercial Entity");
+                    }
+                }
             }
             commercialEntityDao.deleteCommercialEntityParticipantMapByCommercialEntityId(entity.getId());
             if (entity.getNetworkParticipants() != null && !entity.getNetworkParticipants().isEmpty()) {
