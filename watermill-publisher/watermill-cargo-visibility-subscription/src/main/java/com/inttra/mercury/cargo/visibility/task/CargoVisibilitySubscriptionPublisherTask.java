@@ -4,6 +4,7 @@ import com.amazonaws.services.sqs.model.Message;
 import com.e2open.watermill.proto.logistics.INTTRACWSubscriptionRequestChangeEvent;
 import com.google.inject.Inject;
 import com.inttra.mercury.cargo.visibility.config.CargoVisibilitySubscriptionConfig;
+import com.inttra.mercury.cargo.visibility.dao.BookingDao;
 import com.inttra.mercury.cargo.visibility.dao.CargoVisibilitySubscriptionDao;
 import com.inttra.mercury.cargo.visibility.grpc.CargoVisibilitySubscriptionGrpcClient;
 import com.inttra.mercury.cargo.visibility.model.CargoVisibilitySubscription;
@@ -26,6 +27,8 @@ import com.inttra.mercury.watermill.commons.sqs.SQSClient;
 import com.inttra.mercury.watermill.commons.support.Json;
 import com.inttra.mercury.watermill.commons.task.Task;
 import lombok.extern.slf4j.Slf4j;
+import com.inttra.mercury.booking.model.Booking;
+import org.apache.commons.lang3.StringUtils;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -61,6 +64,7 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
     private final EventLogHandler eventLogHandler;
     private final ParticipantService participantService;
     private CargoVisibilitySubscriptionConfig configuration;
+    private BookingDao bookingDao;
 
 
     @Inject
@@ -70,7 +74,8 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
                                                     final CargoVisibilitySubscriptionConfig configuration,
                                                     final CargoVisibilitySubscriptionDao subscriptionDao,
                                                     final EventLogHandler eventLogHandler,
-                                                    final ParticipantService participantService) {
+                                                    final ParticipantService participantService,
+                                                    final BookingDao bookingDao) {
         this.workspaceService = workspaceService;
         this.sqsClient = sqsClient;
         this.grpcClient = grpcClient;
@@ -78,6 +83,7 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
         this.subscriptionDao = subscriptionDao;
         this.eventLogHandler = eventLogHandler;
         this.participantService = participantService;
+        this.bookingDao = bookingDao;
     }
 
     // Add protected setter for configuration for test injection
@@ -189,7 +195,11 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
                                 && !bookingDetail.getBookingParties().isEmpty()) {
                             log.info("Parsed as BookingDetail for workflowId: {}", metaData.getWorkflowId());
                             processInttraInitiatedSubscriptionRequest(bookingDetail, metaData, message, tokens);
-                        } else {
+                        } else if ("DECLINE".equalsIgnoreCase(bookingDetail.getState())) {
+                            supplementBookingNumberForDeclines(bookingDetail);
+                            processInttraInitiatedSubscriptionRequest(bookingDetail, metaData, message, tokens);
+                        }
+                        else {
                             log.info("BookingDetail is not in CONFIRM state or missing required fields for workflowId: {}. Skipping processing.", metaData.getWorkflowId());
                             String carrierBookingReference = bookingDetail.getBookingNumber().orElse(
                                     bookingDetail.getPayload().getInttraReferenceNumber() != null
@@ -212,6 +222,22 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
         } catch (Exception ex) {
             tokens.put("payload", fileContent);
             handleProcessingError(metaData, message, ex, tokens);
+        }
+    }
+
+    private void supplementBookingNumberForDeclines(WatermillBookingDetail bookingDetail) {
+        if (bookingDetail != null && !bookingDetail.getBookingNumber().isPresent()) {
+            Optional<Booking> optionalBooking = bookingDao.findBookingByInttraReference(bookingDetail.getPayload().getInttraReferenceNumber());
+            optionalBooking.ifPresent(booking -> {
+                String ocbn = booking.getCarrierReferenceNumber();
+                if (StringUtils.isNotBlank(ocbn) && bookingDetail.getPayload().getReferences() != null) {
+                    bookingDetail.getPayload().getReferences().add(
+                            Reference.builder()
+                                    .referenceType(ReferenceType.BookingNumber)
+                                    .referenceValue(ocbn)
+                                    .build());
+                }
+            });
         }
     }
 
@@ -238,7 +264,6 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
                 return;
             }
 
-            Set<String> eligibleRecipients = filterEligibleRecipients(bookingDetail.getBookingParties());
             tokens.put(CARRIER_BOOKING_REFERENCE, bookingNumber);
 
             // Extract bill of lading numbers for tokens and subscription lookup
@@ -254,6 +279,15 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
                 tokens.put(BILL_OF_LADING_REFERENCE, String.join(", ", billOfLadingNumbers));
             }
 
+            String billOfLadingNumber = !billOfLadingNumbers.isEmpty() ? billOfLadingNumbers.get(0) : null;
+
+            // Handle DECLINE flow: cancel existing accepted subscription
+            if ("DECLINE".equalsIgnoreCase(bookingDetail.getState())) {
+                processDeclineCancellation(bookingNumber, billOfLadingNumber, carrierScac, metaData, message, tokens);
+                return;
+            }
+
+            Set<String> eligibleRecipients = filterEligibleRecipients(bookingDetail.getBookingParties());
 
             if (eligibleRecipients.isEmpty()) {
                 log.warn("No eligible recipients for bookingNumber: {}. Skipping subscription creation/update.", bookingNumber);
@@ -261,7 +295,6 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
                 handleSuccessfulProcessing(metaData, message, tokens);
                 return;
             }
-            String billOfLadingNumber = !billOfLadingNumbers.isEmpty() ? billOfLadingNumbers.get(0) : null;
 
             Optional<CargoVisibilitySubscription> existingSubscription =
                     subscriptionDao.findLatestSubscription(bookingNumber, billOfLadingNumber, carrierScac);
@@ -277,6 +310,41 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
                 publishSubscriptionCreatedEvent(subscription, metaData, message.getReceiptHandle(), tokens);
             }
         });
+    }
+
+    /**
+     * Processes a decline by cancelling an existing accepted subscription.
+     * Looks up the existing subscription by booking number. If found and the subscription
+     * has a subscriptionReference (indicating it was previously accepted), sets the state
+     * to CANCELLED and publishes a cancellation event via gRPC.
+     *
+     * @param bookingNumber      the carrier booking number
+     * @param billOfLadingNumber the bill of lading number (optional, can be null)
+     * @param carrierScac        the carrier SCAC code
+     * @param metaData           the metadata associated with the message
+     * @param message            the original SQS message
+     * @param tokens             the map for collecting processing tokens and metadata
+     */
+    private void processDeclineCancellation(String bookingNumber, String billOfLadingNumber, String carrierScac,
+                                            MetaData metaData, Message message, Map<String, String> tokens) {
+        Optional<CargoVisibilitySubscription> existingSubscription =
+                subscriptionDao.findLatestSubscription(bookingNumber, billOfLadingNumber, carrierScac);
+
+        if (existingSubscription.isPresent() && StringUtils.isNotBlank(existingSubscription.get().getSubscriptionReference())) {
+            CargoVisibilitySubscription subscription = existingSubscription.get();
+            log.info("Decline received for bookingNumber: {}. Cancelling subscription with subscriptionReference: {}",
+                    bookingNumber, subscription.getSubscriptionReference());
+            subscription.setState(SubscriptionState.CANCELLED);
+            subscription.setModifiedOn(new Date());
+            subscriptionDao.save(subscription);
+            tokens.put(CLIENT_REFERENCE, subscription.getHashKey());
+            publishSubscriptionCreatedEvent(subscription, metaData, message.getReceiptHandle(), tokens);
+        } else {
+            log.info("No accepted subscription found for bookingNumber: {} to cancel on decline. Skipping.", bookingNumber);
+            tokens.put(TOKENS_IGNORED, Boolean.TRUE.toString());
+            tokens.put(REASON, "No accepted subscription to cancel for decline");
+            handleSuccessfulProcessing(metaData, message, tokens);
+        }
     }
 
     /**

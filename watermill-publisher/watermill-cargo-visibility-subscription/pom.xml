@@ -29,7 +29,23 @@
         <maven.compiler.release>17</maven.compiler.release>
         <sonar.exclusions>**/model/**,**/*Config.*,**/*Application.*</sonar.exclusions>
     </properties>
-
+    <repositories>
+        <repository>
+            <id>cargo-visibility-local-repo</id>
+            <name>cargo-visibility-local-repo</name>
+            <url>file:${project.basedir}/lib</url>
+            <releases>
+                <enabled>true</enabled>
+                <updatePolicy>always</updatePolicy>
+                <checksumPolicy>warn</checksumPolicy>
+            </releases>
+            <snapshots>
+                <enabled>true</enabled>
+                <updatePolicy>always</updatePolicy>
+                <checksumPolicy>warn</checksumPolicy>
+            </snapshots>
+        </repository>
+    </repositories>
     <dependencies>
         <dependency>
             <groupId>com.inttra.mercury</groupId>
@@ -50,6 +66,11 @@
             <groupId>com.inttra.mercury</groupId>
             <artifactId>dynamo-client</artifactId>
             <version>${mercury.dynamodbclient.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.inttra.mercury</groupId>
+            <artifactId>booking</artifactId>
+            <version>2.1.8.M</version>
         </dependency>
         <dependency>
             <groupId>jakarta.annotation</groupId>
