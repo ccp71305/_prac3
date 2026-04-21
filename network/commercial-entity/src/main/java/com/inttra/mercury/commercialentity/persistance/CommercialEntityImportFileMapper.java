@@ -21,7 +21,7 @@ import java.util.List;
 @Mapper
 public interface CommercialEntityImportFileMapper {
 
-    @Insert("INSERT INTO EntityPartnerImportFile "
+        @Insert("INSERT INTO Network.EntityPartnerImportFile "
             + "(entityType, fileName, fileDisplayName, fileS3Path, importUser, importDate, status) "
             + "VALUES (#{entityType}, #{fileName}, #{fileDisplayName}, #{fileS3Path}, "
             + "#{importUser}, NOW(), #{status})")
@@ -30,7 +30,7 @@ public interface CommercialEntityImportFileMapper {
 
     @Select("SELECT id as fileId, entityType, fileName, fileDisplayName, fileS3Path, "
             + "importUser, importDate, status "
-            + "FROM EntityPartnerImportFile "
+            + "FROM Network.EntityPartnerImportFile "
             + "WHERE id = #{fileId}")
     @Results(id = "ImportFileResult", value = {
             @Result(column = "fileId",       property = "fileId",       id = true),
@@ -47,7 +47,7 @@ public interface CommercialEntityImportFileMapper {
     @Select("<script>"
             + "SELECT id as fileId, entityType, fileName, fileDisplayName, fileS3Path, "
             + "importUser, importDate, status "
-            + "FROM EntityPartnerImportFile "
+            + "FROM Network.EntityPartnerImportFile "
             + "WHERE entityType = #{entityType} "
             + "ORDER BY importDate DESC "
             + "LIMIT #{batchSize} OFFSET #{offset}"
@@ -67,10 +67,10 @@ public interface CommercialEntityImportFileMapper {
             @Param("batchSize") int batchSize,
             @Param("offset") int offset);
 
-    @Select("SELECT COUNT(*) FROM EntityPartnerImportFile WHERE entityType = #{entityType}")
+        @Select("SELECT COUNT(*) FROM Network.EntityPartnerImportFile WHERE entityType = #{entityType}")
     int getImportFilesTotalCount(@Param("entityType") EntityPartnerType entityType);
 
-    @Update("UPDATE EntityPartnerImportFile SET status = #{status} WHERE id = #{fileId}")
+        @Update("UPDATE Network.EntityPartnerImportFile SET status = #{status} WHERE id = #{fileId}")
     void updateImportFileStatus(@Param("fileId") Integer fileId,
                                 @Param("status") CommercialEntityFileStatus status);
 }

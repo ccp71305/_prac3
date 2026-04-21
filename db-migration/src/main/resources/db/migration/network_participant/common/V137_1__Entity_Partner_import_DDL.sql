@@ -1,7 +1,7 @@
-DROP TABLE IF EXISTS EntityPartnerStagingDetails;
-DROP TABLE IF EXISTS EntityPartnerImportFile;
+DROP TABLE IF EXISTS Network.EntityPartnerStagingDetails;
+DROP TABLE IF EXISTS Network.EntityPartnerImportFile;
 
-CREATE TABLE IF NOT EXISTS EntityPartnerImportFile
+CREATE TABLE IF NOT EXISTS Network.EntityPartnerImportFile
 (
     id              INT AUTO_INCREMENT PRIMARY KEY,
     entityType      VARCHAR(50)   NOT NULL,
@@ -16,7 +16,7 @@ CREATE TABLE IF NOT EXISTS EntityPartnerImportFile
 );
 
 
-CREATE TABLE IF NOT EXISTS EntityPartnerStagingDetails
+CREATE TABLE IF NOT EXISTS Network.EntityPartnerStagingDetails
 (
     id                  INT AUTO_INCREMENT PRIMARY KEY,
     fileId              INT           NOT NULL,
@@ -33,7 +33,7 @@ CREATE TABLE IF NOT EXISTS EntityPartnerStagingDetails
     lastModifiedBy      VARCHAR(256)  NULL,
     lastModifiedDate    DATETIME      NULL,
     CONSTRAINT FK_EntityPartnerStagingDetails_ImportFile
-        FOREIGN KEY (fileId) REFERENCES EntityPartnerImportFile(id),
+        FOREIGN KEY (fileId) REFERENCES Network.EntityPartnerImportFile(id),
     INDEX idx_epsd_file_entity (fileId, entityType),
     INDEX idx_epsd_file_entity_status (fileId, entityType, importStatus),
     INDEX idx_epsd_ceRowId (ceRowId)
