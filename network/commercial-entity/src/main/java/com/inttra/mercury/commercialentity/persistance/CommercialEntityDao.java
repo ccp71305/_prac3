@@ -175,4 +175,12 @@ public class CommercialEntityDao {
         commercialEntityMapper.deleteCommercialEntityContact(contactId);
     }
 
+    public void deleteCommercialEntityParticipantMapByCommercialEntityId(Integer commercialEntityId) {
+         commercialEntityMapper.deleteCommercialEntityParticipantMapByCommercialEntityId(commercialEntityId);
+    }
+
+    public void deleteCommercialEntityContractMapByCommercialEntityId(Integer commercialEntityId) {
+        commercialEntityMapper.deleteCommercialEntityContractMapByCommercialEntityId(commercialEntityId);
+    }
+
 }

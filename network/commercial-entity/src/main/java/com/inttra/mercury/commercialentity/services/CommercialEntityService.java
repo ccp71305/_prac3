@@ -379,7 +379,7 @@ public class CommercialEntityService {
         return updatedCommercialEntity;
     }
 
-    private void validateCommercialEntityNetworkParticipantMapping(Integer commercialEntityId,
+    public void validateCommercialEntityNetworkParticipantMapping(Integer commercialEntityId,
             List<NetworkParticipant> networkParticipants) {
         for (NetworkParticipant participant : networkParticipants) {
             List<Integer> mappedCommercialEntityIds = commercialEntityDao
@@ -483,3 +483,8 @@ public class CommercialEntityService {
     }
 
 }
+
+
+
+
+

@@ -34,6 +34,7 @@ import com.inttra.mercury.commercialentity.model.CommercialEntityContract;
 import com.inttra.mercury.commercialentity.model.CommercialEntityContact;
 import com.inttra.mercury.commercialentity.model.CommercialEntityExportRequest;
 import com.inttra.mercury.commercialentity.services.CommercialEntityService;
+import com.inttra.mercury.commercialentity.util.CommercialEntityValidationHelper;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 
 import jakarta.ws.rs.WebApplicationException;
@@ -46,6 +47,8 @@ class CommercialEntityResourceTest {
     @Mock
     private CommercialEntityService commercialEntityService;
 
+    private CommercialEntityValidationHelper commercialEntityValidationHelper;
+
     @Mock
     private SecurityContext securityContext;
 
@@ -53,7 +56,8 @@ class CommercialEntityResourceTest {
 
     @BeforeEach
     void setUp() {
-        resource = new CommercialEntityResource(commercialEntityService);
+        commercialEntityValidationHelper = new CommercialEntityValidationHelper();
+        resource = new CommercialEntityResource(commercialEntityService, commercialEntityValidationHelper);
     }
 
     @Test
@@ -1800,3 +1804,9 @@ class CommercialEntityResourceTest {
                 .orElse(null);
     }
 }
+
+
+
+
+
+

@@ -28,8 +28,12 @@ import com.inttra.mercury.carrierservice.resources.CarrierServiceResource;
 import com.inttra.mercury.carrierservice.resources.CountryContinentResource;
 import com.inttra.mercury.carrierservice.resources.TradeLaneResource;
 import com.inttra.mercury.commercialentity.model.CommercialEntity;
+import com.inttra.mercury.commercialentity.persistance.CommercialEntityImportFileMapper;
 import com.inttra.mercury.commercialentity.persistance.CommercialEntityMapper;
+import com.inttra.mercury.commercialentity.persistance.CommercialEntityStagingDetailMapper;
+import com.inttra.mercury.commercialentity.resources.CommercialEntityImportResource;
 import com.inttra.mercury.commercialentity.resources.CommercialEntityResource;
+import com.inttra.mercury.commercialentity.services.CommercialEntityImportService;
 import com.inttra.mercury.commercialentity.services.CommercialEntityService;
 import com.inttra.mercury.compliance.resources.ComplianceScreeningResource;
 import com.inttra.mercury.configurationservice.persistence.aurora.UIConfigurationMapper;
@@ -262,7 +266,9 @@ public class NetworkServices {
                                 EORIValidationResultMapper.class,
                                 CarrierEBLProviderConnectionMapper.class,
                                 EBLProviderMapper.class, StatusMapper.class,ParticipantAddOnsMapper.class,CommercialEntityMapper.class,
-                                AlliancePartnerMapper.class);
+                                AlliancePartnerMapper.class,
+                                CommercialEntityImportFileMapper.class,
+                                CommercialEntityStagingDetailMapper.class);
 
                 // Add mapper classes to XlogDB
                 List<Class<?>> xlogDBMapperClasses = Arrays.asList(XlogMapper.class);
@@ -340,7 +346,8 @@ public class NetworkServices {
                                 StatusResource.class,
                                 ParticipantAddOnsResource.class,
                                 CommercialEntityResource.class,
-                                AlliancePartnerResource.class));
+                                AlliancePartnerResource.class,
+                                CommercialEntityImportResource.class));
 
                 List<Task> taskList = new ArrayList<>(Arrays.asList(
                                 new CountryMasterDataUpload(),
@@ -370,7 +377,8 @@ public class NetworkServices {
                                 StatusService.class,
                                 ParticipantAddOnsService.class,
                                 CommercialEntityService.class,
-                                AlliancePartnerService.class);
+                                AlliancePartnerService.class,
+                                CommercialEntityImportService.class);
 
                 List<Class<?>> transactionalServiceForInttraDB = Arrays.asList(
                                 com.inttra.mercury.networkparticipant.service.provider.inttra.InttraCompanyService.class,
@@ -436,6 +444,7 @@ public class NetworkServices {
                                 .moduleGenerator((c, e) -> new GeographyModule(c, e))
                                 .moduleGenerator((c, e) -> new ExternalServiceModule(c.getExternalService(), e))
                                 .moduleGenerator((c, e) -> new MonitoringModule(c, e))
+                                .moduleGenerator((c, e) -> new CommercialEntityModule(c, e))
                                 .exceptionMappers(NetworkServiceExceptionMapper.getExceptionMappers())
                                 .postSetupHook(CarrierConnectionsModule::startConnectionNotificationServiceListener)
                                 .postSetupHook((c, e, i) -> ExcelModule

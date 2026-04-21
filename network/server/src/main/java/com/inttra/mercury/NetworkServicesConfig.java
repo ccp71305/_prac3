@@ -2,6 +2,7 @@ package com.inttra.mercury;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.inttra.mercury.cloudsdk.database.config.BaseDynamoDbConfig;
+import com.inttra.mercury.commercialentity.config.EntityPartnerManagementConfig;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.config.DatabaseAppConfig;
 import com.inttra.mercury.config.ServiceDefinition;
@@ -92,6 +93,13 @@ public class NetworkServicesConfig extends ApplicationConfiguration
     @Getter
     @Setter
     private GeographyManagementConfig geographyManagementConfig;
+
+    @Valid
+    @NotNull
+    @Getter
+    @Setter
+    private EntityPartnerManagementConfig entityPartnerManagementConfig;
+
 
     @Valid
     @NotNull
