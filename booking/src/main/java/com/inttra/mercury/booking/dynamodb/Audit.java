@@ -5,6 +5,7 @@ import java.time.OffsetDateTime;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 
 import lombok.AllArgsConstructor;
@@ -28,12 +29,14 @@ public class Audit {
 
     private String createdByChannel;
 
-    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSSZ", timezone = "UTC")
+    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSSXXX", timezone = "UTC")
+    @JsonDeserialize(using = OffsetDateTimeTypeConverter.class)
     private OffsetDateTime createdDateUtc;
 
     private String lastModifiedBy;
     
-    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSSZ", timezone = "UTC")
+    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSSXXX", timezone = "UTC")
+    @JsonDeserialize(using = OffsetDateTimeTypeConverter.class)
     private OffsetDateTime lastModifiedDateUtc;
 
     public Audit(InttraPrincipal actor) {

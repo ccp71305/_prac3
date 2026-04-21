@@ -5,12 +5,16 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import software.amazon.awssdk.enhanced.dynamodb.AttributeValueType;
 import software.amazon.awssdk.enhanced.dynamodb.EnhancedType;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 
 import java.time.Clock;
 import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+import java.time.temporal.ChronoUnit;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -153,6 +157,46 @@ class AuditAttributeConverterTest {
             assertThat(restored.getCreatedByChannel()).isEqualTo(original.getCreatedByChannel());
             assertThat(restored.getLastModifiedBy()).isEqualTo(original.getLastModifiedBy());
         }
+
+        @Test
+        @DisplayName("should preserve OffsetDateTime through serialize/deserialize cycle")
+        void roundTripWithTimestamps() {
+            OffsetDateTime createdDate = OffsetDateTime.of(2020, 11, 30, 4, 23, 30, 153000000, ZoneOffset.UTC);
+            OffsetDateTime modifiedDate = OffsetDateTime.of(2026, 1, 15, 11, 0, 0, 0, ZoneOffset.UTC);
+            Audit original = Audit.builder()
+                    .createdBy("testUser")
+                    .createdDateUtc(createdDate)
+                    .lastModifiedDateUtc(modifiedDate)
+                    .build();
+
+            AttributeValue av = converter.transformFrom(original);
+            Audit restored = converter.transformTo(av);
+
+            assertThat(restored.getCreatedDateUtc()).isNotNull();
+            assertThat(restored.getCreatedDateUtc().truncatedTo(ChronoUnit.MILLIS))
+                    .isEqualTo(original.getCreatedDateUtc().truncatedTo(ChronoUnit.MILLIS));
+            assertThat(restored.getLastModifiedDateUtc()).isNotNull();
+            assertThat(restored.getLastModifiedDateUtc().truncatedTo(ChronoUnit.MILLIS))
+                    .isEqualTo(original.getLastModifiedDateUtc().truncatedTo(ChronoUnit.MILLIS));
+        }
+
+        @Test
+        @DisplayName("should serialize OffsetDateTime with ISO offset format for backward compatibility")
+        void timestampSerializationFormat() {
+            OffsetDateTime date = OffsetDateTime.of(2020, 11, 30, 4, 23, 30, 153000000, ZoneOffset.UTC);
+            Audit audit = Audit.builder()
+                    .createdBy("testUser")
+                    .createdDateUtc(date)
+                    .build();
+
+            AttributeValue av = converter.transformFrom(audit);
+
+            assertThat(av.hasM()).isTrue();
+            String dateStr = av.m().get("createdDateUtc").s();
+            // Should use ISO format with Z for UTC (not +0000)
+            assertThat(dateStr).contains("T");
+            assertThat(dateStr).matches(".*[Z+].*");
+        }
     }
 
     @Nested
@@ -229,6 +273,30 @@ class AuditAttributeConverterTest {
             assertThat(result).isNotNull();
             assertThat(result.getCreatedBy()).isEqualTo("user");
             assertThat(result.getLastModifiedBy()).isNull();
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {
+            "2020-11-30T04:23:30.153845Z",     // 6 fractional digits + Z (reported bug)
+            "2020-11-30T04:23:30.153Z",         // 3 fractional digits + Z
+            "2020-11-30T04:23:30Z",             // no fractional digits + Z
+            "2020-11-30T04:23:30.153+00:00",    // 3 fractional digits + offset with colon
+            "2020-11-30T04:23:30.153+0000",     // 3 fractional digits + offset without colon
+            "2020-11-30T04:23:30.153845+00:00"  // 6 fractional digits + offset
+        })
+        @DisplayName("should deserialize legacy Map with various OffsetDateTime formats")
+        void legacyMapWithVariousDateTimeFormats(String dateStr) {
+            Map<String, AttributeValue> legacyMap = Map.of(
+                "createdBy", AttributeValue.builder().s("user").build(),
+                "createdDateUtc", AttributeValue.builder().s(dateStr).build()
+            );
+            AttributeValue av = AttributeValue.builder().m(legacyMap).build();
+
+            Audit result = converter.transformTo(av);
+
+            assertThat(result).isNotNull();
+            assertThat(result.getCreatedBy()).isEqualTo("user");
+            assertThat(result.getCreatedDateUtc()).isNotNull();
         }
     }
 }

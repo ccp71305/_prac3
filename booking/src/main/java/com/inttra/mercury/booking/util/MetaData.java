@@ -4,7 +4,9 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.inttra.mercury.booking.common.event.WorkflowAware;
+import com.inttra.mercury.booking.dynamodb.FlexibleLocalDateTimeDeserializer;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -38,7 +40,8 @@ public class MetaData implements WorkflowAware {
     private String fileName;
     private String component;
     private String exitStatus;
-    @JsonFormat(pattern = Json.DEFAULT_DATE_TIME_PATTERN)
+    @JsonFormat(shape = JsonFormat.Shape.STRING)
+    @JsonDeserialize(using = FlexibleLocalDateTimeDeserializer.class)
     private LocalDateTime timestamp;
     @Singular
     private Map<String, String> projections = new HashMap<>();

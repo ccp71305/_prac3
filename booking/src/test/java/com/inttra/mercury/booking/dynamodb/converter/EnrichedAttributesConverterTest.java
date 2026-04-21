@@ -10,6 +10,8 @@ import software.amazon.awssdk.enhanced.dynamodb.EnhancedType;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 
 import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -139,6 +141,64 @@ class EnrichedAttributesConverterTest {
         @DisplayName("should return Map attribute value type")
         void attributeValueType() {
             assertThat(converter.attributeValueType()).isEqualTo(AttributeValueType.M);
+        }
+    }
+
+    @Nested
+    @DisplayName("backward compatibility - boolean fields stored as DynamoDB Number")
+    class BooleanBackwardCompatibility {
+
+        @Test
+        @DisplayName("should deserialize displayFlag stored as N(1) in legacy DynamoDB records")
+        void displayFlagAsNumberOne() {
+            // Simulate old record where boolean was stored as DynamoDB Number
+            AttributeValue containerType = AttributeValue.builder().m(Map.of(
+                "typeCode", AttributeValue.builder().s("22G1").build(),
+                "displayFlag", AttributeValue.builder().n("1").build(),
+                "oogFlag", AttributeValue.builder().n("0").build(),
+                "spareIndicator", AttributeValue.builder().n("0").build(),
+                "id", AttributeValue.builder().n("42").build(),
+                "teu", AttributeValue.builder().n("1.0").build()
+            )).build();
+            AttributeValue enrichedMap = AttributeValue.builder().m(Map.of(
+                "bookingWithMigratedParties", AttributeValue.builder().bool(true).build(),
+                "containerTypeList", AttributeValue.builder().l(List.of(containerType)).build(),
+                "transactionPartyList", AttributeValue.builder().l(List.of()).build(),
+                "transactionLocationInfoList", AttributeValue.builder().l(List.of()).build(),
+                "packageTypeList", AttributeValue.builder().l(List.of()).build()
+            )).build();
+
+            EnrichedAttributes result = converter.transformTo(enrichedMap);
+
+            assertThat(result).isNotNull();
+            assertThat(result.getContainerTypeList()).hasSize(1);
+            assertThat(result.getContainerTypeList().get(0).isDisplayFlag()).isTrue();
+            assertThat(result.getContainerTypeList().get(0).isOogFlag()).isFalse();
+            assertThat(result.getContainerTypeList().get(0).isSpareIndicator()).isFalse();
+        }
+
+        @Test
+        @DisplayName("should deserialize displayFlag stored as BOOL(true) in newer DynamoDB records")
+        void displayFlagAsBoolean() {
+            AttributeValue containerType = AttributeValue.builder().m(Map.of(
+                "typeCode", AttributeValue.builder().s("22G1").build(),
+                "displayFlag", AttributeValue.builder().bool(true).build(),
+                "id", AttributeValue.builder().n("42").build(),
+                "teu", AttributeValue.builder().n("1.0").build()
+            )).build();
+            AttributeValue enrichedMap = AttributeValue.builder().m(Map.of(
+                "bookingWithMigratedParties", AttributeValue.builder().bool(false).build(),
+                "containerTypeList", AttributeValue.builder().l(List.of(containerType)).build(),
+                "transactionPartyList", AttributeValue.builder().l(List.of()).build(),
+                "transactionLocationInfoList", AttributeValue.builder().l(List.of()).build(),
+                "packageTypeList", AttributeValue.builder().l(List.of()).build()
+            )).build();
+
+            EnrichedAttributes result = converter.transformTo(enrichedMap);
+
+            assertThat(result).isNotNull();
+            assertThat(result.getContainerTypeList()).hasSize(1);
+            assertThat(result.getContainerTypeList().get(0).isDisplayFlag()).isTrue();
         }
     }
 }

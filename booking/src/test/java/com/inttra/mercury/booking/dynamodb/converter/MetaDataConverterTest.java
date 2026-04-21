@@ -5,10 +5,13 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import software.amazon.awssdk.enhanced.dynamodb.AttributeValueType;
 import software.amazon.awssdk.enhanced.dynamodb.EnhancedType;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 
+import java.time.LocalDateTime;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -137,6 +140,40 @@ class MetaDataConverterTest {
             assertThat(restored.getExitStatus()).isEqualTo(original.getExitStatus());
             assertThat(restored.getProjections()).containsEntry("contextCode", "RAC");
         }
+
+        @Test
+        @DisplayName("should preserve timestamp through serialize/deserialize cycle")
+        void roundTripWithTimestamp() {
+            LocalDateTime timestamp = LocalDateTime.of(2020, 4, 14, 10, 21, 53, 780000000);
+            MetaData original = MetaData.builder()
+                    .messageId("msg-001")
+                    .workflowId("wf-001")
+                    .timestamp(timestamp)
+                    .build();
+
+            AttributeValue av = converter.transformFrom(original);
+            MetaData restored = converter.transformTo(av);
+
+            assertThat(restored.getTimestamp()).isEqualTo(original.getTimestamp());
+            assertThat(restored.getMessageId()).isEqualTo(original.getMessageId());
+        }
+
+        @Test
+        @DisplayName("should serialize timestamp with ISO T-separator format for backward compatibility")
+        void timestampSerializationFormat() {
+            LocalDateTime timestamp = LocalDateTime.of(2020, 4, 14, 10, 21, 53, 780000000);
+            MetaData metaData = MetaData.builder()
+                    .messageId("msg-001")
+                    .timestamp(timestamp)
+                    .build();
+
+            AttributeValue av = converter.transformFrom(metaData);
+
+            assertThat(av.hasM()).isTrue();
+            String timestampStr = av.m().get("timestamp").s();
+            assertThat(timestampStr).contains("T");
+            assertThat(timestampStr).doesNotContain(" ");
+        }
     }
 
     @Nested
@@ -200,6 +237,30 @@ class MetaDataConverterTest {
             assertThat(result).isNotNull();
             assertThat(result.getMessageId()).isEqualTo("msg-001");
             assertThat(result.getProjections()).containsEntry("contextCode", "RAC");
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {
+            "2020-04-14T10:21:53.78",      // ISO format with T separator (old pre-upgrade format)
+            "2020-04-14 10:21:53.78",       // space-separated format (interim upgrade format)
+            "2020-04-14T10:21:53",          // ISO without fractional seconds
+            "2020-04-14T10:21:53.780",      // ISO with 3 fractional digits
+            "2020-04-14T10:21:53.7",        // ISO with 1 fractional digit
+            "2026-03-27T09:29:31.15"        // exact format from reported bug
+        })
+        @DisplayName("should deserialize legacy Map with various timestamp formats")
+        void legacyMapWithVariousTimestampFormats(String timestampStr) {
+            Map<String, AttributeValue> legacyMap = Map.of(
+                "messageId", AttributeValue.builder().s("msg-001").build(),
+                "timestamp", AttributeValue.builder().s(timestampStr).build()
+            );
+            AttributeValue av = AttributeValue.builder().m(legacyMap).build();
+
+            MetaData result = converter.transformTo(av);
+
+            assertThat(result).isNotNull();
+            assertThat(result.getTimestamp()).isNotNull();
+            assertThat(result.getMessageId()).isEqualTo("msg-001");
         }
     }
 }
