@@ -2,6 +2,7 @@ package com.inttra.mercury.cargo.visibility.task;
 
 import com.amazonaws.services.sqs.model.Message;
 import com.inttra.mercury.cargo.visibility.config.CargoVisibilitySubscriptionConfig;
+import com.inttra.mercury.cargo.visibility.dao.BookingDao;
 import com.inttra.mercury.cargo.visibility.dao.CargoVisibilitySubscriptionDao;
 import com.inttra.mercury.cargo.visibility.grpc.CargoVisibilitySubscriptionGrpcClient;
 import com.inttra.mercury.cargo.visibility.model.CargoVisibilitySubscription;
@@ -13,6 +14,7 @@ import com.inttra.mercury.watermill.commons.config.SQSConfig;
 import com.inttra.mercury.watermill.commons.logging.EventLogHandler;
 import com.inttra.mercury.watermill.commons.s3.WorkspaceService;
 import com.inttra.mercury.watermill.commons.sqs.SQSClient;
+import com.inttra.mercury.booking.model.Booking;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -36,6 +38,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -69,6 +72,9 @@ class CargoVisibilitySubscriptionPublisherTaskTest {
     @Mock
     private SQSConfig sqsConfig;
 
+    @Mock
+    private BookingDao bookingDao;
+
     private CargoVisibilitySubscriptionPublisherTask task;
 
     @BeforeEach
@@ -85,7 +91,8 @@ class CargoVisibilitySubscriptionPublisherTaskTest {
                 configuration,
                 subscriptionDao,
                 eventLogHandler,
-                participantService
+                participantService,
+                bookingDao
         );
     }
 
@@ -379,7 +386,7 @@ class CargoVisibilitySubscriptionPublisherTaskTest {
     }
 
     @Test
-    void publishSubscriptionCreatedEvent_shouldInvokeGrpcClient() throws IOException {
+    void publishSubscriptionEvent_shouldInvokeGrpcClient() throws IOException {
         // Arrange
         Message message = createMessage("{\"workflowId\":\"wf1\",\"bucket\":\"bucket1\",\"fileName\":\"file1.json\"}");
         String bookingDetailJson = createValidBookingDetailJson("BN123", "PARTY1", "Carrier", "CARR", "123");
@@ -399,7 +406,7 @@ class CargoVisibilitySubscriptionPublisherTaskTest {
     }
 
     @Test
-    void publishSubscriptionCreatedEvent_shouldHandleGrpcException() throws IOException {
+    void publishSubscriptionEvent_shouldHandleGrpcException() throws IOException {
         // Arrange
         Message message = createMessage("{\"workflowId\":\"wf1\",\"bucket\":\"bucket1\",\"fileName\":\"file1.json\"}");
         String bookingDetailJson = createValidBookingDetailJson("BN123", "PARTY1", "Carrier", "CARR", "123");
@@ -908,5 +915,370 @@ class CargoVisibilitySubscriptionPublisherTaskTest {
                 bookingNumber, parties
         );
     }
+
+    // --- Decline / Cancellation Flow Tests ---
+
+    @Test
+    void processDecline_shouldCancelExistingAcceptedSubscription() throws IOException {
+        // Arrange
+        Message message = createMessage("{\"workflowId\":\"wf1\",\"bucket\":\"bucket1\",\"fileName\":\"file1.json\"}");
+        String declineJson = createDeclineBookingDetailJson("BN123", "INTTRA-REF-1");
+
+        CargoVisibilitySubscription existingSubscription = new CargoVisibilitySubscription();
+        existingSubscription.setHashKey("sub-123");
+        existingSubscription.setCarrierBookingNumber("BN123");
+        existingSubscription.setSubscriptionReference("SR-ACCEPTED-001");
+        existingSubscription.setState(SubscriptionState.SUBMITTED);
+
+        Booking booking = createBookingWithOcbn("BN123");
+        when(workspaceService.getContent(anyString(), anyString(), any())).thenReturn(declineJson);
+        when(bookingDao.findBookingByInttraReference("INTTRA-REF-1")).thenReturn(Optional.of(booking));
+        when(subscriptionDao.findLatestSubscription("BN123", null, "CA20")).thenReturn(Optional.of(existingSubscription));
+        when(subscriptionDao.save(any(CargoVisibilitySubscription.class))).thenAnswer(i -> i.getArgument(0));
+
+        // Act
+        task.execute(Collections.singletonList(message), "test-queue-url");
+
+        // Assert
+        ArgumentCaptor<CargoVisibilitySubscription> captor = ArgumentCaptor.forClass(CargoVisibilitySubscription.class);
+        verify(subscriptionDao).save(captor.capture());
+
+        CargoVisibilitySubscription saved = captor.getValue();
+        assertThat(saved.getState()).isEqualTo(SubscriptionState.CANCELLED);
+        assertThat(saved.getSubscriptionReference()).isEqualTo("SR-ACCEPTED-001");
+        assertThat(saved.getModifiedOn()).isNotNull();
+
+        // Should publish cancellation event via gRPC
+        verify(grpcClient).invoke(any(), any(), anyString(), any(Map.class));
+    }
+
+    @Test
+    void processDecline_shouldSkipWhenNoExistingSubscription() throws IOException {
+        // Arrange
+        Message message = createMessage("{\"workflowId\":\"wf1\",\"bucket\":\"bucket1\",\"fileName\":\"file1.json\"}");
+        String declineJson = createDeclineBookingDetailJson("BN123", "INTTRA-REF-1");
+
+        Booking booking = createBookingWithOcbn("BN123");
+        when(workspaceService.getContent(anyString(), anyString(), any())).thenReturn(declineJson);
+        when(bookingDao.findBookingByInttraReference("INTTRA-REF-1")).thenReturn(Optional.of(booking));
+        when(subscriptionDao.findLatestSubscription("BN123", null, "CA20")).thenReturn(Optional.empty());
+
+        // Act
+        task.execute(Collections.singletonList(message), "test-queue-url");
+
+        // Assert
+        verify(subscriptionDao, never()).save(any(CargoVisibilitySubscription.class));
+        verify(grpcClient, never()).invoke(any(), any(), anyString(), any(Map.class));
+
+        ArgumentCaptor<Map> tokensCaptor = ArgumentCaptor.forClass(Map.class);
+        verify(eventLogHandler).logEvent(any(), any(), any(), eq(true), tokensCaptor.capture(), eq(null));
+
+        Map<String, String> tokens = tokensCaptor.getValue();
+        assertThat(tokens).containsEntry("Ignored", "true");
+        assertThat(tokens).containsEntry("reason", "No accepted subscription to cancel for decline");
+    }
+
+    @Test
+    void processDecline_shouldSkipWhenSubscriptionHasNoSubscriptionReference() throws IOException {
+        // Arrange - subscription exists but was never accepted (no subscriptionReference)
+        Message message = createMessage("{\"workflowId\":\"wf1\",\"bucket\":\"bucket1\",\"fileName\":\"file1.json\"}");
+        String declineJson = createDeclineBookingDetailJson("BN123", "INTTRA-REF-1");
+
+        CargoVisibilitySubscription existingSubscription = new CargoVisibilitySubscription();
+        existingSubscription.setHashKey("sub-123");
+        existingSubscription.setCarrierBookingNumber("BN123");
+        existingSubscription.setSubscriptionReference(null); // Not accepted
+        existingSubscription.setState(SubscriptionState.SUBMITTED);
+
+        Booking booking = createBookingWithOcbn("BN123");
+        when(workspaceService.getContent(anyString(), anyString(), any())).thenReturn(declineJson);
+        when(bookingDao.findBookingByInttraReference("INTTRA-REF-1")).thenReturn(Optional.of(booking));
+        when(subscriptionDao.findLatestSubscription("BN123", null, "CA20")).thenReturn(Optional.of(existingSubscription));
+
+        // Act
+        task.execute(Collections.singletonList(message), "test-queue-url");
+
+        // Assert - should NOT cancel since subscriptionReference is blank
+        verify(subscriptionDao, never()).save(any(CargoVisibilitySubscription.class));
+        verify(grpcClient, never()).invoke(any(), any(), anyString(), any(Map.class));
+
+        ArgumentCaptor<Map> tokensCaptor = ArgumentCaptor.forClass(Map.class);
+        verify(eventLogHandler).logEvent(any(), any(), any(), eq(true), tokensCaptor.capture(), eq(null));
+
+        Map<String, String> tokens = tokensCaptor.getValue();
+        assertThat(tokens).containsEntry("Ignored", "true");
+    }
+
+    @Test
+    void processDecline_shouldSkipWhenSubscriptionReferenceIsEmpty() throws IOException {
+        // Arrange - subscription exists but subscriptionReference is empty string
+        Message message = createMessage("{\"workflowId\":\"wf1\",\"bucket\":\"bucket1\",\"fileName\":\"file1.json\"}");
+        String declineJson = createDeclineBookingDetailJson("BN123", "INTTRA-REF-1");
+
+        CargoVisibilitySubscription existingSubscription = new CargoVisibilitySubscription();
+        existingSubscription.setHashKey("sub-123");
+        existingSubscription.setCarrierBookingNumber("BN123");
+        existingSubscription.setSubscriptionReference(""); // Empty = not accepted
+        existingSubscription.setState(SubscriptionState.SUBMITTED);
+
+        Booking booking = createBookingWithOcbn("BN123");
+        when(workspaceService.getContent(anyString(), anyString(), any())).thenReturn(declineJson);
+        when(bookingDao.findBookingByInttraReference("INTTRA-REF-1")).thenReturn(Optional.of(booking));
+        when(subscriptionDao.findLatestSubscription("BN123", null, "CA20")).thenReturn(Optional.of(existingSubscription));
+
+        // Act
+        task.execute(Collections.singletonList(message), "test-queue-url");
+
+        // Assert
+        verify(subscriptionDao, never()).save(any(CargoVisibilitySubscription.class));
+
+        ArgumentCaptor<Map> tokensCaptor = ArgumentCaptor.forClass(Map.class);
+        verify(eventLogHandler).logEvent(any(), any(), any(), eq(true), tokensCaptor.capture(), eq(null));
+
+        Map<String, String> tokens = tokensCaptor.getValue();
+        assertThat(tokens).containsEntry("Ignored", "true");
+    }
+
+    @Test
+    void processDecline_shouldNotImpactExistingCreateFlow() throws IOException {
+        // Arrange - CONFIRM state should still create subscription normally
+        Message message = createMessage("{\"workflowId\":\"wf1\",\"bucket\":\"bucket1\",\"fileName\":\"file1.json\"}");
+        String confirmJson = createValidBookingDetailJsonWithMultipleParties("BN123", "PARTY1");
+
+        when(workspaceService.getContent(anyString(), anyString(), any())).thenReturn(confirmJson);
+        when(participantService.hasCargoVisibility("PARTY1")).thenReturn(true);
+        when(subscriptionDao.findLatestSubscription("BN123", null, "CA20")).thenReturn(Optional.empty());
+        when(subscriptionDao.save(any(CargoVisibilitySubscription.class))).thenAnswer(i -> i.getArgument(0));
+
+        // Act
+        task.execute(Collections.singletonList(message), "test-queue-url");
+
+        // Assert - normal create flow, NOT cancellation
+        ArgumentCaptor<CargoVisibilitySubscription> captor = ArgumentCaptor.forClass(CargoVisibilitySubscription.class);
+        verify(subscriptionDao).save(captor.capture());
+
+        CargoVisibilitySubscription saved = captor.getValue();
+        assertThat(saved.getState()).isEqualTo(SubscriptionState.SUBMITTED);
+        assertThat(saved.getCarrierBookingNumber()).isEqualTo("BN123");
+    }
+
+    @Test
+    void processDecline_shouldSupplementBookingNumberFromInttraReference() throws IOException {
+        // Arrange - decline without booking number, should look up via inttraReferenceNumber
+        Message message = createMessage("{\"workflowId\":\"wf1\",\"bucket\":\"bucket1\",\"fileName\":\"file1.json\"}");
+        // Decline JSON without BookingNumber reference, only inttraReferenceNumber
+        String declineJson = "{\"state\":\"DECLINE\"," +
+                "\"carrierScac\":\"CA20\"," +
+                "\"enrichedAttributes\":{\"multiVersionAttributes\":{\"partyMap\":{\"shipper\":[{\"partyINTTRACompanyId\":\"PARTY1\"}]}}}," +
+                "\"payload\":{\"inttraReferenceNumber\":\"INTTRA-REF-1\",\"references\":[]}}";
+
+        Booking booking = createBookingWithOcbn("BN-FROM-BOOKING");
+        when(workspaceService.getContent(anyString(), anyString(), any())).thenReturn(declineJson);
+        when(bookingDao.findBookingByInttraReference("INTTRA-REF-1")).thenReturn(Optional.of(booking));
+
+        CargoVisibilitySubscription existingSubscription = new CargoVisibilitySubscription();
+        existingSubscription.setHashKey("sub-456");
+        existingSubscription.setCarrierBookingNumber("BN-FROM-BOOKING");
+        existingSubscription.setSubscriptionReference("SR-ACCEPTED-002");
+        existingSubscription.setState(SubscriptionState.SUBMITTED);
+
+        when(subscriptionDao.findLatestSubscription("BN-FROM-BOOKING", null, "CA20")).thenReturn(Optional.of(existingSubscription));
+        when(subscriptionDao.save(any(CargoVisibilitySubscription.class))).thenAnswer(i -> i.getArgument(0));
+
+        // Act
+        task.execute(Collections.singletonList(message), "test-queue-url");
+
+        // Assert - booking number was supplemented and subscription was cancelled
+        verify(bookingDao).findBookingByInttraReference("INTTRA-REF-1");
+        ArgumentCaptor<CargoVisibilitySubscription> captor = ArgumentCaptor.forClass(CargoVisibilitySubscription.class);
+        verify(subscriptionDao).save(captor.capture());
+
+        CargoVisibilitySubscription saved = captor.getValue();
+        assertThat(saved.getState()).isEqualTo(SubscriptionState.CANCELLED);
+    }
+
+    @Test
+    void processDecline_shouldSkipWhenCarrierScacIsMissing() throws IOException {
+        // Arrange - decline with missing carrierScac
+        Message message = createMessage("{\"workflowId\":\"wf1\",\"bucket\":\"bucket1\",\"fileName\":\"file1.json\"}");
+        String declineJson = "{\"state\":\"DECLINE\"," +
+                "\"carrierScac\":\"\"," +
+                "\"enrichedAttributes\":{\"multiVersionAttributes\":{\"partyMap\":{\"shipper\":[{\"partyINTTRACompanyId\":\"PARTY1\"}]}}}," +
+                "\"payload\":{\"inttraReferenceNumber\":\"INTTRA-REF-1\"," +
+                "\"references\":[{\"referenceType\":\"BookingNumber\",\"referenceValue\":\"BN123\"}]}}";
+
+        when(workspaceService.getContent(anyString(), anyString(), any())).thenReturn(declineJson);
+
+        // Act
+        task.execute(Collections.singletonList(message), "test-queue-url");
+
+        // Assert
+        ArgumentCaptor<Map> tokensCaptor = ArgumentCaptor.forClass(Map.class);
+        verify(eventLogHandler).logEvent(any(), any(), any(), eq(true), tokensCaptor.capture(), eq(null));
+
+        Map<String, String> tokens = tokensCaptor.getValue();
+        assertThat(tokens).containsEntry("Ignored", "true");
+        assertThat(tokens).containsEntry("reason", "Missing carrierScac");
+
+        verify(subscriptionDao, never()).findLatestSubscription(anyString(), anyString(), anyString());
+    }
+
+    @Test
+    void processDecline_shouldSetTokensCorrectlyOnCancellation() throws IOException {
+        // Arrange
+        Message message = createMessage("{\"workflowId\":\"wf1\",\"bucket\":\"bucket1\",\"fileName\":\"file1.json\"}");
+        String declineJson = createDeclineBookingDetailJson("BN123", "INTTRA-REF-1");
+
+        CargoVisibilitySubscription existingSubscription = new CargoVisibilitySubscription();
+        existingSubscription.setHashKey("sub-789");
+        existingSubscription.setCarrierBookingNumber("BN123");
+        existingSubscription.setSubscriptionReference("SR-ACCEPTED-003");
+        existingSubscription.setState(SubscriptionState.SUBMITTED);
+
+        Booking booking = createBookingWithOcbn("BN123");
+        when(workspaceService.getContent(anyString(), anyString(), any())).thenReturn(declineJson);
+        when(bookingDao.findBookingByInttraReference("INTTRA-REF-1")).thenReturn(Optional.of(booking));
+        when(subscriptionDao.findLatestSubscription("BN123", null, "CA20")).thenReturn(Optional.of(existingSubscription));
+        when(subscriptionDao.save(any(CargoVisibilitySubscription.class))).thenAnswer(i -> i.getArgument(0));
+
+        // Act
+        task.execute(Collections.singletonList(message), "test-queue-url");
+
+        // Assert - verify tokens contain clientReference and carrierBookingReference
+        ArgumentCaptor<Map> tokensCaptor = ArgumentCaptor.forClass(Map.class);
+        verify(grpcClient).invoke(any(), any(), anyString(), tokensCaptor.capture());
+
+        Map<String, String> tokens = tokensCaptor.getValue();
+        assertThat(tokens).containsEntry("clientReference", "sub-789");
+        assertThat(tokens).containsEntry("carrierBookingReference", "BN123");
+    }
+
+    private String createDeclineBookingDetailJson(String bookingNumber, String inttraReference) {
+        return String.format(
+                "{\"state\":\"DECLINE\"," +
+                        "\"carrierScac\":\"CA20\"," +
+                        "\"enrichedAttributes\":{\"multiVersionAttributes\":{\"partyMap\":{\"shipper\":[{\"partyINTTRACompanyId\":\"PARTY1\"}]}}}," +
+                        "\"payload\":{\"inttraReferenceNumber\":\"%s\"," +
+                        "\"references\":[{\"referenceType\":\"BookingNumber\",\"referenceValue\":\"%s\"}]}}",
+                inttraReference, bookingNumber
+        );
+    }
+
+    @Test
+    void processDecline_shouldDeleteMessageWhenNoBookingNumberAfterSupplementation() throws IOException {
+        // Arrange - decline without booking number, supplementation also fails (no booking found in DB)
+        Message message = createMessage("{\"workflowId\":\"wf1\",\"bucket\":\"bucket1\",\"fileName\":\"file1.json\"}");
+        String declineJson = "{\"state\":\"DECLINE\"," +
+                "\"carrierScac\":\"CA20\"," +
+                "\"enrichedAttributes\":{\"multiVersionAttributes\":{\"partyMap\":{\"shipper\":[{\"partyINTTRACompanyId\":\"PARTY1\"}]}}}," +
+                "\"payload\":{\"inttraReferenceNumber\":\"INTTRA-REF-1\",\"references\":[]}}";
+
+        when(workspaceService.getContent(anyString(), anyString(), any())).thenReturn(declineJson);
+        when(bookingDao.findBookingByInttraReference("INTTRA-REF-1")).thenReturn(Optional.empty());
+
+        // Act
+        task.execute(Collections.singletonList(message), "test-queue-url");
+
+        // Assert - message should be acknowledged (deleted) with ignored tokens
+        ArgumentCaptor<Map> tokensCaptor = ArgumentCaptor.forClass(Map.class);
+        verify(eventLogHandler).logEvent(any(), any(), any(), eq(true), tokensCaptor.capture(), eq(null));
+
+        Map<String, String> tokens = tokensCaptor.getValue();
+        assertThat(tokens).containsEntry("Ignored", "true");
+        assertThat(tokens).containsEntry("reason", "No booking number available");
+
+        verify(subscriptionDao, never()).findLatestSubscription(anyString(), anyString(), anyString());
+    }
+
+    @Test
+    void processDecline_shouldDeleteMessageWhenBlankInttraReferenceNumber() throws IOException {
+        // Arrange - decline without booking number and blank inttraReferenceNumber
+        Message message = createMessage("{\"workflowId\":\"wf1\",\"bucket\":\"bucket1\",\"fileName\":\"file1.json\"}");
+        String declineJson = "{\"state\":\"DECLINE\"," +
+                "\"carrierScac\":\"CA20\"," +
+                "\"enrichedAttributes\":{\"multiVersionAttributes\":{\"partyMap\":{\"shipper\":[{\"partyINTTRACompanyId\":\"PARTY1\"}]}}}," +
+                "\"payload\":{\"inttraReferenceNumber\":\"\",\"references\":[]}}";
+
+        when(workspaceService.getContent(anyString(), anyString(), any())).thenReturn(declineJson);
+
+        // Act
+        task.execute(Collections.singletonList(message), "test-queue-url");
+
+        // Assert - should NOT call bookingDao, message should be acknowledged
+        verify(bookingDao, never()).findBookingByInttraReference(anyString());
+
+        ArgumentCaptor<Map> tokensCaptor = ArgumentCaptor.forClass(Map.class);
+        verify(eventLogHandler).logEvent(any(), any(), any(), eq(true), tokensCaptor.capture(), eq(null));
+
+        Map<String, String> tokens = tokensCaptor.getValue();
+        assertThat(tokens).containsEntry("Ignored", "true");
+        assertThat(tokens).containsEntry("reason", "No booking number available");
+    }
+
+    @Test
+    void processDecline_shouldSupplementBookingNumberWhenReferencesIsNull() throws IOException {
+        // Arrange - decline without booking number and null references list
+        Message message = createMessage("{\"workflowId\":\"wf1\",\"bucket\":\"bucket1\",\"fileName\":\"file1.json\"}");
+        // JSON with no "references" field at all → null references
+        String declineJson = "{\"state\":\"DECLINE\"," +
+                "\"carrierScac\":\"CA20\"," +
+                "\"enrichedAttributes\":{\"multiVersionAttributes\":{\"partyMap\":{\"shipper\":[{\"partyINTTRACompanyId\":\"PARTY1\"}]}}}," +
+                "\"payload\":{\"inttraReferenceNumber\":\"INTTRA-REF-1\"}}";
+
+        Booking booking = createBookingWithOcbn("BN-SUPPLEMENTED");
+        when(workspaceService.getContent(anyString(), anyString(), any())).thenReturn(declineJson);
+        when(bookingDao.findBookingByInttraReference("INTTRA-REF-1")).thenReturn(Optional.of(booking));
+
+        CargoVisibilitySubscription existingSubscription = new CargoVisibilitySubscription();
+        existingSubscription.setHashKey("sub-null-refs");
+        existingSubscription.setCarrierBookingNumber("BN-SUPPLEMENTED");
+        existingSubscription.setSubscriptionReference("SR-ACCEPTED-004");
+        existingSubscription.setState(SubscriptionState.SUBMITTED);
+
+        when(subscriptionDao.findLatestSubscription("BN-SUPPLEMENTED", null, "CA20")).thenReturn(Optional.of(existingSubscription));
+        when(subscriptionDao.save(any(CargoVisibilitySubscription.class))).thenAnswer(i -> i.getArgument(0));
+
+        // Act
+        task.execute(Collections.singletonList(message), "test-queue-url");
+
+        // Assert - references were initialized and booking number supplemented, subscription cancelled
+        verify(bookingDao).findBookingByInttraReference("INTTRA-REF-1");
+        ArgumentCaptor<CargoVisibilitySubscription> captor = ArgumentCaptor.forClass(CargoVisibilitySubscription.class);
+        verify(subscriptionDao).save(captor.capture());
+        assertThat(captor.getValue().getState()).isEqualTo(SubscriptionState.CANCELLED);
+    }
+
+    @Test
+    void processDecline_shouldDeleteMessageWhenSupplementationFindsBlankOcbn() throws IOException {
+        // Arrange - decline without booking number, booking found but OCBN is blank
+        Message message = createMessage("{\"workflowId\":\"wf1\",\"bucket\":\"bucket1\",\"fileName\":\"file1.json\"}");
+        String declineJson = "{\"state\":\"DECLINE\"," +
+                "\"carrierScac\":\"CA20\"," +
+                "\"enrichedAttributes\":{\"multiVersionAttributes\":{\"partyMap\":{\"shipper\":[{\"partyINTTRACompanyId\":\"PARTY1\"}]}}}," +
+                "\"payload\":{\"inttraReferenceNumber\":\"INTTRA-REF-1\",\"references\":[]}}";
+
+        Booking booking = createBookingWithOcbn("");
+        when(workspaceService.getContent(anyString(), anyString(), any())).thenReturn(declineJson);
+        when(bookingDao.findBookingByInttraReference("INTTRA-REF-1")).thenReturn(Optional.of(booking));
+
+        // Act
+        task.execute(Collections.singletonList(message), "test-queue-url");
+
+        // Assert - OCBN blank, so no supplementation, message acknowledged with "no booking number"
+        ArgumentCaptor<Map> tokensCaptor = ArgumentCaptor.forClass(Map.class);
+        verify(eventLogHandler).logEvent(any(), any(), any(), eq(true), tokensCaptor.capture(), eq(null));
+
+        Map<String, String> tokens = tokensCaptor.getValue();
+        assertThat(tokens).containsEntry("Ignored", "true");
+        assertThat(tokens).containsEntry("reason", "No booking number available");
+    }
+
+    private Booking createBookingWithOcbn(String ocbn) {
+        Booking booking = mock(Booking.class);
+        doReturn(ocbn).when(booking).getCarrierReferenceNumber();
+        return booking;
+    }
 }
+
+
 

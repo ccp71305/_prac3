@@ -9,6 +9,7 @@ import com.e2open.watermill.proto.logistics.MessageType;
 import com.e2open.watermill.proto.logistics.SubscriptionMessage;
 import com.e2open.watermill.proto.logistics.TransportType;
 import com.inttra.mercury.cargo.visibility.config.CargoVisibilitySubscriptionConfig;
+import com.inttra.mercury.cargo.visibility.dao.BookingDao;
 import com.inttra.mercury.cargo.visibility.dao.CargoVisibilitySubscriptionDao;
 import com.inttra.mercury.cargo.visibility.grpc.CargoVisibilitySubscriptionGrpcClient;
 import com.inttra.mercury.cargo.visibility.model.CargoVisibilitySubscription;
@@ -73,6 +74,9 @@ class CargoVisibilitySubscriptionPublisherProtoTest {
     @Mock
     private SQSConfig sqsConfig;
 
+    @Mock
+    private BookingDao bookingDao;
+
     private CargoVisibilitySubscriptionPublisherTask task;
 
     @BeforeEach
@@ -89,7 +93,8 @@ class CargoVisibilitySubscriptionPublisherProtoTest {
                 configuration,
                 subscriptionDao,
                 eventLogHandler,
-                participantService
+                participantService,
+                bookingDao
         );
     }
 
