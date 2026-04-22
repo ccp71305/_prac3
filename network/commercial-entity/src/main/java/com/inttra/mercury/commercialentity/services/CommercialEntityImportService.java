@@ -295,18 +295,21 @@ public class CommercialEntityImportService {
                         });
             }
 
-            for (NetworkParticipant participant : entity.getNetworkParticipants()) {
-                List<Integer> mappedCommercialEntityIds = commercialEntityDao
-                        .getMappedCommercialEntityIdsByNetworkParticipantId(participant.getId());
-                if (mappedCommercialEntityIds != null && !mappedCommercialEntityIds.isEmpty()) {
-                    boolean isMappedToAnotherEntity = mappedCommercialEntityIds.stream()
-                            .anyMatch(mappedId -> !mappedId.equals(entity.getId()));
-                    if (isMappedToAnotherEntity) {
-                        throw new IllegalArgumentException("Inttra Company  " + participant.getInttraCompanyId()
-                                + " is already mapped to another Commercial Entity");
+            if (entity.getNetworkParticipants() != null && !entity.getNetworkParticipants().isEmpty()) {
+                
+                for (NetworkParticipant participant : entity.getNetworkParticipants()) {
+                    List<Integer> mappedCommercialEntityIds = commercialEntityDao
+                            .getMappedCommercialEntityIdsByNetworkParticipantId(participant.getId());
+                    if (mappedCommercialEntityIds != null && !mappedCommercialEntityIds.isEmpty()) {
+                        boolean isMappedToAnotherEntity = mappedCommercialEntityIds.stream()
+                                .anyMatch(mappedId -> !mappedId.equals(entity.getId()));
+                        if (isMappedToAnotherEntity) {
+                            throw new IllegalArgumentException("Inttra Company  " + participant.getInttraCompanyId()
+                                    + " is already mapped to another Commercial Entity");
+                        }
                     }
-                }
 
+                }
             }
 
         }
