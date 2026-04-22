@@ -78,6 +78,8 @@ public class EventGenerator {
     public static final String RR_ALERT_INTTRA_COMPANY_ID = "inttraCompanyId";
     public static final String RR_ALERT_GROUP_NAME = "groupName";
     public static final String TOKEN_VIA_EXTERNAL_LINK = "isViaExternalLink";
+    public static final String TOKEN_SUBSCRIPTION_COMPANY_ID = "subscriptionCompanyId";
+    public static final String TOKEN_SUBSCRIPTION_ACTIONS = "subscriptionActions";
 
     private final Clock clock;
 

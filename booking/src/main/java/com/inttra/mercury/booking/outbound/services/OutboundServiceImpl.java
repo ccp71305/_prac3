@@ -8,6 +8,7 @@ import com.inttra.mercury.booking.carrierrule.model.ValidationType;
 import com.inttra.mercury.booking.common.event.Event;
 import com.inttra.mercury.booking.common.event.EventGenerator;
 import com.inttra.mercury.booking.common.event.EventLogger;
+import com.inttra.mercury.booking.config.BookingEmailConfig;
 import com.inttra.mercury.booking.config.WatermillConfig;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.dynamodb.Audit;
@@ -63,9 +64,8 @@ import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.booking.validation.ValidationError;
-import com.inttra.mercury.cloudsdk.email.model.EmailSendResult;
-import com.inttra.mercury.booking.config.BookingEmailConfig;
 import com.inttra.mercury.cloudsdk.email.legacy.api.EmailResultCollector;
+import com.inttra.mercury.cloudsdk.email.model.EmailSendResult;
 import com.inttra.mercury.util.CollectionSupport;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
@@ -500,8 +500,7 @@ public class OutboundServiceImpl implements OutboundService {
                 for (Subscription subscription : resultSubscriptionList) {
                     Event subscriptionEvent = eventLogger.logStartRunEvent(metaData, "-subscription");
                     boolean subscriptionProcessingStatus = true;
-                    Map<String, String> subscriptionTokens = new HashMap<>();
-                    subscriptionTokens.put(EventGenerator.TOKEN_SUBSCRIPTION, subscription.getHashKey());
+                    Map<String, String> subscriptionTokens = SupplementationUtil.populateSubscriptionTokens(booking, subscription);
 
                     try {
                         Contract copyOfContract = Json.fromJsonString(Json.toJsonString(inputContract), inputContract.getClass());
@@ -1505,5 +1504,4 @@ public class OutboundServiceImpl implements OutboundService {
         return subscription != null && subscription.getActions().stream().
                 anyMatch(action->action.getActionType()==ActionType.SQS && action.getRefId().contains("watermill"));
     }
-
 }
