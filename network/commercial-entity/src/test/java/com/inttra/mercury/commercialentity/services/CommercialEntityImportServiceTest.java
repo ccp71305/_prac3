@@ -466,6 +466,41 @@ class CommercialEntityImportServiceTest {
         verify(commercialEntityDao).mapCompanies(eq(7), eq(entity), eq("Test User"));
     }
 
+    @Test
+    void bulkMapNetworkParticipants_throws_whenParticipantAlreadyMappedToAnotherEntity() {
+        CommercialEntity entity = new CommercialEntity();
+        entity.setId(7);
+        NetworkParticipant p = NetworkParticipant.builder().id(5).inttraCompanyId(100).build();
+        entity.setNetworkParticipants(Collections.singletonList(p));
+
+        when(commercialEntityDao.getMappedCommercialEntityIdsByNetworkParticipantId(5))
+                .thenReturn(Collections.singletonList(99));
+
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
+                () -> service.bulkMapCommercialEntityNetworkParticipants(entity, inttraPrincipal));
+
+        assertTrue(ex.getMessage().contains("already mapped to another Commercial Entity"));
+        verify(commercialEntityDao, never()).deleteCommercialEntityParticipantMapByCommercialEntityId(any());
+        verify(commercialEntityDao, never()).mapCompanies(any(), any(), any());
+    }
+
+    @Test
+    void bulkMapNetworkParticipants_allows_whenParticipantMappedToSameEntity() {
+        CommercialEntity entity = new CommercialEntity();
+        entity.setId(7);
+        NetworkParticipant p = NetworkParticipant.builder().id(5).inttraCompanyId(100).build();
+        entity.setNetworkParticipants(Collections.singletonList(p));
+        when(inttraPrincipal.calcFullName()).thenReturn("Test User");
+
+        when(commercialEntityDao.getMappedCommercialEntityIdsByNetworkParticipantId(5))
+                .thenReturn(Collections.singletonList(7));
+
+        service.bulkMapCommercialEntityNetworkParticipants(entity, inttraPrincipal);
+
+        verify(commercialEntityDao).deleteCommercialEntityParticipantMapByCommercialEntityId(7);
+        verify(commercialEntityDao).mapCompanies(eq(7), eq(entity), eq("Test User"));
+    }
+
     // -------------------------------------------------------------------------
     // applyBulkImportCommercialEntity
     // -------------------------------------------------------------------------
