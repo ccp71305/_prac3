@@ -26,6 +26,7 @@ import com.inttra.mercury.networkparticipant.model.SubModuleEntitlement;
 import com.inttra.mercury.networkparticipant.model.NetworkFunctionCodeType;
 import com.inttra.mercury.networkparticipant.model.NetworkFunctionIdentifierUpdate;
 import com.inttra.mercury.networkparticipant.model.export.NetworkParticipantDetails;
+import com.inttra.mercury.networkparticipant.Utils.NetworkParticipantConstants;
 import com.inttra.mercury.networkparticipant.persistence.EntitlementsDao;
 import com.inttra.mercury.networkparticipant.persistence.GLVParticipantDao;
 import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
@@ -497,7 +498,10 @@ public class NetworkParticipantService {
 
     public List<Entitlement> getAllAvailableEntitlements() {
         List<Entitlement> entitlements = Optional.ofNullable(entitlementsDao.getAllEntitlements())
-                .orElse(Collections.emptyList());
+                .orElse(Collections.emptyList())
+                .stream()
+            .filter(e -> NetworkParticipantConstants.DEFAULT_VISIBLE_ENTITLEMENTS.contains(e.getModule()))
+                .collect(Collectors.toList());
         entitlements.forEach(entitlement -> entitlement.setSubModules(getAvailableSubModuleEntitlements(entitlement.getModule())));
         return entitlements;
     }

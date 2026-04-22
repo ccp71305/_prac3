@@ -1499,6 +1499,41 @@ public void deleteNetworkFunction_shouldCallDaoWithCorrectParameters() {
         verify(entitlementsDao, times(1)).getSubmodules(ModuleType.Booking);
     }
 
+    @Test
+    public void getAllAvailableEntitlements_shouldExcludeEntitlementsNotInDefaultVisibleList() {
+        List<Entitlement> allEntitlementsFromDb = Arrays.asList(
+            Entitlement.builder().module(ModuleType.Booking).build(),
+            Entitlement.builder().module(ModuleType.InternalSystems).build(),
+            Entitlement.builder().module(ModuleType.WebBL).build(),
+            Entitlement.builder().module(ModuleType.Network).build());
+        when(entitlementsDao.getAllEntitlements()).thenReturn(allEntitlementsFromDb);
+        when(entitlementsDao.getSubmodules(any(ModuleType.class))).thenReturn(Collections.emptyList());
+
+        List<Entitlement> result = networkParticipantService.getAllAvailableEntitlements();
+
+        Assert.assertNotNull(result);
+        Assert.assertEquals(2, result.size());
+        Assert.assertTrue(result.stream().anyMatch(e -> ModuleType.Booking.equals(e.getModule())));
+        Assert.assertTrue(result.stream().anyMatch(e -> ModuleType.Network.equals(e.getModule())));
+        Assert.assertFalse(result.stream().anyMatch(e -> ModuleType.InternalSystems.equals(e.getModule())));
+        Assert.assertFalse(result.stream().anyMatch(e -> ModuleType.WebBL.equals(e.getModule())));
+    }
+
+    @Test
+    public void getAllAvailableEntitlements_shouldReturnEmptyListWhenAllEntitlementsAreInternal() {
+        List<Entitlement> internalEntitlements = Arrays.asList(
+            Entitlement.builder().module(ModuleType.InternalSystems).build(),
+            Entitlement.builder().module(ModuleType.WebBL).build());
+        when(entitlementsDao.getAllEntitlements()).thenReturn(internalEntitlements);
+
+        List<Entitlement> result = networkParticipantService.getAllAvailableEntitlements();
+
+        Assert.assertNotNull(result);
+        Assert.assertTrue(result.isEmpty());
+        verify(entitlementsDao, times(1)).getAllEntitlements();
+        verify(entitlementsDao, times(0)).getSubmodules(any(ModuleType.class));
+    }
+
 
 
 }
