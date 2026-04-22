@@ -1,6 +1,7 @@
 package com.inttra.mercury.connections.service;
 
 import com.google.common.base.Strings;
+import com.inttra.mercury.audittrail.service.AuditTrailService;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.base.IntegrationTest;
@@ -94,7 +95,8 @@ public class CarrierConnectionServiceTest extends NetworkParticipantIntegrationT
     @Before
     public void setUp() throws Exception {
         networkParticipantService = new NetworkParticipantService(getInstance(NetworkParticipantDao.class),
-                mock(EntitlementsDao.class), mock(GLVParticipantDao.class), mock(IntegrationProfileService.class));
+                mock(EntitlementsDao.class), mock(GLVParticipantDao.class), mock(IntegrationProfileService.class),
+                mock(AuditTrailService.class));
         geographyService = new GeographyService(mock(GeographyDao.class), mock(SubdivisionDao.class),
                 getInstance(CountryDao.class), getInstance(CountrySearchService.class), mock(LocationDao.class));
         connectionsAuditTrailService = mock(ConnectionsAuditTrailService.class);

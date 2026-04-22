@@ -1,5 +1,6 @@
 package com.inttra.mercury.networkparticipant.service;
 
+import com.inttra.mercury.audittrail.service.AuditTrailService;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.connections.exceptions.ClientNotFoundException;
@@ -24,6 +25,7 @@ import com.inttra.mercury.networkparticipant.persistence.EntitlementsDao;
 import com.inttra.mercury.networkparticipant.persistence.GLVParticipantDao;
 import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
 import jakarta.ws.rs.core.Response;
+import org.mybatis.guice.transactional.Transactional;
 import org.junit.Assert;
 import org.junit.BeforeClass;
 import org.junit.Test;
@@ -55,6 +57,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.only;
 import static org.mockito.Mockito.times;
@@ -77,6 +80,9 @@ public class NetworkParticipantServiceTest {
 
     @Mock
     private IntegrationProfileService integrationProfileService;
+
+    @Mock
+    private AuditTrailService auditTrailService;
 
     @InjectMocks
     private NetworkParticipantService networkParticipantService;
@@ -874,6 +880,60 @@ public class NetworkParticipantServiceTest {
         }
     }
 
+    @Test
+    public void testAddSubModuleEntitlement_success_shouldPersistAuditAfterReload() {
+    NetworkParticipant networkParticipant = NetworkParticipant.builder().id(200).inttraCompanyId(802441).build();
+    InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+
+    given(networkParticipantDao.getNetworkParticipantById(eq(200))).willReturn(networkParticipant);
+    given(entitlementsDao.getAllSubmodules()).willReturn(Arrays.asList(SubModule.builder().id(1).module(ModuleType.ContainerEvent)
+        .subModule("PremiumVisibility")
+        .build()));
+    doAnswer(new Answer() {
+        @Override
+        public Object answer(InvocationOnMock invocation) throws Throwable {
+        SubModuleEntitlement subModuleEntitlement = invocation.getArgument(0);
+        subModuleEntitlement.setId(101);
+        return subModuleEntitlement;
+        }
+    }).when(entitlementsDao).insertSubModuleEntitlement(any(SubModuleEntitlement.class));
+    when(entitlementsDao.getSubModuleEntitlementById(101)).thenReturn(SubModuleEntitlement.builder()
+        .id(101)
+        .networkParticipantId(200)
+        .subModule("PremiumVisibility")
+        .submoduleId(1)
+        .build());
+
+    networkParticipantService.addSubModuleEntitlement(inttraPrincipal, ModuleType.ContainerEvent, SubModuleEntitlement.builder()
+        .subModule("PremiumVisibility")
+        .networkParticipantId(200)
+        .build());
+
+    InOrder order = inOrder(entitlementsDao, auditTrailService);
+    order.verify(entitlementsDao).getSubModuleEntitlementById(101);
+    order.verify(auditTrailService).addAuditTrail(any());
+    }
+
+    @Test
+    public void testDeleteSubModuleEntitlement_success_shouldPersistAuditBeforeDelete() {
+    InttraPrincipal inttraPrincipal = new InttraPrincipal();
+    inttraPrincipal.setId("12345");
+
+    when(entitlementsDao.getSubModuleEntitlementById(101)).thenReturn(SubModuleEntitlement.builder()
+        .id(101)
+        .networkParticipantId(200)
+        .submoduleId(1)
+        .subModule("PremiumVisibility")
+        .build());
+
+    networkParticipantService.deleteSubModuleEntitlement(inttraPrincipal, ModuleType.ContainerEvent, 101);
+
+    InOrder order = inOrder(entitlementsDao, auditTrailService);
+    order.verify(entitlementsDao).getSubModuleEntitlementById(101);
+    order.verify(auditTrailService).addAuditTrail(any());
+    order.verify(entitlementsDao).deleteSubModuleEntitlement(101);
+    }
+
     @Test(expected = NotFoundException.class)
     public void updateNetworkFunction_shouldThrowNotFoundWhenParticipantDoesNotExist() {
         // Arrange
@@ -1100,10 +1160,9 @@ public class NetworkParticipantServiceTest {
             .active(true)
             .build();
         NetworkFunctionIdentifierUpdate networkFunction2 = NetworkFunctionIdentifierUpdate.builder()
-                .functionCode(NetworkFunctionCodeType.Carrier_VO)
+            .functionCode(NetworkFunctionCodeType.Shipper)
                 .active(true)
                 .build();
-
         networkFunctions.add(networkFunction);
         networkFunctions.add(networkFunction2);
 
@@ -1120,25 +1179,25 @@ public class NetworkParticipantServiceTest {
         verifyNoMoreInteractions(networkParticipantDao);
     }
 
-@Test
-public void deleteNetworkFunction_shouldCallDaoWithCorrectParameters() {
+    @Test
+    public void deleteNetworkFunction_shouldCallDaoWithCorrectParameters() {
     // Arrange
     int networkParticipantId = 200;
     String functionCode = NetworkFunctionCodeType.Carrier_VO.name();
     NetworkParticipant networkParticipant = NetworkParticipant.builder()
-            .id(networkParticipantId)
-            .inttraCompanyId(802441)
-            .status("Active")
-            .build();
+        .id(networkParticipantId)
+        .inttraCompanyId(802441)
+        .status("Active")
+        .build();
 
     NetworkFunctionIdentifierUpdate networkFunction = NetworkFunctionIdentifierUpdate.builder()
-            .functionCode(NetworkFunctionCodeType.Carrier_VO)
-            .active(true)
-            .build();
+        .functionCode(NetworkFunctionCodeType.Carrier_VO)
+        .active(true)
+        .build();
     NetworkFunctionIdentifierUpdate networkFunction2 = NetworkFunctionIdentifierUpdate.builder()
-            .functionCode(NetworkFunctionCodeType.Shipper)
-            .active(true)
-            .build();
+        .functionCode(NetworkFunctionCodeType.Shipper)
+        .active(true)
+        .build();
     List<NetworkFunctionIdentifierUpdate> networkFunctions = new ArrayList<>();
     networkFunctions.add(networkFunction);
     networkFunctions.add(networkFunction2);
@@ -1150,7 +1209,6 @@ public void deleteNetworkFunction_shouldCallDaoWithCorrectParameters() {
     ArgumentCaptor<String> codeCaptor = ArgumentCaptor.forClass(String.class);
 
     // Act
-
     networkParticipantService.deleteNetworkFunction(networkParticipantId, functionCode);
 
     // Assert
@@ -1163,7 +1221,7 @@ public void deleteNetworkFunction_shouldCallDaoWithCorrectParameters() {
     Assert.assertEquals(functionCode, codeCaptor.getValue());
 
     verifyNoMoreInteractions(networkParticipantDao);
-}
+    }
 
     @Test(expected = WebApplicationException.class)
     public void deleteNetworkFunction_shouldFailWhenOnlyOneFunctionExists() {
@@ -1351,6 +1409,16 @@ public void deleteNetworkFunction_shouldCallDaoWithCorrectParameters() {
         verify(networkParticipantDao).deleteNetworkFunction(eq(networkParticipantId), eq(expectedFunctionCode));
     }
 
+    @Test
+    public void testSubModuleEntitlementMutationMethods_shouldBeTransactional() throws NoSuchMethodException {
+        assertThat(NetworkParticipantService.class
+                .getMethod("addSubModuleEntitlement", InttraPrincipal.class, ModuleType.class, SubModuleEntitlement.class)
+                .isAnnotationPresent(Transactional.class)).isTrue();
+        assertThat(NetworkParticipantService.class
+                .getMethod("deleteSubModuleEntitlement", InttraPrincipal.class, ModuleType.class, int.class)
+                .isAnnotationPresent(Transactional.class)).isTrue();
+    }
+
     @Test(expected = WebApplicationException.class)
     public void deleteNetworkFunction_shouldThrowExceptionForInvalidFunctionCodeAfterTrim() {
         // Arrange
@@ -1532,6 +1600,134 @@ public void deleteNetworkFunction_shouldCallDaoWithCorrectParameters() {
         Assert.assertTrue(result.isEmpty());
         verify(entitlementsDao, times(1)).getAllEntitlements();
         verify(entitlementsDao, times(0)).getSubmodules(any(ModuleType.class));
+    }
+
+    @Test
+    public void testAddSubModuleEntitlement_duplicate_shouldNotPersistAudit() {
+        NetworkParticipant networkParticipant = NetworkParticipant.builder().id(200).inttraCompanyId(802441).build();
+        InttraPrincipal inttraPrincipal = new InttraPrincipal();
+        inttraPrincipal.setId("12345");
+        List<SubModuleEntitlement> existingSubModules = Collections.singletonList(SubModuleEntitlement.builder()
+                .submoduleId(1)
+                .subModule("PremiumVisibility")
+                .build());
+
+        given(networkParticipantDao.getNetworkParticipantById(eq(200))).willReturn(networkParticipant);
+        given(entitlementsDao.getAllSubmodules()).willReturn(Arrays.asList(SubModule.builder().id(1).module(ModuleType.ContainerEvent)
+                .subModule("PremiumVisibility")
+                .build()));
+        given(entitlementsDao.getEntitlements(eq(200))).willReturn(Collections.singletonList(Entitlement.builder()
+                .networkParticipantId(200)
+                .module(ModuleType.ContainerEvent)
+                .build()));
+        given(entitlementsDao.getSubModuleEntitlements(eq(200), eq(ModuleType.ContainerEvent), eq(false))).willReturn(existingSubModules);
+
+        try {
+            networkParticipantService.addSubModuleEntitlement(inttraPrincipal, ModuleType.ContainerEvent, SubModuleEntitlement.builder()
+                    .subModule("PremiumVisibility")
+                    .networkParticipantId(200)
+                    .build());
+            Assert.fail("Expected IllegalArgumentException for duplicate submodule entitlement");
+        } catch (IllegalArgumentException ex) {
+            Assert.assertEquals("SubModule Entitlement is already present.", ex.getMessage());
+        }
+
+        verify(auditTrailService, times(0)).addAuditTrail(any());
+        verify(entitlementsDao, times(0)).insertSubModuleEntitlement(any(SubModuleEntitlement.class));
+    }
+
+    @Test
+    public void testAddSubModuleEntitlement_missingParentEntitlement_shouldNotPersistAudit() {
+        NetworkParticipant networkParticipant = NetworkParticipant.builder().id(200).inttraCompanyId(802441).build();
+        InttraPrincipal inttraPrincipal = new InttraPrincipal();
+        inttraPrincipal.setId("12345");
+
+        given(networkParticipantDao.getNetworkParticipantById(eq(200))).willReturn(networkParticipant);
+        given(entitlementsDao.getAllSubmodules()).willReturn(Arrays.asList(SubModule.builder().id(1).module(ModuleType.eInvoice)
+                .subModule("PremiumVisibility")
+                .build()));
+        given(entitlementsDao.getEntitlements(eq(200))).willReturn(Collections.emptyList());
+
+        try {
+            networkParticipantService.addSubModuleEntitlement(inttraPrincipal, ModuleType.eInvoice, SubModuleEntitlement.builder()
+                    .subModule("PremiumVisibility")
+                    .networkParticipantId(200)
+                    .build());
+            Assert.fail("Expected IllegalArgumentException for missing parent entitlement");
+        } catch (IllegalArgumentException ex) {
+            Assert.assertEquals("Entitlement must be first added.", ex.getMessage());
+        }
+
+        verify(auditTrailService, times(0)).addAuditTrail(any());
+        verify(entitlementsDao, times(0)).insertSubModuleEntitlement(any(SubModuleEntitlement.class));
+    }
+
+    @Test
+    public void testDeleteSubModuleEntitlement_notFound_shouldNotPersistAuditOrDelete() {
+        InttraPrincipal inttraPrincipal = new InttraPrincipal();
+        inttraPrincipal.setId("12345");
+        when(entitlementsDao.getSubModuleEntitlementById(999)).thenReturn(null);
+
+        try {
+            networkParticipantService.deleteSubModuleEntitlement(inttraPrincipal, ModuleType.ContainerEvent, 999);
+            Assert.fail("Expected NotFoundException for missing submodule entitlement");
+        } catch (NotFoundException ex) {
+            Assert.assertEquals("No SubModuleEntitlement was found", ex.getMessage());
+        }
+
+        verify(auditTrailService, times(0)).addAuditTrail(any());
+        verify(entitlementsDao, times(0)).deleteSubModuleEntitlement(anyInt());
+    }
+
+    @Test
+    public void testAddSubModuleEntitlement_auditFailure_shouldPropagateException() {
+        NetworkParticipant networkParticipant = NetworkParticipant.builder().id(200).inttraCompanyId(802441).build();
+        InttraPrincipal inttraPrincipal = new InttraPrincipal();
+        inttraPrincipal.setId("12345");
+
+        given(networkParticipantDao.getNetworkParticipantById(eq(200))).willReturn(networkParticipant);
+        given(entitlementsDao.getAllSubmodules()).willReturn(Arrays.asList(SubModule.builder().id(1).module(ModuleType.ContainerEvent)
+                .subModule("PremiumVisibility")
+                .build()));
+        doAnswer(new Answer() {
+            @Override
+            public Object answer(InvocationOnMock invocation) throws Throwable {
+                SubModuleEntitlement subModuleEntitlement = invocation.getArgument(0);
+                subModuleEntitlement.setId(101);
+                return subModuleEntitlement;
+            }
+        }).when(entitlementsDao).insertSubModuleEntitlement(any(SubModuleEntitlement.class));
+        when(entitlementsDao.getSubModuleEntitlementById(101)).thenReturn(SubModuleEntitlement.builder()
+                .id(101)
+                .networkParticipantId(200)
+                .subModule("PremiumVisibility")
+                .submoduleId(1)
+                .build());
+        doThrow(new RuntimeException("Audit failure")).when(auditTrailService).addAuditTrail(any());
+
+        try {
+            networkParticipantService.addSubModuleEntitlement(inttraPrincipal, ModuleType.ContainerEvent, SubModuleEntitlement.builder()
+                    .subModule("PremiumVisibility")
+                    .networkParticipantId(200)
+                    .build());
+            Assert.fail("Expected RuntimeException when audit persistence fails");
+        } catch (RuntimeException ex) {
+            Assert.assertEquals("Audit failure", ex.getMessage());
+        }
+
+        verify(entitlementsDao, times(1)).insertSubModuleEntitlement(any(SubModuleEntitlement.class));
+        verify(entitlementsDao, times(1)).getSubModuleEntitlementById(101);
+        verify(auditTrailService, times(1)).addAuditTrail(any());
+    }
+
+    @Test
+    public void testDeleteSubModuleEntitlement_legacyOverloadShouldBeRemoved() {
+        try {
+            NetworkParticipantService.class.getMethod("deleteSubModuleEntitlement", int.class);
+            Assert.fail("Expected legacy deleteSubModuleEntitlement(int) overload to be removed");
+        } catch (NoSuchMethodException expected) {
+            Assert.assertTrue(true);
+        }
     }
 
 

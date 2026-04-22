@@ -2,6 +2,9 @@ package com.inttra.mercury.networkparticipant.service;
 
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
+import com.inttra.mercury.audittrail.model.AuditTrail;
+import com.inttra.mercury.audittrail.model.EntityType;
+import com.inttra.mercury.audittrail.service.AuditTrailService;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.excel.impl.ExcelWriter;
 import com.inttra.mercury.excel.impl.ResultSheet;
@@ -41,6 +44,7 @@ import jakarta.ws.rs.NotFoundException;
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.Response;
 import jakarta.validation.constraints.NotNull;
+import org.mybatis.guice.transactional.Transactional;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
@@ -71,15 +75,18 @@ public class NetworkParticipantService {
     private final EntitlementsDao entitlementsDao;
     private final GLVParticipantDao glvParticipantDao;
     private final IntegrationProfileService integrationProfileService;
+    private final AuditTrailService auditTrailService;
 
     @Inject
     public NetworkParticipantService(NetworkParticipantDao networkParticipantDao, EntitlementsDao entitlementsDao,
                                      GLVParticipantDao glvParticipantDao,
-                                     IntegrationProfileService integrationProfileService) {
+                                     IntegrationProfileService integrationProfileService,
+                                     AuditTrailService auditTrailService) {
         this.networkParticipantDao = networkParticipantDao;
         this.entitlementsDao = entitlementsDao;
         this.glvParticipantDao = glvParticipantDao;
         this.integrationProfileService = integrationProfileService;
+        this.auditTrailService = auditTrailService;
     }
 
     public Optional<NetworkParticipant> findNetworkParticipant(final int inttraCompanyId) {
@@ -314,10 +321,14 @@ public class NetworkParticipantService {
         }
     }
 
+    @Transactional
     public SubModuleEntitlement addSubModuleEntitlement(InttraPrincipal loggedInUser, ModuleType moduleType, SubModuleEntitlement subModuleEntitlement) {
         subModuleEntitlement.setLastModifiedDate(new Date());
         subModuleEntitlement.setLastModifiedBy(loggedInUser.getId());
-        return addSubModuleEntitlement(moduleType, subModuleEntitlement, false);
+        SubModuleEntitlement persistedSubModuleEntitlement = addSubModuleEntitlement(moduleType, subModuleEntitlement, false);
+        auditTrailService.addAuditTrail(buildSubModuleEntitlementAuditTrail(loggedInUser, moduleType,
+                null, persistedSubModuleEntitlement));
+        return persistedSubModuleEntitlement;
     }
 
     private SubModuleEntitlement addSubModuleEntitlement(ModuleType moduleType, SubModuleEntitlement subModuleEntitlement, boolean ignoreIfFound) {
@@ -370,14 +381,43 @@ public class NetworkParticipantService {
         return entitlementsDao.getSubModuleEntitlementsForGlobalId(globalId, moduleType);
     }
 
-    public void deleteSubModuleEntitlement(int subModuleEntitlementId) {
-        getSubModuleEntitlementById(subModuleEntitlementId)
+    @Transactional
+    public void deleteSubModuleEntitlement(InttraPrincipal loggedInUser, ModuleType moduleType, int subModuleEntitlementId) {
+        SubModuleEntitlement subModuleEntitlement = getSubModuleEntitlementById(subModuleEntitlementId)
                 .orElseThrow(() -> new NotFoundException("No SubModuleEntitlement was found"));
+        auditTrailService.addAuditTrail(buildSubModuleEntitlementAuditTrail(loggedInUser, moduleType, subModuleEntitlement, null));
         entitlementsDao.deleteSubModuleEntitlement(subModuleEntitlementId);
     }
 
     public Optional<SubModuleEntitlement> getSubModuleEntitlementById(int subModuleEntitlementId) {
         return Optional.ofNullable(entitlementsDao.getSubModuleEntitlementById(subModuleEntitlementId));
+    }
+
+    private AuditTrail buildSubModuleEntitlementAuditTrail(InttraPrincipal loggedInUser, ModuleType moduleType,
+                                                           SubModuleEntitlement before, SubModuleEntitlement after) {
+        SubModuleEntitlement entitlementForAudit = after != null ? after : before;
+        NetworkParticipant previousEntity = NetworkParticipant.builder()
+            .id(entitlementForAudit.getNetworkParticipantId())
+            .build();
+        Map<String, Object> additionalInfo = new HashMap<>();
+        additionalInfo.put("action", after == null ? "DELETE" : "ADD");
+        additionalInfo.put("moduleType", moduleType.name());
+        additionalInfo.put("submoduleId", entitlementForAudit.getSubmoduleId());
+        additionalInfo.put("subModule", entitlementForAudit.getSubModule());
+        additionalInfo.put("globalParent", entitlementForAudit.isGlobalParent());
+
+        return AuditTrail.builder()
+                .type(NetworkParticipant.class)
+                .displayName(EntityType.NetworkParticipant.getTypeCode())
+                .entityId(String.valueOf(entitlementForAudit.getNetworkParticipantId()))
+                .attributeName(moduleType.name() + " Submodule Entitlement")
+                .previousValue(after == null ? entitlementForAudit.getSubModule() + " [" + entitlementForAudit.getSubmoduleId() + "]" : "")
+                .newValue(after == null ? "" : entitlementForAudit.getSubModule() + " [" + entitlementForAudit.getSubmoduleId() + "]")
+                .createdById(loggedInUser.getId())
+                .createdByName(loggedInUser.getName())
+                .previousEntity(previousEntity)
+                .additionalInfo(additionalInfo)
+                .build();
     }
 
     private void validateAndPrepSubModuleEntitlement(ModuleType moduleType, SubModuleEntitlement subModuleEntitlement) {
