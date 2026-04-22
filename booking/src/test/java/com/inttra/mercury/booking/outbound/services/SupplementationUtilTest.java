@@ -1,22 +1,34 @@
 package com.inttra.mercury.booking.outbound.services;
 
 import com.inttra.mercury.booking.TestSupport;
+import com.inttra.mercury.booking.common.event.EventGenerator;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
 import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
 import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
-import com.inttra.mercury.booking.model.*;
+import com.inttra.mercury.booking.model.Booking;
+import com.inttra.mercury.booking.model.BookingDetail;
+import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
+import com.inttra.mercury.booking.networkservices.subscription.model.Action;
+import com.inttra.mercury.booking.networkservices.subscription.model.ActionType;
+import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.util.CollectionSupport;
 import org.junit.jupiter.api.Assertions;
 import org.mockito.Mockito;
 import org.testng.annotations.Test;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 public class SupplementationUtilTest {
     
@@ -233,5 +245,228 @@ public class SupplementationUtilTest {
 
         Assertions.assertEquals(expectedReferences, decline.getReferences());
 
+    }
+
+    // --- Tests for populateSubscriptionTokens ---
+
+    @Test
+    public void testPopulateSubscriptionTokens_allFieldsPopulated() {
+        Booking booking = Mockito.mock(Booking.class);
+        Subscription subscription = Mockito.mock(Subscription.class);
+        Action action = Mockito.mock(Action.class);
+
+        when(subscription.getHashKey()).thenReturn("HASH-001");
+        when(subscription.getInttraCompanyId()).thenReturn(12345);
+        when(subscription.getActions()).thenReturn(Collections.singletonList(action));
+        when(action.getActionType()).thenReturn(ActionType.EDI);
+        when(booking.getCarrierReferenceNumber()).thenReturn("CR-123");
+        when(booking.getInttraReferenceNumber()).thenReturn("IR-456");
+
+        Map<String, String> result = SupplementationUtil.populateSubscriptionTokens(booking, subscription);
+
+        Assertions.assertEquals("HASH-001", result.get(EventGenerator.TOKEN_SUBSCRIPTION));
+        Assertions.assertEquals("12345", result.get(EventGenerator.TOKEN_SUBSCRIPTION_COMPANY_ID));
+        Assertions.assertEquals("CR-123", result.get(EventGenerator.TOKEN_CARRIER_REF));
+        Assertions.assertEquals("IR-456", result.get(EventGenerator.TOKEN_INTTRA_REFERENCE_NUMBER));
+        Assertions.assertEquals("EDI", result.get(EventGenerator.TOKEN_SUBSCRIPTION_ACTIONS));
+    }
+
+    @Test
+    public void testPopulateSubscriptionTokens_nullBooking() {
+        Subscription subscription = Mockito.mock(Subscription.class);
+
+        when(subscription.getHashKey()).thenReturn("HASH-002");
+        when(subscription.getInttraCompanyId()).thenReturn(99999);
+        when(subscription.getActions()).thenReturn(null);
+
+        Map<String, String> result = SupplementationUtil.populateSubscriptionTokens(null, subscription);
+
+        Assertions.assertEquals("HASH-002", result.get(EventGenerator.TOKEN_SUBSCRIPTION));
+        Assertions.assertEquals("99999", result.get(EventGenerator.TOKEN_SUBSCRIPTION_COMPANY_ID));
+        Assertions.assertNull(result.get(EventGenerator.TOKEN_CARRIER_REF));
+        Assertions.assertNull(result.get(EventGenerator.TOKEN_INTTRA_REFERENCE_NUMBER));
+        Assertions.assertNull(result.get(EventGenerator.TOKEN_SUBSCRIPTION_ACTIONS));
+    }
+
+    @Test
+    public void testPopulateSubscriptionTokens_bookingWithBlankCarrierRef() {
+        Booking booking = Mockito.mock(Booking.class);
+        Subscription subscription = Mockito.mock(Subscription.class);
+
+        when(subscription.getHashKey()).thenReturn("HASH-003");
+        when(subscription.getInttraCompanyId()).thenReturn(100);
+        when(subscription.getActions()).thenReturn(null);
+        when(booking.getCarrierReferenceNumber()).thenReturn("");
+        when(booking.getInttraReferenceNumber()).thenReturn("IR-789");
+
+        Map<String, String> result = SupplementationUtil.populateSubscriptionTokens(booking, subscription);
+
+        Assertions.assertNull(result.get(EventGenerator.TOKEN_CARRIER_REF));
+        Assertions.assertEquals("IR-789", result.get(EventGenerator.TOKEN_INTTRA_REFERENCE_NUMBER));
+    }
+
+    @Test
+    public void testPopulateSubscriptionTokens_bookingWithBlankInttraRef() {
+        Booking booking = Mockito.mock(Booking.class);
+        Subscription subscription = Mockito.mock(Subscription.class);
+
+        when(subscription.getHashKey()).thenReturn("HASH-004");
+        when(subscription.getInttraCompanyId()).thenReturn(200);
+        when(subscription.getActions()).thenReturn(null);
+        when(booking.getCarrierReferenceNumber()).thenReturn("CR-ABC");
+        when(booking.getInttraReferenceNumber()).thenReturn("  ");
+
+        Map<String, String> result = SupplementationUtil.populateSubscriptionTokens(booking, subscription);
+
+        Assertions.assertEquals("CR-ABC", result.get(EventGenerator.TOKEN_CARRIER_REF));
+        Assertions.assertNull(result.get(EventGenerator.TOKEN_INTTRA_REFERENCE_NUMBER));
+    }
+
+    @Test
+    public void testPopulateSubscriptionTokens_bookingWithNullCarrierAndInttraRef() {
+        Booking booking = Mockito.mock(Booking.class);
+        Subscription subscription = Mockito.mock(Subscription.class);
+
+        when(subscription.getHashKey()).thenReturn("HASH-005");
+        when(subscription.getInttraCompanyId()).thenReturn(300);
+        when(subscription.getActions()).thenReturn(null);
+        when(booking.getCarrierReferenceNumber()).thenReturn(null);
+        when(booking.getInttraReferenceNumber()).thenReturn(null);
+
+        Map<String, String> result = SupplementationUtil.populateSubscriptionTokens(booking, subscription);
+
+        Assertions.assertNull(result.get(EventGenerator.TOKEN_CARRIER_REF));
+        Assertions.assertNull(result.get(EventGenerator.TOKEN_INTTRA_REFERENCE_NUMBER));
+    }
+
+    @Test
+    public void testPopulateSubscriptionTokens_nullActionsOnSubscription() {
+        Booking booking = Mockito.mock(Booking.class);
+        Subscription subscription = Mockito.mock(Subscription.class);
+
+        when(subscription.getHashKey()).thenReturn("HASH-006");
+        when(subscription.getInttraCompanyId()).thenReturn(400);
+        when(subscription.getActions()).thenReturn(null);
+        when(booking.getCarrierReferenceNumber()).thenReturn("CR-X");
+        when(booking.getInttraReferenceNumber()).thenReturn("IR-X");
+
+        Map<String, String> result = SupplementationUtil.populateSubscriptionTokens(booking, subscription);
+
+        Assertions.assertNull(result.get(EventGenerator.TOKEN_SUBSCRIPTION_ACTIONS));
+    }
+
+    @Test
+    public void testPopulateSubscriptionTokens_emptyActionsList() {
+        Booking booking = Mockito.mock(Booking.class);
+        Subscription subscription = Mockito.mock(Subscription.class);
+
+        when(subscription.getHashKey()).thenReturn("HASH-007");
+        when(subscription.getInttraCompanyId()).thenReturn(500);
+        when(subscription.getActions()).thenReturn(Collections.emptyList());
+        when(booking.getCarrierReferenceNumber()).thenReturn("CR-Y");
+        when(booking.getInttraReferenceNumber()).thenReturn("IR-Y");
+
+        Map<String, String> result = SupplementationUtil.populateSubscriptionTokens(booking, subscription);
+
+        Assertions.assertEquals("", result.get(EventGenerator.TOKEN_SUBSCRIPTION_ACTIONS));
+    }
+
+    @Test
+    public void testPopulateSubscriptionTokens_actionsWithNullActionType() {
+        Booking booking = Mockito.mock(Booking.class);
+        Subscription subscription = Mockito.mock(Subscription.class);
+        Action action = Mockito.mock(Action.class);
+
+        when(subscription.getHashKey()).thenReturn("HASH-008");
+        when(subscription.getInttraCompanyId()).thenReturn(600);
+        when(subscription.getActions()).thenReturn(Collections.singletonList(action));
+        when(action.getActionType()).thenReturn(null);
+        when(booking.getCarrierReferenceNumber()).thenReturn("CR-Z");
+        when(booking.getInttraReferenceNumber()).thenReturn("IR-Z");
+
+        Map<String, String> result = SupplementationUtil.populateSubscriptionTokens(booking, subscription);
+
+        Assertions.assertEquals("", result.get(EventGenerator.TOKEN_SUBSCRIPTION_ACTIONS));
+    }
+
+    @Test
+    public void testPopulateSubscriptionTokens_actionsWithNullActionInList() {
+        Booking booking = Mockito.mock(Booking.class);
+        Subscription subscription = Mockito.mock(Subscription.class);
+
+        List<Action> actions = new ArrayList<>();
+        actions.add(null);
+
+        when(subscription.getHashKey()).thenReturn("HASH-009");
+        when(subscription.getInttraCompanyId()).thenReturn(700);
+        when(subscription.getActions()).thenReturn(actions);
+        when(booking.getCarrierReferenceNumber()).thenReturn("CR-W");
+        when(booking.getInttraReferenceNumber()).thenReturn("IR-W");
+
+        Map<String, String> result = SupplementationUtil.populateSubscriptionTokens(booking, subscription);
+
+        Assertions.assertEquals("", result.get(EventGenerator.TOKEN_SUBSCRIPTION_ACTIONS));
+    }
+
+    @Test
+    public void testPopulateSubscriptionTokens_multipleActionsJoinedWithComma() {
+        Booking booking = Mockito.mock(Booking.class);
+        Subscription subscription = Mockito.mock(Subscription.class);
+        Action action1 = Mockito.mock(Action.class);
+        Action action2 = Mockito.mock(Action.class);
+        Action action3 = Mockito.mock(Action.class);
+
+        when(subscription.getHashKey()).thenReturn("HASH-010");
+        when(subscription.getInttraCompanyId()).thenReturn(800);
+        when(subscription.getActions()).thenReturn(Arrays.asList(action1, action2, action3));
+        when(action1.getActionType()).thenReturn(ActionType.EDI);
+        when(action2.getActionType()).thenReturn(ActionType.EMAIL);
+        when(action3.getActionType()).thenReturn(ActionType.WEBHOOK);
+        when(booking.getCarrierReferenceNumber()).thenReturn("CR-M");
+        when(booking.getInttraReferenceNumber()).thenReturn("IR-M");
+
+        Map<String, String> result = SupplementationUtil.populateSubscriptionTokens(booking, subscription);
+
+        Assertions.assertEquals("EDI, EMAIL, WEBHOOK", result.get(EventGenerator.TOKEN_SUBSCRIPTION_ACTIONS));
+    }
+
+    @Test
+    public void testPopulateSubscriptionTokens_mixedValidAndNullActions() {
+        Booking booking = Mockito.mock(Booking.class);
+        Subscription subscription = Mockito.mock(Subscription.class);
+        Action validAction = Mockito.mock(Action.class);
+        Action nullTypeAction = Mockito.mock(Action.class);
+
+        List<Action> actions = new ArrayList<>();
+        actions.add(validAction);
+        actions.add(null);
+        actions.add(nullTypeAction);
+
+        when(subscription.getHashKey()).thenReturn("HASH-011");
+        when(subscription.getInttraCompanyId()).thenReturn(900);
+        when(subscription.getActions()).thenReturn(actions);
+        when(validAction.getActionType()).thenReturn(ActionType.SQS);
+        when(nullTypeAction.getActionType()).thenReturn(null);
+        when(booking.getCarrierReferenceNumber()).thenReturn("CR-N");
+        when(booking.getInttraReferenceNumber()).thenReturn("IR-N");
+
+        Map<String, String> result = SupplementationUtil.populateSubscriptionTokens(booking, subscription);
+
+        Assertions.assertEquals("SQS", result.get(EventGenerator.TOKEN_SUBSCRIPTION_ACTIONS));
+    }
+
+    @Test
+    public void testPopulateSubscriptionTokens_alwaysContainsSubscriptionAndCompanyId() {
+        Subscription subscription = Mockito.mock(Subscription.class);
+
+        when(subscription.getHashKey()).thenReturn("HASH-012");
+        when(subscription.getInttraCompanyId()).thenReturn(1010);
+        when(subscription.getActions()).thenReturn(null);
+
+        Map<String, String> result = SupplementationUtil.populateSubscriptionTokens(null, subscription);
+
+        Assertions.assertTrue(result.containsKey(EventGenerator.TOKEN_SUBSCRIPTION));
+        Assertions.assertTrue(result.containsKey(EventGenerator.TOKEN_SUBSCRIPTION_COMPANY_ID));
+        Assertions.assertEquals(2, result.size());
     }
 }
