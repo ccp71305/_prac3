@@ -153,7 +153,7 @@ externalMenuLinks:
   # Dedicated menu-link configuration (decoupled from SAML consumer service endpoints).
   # Keep menu navigation URLs here.
   - serviceName: blume
-    serviceUrl: https://test-apps.blumesolutions.com/cas/login?client_name=INTTRA
+    serviceUrl: https://test-apps.blumesolutions.com/cas/login?service=https%3A%2F%2Ftest-apps.blumesolutions.com%2Fblume-home&client_id=INTTRA
 
 accuityConfig:
   accuityURL: https://uat.compliance-link.com/ComplianceLinkWS/services/FilterService
