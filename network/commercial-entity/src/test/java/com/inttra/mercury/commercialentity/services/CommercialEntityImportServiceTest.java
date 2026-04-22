@@ -424,6 +424,29 @@ class CommercialEntityImportServiceTest {
         assertTrue(ex.getMessage().contains("already mapped to another"));
     }
 
+    @Test
+    void validateBulk_existingEntity_passesWhenNetworkParticipantsNull() {
+        CommercialEntity existing = new CommercialEntity();
+        existing.setId(10);
+        existing.setAddresses(Collections.emptyList());
+        existing.setContacts(Collections.emptyList());
+        existing.setContracts(Collections.emptyList());
+        existing.setNetworkParticipants(Collections.emptyList());
+
+        CommercialEntity entity = new CommercialEntity();
+        entity.setId(10);
+        entity.setAddresses(Collections.emptyList());
+        entity.setContacts(Collections.emptyList());
+        entity.setContracts(Collections.emptyList());
+        entity.setNetworkParticipants(null);
+
+        when(commercialEntityDao.getCommercialEntity(10)).thenReturn(existing);
+
+        service.validateBulkImportCommercialEntity(entity);
+
+        verify(commercialEntityValidationHelper).validateCommercialEntity(entity);
+    }
+
     // -------------------------------------------------------------------------
     // bulkMapCommercialEntityNetworkParticipants
     // -------------------------------------------------------------------------
