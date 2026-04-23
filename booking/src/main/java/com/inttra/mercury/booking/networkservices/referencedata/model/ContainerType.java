@@ -61,7 +61,7 @@ public class ContainerType {
 
     private double teu;
 
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
+    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", timezone = "UTC")
     @JsonDeserialize(using = FlexibleDateDeserializer.class)
     private Date lastModifiedDateUtc;
 

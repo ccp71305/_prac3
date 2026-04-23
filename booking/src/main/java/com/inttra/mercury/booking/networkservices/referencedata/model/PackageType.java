@@ -1,6 +1,8 @@
 package com.inttra.mercury.booking.networkservices.referencedata.model;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.inttra.mercury.booking.networkservices.Status;
 import java.util.Date;
 import lombok.AllArgsConstructor;
@@ -31,6 +33,8 @@ public class PackageType {
 
     private Status statusCode;
 
+    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", timezone = "UTC")
+    @JsonDeserialize(using = FlexibleDateDeserializer.class)
     private Date lastModifiedDateUtc;
 
     private String lastModifiedBy;

@@ -57,13 +57,31 @@ class FlexibleDateDeserializerTest {
     }
 
     @Test
-    void shouldSerializeInCanonicalFormat() throws Exception {
+    void shouldSerializeInIsoFormatForSdkV1Compatibility() throws Exception {
         ContainerType ct = ContainerType.builder()
                 .lastModifiedDateUtc(new Date(1607450820000L))
                 .build();
         String json = mapper.writeValueAsString(ct);
-        // @JsonFormat serialization should write "yyyy-MM-dd HH:mm:ss"
-        assertThat(json).contains("2020-12-08 18:07:00");
+        // @JsonFormat serialization should write ISO format matching SDK v1 DateUtils.formatISO8601Date()
+        // This is required for visibility module (SDK v1) backward compatibility
+        assertThat(json).contains("2020-12-08T18:07:00.000Z");
+    }
+
+    @Test
+    void shouldDeserializeEpochMillis() throws Exception {
+        // Network API returns lastModifiedDateUtc as epoch millis (e.g. 1528891200000 = 2018-06-13T12:00:00Z)
+        String json = "{\"lastModifiedDateUtc\":\"1528891200000\"}";
+        ContainerType ct = mapper.readValue(json, ContainerType.class);
+        assertThat(ct.getLastModifiedDateUtc()).isNotNull();
+        assertThat(ct.getLastModifiedDateUtc().getTime()).isEqualTo(1528891200000L);
+    }
+
+    @Test
+    void shouldDeserializeEpochMillisForPackageType() throws Exception {
+        String json = "{\"lastModifiedDateUtc\":\"1528891200000\"}";
+        PackageType pt = mapper.readValue(json, PackageType.class);
+        assertThat(pt.getLastModifiedDateUtc()).isNotNull();
+        assertThat(pt.getLastModifiedDateUtc().getTime()).isEqualTo(1528891200000L);
     }
 
     @Test

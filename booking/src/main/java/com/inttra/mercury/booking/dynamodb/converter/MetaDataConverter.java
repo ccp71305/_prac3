@@ -1,11 +1,13 @@
 package com.inttra.mercury.booking.dynamodb.converter;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import com.fasterxml.jackson.datatype.jsr310.deser.LocalDateTimeDeserializer;
 import com.inttra.mercury.booking.dynamodb.FlexibleLocalDateTimeDeserializer;
 import com.inttra.mercury.booking.util.MetaData;
 import software.amazon.awssdk.enhanced.dynamodb.AttributeConverter;
@@ -13,6 +15,7 @@ import software.amazon.awssdk.enhanced.dynamodb.AttributeValueType;
 import software.amazon.awssdk.enhanced.dynamodb.EnhancedType;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 
+import java.time.LocalDateTime;
 import java.util.Map;
 
 /**
@@ -30,7 +33,26 @@ public final class MetaDataConverter implements AttributeConverter<MetaData> {
         mapper.registerModule(javaTimeModule);
         mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
         mapper.configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false);
+        // MixIn overrides @JsonFormat on MetaData.timestamp to use ISO T-separator format
+        // for DynamoDB storage, ensuring backward compatibility with visibility SDK v1
+        // which reads timestamps using DateTimeFormatter.ISO_DATE_TIME.
+        // The class-level @JsonFormat(pattern="yyyy-MM-dd HH:mm:ss.SS") is used for SQS
+        // serialization (via Json.toJsonString) to maintain compat with transformer/distributor.
+        mapper.addMixIn(MetaData.class, MetaDataDynamoDbMixIn.class);
         return mapper;
+    }
+
+    /**
+     * Jackson MixIn that overrides MetaData.timestamp serialization format for DynamoDB storage.
+     * Uses {@code shape = STRING} which delegates to JavaTimeModule's default ISO serializer,
+     * producing ISO T-separator format (e.g. "2020-04-14T10:21:53.78").
+     * This is needed because the class-level annotation uses space-separator format for SQS compat.
+     */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    abstract static class MetaDataDynamoDbMixIn {
+        @JsonFormat(shape = JsonFormat.Shape.STRING)
+        @JsonDeserialize(using = FlexibleLocalDateTimeDeserializer.class)
+        abstract LocalDateTime getTimestamp();
     }
 
     @Override

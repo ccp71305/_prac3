@@ -40,7 +40,7 @@ public class MetaData implements WorkflowAware {
     private String fileName;
     private String component;
     private String exitStatus;
-    @JsonFormat(shape = JsonFormat.Shape.STRING)
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss.SS")
     @JsonDeserialize(using = FlexibleLocalDateTimeDeserializer.class)
     private LocalDateTime timestamp;
     @Singular
