@@ -30,7 +30,7 @@ import java.util.Map;
 public class MarfretClient extends ExternalClient {
     public static final String SERVICE_CONFIG_NAME = "marfret";
     public static final String PIN = "pin";
-    public static final String WEEKSOUT = "weeksout";
+    public static final String WEEKSOUT = "weeksOut";
     public static final String SCAC = "scac";
 
     public static final String PAST_DATE = "pastDate";
