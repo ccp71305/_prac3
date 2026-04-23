@@ -786,11 +786,11 @@ class NetworkParticipantResourceUnitTest {
     @Test
     @DisplayName("deleteSubModuleEntitlement - Success")
     void testDeleteSubModuleEntitlement_Success() {
-        doNothing().when(networkParticipantService).deleteSubModuleEntitlement(1);
+        doNothing().when(networkParticipantService).deleteSubModuleEntitlement(principal, ModuleType.Booking, 1);
 
         resourceUnderTest.deleteSubModuleEntitlement(securityContext, ModuleType.Booking, 1);
 
-        verify(networkParticipantService).deleteSubModuleEntitlement(1);
+        verify(networkParticipantService).deleteSubModuleEntitlement(principal, ModuleType.Booking, 1);
     }
 
     // ==================== POST /reference/participants/{id}/module/migrate ====================
@@ -1348,4 +1348,14 @@ class NetworkParticipantResourceUnitTest {
         assertEquals("Service failure", exception.getMessage());
         verify(networkParticipantService, times(1)).getAllAvailableEntitlements();
     }
+
+        @Test
+        @DisplayName("deleteSubModuleEntitlement - Delegates principal and module")
+        void testDeleteSubModuleEntitlement_DelegatesPrincipalAndModule() {
+                doNothing().when(networkParticipantService).deleteSubModuleEntitlement(principal, ModuleType.Booking, 1);
+
+                resourceUnderTest.deleteSubModuleEntitlement(securityContext, ModuleType.Booking, 1);
+
+                verify(networkParticipantService).deleteSubModuleEntitlement(principal, ModuleType.Booking, 1);
+        }
 }

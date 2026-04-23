@@ -1,5 +1,6 @@
 package com.inttra.mercury.providers.common.service;
 
+import com.inttra.mercury.audittrail.service.AuditTrailService;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
 import com.inttra.mercury.carrierservice.persistence.CountryToContinentMapper;
@@ -67,7 +68,8 @@ public class ProviderConfigurationServiceTest {
         IntegrationProfileService integrationProfileService = mock(IntegrationProfileService.class);
         ProviderConfigurationDao providerConfigurationDao = databaseRule.getInstance(ProviderConfigurationDao.class);
 
-        networkParticipantService = new NetworkParticipantReadService(new NetworkParticipantService(networkParticipantDao, entitlementsDao, glvParticipantDao, integrationProfileService));
+        networkParticipantService = new NetworkParticipantReadService(new NetworkParticipantService(networkParticipantDao,
+            entitlementsDao, glvParticipantDao, integrationProfileService, mock(AuditTrailService.class)));
         providerConfigurationService = new ProviderConfigurationService(providerConfigurationDao, networkParticipantService);
 
     }

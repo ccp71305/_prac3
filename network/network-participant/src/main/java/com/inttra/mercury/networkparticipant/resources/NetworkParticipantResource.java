@@ -474,7 +474,7 @@ public class NetworkParticipantResource {
                                            @NotNull @Valid @PathParam("module") ModuleType moduleType,
                                            @Positive @Valid @PathParam("subModuleEntitlementId") int subModuleEntitlementId) {
         final InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
-        networkParticipantService.deleteSubModuleEntitlement(subModuleEntitlementId);
+        networkParticipantService.deleteSubModuleEntitlement(inttraPrincipal, moduleType, subModuleEntitlementId);
     }
 
     @POST

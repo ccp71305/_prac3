@@ -1,5 +1,9 @@
 package com.inttra.mercury.networkparticipant.resources;
 
+import com.inttra.mercury.audittrail.model.AuditTrail;
+import com.inttra.mercury.audittrail.model.AuditTrails;
+import com.inttra.mercury.audittrail.model.EntityType;
+import com.inttra.mercury.audittrail.service.AuditTrailService;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.base.IntegrationTest;
 import com.inttra.mercury.base.NetworkParticipantIntegrationTestBase;
@@ -16,6 +20,7 @@ import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantSearchAttributes;
 import com.inttra.mercury.networkparticipant.model.ParticipantModule;
+import com.inttra.mercury.networkparticipant.model.SubModuleEntitlement;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
 import org.junit.AfterClass;
 import org.junit.Assert;
@@ -53,6 +58,7 @@ public class NetworkParticipantResourceTest extends NetworkParticipantIntegratio
 
     private static NetworkParticipantResource instance;
     private static IntegrationProfileResource ipResource;
+    private static AuditTrailService auditTrailService;
 
     private static List<Integer> npIds = null;
 
@@ -62,6 +68,7 @@ public class NetworkParticipantResourceTest extends NetworkParticipantIntegratio
     public static void before() {
         instance = getInstance(NetworkParticipantResource.class);
         ipResource = getInstance(IntegrationProfileResource.class);
+        auditTrailService = getInstance(AuditTrailService.class);
         ipResource.addIntegrationProfile(IntegrationProfile.builder().networkParticipantId(200)
                 .integrationProfileAttributes(Collections.singletonList(IntegrationProfileAttribute.builder()
                         .code("ediId")
@@ -424,6 +431,114 @@ public class NetworkParticipantResourceTest extends NetworkParticipantIntegratio
         } catch (IllegalArgumentException ex) {
             // this is expected
         }
+    }
+
+    @Test
+    public void addSubModuleEntitlement_shouldPersistReadableAuditTrail() {
+        SecurityContext auditSecurityContext = mock(SecurityContext.class);
+        User auditUser = User.builder().userId(123098).loginName("audit-user").build();
+        when(auditSecurityContext.getUserPrincipal()).thenReturn(auditUser);
+        when(auditSecurityContext.isUserInRole("NETWORK_ADMIN")).thenReturn(true);
+
+        NetworkParticipant networkParticipant = instance.addNetworkParticipant(auditSecurityContext,
+                buildNetworkParticipant("Submodule Audit Add", false));
+        npIds.add(networkParticipant.getId());
+
+        instance.addEntitlement(Entitlement.builder()
+                .networkParticipantId(networkParticipant.getId())
+                .module(ModuleType.ContainerEvent)
+                .effectiveEndDateUtc(new java.util.Date())
+                .build());
+
+        SubModuleEntitlement createdSubModuleEntitlement = instance.addSubModuleEntitlement(auditSecurityContext,
+                ModuleType.ContainerEvent,
+                SubModuleEntitlement.builder()
+                        .networkParticipantId(networkParticipant.getId())
+                        .subModule("PremiumVisibility")
+                        .build());
+
+        Assert.assertNotNull(createdSubModuleEntitlement);
+
+        AuditTrails auditTrails = auditTrailService.findAuditTrails(EntityType.NetworkParticipant,
+                String.valueOf(networkParticipant.getId()), 20, 0);
+
+        Assert.assertNotNull(auditTrails);
+        Assert.assertNotNull(auditTrails.getResults());
+        Assert.assertFalse(auditTrails.getResults().isEmpty());
+
+        AuditTrail auditTrail = auditTrails.getResults().stream()
+                .filter(result -> "ContainerEvent Submodule Entitlement".equals(result.getAttributeName()))
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("Expected submodule entitlement audit trail entry"));
+
+        Assert.assertEquals(String.valueOf(networkParticipant.getId()), auditTrail.getEntityId());
+        Assert.assertEquals("PremiumVisibility [1]", auditTrail.getNewValue());
+        Assert.assertEquals("123098", auditTrail.getCreatedById());
+        Assert.assertNotNull(auditTrail.getAdditionalInfo());
+        Assert.assertEquals("ADD", auditTrail.getAdditionalInfo().get("action"));
+        Assert.assertEquals("ContainerEvent", auditTrail.getAdditionalInfo().get("moduleType"));
+        Assert.assertEquals("1", String.valueOf(auditTrail.getAdditionalInfo().get("submoduleId")));
+        Assert.assertEquals("PremiumVisibility", auditTrail.getAdditionalInfo().get("subModule"));
+        Assert.assertTrue(auditTrail.getPreviousEntity() instanceof NetworkParticipant);
+        NetworkParticipant previousEntity = (NetworkParticipant) auditTrail.getPreviousEntity();
+        Assert.assertEquals(networkParticipant.getId(), previousEntity.getId());
+
+        instance.deleteSubModuleEntitlement(auditSecurityContext, ModuleType.ContainerEvent,
+                createdSubModuleEntitlement.getId());
+    }
+
+    @Test
+    public void deleteSubModuleEntitlement_shouldPersistReadableAuditTrail() {
+        SecurityContext auditSecurityContext = mock(SecurityContext.class);
+        User auditUser = User.builder().userId(123099).loginName("delete-audit-user").build();
+        when(auditSecurityContext.getUserPrincipal()).thenReturn(auditUser);
+        when(auditSecurityContext.isUserInRole("NETWORK_ADMIN")).thenReturn(true);
+
+        NetworkParticipant networkParticipant = instance.addNetworkParticipant(auditSecurityContext,
+                buildNetworkParticipant("Submodule Audit Delete", false));
+        npIds.add(networkParticipant.getId());
+
+        instance.addEntitlement(Entitlement.builder()
+                .networkParticipantId(networkParticipant.getId())
+                .module(ModuleType.ContainerEvent)
+                .effectiveEndDateUtc(new java.util.Date())
+                .build());
+
+        SubModuleEntitlement createdSubModuleEntitlement = instance.addSubModuleEntitlement(auditSecurityContext,
+                ModuleType.ContainerEvent,
+                SubModuleEntitlement.builder()
+                        .networkParticipantId(networkParticipant.getId())
+                        .subModule("PremiumVisibility")
+                        .build());
+
+        instance.deleteSubModuleEntitlement(auditSecurityContext, ModuleType.ContainerEvent,
+                createdSubModuleEntitlement.getId());
+
+        AuditTrails auditTrails = auditTrailService.findAuditTrails(EntityType.NetworkParticipant,
+                String.valueOf(networkParticipant.getId()), 20, 0);
+
+        Assert.assertNotNull(auditTrails);
+        Assert.assertNotNull(auditTrails.getResults());
+        Assert.assertFalse(auditTrails.getResults().isEmpty());
+
+        AuditTrail auditTrail = auditTrails.getResults().stream()
+                .filter(result -> "ContainerEvent Submodule Entitlement".equals(result.getAttributeName()))
+                .filter(result -> "DELETE".equals(String.valueOf(result.getAdditionalInfo().get("action"))))
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("Expected delete submodule entitlement audit trail entry"));
+
+        Assert.assertEquals(String.valueOf(networkParticipant.getId()), auditTrail.getEntityId());
+        Assert.assertEquals("PremiumVisibility [1]", auditTrail.getPreviousValue());
+        Assert.assertEquals("", auditTrail.getNewValue());
+        Assert.assertEquals("123099", auditTrail.getCreatedById());
+        Assert.assertNotNull(auditTrail.getAdditionalInfo());
+        Assert.assertEquals("DELETE", auditTrail.getAdditionalInfo().get("action"));
+        Assert.assertEquals("ContainerEvent", auditTrail.getAdditionalInfo().get("moduleType"));
+        Assert.assertEquals("1", String.valueOf(auditTrail.getAdditionalInfo().get("submoduleId")));
+        Assert.assertEquals("PremiumVisibility", auditTrail.getAdditionalInfo().get("subModule"));
+                Assert.assertTrue(auditTrail.getPreviousEntity() instanceof NetworkParticipant);
+                NetworkParticipant previousEntity = (NetworkParticipant) auditTrail.getPreviousEntity();
+                Assert.assertEquals(networkParticipant.getId(), previousEntity.getId());
     }
 
 }
