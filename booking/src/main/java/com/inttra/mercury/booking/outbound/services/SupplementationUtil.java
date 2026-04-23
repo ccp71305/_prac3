@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.outbound.services;
 
+import com.inttra.mercury.booking.common.event.EventGenerator;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
 import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
@@ -17,11 +18,14 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.EquipmentReferenceTyp
 import com.inttra.mercury.booking.model.INTTRACommon.Types.EquipmentSizeCodeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
+import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -409,5 +413,27 @@ public class SupplementationUtil {
                 })
                 .forEach(equipment -> equipment.getEquipmentSizeCode().setSizeCodeType(RORO_BB_AGENCY_CODE));
         
+    }
+
+    public static Map<String, String> populateSubscriptionTokens(Booking booking, Subscription subscription) {
+        Map<String, String> subscriptionTokens = new HashMap<>();
+        subscriptionTokens.put(EventGenerator.TOKEN_SUBSCRIPTION, subscription.getHashKey());
+        subscriptionTokens.put(EventGenerator.TOKEN_SUBSCRIPTION_COMPANY_ID, String.valueOf(subscription.getInttraCompanyId()));
+        if(booking !=null){
+            if(StringUtils.isNotBlank(booking.getCarrierReferenceNumber())) {
+                subscriptionTokens.put(EventGenerator.TOKEN_CARRIER_REF, booking.getCarrierReferenceNumber());
+            }
+            if(StringUtils.isNotBlank(booking.getInttraReferenceNumber())){
+                subscriptionTokens.put(EventGenerator.TOKEN_INTTRA_REFERENCE_NUMBER, booking.getInttraReferenceNumber());
+            }
+        }
+        if(subscription.getActions() != null) {
+            String actions = subscription.getActions().stream()
+                    .filter(action -> action != null && action.getActionType() != null)
+                    .map(action -> action.getActionType().name())
+                    .collect(Collectors.joining(", "));
+            subscriptionTokens.put(EventGenerator.TOKEN_SUBSCRIPTION_ACTIONS, actions);
+        }
+        return subscriptionTokens;
     }
 }
