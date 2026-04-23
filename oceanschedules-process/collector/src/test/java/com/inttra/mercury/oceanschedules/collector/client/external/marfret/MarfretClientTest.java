@@ -170,13 +170,13 @@ class MarfretClientTest {
         // First call - pastDate (36 days back)
         assertEquals("test-pin-123", capturedParams.get(0).getFirst("pin"));
         assertEquals("MFUS", capturedParams.get(0).getFirst("scac"));
-        assertEquals("6", capturedParams.get(0).getFirst("weeksout"));
+        assertEquals("6", capturedParams.get(0).getFirst("weeksOut"));
         assertNotNull(capturedParams.get(0).getFirst("searchDate"));
 
         // Second call - currentDate (0 days back)
         assertEquals("test-pin-123", capturedParams.get(1).getFirst("pin"));
         assertEquals("MFUS", capturedParams.get(1).getFirst("scac"));
-        assertEquals("6", capturedParams.get(1).getFirst("weeksout"));
+        assertEquals("6", capturedParams.get(1).getFirst("weeksOut"));
         assertNotNull(capturedParams.get(1).getFirst("searchDate"));
     }
 
@@ -255,8 +255,8 @@ class MarfretClientTest {
         verify(apiClient, times(2)).get(eq("http://test.marfret.api.com"), any(MultivaluedMap.class), paramsCaptor.capture(), isNull(), any(GenericType.class));
 
         List<MultivaluedMap> capturedParams = paramsCaptor.getAllValues();
-        assertEquals("6", capturedParams.get(0).getFirst("weeksout"));
-        assertEquals("6", capturedParams.get(1).getFirst("weeksout"));
+        assertEquals("6", capturedParams.get(0).getFirst("weeksOut"));
+        assertEquals("6", capturedParams.get(1).getFirst("weeksOut"));
     }
 
     @Test
@@ -361,6 +361,43 @@ class MarfretClientTest {
         List<MultivaluedMap> capturedParams = paramsCaptor.getAllValues();
         assertEquals("MFUS", capturedParams.get(0).getFirst("scac"));
         assertEquals("MFUS", capturedParams.get(1).getFirst("scac"));
+    }
+
+    @Test
+    void testInvokeExternalApiQueryParamsAllCorrect() {
+        PortPair portPair = createPortPair();
+        LocalDate today = LocalDate.now();
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        List<Map<String, Object>> snapshots = new ArrayList<>();
+
+        when(apiClient.get(eq("http://test.marfret.api.com"), any(MultivaluedMap.class), any(MultivaluedMap.class), isNull(), any(GenericType.class)))
+                .thenAnswer(invocation -> {
+                    MultivaluedMap<String, Object> params = invocation.getArgument(2);
+                    // Snapshot values at call-time since the map is mutated across iterations
+                    Map<String, Object> snapshot = new HashMap<>();
+                    snapshot.put("pin", params.getFirst("pin"));
+                    snapshot.put("scac", params.getFirst("scac"));
+                    snapshot.put("weeksOut", params.getFirst("weeksOut"));
+                    snapshot.put("searchDate", params.getFirst("searchDate"));
+                    snapshots.add(snapshot);
+                    return Optional.of("{\"schedules\": []}");
+                });
+
+        marfretClient.invokeExternalApi(portPair);
+
+        assertEquals(2, snapshots.size());
+
+        // First call — pastDate (36 days back)
+        assertEquals("test-pin-123", snapshots.get(0).get("pin"));
+        assertEquals("MFUS", snapshots.get(0).get("scac"));
+        assertEquals("6", snapshots.get(0).get("weeksOut"));
+        assertEquals(today.minusDays(36).format(formatter), snapshots.get(0).get("searchDate"));
+
+        // Second call — currentDate
+        assertEquals("test-pin-123", snapshots.get(1).get("pin"));
+        assertEquals("MFUS", snapshots.get(1).get("scac"));
+        assertEquals("6", snapshots.get(1).get("weeksOut"));
+        assertEquals(today.format(formatter), snapshots.get(1).get("searchDate"));
     }
 
     // Helper method to create test PortPair
