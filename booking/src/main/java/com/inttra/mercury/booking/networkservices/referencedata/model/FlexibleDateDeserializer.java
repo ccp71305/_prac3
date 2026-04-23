@@ -28,6 +28,12 @@ public class FlexibleDateDeserializer extends JsonDeserializer<Date> {
     @Override
     public Date deserialize(JsonParser p, DeserializationContext ctxt) throws IOException {
         String dateStr = p.getText().trim();
+
+        // Handle epoch milliseconds (e.g. "1528891200000" returned by network API)
+        if (dateStr.matches("\\d+")) {
+            return new Date(Long.parseLong(dateStr));
+        }
+
         for (String format : FORMATS) {
             try {
                 SimpleDateFormat sdf = new SimpleDateFormat(format);
@@ -39,6 +45,6 @@ public class FlexibleDateDeserializer extends JsonDeserializer<Date> {
             }
         }
         throw new IOException("Cannot parse date: \"" + dateStr
-                + "\". Supported formats: yyyy-MM-dd HH:mm:ss, yyyy-MM-dd'T'HH:mm:ss.SSS'Z'");
+                + "\". Supported formats: epoch millis, yyyy-MM-dd HH:mm:ss, yyyy-MM-dd'T'HH:mm:ss.SSS'Z'");
     }
 }
