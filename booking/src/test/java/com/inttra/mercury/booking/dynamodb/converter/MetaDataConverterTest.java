@@ -84,6 +84,23 @@ class MetaDataConverterTest {
         }
 
         @Test
+        @DisplayName("should return null for non-S non-M attribute type")
+        void nonStringNonMapAttribute() {
+            AttributeValue av = AttributeValue.builder().n("123").build();
+            assertThat(converter.transformTo(av)).isNull();
+        }
+
+        @Test
+        @DisplayName("should throw IllegalArgumentException for invalid JSON string")
+        void invalidJsonString() {
+            AttributeValue av = AttributeValue.builder().s("{invalid json}").build();
+            org.assertj.core.api.Assertions.assertThatThrownBy(() -> converter.transformTo(av))
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessageContaining("Failed to deserialize MetaData from JSON")
+                    .hasCauseInstanceOf(com.fasterxml.jackson.core.JsonProcessingException.class);
+        }
+
+        @Test
         @DisplayName("should deserialize JSON to MetaData")
         void validJson() {
             String json = "{\"messageId\":\"msg-001\",\"workflowId\":\"wf-001\",\"bucket\":\"test-bucket\"}";
