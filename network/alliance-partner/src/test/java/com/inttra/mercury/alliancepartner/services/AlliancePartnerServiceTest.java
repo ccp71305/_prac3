@@ -533,11 +533,16 @@ class AlliancePartnerServiceTest {
         AlliancePartner existing = new AlliancePartner();
         existing.setId(12);
         existing.setAlliancePartnerType(AlliancePartnerType.RESELLER.getValue());
+        NetworkParticipant primaryNetworkParticipant = new NetworkParticipant();
+        primaryNetworkParticipant.setId(77);
+        existing.setNetworkParticipant(primaryNetworkParticipant);
 
         AlliancePartner refreshed = new AlliancePartner();
         refreshed.setId(12);
         refreshed.setAlliancePartnerType(AlliancePartnerType.INTERMEDIARY.getValue());
         when(alliancePartnerDao.getAlliancePartner(12)).thenReturn(existing);
+        when(alliancePartnerDao.findAlliancePartnerByNetworkParticipantIdAndType(77,
+            AlliancePartnerType.INTERMEDIARY.getValue())).thenReturn(null);
         when(alliancePartnerDao.editAlliancePartner(12, payload, "Test User")).thenReturn(refreshed);
 
         AlliancePartner actual = invokeEditAlliancePartner(12, payload, inttraPrincipal);
@@ -682,6 +687,34 @@ class AlliancePartnerServiceTest {
 
         assertEquals(400, exception.getResponse().getStatus());
         assertTrue(exception.getMessage().contains("No changes detected"));
+        verify(alliancePartnerDao, never()).editAlliancePartner(1, payload, null);
+    }
+
+    @Test
+    void editAlliancePartner_throwsWhenDuplicateAlliancePartnerExistsForType() {
+        AlliancePartner payload = new AlliancePartner();
+        payload.setId(1);
+        payload.setAlliancePartnerType("Intermediary");
+
+        AlliancePartner existing = new AlliancePartner();
+        existing.setId(1);
+        existing.setAlliancePartnerType(AlliancePartnerType.RESELLER.getValue());
+        NetworkParticipant primaryNetworkParticipant = new NetworkParticipant();
+        primaryNetworkParticipant.setId(77);
+        existing.setNetworkParticipant(primaryNetworkParticipant);
+
+        AlliancePartner duplicate = new AlliancePartner();
+        duplicate.setId(2);
+
+        when(alliancePartnerDao.getAlliancePartner(1)).thenReturn(existing);
+        when(alliancePartnerDao.findAlliancePartnerByNetworkParticipantIdAndType(77,
+                AlliancePartnerType.INTERMEDIARY.getValue())).thenReturn(duplicate);
+
+        WebApplicationException exception = assertThrows(WebApplicationException.class,
+                () -> invokeEditAlliancePartner(1, payload, inttraPrincipal));
+
+        assertEquals(400, exception.getResponse().getStatus());
+        assertTrue(exception.getMessage().contains("already exists"));
         verify(alliancePartnerDao, never()).editAlliancePartner(1, payload, null);
     }
 
