@@ -975,7 +975,7 @@ class CargoVisibilitySubscriptionPublisherTaskTest {
 
         Map<String, String> tokens = tokensCaptor.getValue();
         assertThat(tokens).containsEntry("Ignored", "true");
-        assertThat(tokens).containsEntry("reason", "No accepted subscription to cancel for decline");
+        assertThat(tokens).containsEntry("reason", "No accepted subscription to cancel for terminating state");
     }
 
     @Test
@@ -1339,7 +1339,7 @@ class CargoVisibilitySubscriptionPublisherTaskTest {
 
         Map<String, String> tokens = tokensCaptor.getValue();
         assertThat(tokens).containsEntry("Ignored", "true");
-        assertThat(tokens).containsEntry("reason", "No accepted subscription to cancel for decline");
+        assertThat(tokens).containsEntry("reason", "No accepted subscription to cancel for terminating state");
     }
 
     @Test
