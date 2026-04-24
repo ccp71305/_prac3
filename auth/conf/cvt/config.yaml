@@ -161,27 +161,6 @@ ptuiConfig:
   adminPassword: ${awsps:/inttra2/cvt/mercuryservices/delphiadmin/password}
   networkAuthURL: https://api-test.inttra.com/auth
 
-metrics:
-  frequency: 30 seconds                       # Default is 1 second.
-  reporters:
-    - type: datadog
-      host: https://app.datadoghq.com/api/  # Optional with UDP Transport
-      tags:
-        - auth:test            # Optional. Defaults to (empty)
-      useRegexFilters: true
-      includes:                             # Optional. Defaults to (all).
-        - io.dropwizard.jetty.MutableServletContextHandler.2xx-responses
-        - io.dropwizard.jetty.MutableServletContextHandler.4xx-responses
-        - io.dropwizard.jetty.MutableServletContextHandler.5xx-responses
-      expansions:
-        - COUNT
-        - P99
-      transport:
-        type: http
-        apiKey: 6e7a9baece7a210a6b377b816338620a
-        #connectTimeout: <duration>          # Optional. Default is 5 seconds
-        #socketTimeout: <duration>           # Optional. Default is 5 seconds
-
 xlogConfig:
   xlogServiceUrl: http://10.1.37.81:8180/xlog/services/xlogservice
   appSecurityKey: ${awsps:/inttra2/cvt/mercuryservices/delphiadmin/xlogservice/appsecuritykey}
