@@ -231,6 +231,20 @@ public class AlliancePartnerService {
             throw new WebApplicationException("No changes detected in AlliancePartnerType",
                     Response.Status.BAD_REQUEST);
         }
+
+        AlliancePartner duplicateAlliancePartner = alliancePartnerDao.findAlliancePartnerByNetworkParticipantIdAndType(
+            existingAlliancePartner.getNetworkParticipant().getId(),
+            alliancePartner.getAlliancePartnerType());
+        if (duplicateAlliancePartner != null
+            && (duplicateAlliancePartner.getId() == null
+                || !duplicateAlliancePartner.getId().equals(alliancePartnerId))) {
+            throw new WebApplicationException(
+                "An alliance partner already exists for Company "
+                    + existingAlliancePartner.getNetworkParticipant().getInttraCompanyId()
+                    + " with type " + alliancePartner.getAlliancePartnerType(),
+                Response.Status.BAD_REQUEST);
+        }
+
         AlliancePartner updatedAlliancePartner = alliancePartnerDao.editAlliancePartner(alliancePartnerId, alliancePartner,
             inttraPrincipal.calcFullName());
         auditTrailService.addAuditTrails(existingAlliancePartner.getAuditTrailsOnUpdate(inttraPrincipal, updatedAlliancePartner));
