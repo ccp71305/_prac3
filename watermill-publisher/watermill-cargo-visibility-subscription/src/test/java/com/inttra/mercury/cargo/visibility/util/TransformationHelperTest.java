@@ -4,6 +4,7 @@ import com.e2open.watermill.proto.logistics.CWReferenceType;
 import com.e2open.watermill.proto.logistics.CWTransportMode;
 import com.e2open.watermill.proto.logistics.CargowiseSubscription;
 import com.e2open.watermill.proto.logistics.INTTRACWSubscriptionRequestChangeEvent;
+import com.e2open.watermill.proto.logistics.MessageType;
 import com.e2open.watermill.proto.logistics.SubscriptionMessage;
 import com.e2open.watermill.proto.logistics.TransportLeg;
 import com.e2open.watermill.proto.logistics.TransportType;
@@ -15,6 +16,7 @@ import com.inttra.mercury.cargo.visibility.model.LocationDateType;
 import com.inttra.mercury.cargo.visibility.model.Reference;
 import com.inttra.mercury.cargo.visibility.model.ReferenceType;
 import com.inttra.mercury.cargo.visibility.model.TransportModeType;
+import com.inttra.mercury.cargo.visibility.model.SubscriptionState;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -1580,6 +1582,246 @@ class TransformationHelperTest {
         assertEquals(com.e2open.watermill.proto.logistics.ClientType.CLIENT_TYPE_UNRESTRICTED,
                 message.getClientType(),
                 "clientType should be populated even when other fields are null");
+    }
+
+    // ========================================
+    // SubscriptionReference for Cancellation Tests
+    // ========================================
+
+    @Test
+    @DisplayName("Should populate subscriptionReference in message when state is CANCELLED")
+    void shouldPopulateSubscriptionReferenceWhenStateCancelled() {
+        // Given - cancelled subscription with subscriptionReference
+        CargoVisibilitySubscription subscription = CargoVisibilitySubscription.builder()
+                .carrierName("TEST_CARRIER")
+                .carrierScac("SCAC")
+                .hashKey("hash-key-123")
+                .carrierBookingNumber("BKG12345")
+                .state(SubscriptionState.CANCELLED)
+                .subscriptionReference("SR-CANCEL-001")
+                .build();
+
+        // When
+        INTTRACWSubscriptionRequestChangeEvent request = TransformationHelper.buildSubscriptionRequest(subscription);
+
+        // Then
+        assertNotNull(request);
+        CargowiseSubscription visibilitySubscription = request.getUpserts(0);
+        SubscriptionMessage message = visibilitySubscription.getSubscription();
+        assertEquals(MessageType.MESSAGE_TYPE_SUBSCRIPTION_CANCELLED, message.getMessageType(),
+                "CANCELLED state should map to MESSAGE_TYPE_SUBSCRIPTION_CANCELLED");
+        assertEquals("SR-CANCEL-001", message.getSubscriptionReference(),
+                "subscriptionReference should be propagated for cancellation");
+    }
+
+    @Test
+    @DisplayName("Should not populate subscriptionReference when it is null")
+    void shouldNotPopulateSubscriptionReferenceWhenNull() {
+        // Given
+        CargoVisibilitySubscription subscription = CargoVisibilitySubscription.builder()
+                .carrierName("TEST_CARRIER")
+                .carrierScac("SCAC")
+                .hashKey("hash-key-123")
+                .carrierBookingNumber("BKG12345")
+                .state(SubscriptionState.CANCELLED)
+                .subscriptionReference(null)
+                .build();
+
+        // When
+        INTTRACWSubscriptionRequestChangeEvent request = TransformationHelper.buildSubscriptionRequest(subscription);
+
+        // Then
+        assertNotNull(request);
+        SubscriptionMessage message = request.getUpserts(0).getSubscription();
+        assertEquals(MessageType.MESSAGE_TYPE_SUBSCRIPTION_CANCELLED, message.getMessageType());
+        assertEquals("", message.getSubscriptionReference(),
+                "subscriptionReference should be empty when null");
+    }
+
+    @Test
+    @DisplayName("Should not populate subscriptionReference when it is blank")
+    void shouldNotPopulateSubscriptionReferenceWhenBlank() {
+        // Given
+        CargoVisibilitySubscription subscription = CargoVisibilitySubscription.builder()
+                .carrierName("TEST_CARRIER")
+                .carrierScac("SCAC")
+                .hashKey("hash-key-123")
+                .carrierBookingNumber("BKG12345")
+                .state(SubscriptionState.SUBMITTED)
+                .subscriptionReference("")
+                .build();
+
+        // When
+        INTTRACWSubscriptionRequestChangeEvent request = TransformationHelper.buildSubscriptionRequest(subscription);
+
+        // Then
+        assertNotNull(request);
+        SubscriptionMessage message = request.getUpserts(0).getSubscription();
+        assertEquals("", message.getSubscriptionReference(),
+                "subscriptionReference should be empty when blank");
+    }
+
+    @Test
+    @DisplayName("Should populate subscriptionReference for non-cancelled state when present")
+    void shouldPopulateSubscriptionReferenceForNonCancelledState() {
+        // Given - APPROVED subscription with subscriptionReference (accepted response)
+        CargoVisibilitySubscription subscription = CargoVisibilitySubscription.builder()
+                .carrierName("TEST_CARRIER")
+                .carrierScac("SCAC")
+                .hashKey("hash-key-123")
+                .carrierBookingNumber("BKG12345")
+                .state(SubscriptionState.APPROVED)
+                .subscriptionReference("SR-APPROVED-001")
+                .build();
+
+        // When
+        INTTRACWSubscriptionRequestChangeEvent request = TransformationHelper.buildSubscriptionRequest(subscription);
+
+        // Then
+        assertNotNull(request);
+        SubscriptionMessage message = request.getUpserts(0).getSubscription();
+        assertEquals(MessageType.MESSAGE_TYPE_SUBSCRIPTION_RESPONSE_ACKNOWLEDGED, message.getMessageType());
+        assertEquals("SR-APPROVED-001", message.getSubscriptionReference(),
+                "subscriptionReference should be populated when present regardless of state");
+    }
+
+    // ========================================
+    // MessageType Mapping Tests
+    // ========================================
+
+    @Test
+    @DisplayName("Should map all SubscriptionState values to correct MessageType")
+    void shouldMapAllSubscriptionStateValuesToCorrectMessageType() {
+        // Test SUBMITTED -> MESSAGE_TYPE_SUBSCRIPTION_REQUESTED
+        CargoVisibilitySubscription submitted = CargoVisibilitySubscription.builder()
+                .state(SubscriptionState.SUBMITTED)
+                .build();
+        assertEquals(MessageType.MESSAGE_TYPE_SUBSCRIPTION_REQUESTED,
+                TransformationHelper.buildSubscriptionRequest(submitted).getUpserts(0).getSubscription().getMessageType());
+
+        // Test APPROVED -> MESSAGE_TYPE_SUBSCRIPTION_RESPONSE_ACKNOWLEDGED
+        CargoVisibilitySubscription approved = CargoVisibilitySubscription.builder()
+                .state(SubscriptionState.APPROVED)
+                .build();
+        assertEquals(MessageType.MESSAGE_TYPE_SUBSCRIPTION_RESPONSE_ACKNOWLEDGED,
+                TransformationHelper.buildSubscriptionRequest(approved).getUpserts(0).getSubscription().getMessageType());
+
+        // Test REJECTED -> MESSAGE_TYPE_SUBSCRIPTION_RESPONSE_REJECTED
+        CargoVisibilitySubscription rejected = CargoVisibilitySubscription.builder()
+                .state(SubscriptionState.REJECTED)
+                .build();
+        assertEquals(MessageType.MESSAGE_TYPE_SUBSCRIPTION_RESPONSE_REJECTED,
+                TransformationHelper.buildSubscriptionRequest(rejected).getUpserts(0).getSubscription().getMessageType());
+
+        // Test CANCELLED -> MESSAGE_TYPE_SUBSCRIPTION_CANCELLED
+        CargoVisibilitySubscription cancelled = CargoVisibilitySubscription.builder()
+                .state(SubscriptionState.CANCELLED)
+                .build();
+        assertEquals(MessageType.MESSAGE_TYPE_SUBSCRIPTION_CANCELLED,
+                TransformationHelper.buildSubscriptionRequest(cancelled).getUpserts(0).getSubscription().getMessageType());
+
+        // Test null -> MESSAGE_TYPE_UNSPECIFIED
+        CargoVisibilitySubscription nullState = CargoVisibilitySubscription.builder()
+                .state(null)
+                .build();
+        assertEquals(MessageType.MESSAGE_TYPE_UNSPECIFIED,
+                TransformationHelper.buildSubscriptionRequest(nullState).getUpserts(0).getSubscription().getMessageType());
+    }
+
+    // ========================================
+    // EnableLocationTracking Tests
+    // ========================================
+
+    @Test
+    @DisplayName("Should populate enableLocationTracking as true when set")
+    void shouldPopulateEnableLocationTrackingAsTrue() {
+        // Given
+        CargoVisibilitySubscription subscription = CargoVisibilitySubscription.builder()
+                .carrierName("TEST_CARRIER")
+                .carrierScac("SCAC")
+                .hashKey("hash-key-123")
+                .carrierBookingNumber("BKG12345")
+                .enableLocationTracking(true)
+                .build();
+
+        // When
+        INTTRACWSubscriptionRequestChangeEvent request = TransformationHelper.buildSubscriptionRequest(subscription);
+
+        // Then
+        assertNotNull(request);
+        SubscriptionMessage message = request.getUpserts(0).getSubscription();
+        assertTrue(message.getEnableLocationTracking(),
+                "enableLocationTracking should be true when set to true");
+    }
+
+    @Test
+    @DisplayName("Should populate enableLocationTracking as false when not set")
+    void shouldPopulateEnableLocationTrackingAsFalse() {
+        // Given
+        CargoVisibilitySubscription subscription = CargoVisibilitySubscription.builder()
+                .carrierName("TEST_CARRIER")
+                .carrierScac("SCAC")
+                .hashKey("hash-key-123")
+                .carrierBookingNumber("BKG12345")
+                .enableLocationTracking(false)
+                .build();
+
+        // When
+        INTTRACWSubscriptionRequestChangeEvent request = TransformationHelper.buildSubscriptionRequest(subscription);
+
+        // Then
+        assertNotNull(request);
+        SubscriptionMessage message = request.getUpserts(0).getSubscription();
+        assertFalse(message.getEnableLocationTracking(),
+                "enableLocationTracking should be false when set to false");
+    }
+
+    @Test
+    @DisplayName("Should build complete cancellation message with subscriptionReference and all fields")
+    void shouldBuildCompleteCancellationMessageWithAllFields() {
+        // Given - full cancellation scenario as it happens in decline flow
+        List<com.inttra.mercury.cargo.visibility.model.TransportLeg> transportLegs = new ArrayList<>();
+        transportLegs.add(createTransportLeg("1", "VESSEL_ONE", "IMO123", "USNYC", "GBLON",
+                LocalDateTime.of(2025, 12, 10, 10, 0),
+                LocalDateTime.of(2025, 12, 20, 15, 0)));
+
+        CargoVisibilitySubscription subscription = CargoVisibilitySubscription.builder()
+                .carrierName("TEST_CARRIER")
+                .carrierScac("SCAC")
+                .hashKey("hash-key-cancel")
+                .carrierBookingNumber("BKG-CANCEL")
+                .state(SubscriptionState.CANCELLED)
+                .subscriptionReference("SR-CANCEL-FULL")
+                .type(com.inttra.mercury.cargo.visibility.model.SubscriptionSource.INTTRA)
+                .clientType(ClientType.RESTRICTED)
+                .originUNLOC("USNYC")
+                .destinationUNLOC("GBLON")
+                .enableLocationTracking(false)
+                .transportLegs(transportLegs)
+                .build();
+
+        // When
+        INTTRACWSubscriptionRequestChangeEvent request = TransformationHelper.buildSubscriptionRequest(subscription);
+
+        // Then
+        assertNotNull(request);
+        SubscriptionMessage message = request.getUpserts(0).getSubscription();
+
+        // Verify cancellation-specific fields
+        assertEquals(MessageType.MESSAGE_TYPE_SUBSCRIPTION_CANCELLED, message.getMessageType());
+        assertEquals("SR-CANCEL-FULL", message.getSubscriptionReference());
+
+        // Verify other fields are still populated
+        assertEquals("TEST_CARRIER", message.getCarrierName());
+        assertEquals("SCAC", message.getCarrierCode());
+        assertEquals("hash-key-cancel", message.getClientReference());
+        assertEquals(com.e2open.watermill.proto.logistics.SourceType.SOURCE_TYPE_INTTRA, message.getSourceType());
+        assertEquals(com.e2open.watermill.proto.logistics.ClientType.CLIENT_TYPE_RESTRICTED, message.getClientType());
+        assertEquals("USNYC", message.getOriginUnloc());
+        assertEquals("GBLON", message.getDestinationUnloc());
+        assertFalse(message.getEnableLocationTracking());
+        assertEquals(1, message.getReferencesCount());
+        assertEquals(1, message.getTransportLegsCount());
     }
 }
 

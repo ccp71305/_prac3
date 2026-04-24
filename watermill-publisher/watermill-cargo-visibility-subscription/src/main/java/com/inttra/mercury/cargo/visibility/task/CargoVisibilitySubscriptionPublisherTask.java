@@ -3,6 +3,7 @@ package com.inttra.mercury.cargo.visibility.task;
 import com.amazonaws.services.sqs.model.Message;
 import com.e2open.watermill.proto.logistics.INTTRACWSubscriptionRequestChangeEvent;
 import com.google.inject.Inject;
+import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.cargo.visibility.config.CargoVisibilitySubscriptionConfig;
 import com.inttra.mercury.cargo.visibility.dao.BookingDao;
 import com.inttra.mercury.cargo.visibility.dao.CargoVisibilitySubscriptionDao;
@@ -27,7 +28,6 @@ import com.inttra.mercury.watermill.commons.sqs.SQSClient;
 import com.inttra.mercury.watermill.commons.support.Json;
 import com.inttra.mercury.watermill.commons.task.Task;
 import lombok.extern.slf4j.Slf4j;
-import com.inttra.mercury.booking.model.Booking;
 import org.apache.commons.lang3.StringUtils;
 
 import java.io.IOException;
@@ -59,6 +59,11 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
     private static final String WATERMILL_CARGO_VISIBILITY_PUBLISHER = "watermill-cargo-visibility-publisher";
     public static final String BOOKING_STATE_DECLINE = "DECLINE";
     public static final String SUBSCRIPTION_STATE = "subscriptionState";
+    public static final String SUBSCRIPTION_REFERENCE = "subscriptionReference";
+    public static final String BOOKING_STATE_REPLACE = "REPLACE";
+    public static final String BOOKING_STATE_CANCEL = "CANCEL";
+    private static final Set<String> TERMINATING_STATES = Set.of(
+            BOOKING_STATE_DECLINE, BOOKING_STATE_REPLACE, BOOKING_STATE_CANCEL);
     private final WorkspaceService workspaceService;
     private final SQSClient sqsClient;
     private final CargoVisibilitySubscriptionGrpcClient grpcClient;
@@ -66,7 +71,7 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
     private final EventLogHandler eventLogHandler;
     private final ParticipantService participantService;
     private CargoVisibilitySubscriptionConfig configuration;
-    private BookingDao bookingDao;
+    private final BookingDao bookingDao;
 
 
     @Inject
@@ -204,14 +209,14 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
                             && !bookingDetail.getBookingParties().isEmpty()) {
                         log.info("Parsed as BookingDetail for workflowId: {}", metaData.getWorkflowId());
                         processInttraInitiatedSubscriptionRequest(bookingDetail, metaData, message, tokens);
-                    } else if (BOOKING_STATE_DECLINE.equalsIgnoreCase(bookingDetail.getState())) {
-                        supplementBookingNumberForDeclines(bookingDetail);
+                    } else if (isTerminatingState(bookingDetail.getState())) {
+                        supplementBookingNumberForTerminatingStates(bookingDetail);
                         processInttraInitiatedSubscriptionRequest(bookingDetail, metaData, message, tokens);
                     } else {
-                        log.info("BookingDetail is not in CONFIRM/DECLINE state or missing required fields for workflowId: {}. Skipping processing.", metaData.getWorkflowId());
+                        log.info("BookingDetail is not in a processable state or missing required fields for workflowId: {}. Skipping processing.", metaData.getWorkflowId());
                         String carrierBookingReference = bookingDetail.getBookingNumber().orElse(
-                                bookingDetail.getPayload().getInttraReferenceNumber() != null
-                                        ? bookingDetail.getPayload().getInttraReferenceNumber()
+                                bookingDetail.getPayload().getInttraReference() != null
+                                        ? bookingDetail.getPayload().getInttraReference()
                                         : ""
                         );
                         tokens.put(CARRIER_BOOKING_REFERENCE, carrierBookingReference);
@@ -230,11 +235,21 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
         }
     }
 
-    private void supplementBookingNumberForDeclines(WatermillBookingDetail bookingDetail) {
-        if (bookingDetail != null && !bookingDetail.getBookingNumber().isPresent()) {
-            String inttraReferenceNumber = bookingDetail.getPayload().getInttraReferenceNumber();
+    /**
+     * Checks if the given booking state is a terminating state (DECLINE, REPLACE, or CANCEL).
+     *
+     * @param state the booking state to check
+     * @return true if the state is a terminating state
+     */
+    private static boolean isTerminatingState(String state) {
+        return state != null && TERMINATING_STATES.contains(state.toUpperCase());
+    }
+
+    private void supplementBookingNumberForTerminatingStates(WatermillBookingDetail bookingDetail) {
+        if (bookingDetail != null && bookingDetail.getBookingNumber().isEmpty()) {
+            String inttraReferenceNumber = bookingDetail.getPayload().getInttraReference();
             if (StringUtils.isBlank(inttraReferenceNumber)) {
-                log.warn("InttraReferenceNumber is blank. Cannot look up booking for decline supplementation.");
+                log.warn("InttraReferenceNumber is blank. Cannot look up booking for supplementation.");
                 return;
             }
             Optional<Booking> optionalBooking = bookingDao.findBookingByInttraReference(inttraReferenceNumber);
@@ -249,7 +264,7 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
                                     .referenceType(ReferenceType.BookingNumber)
                                     .referenceValue(ocbn)
                                     .build());
-                    log.info("Supplemented booking number {} for decline with inttraReferenceNumber: {}", ocbn, inttraReferenceNumber);
+                    log.info("Supplemented booking number {} for terminating state with inttraReferenceNumber: {}", ocbn, inttraReferenceNumber);
                 }
             });
         }
@@ -267,7 +282,7 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
      */
     private void processInttraInitiatedSubscriptionRequest(WatermillBookingDetail bookingDetail, MetaData metaData, Message message, Map<String, String> tokens) {
         Optional<String> optionalBookingNumber = bookingDetail.getBookingNumber();
-        if (!optionalBookingNumber.isPresent()) {
+        if (optionalBookingNumber.isEmpty()) {
             log.warn("No booking number available for workflowId: {} after supplementation attempt. Skipping processing.",
                     metaData.getWorkflowId());
             tokens.put(TOKENS_IGNORED, Boolean.TRUE.toString());
@@ -306,9 +321,9 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
 
         String billOfLadingNumber = !billOfLadingNumbers.isEmpty() ? billOfLadingNumbers.get(0) : null;
 
-        // Handle DECLINE flow: cancel existing accepted subscription
-        if (BOOKING_STATE_DECLINE.equalsIgnoreCase(bookingDetail.getState())) {
-            processDeclineCancellation(bookingNumber, billOfLadingNumber, carrierScac, metaData, message, tokens);
+        // Handle Booking Terminating flow: cancel existing accepted subscription
+        if (isTerminatingState(bookingDetail.getState())) {
+            processSubscriptionCancellation(bookingNumber, billOfLadingNumber, carrierScac, metaData, message, tokens);
             return;
         }
 
@@ -337,10 +352,10 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
     }
 
     /**
-     * Processes a decline by cancelling an existing accepted subscription.
-     * Looks up the existing subscription by booking number. If found and the subscription
-     * has a subscriptionReference (indicating it was previously accepted), sets the state
-     * to CANCELLED and publishes a cancellation event via gRPC.
+     * Processes a booking terminating state (DECLINE, REPLACE, CANCEL) by cancelling an existing
+     * accepted subscription. Looks up the existing subscription by booking number. If found and
+     * the subscription has a subscriptionReference (indicating it was previously accepted), sets
+     * the state to CANCELLED and publishes a cancellation event via gRPC.
      *
      * @param bookingNumber      the carrier booking number
      * @param billOfLadingNumber the bill of lading number (optional, can be null)
@@ -349,24 +364,28 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
      * @param message            the original SQS message
      * @param tokens             the map for collecting processing tokens and metadata
      */
-    private void processDeclineCancellation(String bookingNumber, String billOfLadingNumber, String carrierScac,
-                                            MetaData metaData, Message message, Map<String, String> tokens) {
+    private void processSubscriptionCancellation(String bookingNumber, String billOfLadingNumber, String carrierScac,
+                                                 MetaData metaData, Message message, Map<String, String> tokens) {
         Optional<CargoVisibilitySubscription> existingSubscription =
                 subscriptionDao.findLatestSubscription(bookingNumber, billOfLadingNumber, carrierScac);
 
-        if (existingSubscription.isPresent() && StringUtils.isNotBlank(existingSubscription.get().getSubscriptionReference())) {
+        if (existingSubscription.isPresent() &&
+                StringUtils.isNotBlank(existingSubscription.get().getSubscriptionReference()) &&
+                SubscriptionState.CANCELLED != existingSubscription.get().getState()) {
             CargoVisibilitySubscription subscription = existingSubscription.get();
-            log.info("Decline received for bookingNumber: {}. Cancelling subscription with subscriptionReference: {}",
+            log.info("Terminating state received for bookingNumber: {}. Cancelling subscription with subscriptionReference: {}",
                     bookingNumber, subscription.getSubscriptionReference());
             subscription.setState(SubscriptionState.CANCELLED);
             subscription.setModifiedOn(new Date());
             subscriptionDao.save(subscription);
             tokens.put(CLIENT_REFERENCE, subscription.getHashKey());
+            tokens.put(SUBSCRIPTION_STATE, subscription.getState().name());
+            tokens.put(SUBSCRIPTION_REFERENCE, subscription.getSubscriptionReference());
             publishSubscriptionEvent(subscription, metaData, message.getReceiptHandle(), tokens);
         } else {
-            log.info("No accepted subscription found for bookingNumber: {} to cancel on decline. Skipping.", bookingNumber);
+            log.info("No accepted subscription found for bookingNumber: {} to cancel on terminating state. Skipping.", bookingNumber);
             tokens.put(TOKENS_IGNORED, Boolean.TRUE.toString());
-            tokens.put(REASON, "No accepted subscription to cancel for decline");
+            tokens.put(REASON, "No accepted subscription to cancel for terminating state");
             handleSuccessfulProcessing(metaData, message, tokens);
         }
     }
