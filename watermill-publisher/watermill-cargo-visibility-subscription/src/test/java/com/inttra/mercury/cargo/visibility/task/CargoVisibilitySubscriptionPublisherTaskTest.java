@@ -767,7 +767,7 @@ class CargoVisibilitySubscriptionPublisherTaskTest {
         String bookingDetailJson = "{\"state\":\"PENDING\"," +
                 "\"carrierScac\":\"CA20\"," +
                 "\"enrichedAttributes\":{\"multiVersionAttributes\":{\"partyMap\":{\"shipper\":[{\"partyINTTRACompanyId\":\"PARTY1\"}]}}}," +
-                "\"payload\":{\"inttraReferenceNumber\":\"INTTRA123\",\"references\":[{\"referenceType\":\"BookingNumber\",\"referenceValue\":\"BN123\"}]}}";
+                "\"payload\":{\"inttraReference\":\"INTTRA123\",\"references\":[{\"referenceType\":\"BookingNumber\",\"referenceValue\":\"BN123\"}]}}";
 
         when(workspaceService.getContent(anyString(), anyString(), any())).thenReturn(bookingDetailJson);
 
@@ -795,7 +795,7 @@ class CargoVisibilitySubscriptionPublisherTaskTest {
         String bookingDetailJson = "{\"state\":\"CONFIRM\"," +
                 "\"carrierScac\":\"CA20\"," +
                 "\"enrichedAttributes\":{\"multiVersionAttributes\":{\"partyMap\":{\"shipper\":[{\"partyINTTRACompanyId\":\"PARTY1\"}]}}}," +
-                "\"payload\":{\"inttraReferenceNumber\":\"INTTRA123\",\"references\":[]}}";
+                "\"payload\":{\"inttraReference\":\"INTTRA123\",\"references\":[]}}";
 
         when(workspaceService.getContent(anyString(), anyString(), any())).thenReturn(bookingDetailJson);
 
@@ -821,7 +821,7 @@ class CargoVisibilitySubscriptionPublisherTaskTest {
         String bookingDetailJson = "{\"state\":\"CONFIRM\"," +
                 "\"carrierScac\":\"CA20\"," +
                 "\"enrichedAttributes\":{\"multiVersionAttributes\":{\"partyMap\":{}}}," +
-                "\"payload\":{\"inttraReferenceNumber\":\"INTTRA123\",\"references\":[{\"referenceType\":\"BookingNumber\",\"referenceValue\":\"BN123\"}]}}";
+                "\"payload\":{\"inttraReference\":\"INTTRA123\",\"references\":[{\"referenceType\":\"BookingNumber\",\"referenceValue\":\"BN123\"}]}}";
 
         when(workspaceService.getContent(anyString(), anyString(), any())).thenReturn(bookingDetailJson);
 
@@ -848,7 +848,7 @@ class CargoVisibilitySubscriptionPublisherTaskTest {
         String bookingDetailJson = "{\"state\":\"PENDING\"," +
                 "\"carrierScac\":\"CA20\"," +
                 "\"enrichedAttributes\":{\"multiVersionAttributes\":{\"partyMap\":{\"shipper\":[{\"partyINTTRACompanyId\":\"PARTY1\"}]}}}," +
-                "\"payload\":{\"inttraReferenceNumber\":\"INTTRA456\",\"references\":[]}}";
+                "\"payload\":{\"inttraReference\":\"INTTRA456\",\"references\":[]}}";
 
         when(workspaceService.getContent(anyString(), anyString(), any())).thenReturn(bookingDetailJson);
 
@@ -874,7 +874,7 @@ class CargoVisibilitySubscriptionPublisherTaskTest {
         String bookingDetailJson = "{\"state\":\"CONFIRM\"," +
                 "\"carrierScac\":\"CA20\"," +
                 "\"enrichedAttributes\":{\"multiVersionAttributes\":{\"partyMap\":{}}}," +
-                "\"payload\":{\"inttraReferenceNumber\":\"INTTRA789\",\"references\":[]}}";
+                "\"payload\":{\"inttraReference\":\"INTTRA789\",\"references\":[]}}";
 
         when(workspaceService.getContent(anyString(), anyString(), any())).thenReturn(bookingDetailJson);
 
@@ -1064,13 +1064,13 @@ class CargoVisibilitySubscriptionPublisherTaskTest {
 
     @Test
     void processDecline_shouldSupplementBookingNumberFromInttraReference() throws IOException {
-        // Arrange - decline without booking number, should look up via inttraReferenceNumber
+        // Arrange - decline without booking number, should look up via inttraReference
         Message message = createMessage("{\"workflowId\":\"wf1\",\"bucket\":\"bucket1\",\"fileName\":\"file1.json\"}");
-        // Decline JSON without BookingNumber reference, only inttraReferenceNumber
+        // Decline JSON without BookingNumber reference, only inttraReference
         String declineJson = "{\"state\":\"DECLINE\"," +
                 "\"carrierScac\":\"CA20\"," +
                 "\"enrichedAttributes\":{\"multiVersionAttributes\":{\"partyMap\":{\"shipper\":[{\"partyINTTRACompanyId\":\"PARTY1\"}]}}}," +
-                "\"payload\":{\"inttraReferenceNumber\":\"INTTRA-REF-1\",\"references\":[]}}";
+                "\"payload\":{\"inttraReference\":\"INTTRA-REF-1\",\"references\":[]}}";
 
         Booking booking = createBookingWithOcbn("BN-FROM-BOOKING");
         when(workspaceService.getContent(anyString(), anyString(), any())).thenReturn(declineJson);
@@ -1104,7 +1104,7 @@ class CargoVisibilitySubscriptionPublisherTaskTest {
         String declineJson = "{\"state\":\"DECLINE\"," +
                 "\"carrierScac\":\"\"," +
                 "\"enrichedAttributes\":{\"multiVersionAttributes\":{\"partyMap\":{\"shipper\":[{\"partyINTTRACompanyId\":\"PARTY1\"}]}}}," +
-                "\"payload\":{\"inttraReferenceNumber\":\"INTTRA-REF-1\"," +
+                "\"payload\":{\"inttraReference\":\"INTTRA-REF-1\"," +
                 "\"references\":[{\"referenceType\":\"BookingNumber\",\"referenceValue\":\"BN123\"}]}}";
 
         when(workspaceService.getContent(anyString(), anyString(), any())).thenReturn(declineJson);
@@ -1144,13 +1144,15 @@ class CargoVisibilitySubscriptionPublisherTaskTest {
         // Act
         task.execute(Collections.singletonList(message), "test-queue-url");
 
-        // Assert - verify tokens contain clientReference and carrierBookingReference
+        // Assert - verify tokens contain clientReference, carrierBookingReference, subscriptionState, and subscriptionReference
         ArgumentCaptor<Map> tokensCaptor = ArgumentCaptor.forClass(Map.class);
         verify(grpcClient).invoke(any(), any(), anyString(), tokensCaptor.capture());
 
         Map<String, String> tokens = tokensCaptor.getValue();
         assertThat(tokens).containsEntry("clientReference", "sub-789");
         assertThat(tokens).containsEntry("carrierBookingReference", "BN123");
+        assertThat(tokens).containsEntry("subscriptionState", "CANCELLED");
+        assertThat(tokens).containsEntry("subscriptionReference", "SR-ACCEPTED-003");
     }
 
     private String createDeclineBookingDetailJson(String bookingNumber, String inttraReference) {
@@ -1158,7 +1160,7 @@ class CargoVisibilitySubscriptionPublisherTaskTest {
                 "{\"state\":\"DECLINE\"," +
                         "\"carrierScac\":\"CA20\"," +
                         "\"enrichedAttributes\":{\"multiVersionAttributes\":{\"partyMap\":{\"shipper\":[{\"partyINTTRACompanyId\":\"PARTY1\"}]}}}," +
-                        "\"payload\":{\"inttraReferenceNumber\":\"%s\"," +
+                        "\"payload\":{\"inttraReference\":\"%s\"," +
                         "\"references\":[{\"referenceType\":\"BookingNumber\",\"referenceValue\":\"%s\"}]}}",
                 inttraReference, bookingNumber
         );
@@ -1171,7 +1173,7 @@ class CargoVisibilitySubscriptionPublisherTaskTest {
         String declineJson = "{\"state\":\"DECLINE\"," +
                 "\"carrierScac\":\"CA20\"," +
                 "\"enrichedAttributes\":{\"multiVersionAttributes\":{\"partyMap\":{\"shipper\":[{\"partyINTTRACompanyId\":\"PARTY1\"}]}}}," +
-                "\"payload\":{\"inttraReferenceNumber\":\"INTTRA-REF-1\",\"references\":[]}}";
+                "\"payload\":{\"inttraReference\":\"INTTRA-REF-1\",\"references\":[]}}";
 
         when(workspaceService.getContent(anyString(), anyString(), any())).thenReturn(declineJson);
         when(bookingDao.findBookingByInttraReference("INTTRA-REF-1")).thenReturn(Optional.empty());
@@ -1192,12 +1194,12 @@ class CargoVisibilitySubscriptionPublisherTaskTest {
 
     @Test
     void processDecline_shouldDeleteMessageWhenBlankInttraReferenceNumber() throws IOException {
-        // Arrange - decline without booking number and blank inttraReferenceNumber
+        // Arrange - decline without booking number and blank inttraReference
         Message message = createMessage("{\"workflowId\":\"wf1\",\"bucket\":\"bucket1\",\"fileName\":\"file1.json\"}");
         String declineJson = "{\"state\":\"DECLINE\"," +
                 "\"carrierScac\":\"CA20\"," +
                 "\"enrichedAttributes\":{\"multiVersionAttributes\":{\"partyMap\":{\"shipper\":[{\"partyINTTRACompanyId\":\"PARTY1\"}]}}}," +
-                "\"payload\":{\"inttraReferenceNumber\":\"\",\"references\":[]}}";
+                "\"payload\":{\"inttraReference\":\"\",\"references\":[]}}";
 
         when(workspaceService.getContent(anyString(), anyString(), any())).thenReturn(declineJson);
 
@@ -1223,7 +1225,7 @@ class CargoVisibilitySubscriptionPublisherTaskTest {
         String declineJson = "{\"state\":\"DECLINE\"," +
                 "\"carrierScac\":\"CA20\"," +
                 "\"enrichedAttributes\":{\"multiVersionAttributes\":{\"partyMap\":{\"shipper\":[{\"partyINTTRACompanyId\":\"PARTY1\"}]}}}," +
-                "\"payload\":{\"inttraReferenceNumber\":\"INTTRA-REF-1\"}}";
+                "\"payload\":{\"inttraReference\":\"INTTRA-REF-1\"}}";
 
         Booking booking = createBookingWithOcbn("BN-SUPPLEMENTED");
         when(workspaceService.getContent(anyString(), anyString(), any())).thenReturn(declineJson);
@@ -1255,7 +1257,7 @@ class CargoVisibilitySubscriptionPublisherTaskTest {
         String declineJson = "{\"state\":\"DECLINE\"," +
                 "\"carrierScac\":\"CA20\"," +
                 "\"enrichedAttributes\":{\"multiVersionAttributes\":{\"partyMap\":{\"shipper\":[{\"partyINTTRACompanyId\":\"PARTY1\"}]}}}," +
-                "\"payload\":{\"inttraReferenceNumber\":\"INTTRA-REF-1\",\"references\":[]}}";
+                "\"payload\":{\"inttraReference\":\"INTTRA-REF-1\",\"references\":[]}}";
 
         Booking booking = createBookingWithOcbn("");
         when(workspaceService.getContent(anyString(), anyString(), any())).thenReturn(declineJson);
@@ -1271,6 +1273,98 @@ class CargoVisibilitySubscriptionPublisherTaskTest {
         Map<String, String> tokens = tokensCaptor.getValue();
         assertThat(tokens).containsEntry("Ignored", "true");
         assertThat(tokens).containsEntry("reason", "No booking number available");
+    }
+
+    @Test
+    void processDecline_shouldSetBillOfLadingReferenceTokenWhenBLPresent() throws IOException {
+        // Arrange - decline with both booking number and BL reference
+        Message message = createMessage("{\"workflowId\":\"wf1\",\"bucket\":\"bucket1\",\"fileName\":\"file1.json\"}");
+        String declineJson = "{\"state\":\"DECLINE\"," +
+                "\"carrierScac\":\"CA20\"," +
+                "\"enrichedAttributes\":{\"multiVersionAttributes\":{\"partyMap\":{\"shipper\":[{\"partyINTTRACompanyId\":\"PARTY1\"}]}}}," +
+                "\"payload\":{\"inttraReference\":\"INTTRA-REF-1\"," +
+                "\"references\":[{\"referenceType\":\"BookingNumber\",\"referenceValue\":\"BN123\"}," +
+                "{\"referenceType\":\"BillOfLadingNumber\",\"referenceValue\":\"BL999\"}]}}";
+
+        CargoVisibilitySubscription existingSubscription = new CargoVisibilitySubscription();
+        existingSubscription.setHashKey("sub-bl-test");
+        existingSubscription.setCarrierBookingNumber("BN123");
+        existingSubscription.setSubscriptionReference("SR-ACCEPTED-BL");
+        existingSubscription.setState(SubscriptionState.SUBMITTED);
+
+        when(workspaceService.getContent(anyString(), anyString(), any())).thenReturn(declineJson);
+        when(subscriptionDao.findLatestSubscription("BN123", "BL999", "CA20")).thenReturn(Optional.of(existingSubscription));
+        when(subscriptionDao.save(any(CargoVisibilitySubscription.class))).thenAnswer(i -> i.getArgument(0));
+
+        // Act
+        task.execute(Collections.singletonList(message), "test-queue-url");
+
+        // Assert - verify BL reference token is set
+        ArgumentCaptor<Map> tokensCaptor = ArgumentCaptor.forClass(Map.class);
+        verify(grpcClient).invoke(any(), any(), anyString(), tokensCaptor.capture());
+
+        Map<String, String> tokens = tokensCaptor.getValue();
+        assertThat(tokens).containsEntry("carrierBookingReference", "BN123");
+        assertThat(tokens).containsEntry("billOfLadingReference", "BL999");
+        assertThat(tokens).containsEntry("subscriptionState", "CANCELLED");
+        assertThat(tokens).containsEntry("subscriptionReference", "SR-ACCEPTED-BL");
+    }
+
+    @Test
+    void processDecline_shouldSkipWhenSubscriptionAlreadyCancelled() throws IOException {
+        // Arrange - subscription exists and has subscriptionReference but is already CANCELLED
+        Message message = createMessage("{\"workflowId\":\"wf1\",\"bucket\":\"bucket1\",\"fileName\":\"file1.json\"}");
+        String declineJson = createDeclineBookingDetailJson("BN123", "INTTRA-REF-1");
+
+        CargoVisibilitySubscription existingSubscription = new CargoVisibilitySubscription();
+        existingSubscription.setHashKey("sub-already-cancelled");
+        existingSubscription.setCarrierBookingNumber("BN123");
+        existingSubscription.setSubscriptionReference("SR-ACCEPTED-005");
+        existingSubscription.setState(SubscriptionState.CANCELLED);
+
+        Booking booking = createBookingWithOcbn("BN123");
+        when(workspaceService.getContent(anyString(), anyString(), any())).thenReturn(declineJson);
+        when(bookingDao.findBookingByInttraReference("INTTRA-REF-1")).thenReturn(Optional.of(booking));
+        when(subscriptionDao.findLatestSubscription("BN123", null, "CA20")).thenReturn(Optional.of(existingSubscription));
+
+        // Act
+        task.execute(Collections.singletonList(message), "test-queue-url");
+
+        // Assert - should NOT save again since already CANCELLED
+        verify(subscriptionDao, never()).save(any(CargoVisibilitySubscription.class));
+        verify(grpcClient, never()).invoke(any(), any(), anyString(), any(Map.class));
+
+        ArgumentCaptor<Map> tokensCaptor = ArgumentCaptor.forClass(Map.class);
+        verify(eventLogHandler).logEvent(any(), any(), any(), eq(true), tokensCaptor.capture(), eq(null));
+
+        Map<String, String> tokens = tokensCaptor.getValue();
+        assertThat(tokens).containsEntry("Ignored", "true");
+        assertThat(tokens).containsEntry("reason", "No accepted subscription to cancel for decline");
+    }
+
+    @Test
+    void processCustomerInitiatedSubscription_shouldSetTokensCorrectlyOnNewSubscription() throws IOException {
+        // Arrange
+        Message message = createMessage("{\"workflowId\":\"wf1\",\"bucket\":\"bucket1\",\"fileName\":\"file1.json\"}");
+        String subscriptionJson = createValidCustomerSubscriptionJson("BN456", "PARTY3");
+
+        when(workspaceService.getContent(anyString(), anyString(), any())).thenReturn(subscriptionJson);
+        when(participantService.hasCargoVisibility("PARTY3")).thenReturn(true);
+        when(subscriptionDao.findLatestSubscription("BN456", null, "TEST")).thenReturn(Optional.empty());
+        when(subscriptionDao.save(any(CargoVisibilitySubscription.class))).thenAnswer(i -> i.getArgument(0));
+
+        // Act
+        task.execute(Collections.singletonList(message), "test-queue-url");
+
+        // Assert - verify tokens passed to grpc include subscriptionState and recipients
+        ArgumentCaptor<Map> tokensCaptor = ArgumentCaptor.forClass(Map.class);
+        verify(grpcClient).invoke(any(), any(), anyString(), tokensCaptor.capture());
+
+        Map<String, String> tokens = tokensCaptor.getValue();
+        assertThat(tokens).containsEntry("carrierBookingReference", "BN456");
+        assertThat(tokens).containsEntry("subscriptionState", "SUBMITTED");
+        assertThat(tokens).containsEntry("recipients", "PARTY3");
+        assertThat(tokens).containsKey("clientReference");
     }
 
     private Booking createBookingWithOcbn(String ocbn) {

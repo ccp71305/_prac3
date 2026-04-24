@@ -18,7 +18,7 @@ import java.util.List;
 public class BookingContract {
 
     @JsonProperty
-    private String inttraReferenceNumber;
+    private String inttraReference;
 
     @JsonProperty
     private ServiceType serviceType;

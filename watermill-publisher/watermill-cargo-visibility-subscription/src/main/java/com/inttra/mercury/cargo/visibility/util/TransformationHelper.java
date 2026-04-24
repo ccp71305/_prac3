@@ -81,6 +81,10 @@ public class TransformationHelper {
             messageBuilder.setClientType(ClientType.CLIENT_TYPE_UNRESTRICTED);
         }
 
+        if (StringUtils.isNotBlank(subscription.getSubscriptionReference())) {
+            messageBuilder.setSubscriptionReference(subscription.getSubscriptionReference());
+        }
+
         messageBuilder.setEnableLocationTracking(subscription.isEnableLocationTracking());
 
         // Set carrier name only if not null

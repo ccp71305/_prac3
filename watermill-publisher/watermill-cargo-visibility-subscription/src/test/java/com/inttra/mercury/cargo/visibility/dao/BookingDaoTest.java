@@ -4,6 +4,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
+import com.inttra.mercury.cargo.visibility.model.BookingDetailVisibility;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -359,8 +360,8 @@ class BookingDaoTest {
 
     // --- Helper methods ---
 
-    private BookingDetail createBookingDetail(String bookingId, String sequenceNumber) {
-        BookingDetail detail = new BookingDetail();
+    private BookingDetailVisibility createBookingDetail(String bookingId, String sequenceNumber) {
+        BookingDetailVisibility detail = new BookingDetailVisibility();
         detail.setBookingId(bookingId);
         detail.setSequenceNumber(sequenceNumber);
         return detail;
@@ -377,12 +378,12 @@ class BookingDaoTest {
         }
 
         @Override
-        public List<BookingDetail> query(String globalSecondaryIndexName, String hashKey, String sortKey, String queryExpression) {
+        public List<BookingDetailVisibility> query(String globalSecondaryIndexName, String hashKey, String sortKey, String queryExpression) {
             return Collections.emptyList();
         }
 
         @Override
-        public List<BookingDetail> query(String hashKey, String sortKey, String queryExpression) {
+        public List<BookingDetailVisibility> query(String hashKey, String sortKey, String queryExpression) {
             return Collections.emptyList();
         }
     }

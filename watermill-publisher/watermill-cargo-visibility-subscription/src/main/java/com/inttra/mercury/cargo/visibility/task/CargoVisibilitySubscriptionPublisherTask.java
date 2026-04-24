@@ -59,6 +59,7 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
     private static final String WATERMILL_CARGO_VISIBILITY_PUBLISHER = "watermill-cargo-visibility-publisher";
     public static final String BOOKING_STATE_DECLINE = "DECLINE";
     public static final String SUBSCRIPTION_STATE = "subscriptionState";
+    public static final String SUBSCRIPTION_REFERENCE = "subscriptionReference";
     private final WorkspaceService workspaceService;
     private final SQSClient sqsClient;
     private final CargoVisibilitySubscriptionGrpcClient grpcClient;
@@ -210,8 +211,8 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
                     } else {
                         log.info("BookingDetail is not in CONFIRM/DECLINE state or missing required fields for workflowId: {}. Skipping processing.", metaData.getWorkflowId());
                         String carrierBookingReference = bookingDetail.getBookingNumber().orElse(
-                                bookingDetail.getPayload().getInttraReferenceNumber() != null
-                                        ? bookingDetail.getPayload().getInttraReferenceNumber()
+                                bookingDetail.getPayload().getInttraReference() != null
+                                        ? bookingDetail.getPayload().getInttraReference()
                                         : ""
                         );
                         tokens.put(CARRIER_BOOKING_REFERENCE, carrierBookingReference);
@@ -232,7 +233,7 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
 
     private void supplementBookingNumberForDeclines(WatermillBookingDetail bookingDetail) {
         if (bookingDetail != null && !bookingDetail.getBookingNumber().isPresent()) {
-            String inttraReferenceNumber = bookingDetail.getPayload().getInttraReferenceNumber();
+            String inttraReferenceNumber = bookingDetail.getPayload().getInttraReference();
             if (StringUtils.isBlank(inttraReferenceNumber)) {
                 log.warn("InttraReferenceNumber is blank. Cannot look up booking for decline supplementation.");
                 return;
@@ -354,7 +355,9 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
         Optional<CargoVisibilitySubscription> existingSubscription =
                 subscriptionDao.findLatestSubscription(bookingNumber, billOfLadingNumber, carrierScac);
 
-        if (existingSubscription.isPresent() && StringUtils.isNotBlank(existingSubscription.get().getSubscriptionReference())) {
+        if (existingSubscription.isPresent() &&
+                StringUtils.isNotBlank(existingSubscription.get().getSubscriptionReference()) &&
+                SubscriptionState.CANCELLED != existingSubscription.get().getState()) {
             CargoVisibilitySubscription subscription = existingSubscription.get();
             log.info("Decline received for bookingNumber: {}. Cancelling subscription with subscriptionReference: {}",
                     bookingNumber, subscription.getSubscriptionReference());
@@ -362,6 +365,8 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
             subscription.setModifiedOn(new Date());
             subscriptionDao.save(subscription);
             tokens.put(CLIENT_REFERENCE, subscription.getHashKey());
+            tokens.put(SUBSCRIPTION_STATE, subscription.getState().name());
+            tokens.put(SUBSCRIPTION_REFERENCE, subscription.getSubscriptionReference());
             publishSubscriptionEvent(subscription, metaData, message.getReceiptHandle(), tokens);
         } else {
             log.info("No accepted subscription found for bookingNumber: {} to cancel on decline. Skipping.", bookingNumber);

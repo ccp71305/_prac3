@@ -5,6 +5,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.google.common.base.Strings;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
+import com.inttra.mercury.cargo.visibility.model.BookingDetailVisibility;
 import com.inttra.mercury.dynamo.respository.DynamoDBCrudRepository;
 import com.inttra.mercury.dynamo.respository.DynamoRepositoryConfig;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKey;
@@ -18,18 +19,18 @@ import java.util.ListIterator;
 import java.util.Optional;
 
 @Slf4j
-public class BookingDao extends DynamoDBCrudRepository<BookingDetail, DynamoHashAndSortKey<String, String>> {
+public class BookingDao extends DynamoDBCrudRepository<BookingDetailVisibility, DynamoHashAndSortKey<String, String>> {
 
     @Inject
     public BookingDao(DynamoDBMapper dynamoDBMapper, DynamoDBMapperConfig dynamoDBMapperConfig) {
-        super(dynamoDBMapper, dynamoDBMapperConfig, DynamoRepositoryConfig.builder().domainType(BookingDetail.class).build());
+        super(dynamoDBMapper, dynamoDBMapperConfig, DynamoRepositoryConfig.builder().domainType(BookingDetailVisibility.class).build());
     }
 
     public List<BookingDetail> findByInttraReferenceNumber(String inttraReferenceNumber) {
         List<BookingDetail> result = new ArrayList<>();
         if (inttraReferenceNumber != null) {
-            List<BookingDetail> inttraRefIdxBkDetails = findByInttraReferenceNumberFromInttraRefIndex(inttraReferenceNumber);
-            sortBookingDetails(inttraRefIdxBkDetails);
+            List<BookingDetailVisibility> inttraRefIdxBkDetails = findByInttraReferenceNumberFromInttraRefIndex(inttraReferenceNumber);
+            sortBookingDetailsDynamo(inttraRefIdxBkDetails);
 
             BookingDetail lastCarrierVersion = lastCarrierVersion(inttraRefIdxBkDetails);
             BookingDetail lastCustomerVersion = lastCustomerVersion(inttraRefIdxBkDetails);
@@ -60,8 +61,16 @@ public class BookingDao extends DynamoDBCrudRepository<BookingDetail, DynamoHash
         return result;
     }
 
+    private static void sortBookingDetailsDynamo(List<BookingDetailVisibility> inttraRefIdxBkDetails) {
+        inttraRefIdxBkDetails.sort((bookingDetail1, bookingDetail2) -> {
+            long sequenceNumber1 = Long.parseLong(bookingDetail1.getSequenceNumber().split("_")[1]);
+            long sequenceNumber2 = Long.parseLong(bookingDetail2.getSequenceNumber().split("_")[1]);
+            return Long.compare(sequenceNumber1, sequenceNumber2);
+        });
+    }
+
     private static void sortBookingDetails(List<BookingDetail> inttraRefIdxBkDetails) {
-        Collections.sort(inttraRefIdxBkDetails, (bookingDetail1, bookingDetail2) -> {
+        inttraRefIdxBkDetails.sort((bookingDetail1, bookingDetail2) -> {
             long sequenceNumber1 = Long.parseLong(bookingDetail1.getSequenceNumber().split("_")[1]);
             long sequenceNumber2 = Long.parseLong(bookingDetail2.getSequenceNumber().split("_")[1]);
             return Long.compare(sequenceNumber1, sequenceNumber2);
@@ -77,37 +86,37 @@ public class BookingDao extends DynamoDBCrudRepository<BookingDetail, DynamoHash
         }
     }
 
-    private List<BookingDetail> findByInttraReferenceNumberFromInttraRefIndex(String inttraReferenceNumber) {
+    private List<BookingDetailVisibility> findByInttraReferenceNumberFromInttraRefIndex(String inttraReferenceNumber) {
         return (Strings.isNullOrEmpty(inttraReferenceNumber))
                 ? Collections.emptyList()
                 : query(BookingDetail.INTTRA_REFERENCE_NUMBER_INDEX, inttraReferenceNumber,
                 null, "inttraReferenceNumber = :hashKeyValue");
     }
 
-    private BookingDetail lastCarrierVersion(List<BookingDetail> details) {
-        ListIterator<BookingDetail> listIterator = details.listIterator(details.size());
+    private BookingDetail lastCarrierVersion(List<BookingDetailVisibility> details) {
+        ListIterator<BookingDetailVisibility> listIterator = details.listIterator(details.size());
         while (listIterator.hasPrevious()) {
-            BookingDetail bookingDetail = listIterator.previous();
+            BookingDetailVisibility bookingDetail = listIterator.previous();
             if (bookingDetail.getSequenceNumber().contains("CONFIRM"))
                 return bookingDetail;
         }
         return null;
     }
 
-    private BookingDetail lastCustomerVersion(List<BookingDetail> details) {
-        ListIterator<BookingDetail> listIterator = details.listIterator(details.size());
+    private BookingDetail lastCustomerVersion(List<BookingDetailVisibility> details) {
+        ListIterator<BookingDetailVisibility> listIterator = details.listIterator(details.size());
         while (listIterator.hasPrevious()) {
-            BookingDetail bookingDetail = listIterator.previous();
+            BookingDetailVisibility bookingDetail = listIterator.previous();
             if (bookingDetail.getSequenceNumber().contains("REQUEST") || bookingDetail.getSequenceNumber().contains("AMEND"))
                 return bookingDetail;
         }
         return null;
     }
 
-    private BookingDetail findBookingDetail(String bookingId, String sequenceNumber) {
-        List<BookingDetail> bookingDetails =
+    private BookingDetailVisibility findBookingDetail(String bookingId, String sequenceNumber) {
+        List<BookingDetailVisibility> bookingDetails =
                 query(bookingId, sequenceNumber, "bookingId = :hashKeyValue and sequenceNumber = :sortKeyValue");
-        if (bookingDetails != null && bookingDetails.size() > 0)
+        if (bookingDetails != null && !bookingDetails.isEmpty())
             return bookingDetails.get(0);
         return null;
     }
