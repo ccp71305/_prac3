@@ -28,7 +28,7 @@
         <booking-model-s3-repo-url>s3://inttra-deployment/Booking/repo</booking-model-s3-repo-url>
         <jackson.afterburner.version>2.18.1</jackson.afterburner.version>
         <jackson.dataformat.xml.version>2.18.1</jackson.dataformat.xml.version>
-        <mercury.commons.version>1.0.22-SNAPSHOT</mercury.commons.version>
+        <mercury.commons.version>1.0.23-SNAPSHOT</mercury.commons.version>
         <maven.compiler.release>17</maven.compiler.release>
         <maven-shade-plugin.version>3.5.1</maven-shade-plugin.version>
         <junit5.version>5.12.2</junit5.version>
@@ -66,21 +66,21 @@
         <dependency>
             <groupId>com.inttra.mercury</groupId>
             <artifactId>cloud-sdk-api</artifactId>
-            <version>1.0.22-SNAPSHOT</version>
+            <version>${mercury.commons.version}</version>
         </dependency>
 
         <!-- Cloud SDK AWS Module -->
         <dependency>
             <groupId>com.inttra.mercury</groupId>
             <artifactId>cloud-sdk-aws</artifactId>
-            <version>1.0.22-SNAPSHOT</version>
+            <version>${mercury.commons.version}</version>
         </dependency>
 
         <!-- DynamoDB Integration Test Framework -->
         <dependency>
             <groupId>com.inttra.mercury</groupId>
             <artifactId>dynamo-integration-test</artifactId>
-            <version>1.0.22-SNAPSHOT</version>
+            <version>${mercury.commons.version}</version>
             <scope>test</scope>
         </dependency>
 
