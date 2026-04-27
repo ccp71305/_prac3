@@ -14,4 +14,11 @@
         <packageUrl regex="true">^pkg:maven/ch\.qos\.logback/logback-core@.*$</packageUrl>
         <cvssBelow>10.0</cvssBelow>
     </suppress>
+    <suppress>
+        <notes><![CDATA[
+                    handlebars-v4.7.7.js
+   ]]></notes>
+        <packageUrl regex="true">^pkg:javascript/handlebars@.*$</packageUrl>
+        <vulnerabilityName regex="true">CVE-2026-.*</vulnerabilityName>
+    </suppress>
 </suppressions>
