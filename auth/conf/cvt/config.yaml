@@ -148,6 +148,12 @@ environmentConfig:
   shippeoUrl: https://e2open.shippeo.com
   ratesUrl: https://www.cargosphere.co/ptrade/landing/landing-page.jsp?inttra=true
 
+externalMenuLinks:
+  # Dedicated menu-link configuration (decoupled from SAML consumer service endpoints).
+  # Keep menu navigation URLs here.
+  - serviceName: blume
+    serviceUrl: https://uat-apps.blumesolutions.com/cas/login?service=https%3A%2F%2Fuat-apps.blumesolutions.com%2Fblume-home&client_id=INTTRA
+
 accuityConfig:
   accuityURL: https://uat.compliance-link.com/ComplianceLinkWS/services/FilterService
   accuityClientId: ba724a8c-f5f3-44e8-a8b9-d22099cd4e8a
@@ -239,6 +245,22 @@ samlConfig:
               FULL_NAME: "name"
               COMPANY_ID: "company_code"
               COMPANY_NAME: "company_name"
+      - spEntityId: https://uat-apps.blumesolutions.com/cas/login?client_name=BLUME
+        customizations:
+          - customizationType: NameID
+            parameters:
+              - name: NameIdType
+                value: urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress
+          - customizationType: ExtendedAttributes
+            assertionAttributesKeyNameMapping:
+              FIRST_NAME: "firstName"
+              LAST_NAME: "lastName"
+              EMAIL: "emailAddress"
+              USER_ID: "userId"
+              SSO_ROLES: "roleNames"
+              GLOBAL_PARENT_COMPANY_ID: "organization"
+              LOGIN_ID: "loginID"
+              WT_ENTERPRISE_CODE: "enterpriseCode"           
               
   sp:
     entityId: https://api-test.inttra.com/saml/sp
