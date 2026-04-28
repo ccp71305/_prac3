@@ -28,36 +28,6 @@ securityResources:
   userInfoUri: https://api.inttra.com/auth/validate-user
   userPrincipalUri: https://api.inttra.com/auth/principal
 
-
-metrics:
-  frequency: 30 second                       # Default is 1 second.
-  reporters:
-    - type: datadog
-      host: https://app.datadoghq.com/api/  # Optional with UDP Transport
-      tags:
-        - shipping-instruction:prod            # Optional. Defaults to (empty)
-      includes:                             # Optional. Defaults to (all).
-        - jvm.memory.heap.max
-        - jvm.memory.heap.used
-        - jvm.memory.total.max
-        - jvm.memory.total.used
-        - jvm.threads.*
-        - io.dropwizard.jetty.MutableServletContextHandler.2xx-responses
-        - io.dropwizard.jetty.MutableServletContextHandler.4xx-responses
-        - io.dropwizard.jetty.MutableServletContextHandler.5xx-responses
-        - com.inttra.mercury.shippinginstruction.resources.SIResource
-        - com.inttra.mercury.shippinginstruction.resources.SIAcknowledgementResource
-      expansions:                           # Optional. Defaults to (all).
-        - COUNT
-        - P99
-      #metricNameFormatter:                  # Optional. Default is "default".
-      #dynamicTagsCallback:                  # Optional. Defaults to (none).
-      transport:
-        type: http
-        apiKey: 6e7a9baece7a210a6b377b816338620a
-        #connectTimeout: <duration>          # Optional. Default is 5 seconds
-        #socketTimeout: <duration>           # Optional. Default is 5 seconds
-
 jerseyClient:
   minThreads: 32
   maxThreads: 128
