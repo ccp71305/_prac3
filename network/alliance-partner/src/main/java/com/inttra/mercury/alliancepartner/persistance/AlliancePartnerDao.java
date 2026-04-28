@@ -60,6 +60,10 @@ public class AlliancePartnerDao {
         return alliancePartnerMapper.findAlliancePartnerByNetworkParticipantIdAndType(networkParticipantId, alliancePartnerType);
     }
 
+    public List<AlliancePartner> exportAlliancePartners(List<Integer> alliancePartnerIds) {
+        return alliancePartnerMapper.exportAlliancePartners(alliancePartnerIds);
+    }
+
     public List<Partnership> getPartnerships(Integer networkParticipantId) {
         return alliancePartnerMapper.getPartnerships(networkParticipantId);
     }

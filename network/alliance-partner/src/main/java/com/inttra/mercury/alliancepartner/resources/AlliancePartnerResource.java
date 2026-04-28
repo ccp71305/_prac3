@@ -3,6 +3,7 @@ package com.inttra.mercury.alliancepartner.resources;
 import org.apache.commons.lang3.StringUtils;
 
 import com.inttra.mercury.alliancepartner.model.AlliancePartner;
+import com.inttra.mercury.alliancepartner.model.AlliancePartnerExportRequest;
 import com.inttra.mercury.alliancepartner.model.AlliancePartnerType;
 import com.inttra.mercury.alliancepartner.model.Partnership;
 import com.inttra.mercury.alliancepartner.services.AlliancePartnerService;
@@ -22,17 +23,29 @@ import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
+import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.SecurityContext;
+import jakarta.ws.rs.core.StreamingOutput;
 
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
+
+import static com.inttra.mercury.user.utils.Constants.INTTRA_COMPANY_ID;
 
 @Singleton
 @Path("/alliance-partner")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 public class AlliancePartnerResource {
+
+    private static final String APPLICATION_EXCEL = "application/vnd.ms-excel";
+    private static final String ALLIANCE_PARTNER_EXPORT_FILE_NAME = "AlliancePartnerExport-";
+    private static final String ALLIANCE_PARTNER_EXPORT_FILE_EXTENSION = ".xlsx";
 
     private final AlliancePartnerService alliancePartnerService;
     private final MercuryCompanyService mercuryCompanyService;
@@ -53,6 +66,29 @@ public class AlliancePartnerResource {
             @PathParam("id") Integer id) {
         return alliancePartnerService.getAlliancePartner(id);
     }
+
+        @PUT
+        @Path("/export")
+        @Consumes(MediaType.APPLICATION_JSON)
+        @Produces({APPLICATION_EXCEL, MediaType.APPLICATION_JSON})
+        public Response exportAlliancePartnerData(@Context SecurityContext securityContext,
+            AlliancePartnerExportRequest exportRequest) {
+            InttraPrincipal principal = (InttraPrincipal) securityContext.getUserPrincipal();
+            if (!INTTRA_COMPANY_ID.equalsIgnoreCase(principal.getCompanyId().toString())) {
+                throw new WebApplicationException(Response.Status.FORBIDDEN);
+            }
+
+        StreamingOutput streamingOutput = alliancePartnerService.getAlliancePartnerDataToExport(
+            exportRequest != null ? exportRequest.getAlliancePartnerIds() : null);
+        String fileName = ALLIANCE_PARTNER_EXPORT_FILE_NAME
+            + LocalDateTime.now(ZoneOffset.UTC).format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"))
+            + ALLIANCE_PARTNER_EXPORT_FILE_EXTENSION;
+
+        return Response.ok(streamingOutput)
+            .header("Content-Type", APPLICATION_EXCEL)
+            .header("Content-Disposition", "attachment; filename=" + fileName)
+            .build();
+        }
 
     @GET
     @Path("/search")

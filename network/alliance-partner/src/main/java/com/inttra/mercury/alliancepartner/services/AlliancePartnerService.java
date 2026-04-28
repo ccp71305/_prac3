@@ -4,12 +4,14 @@ import com.inttra.mercury.alliancepartner.model.AlliancePartner;
 import com.inttra.mercury.alliancepartner.model.AlliancePartnerType;
 import com.inttra.mercury.alliancepartner.model.Partnership;
 import com.inttra.mercury.alliancepartner.persistance.AlliancePartnerDao;
+import com.inttra.mercury.alliancepartner.util.AlliancePartnerExportUtil;
 import com.inttra.mercury.audittrail.service.AuditTrailService;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.Response;
+import jakarta.ws.rs.core.StreamingOutput;
 
 import java.util.Date;
 import java.util.HashSet;
@@ -17,6 +19,11 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+
+import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+
+import java.io.IOException;
 
 import org.apache.commons.lang3.StringUtils;
 import org.mybatis.guice.transactional.Transactional;
@@ -253,6 +260,20 @@ public class AlliancePartnerService {
 
     public AlliancePartner findAlliancePartnerByNetworkParticipantIdAndType(Integer networkParticipantId, String alliancePartnerType) {
         return alliancePartnerDao.findAlliancePartnerByNetworkParticipantIdAndType(networkParticipantId, alliancePartnerType);
+    }
+
+    public StreamingOutput getAlliancePartnerDataToExport(List<Integer> alliancePartnerIds) {
+        return outputStream -> {
+            try (Workbook workbook = new XSSFWorkbook()) {
+                AlliancePartnerExportUtil.buildExportWorkbook(workbook,
+                        alliancePartnerDao.exportAlliancePartners(alliancePartnerIds));
+                workbook.write(outputStream);
+                outputStream.flush();
+            } catch (IOException exception) {
+                throw new WebApplicationException("Failed to generate alliance partner export file",
+                        Response.Status.BAD_REQUEST);
+            }
+        };
     }
 
     public List<Partnership> getPartnerships(Integer inttraCompanyId, Integer networkParticipantId) {

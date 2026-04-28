@@ -234,6 +234,29 @@ public interface AlliancePartnerMapper {
 
         @Select({
                         "<script>",
+                        "SELECT ap.id, np.name AS alliancePartnerName, ap.alliancePartnerType, ap.networkParticipantId, ap.createdBy, ap.createdOn, ap.updatedBy, ap.updatedOn",
+                        "FROM Network.AlliancePartner ap",
+                        "INNER JOIN Network.NetworkParticipant np ON np.Id = ap.networkParticipantId",
+                        "<if test='alliancePartnerIds != null and alliancePartnerIds.size() > 0'>",
+                        "WHERE ap.id IN",
+                        "<foreach collection='alliancePartnerIds' item='id' open='(' separator=',' close=')'>",
+                        "#{id}",
+                        "</foreach>",
+                        "</if>",
+                        "ORDER BY ap.id",
+                        "</script>"
+        })
+        @Results({
+                        @Result(column = "id", property = "id", id = true),
+                        @Result(property = "networkParticipant", column = "networkParticipantId",
+                                        one = @One(select = "getAlliancePartnerNetworkParticipant")),
+                        @Result(property = "associatedNetworkParticipants", column = "id", javaType = List.class,
+                                        many = @Many(select = "getassociatedNetworkParticipants"))
+        })
+        List<AlliancePartner> exportAlliancePartners(@Param("alliancePartnerIds") List<Integer> alliancePartnerIds);
+
+        @Select({
+                        "<script>",
                         "SELECT np.name AS partnerName, np.inttraCompanyId AS partnerCompanyId,",
                         "ap.alliancePartnerType AS partnerType, CONCAT(np.name,' (',np.inttraCompanyId,')',' (',ap.alliancePartnerType,')') AS displayName",
                         "FROM Network.AlliancePartner ap",
