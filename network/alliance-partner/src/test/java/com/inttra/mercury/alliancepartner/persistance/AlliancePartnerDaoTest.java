@@ -249,6 +249,22 @@ class AlliancePartnerDaoTest {
         verify(alliancePartnerMapper).exportAlliancePartners(Arrays.asList(5, 10, 15));
     }
 
+    @Test
+    void demapAllPartnersByAlliancePartnerId_delegatesAlliancePartnerIdToMapper() {
+        dao.demapAllPartnersByAlliancePartnerId(500);
+
+        verify(alliancePartnerMapper).demapAllPartnersByAlliancePartnerId(500);
+    }
+
+    @Test
+    void demapAllPartnersByAlliancePartnerId_deletesAllMappingsForAlliancePartner() {
+        Integer alliancePartnerId = 750;
+        
+        dao.demapAllPartnersByAlliancePartnerId(alliancePartnerId);
+
+        verify(alliancePartnerMapper).demapAllPartnersByAlliancePartnerId(750);
+    }
+
     private AlliancePartner invokeEditAlliancePartner(Integer alliancePartnerId, AlliancePartner alliancePartner,
             String updatedBy) {
         try {
