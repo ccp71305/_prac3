@@ -81,6 +81,17 @@ class AlliancePartnerDaoTest {
     }
 
     @Test
+    void exportAlliancePartners_returnsMapperResult() {
+        List<AlliancePartner> expected = Arrays.asList(new AlliancePartner());
+        when(alliancePartnerMapper.exportAlliancePartners(Arrays.asList(1, 2))).thenReturn(expected);
+
+        List<AlliancePartner> actual = dao.exportAlliancePartners(Arrays.asList(1, 2));
+
+        assertSame(expected, actual);
+        verify(alliancePartnerMapper).exportAlliancePartners(Arrays.asList(1, 2));
+    }
+
+    @Test
     void insertAlliancePartner_delegatesToMapperAndReturnsPayload() {
         AlliancePartner payload = new AlliancePartner();
 
@@ -200,6 +211,42 @@ class AlliancePartnerDaoTest {
             }
             throw new AssertionError("AlliancePartnerDao.mapPartners threw checked exception", cause);
         }
+    }
+
+    @Test
+    void exportAlliancePartners_withNullIdList_callsMapperWithNull() {
+        List<AlliancePartner> expected = Arrays.asList();
+        when(alliancePartnerMapper.exportAlliancePartners(null)).thenReturn(expected);
+
+        List<AlliancePartner> actual = dao.exportAlliancePartners(null);
+
+        assertSame(expected, actual);
+        verify(alliancePartnerMapper).exportAlliancePartners(null);
+    }
+
+    @Test
+    void exportAlliancePartners_withEmptyIdList_callsMapperWithEmpty() {
+        List<AlliancePartner> expected = Arrays.asList();
+        when(alliancePartnerMapper.exportAlliancePartners(Arrays.asList())).thenReturn(expected);
+
+        List<AlliancePartner> actual = dao.exportAlliancePartners(Arrays.asList());
+
+        assertSame(expected, actual);
+        verify(alliancePartnerMapper).exportAlliancePartners(Arrays.asList());
+    }
+
+    @Test
+    void exportAlliancePartners_withMultipleIds_callsMapperWithIds() {
+        AlliancePartner partner1 = new AlliancePartner();
+        AlliancePartner partner2 = new AlliancePartner();
+        List<AlliancePartner> expected = Arrays.asList(partner1, partner2);
+        when(alliancePartnerMapper.exportAlliancePartners(Arrays.asList(5, 10, 15))).thenReturn(expected);
+
+        List<AlliancePartner> actual = dao.exportAlliancePartners(Arrays.asList(5, 10, 15));
+
+        assertEquals(2, actual.size());
+        assertSame(expected, actual);
+        verify(alliancePartnerMapper).exportAlliancePartners(Arrays.asList(5, 10, 15));
     }
 
     private AlliancePartner invokeEditAlliancePartner(Integer alliancePartnerId, AlliancePartner alliancePartner,
