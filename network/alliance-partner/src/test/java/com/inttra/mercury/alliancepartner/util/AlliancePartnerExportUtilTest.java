@@ -2,6 +2,7 @@ package com.inttra.mercury.alliancepartner.util;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.util.Arrays;
 import java.util.List;
@@ -37,6 +38,7 @@ class AlliancePartnerExportUtilTest {
         assertEquals("partnerType*", headerRow.getCell(3).getStringCellValue());
         assertEquals("associatedCompanyId*", headerRow.getCell(4).getStringCellValue());
         assertEquals("associatedCompanyName", headerRow.getCell(5).getStringCellValue());
+        assertEquals("alliancePartnerId", headerRow.getCell(6).getStringCellValue());
     }
 
     @Test
@@ -61,6 +63,7 @@ class AlliancePartnerExportUtilTest {
         assertEquals("500123", partnerRow.getCell(1).getStringCellValue());
         assertEquals("Test Partner", partnerRow.getCell(2).getStringCellValue());
         assertEquals("Reseller", partnerRow.getCell(3).getStringCellValue());
+        assertEquals("1", partnerRow.getCell(6).getStringCellValue());
     }
 
     @Test
@@ -93,12 +96,14 @@ class AlliancePartnerExportUtilTest {
         assertEquals("AP-001", row2.getCell(0).getStringCellValue());
         assertEquals("600901", row2.getCell(4).getStringCellValue());
         assertEquals("Associated 1", row2.getCell(5).getStringCellValue());
+        assertNull(row2.getCell(6));
 
         Row row3 = sheet.getRow(3);
         assertNotNull(row3);
         assertEquals("AP-001", row3.getCell(0).getStringCellValue());
         assertEquals("600902", row3.getCell(4).getStringCellValue());
         assertEquals("Associated 2", row3.getCell(5).getStringCellValue());
+        assertNull(row3.getCell(6));
     }
 
     @Test
@@ -117,6 +122,7 @@ class AlliancePartnerExportUtilTest {
         Row partnerRow = sheet.getRow(1);
         assertNotNull(partnerRow);
         assertEquals("AP-001", partnerRow.getCell(0).getStringCellValue());
+        assertEquals("1", partnerRow.getCell(6).getStringCellValue());
     }
 
     @Test
@@ -138,6 +144,7 @@ class AlliancePartnerExportUtilTest {
         Row partnerRow = sheet.getRow(1);
         assertNotNull(partnerRow);
         assertEquals("AP-001", partnerRow.getCell(0).getStringCellValue());
+        assertEquals("1", partnerRow.getCell(6).getStringCellValue());
     }
 
     @Test
@@ -168,9 +175,11 @@ class AlliancePartnerExportUtilTest {
         Row row1 = sheet.getRow(1);
         assertEquals("AP-001", row1.getCell(0).getStringCellValue());
         assertEquals("500123", row1.getCell(1).getStringCellValue());
+        assertEquals("1", row1.getCell(6).getStringCellValue());
 
         Row row2 = sheet.getRow(2);
         assertEquals("AP-002", row2.getCell(0).getStringCellValue());
         assertEquals("500124", row2.getCell(1).getStringCellValue());
+        assertEquals("2", row2.getCell(6).getStringCellValue());
     }
 }

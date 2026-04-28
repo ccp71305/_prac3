@@ -25,7 +25,8 @@ public final class AlliancePartnerExportUtil {
                 "partnerName",
             "partnerType*",
             "associatedCompanyId*",
-                "associatedCompanyName");
+                "associatedCompanyName",
+                "alliancePartnerId");
 
         int partnerCounter = 1;
         for (AlliancePartner alliancePartner : alliancePartners) {
@@ -43,7 +44,8 @@ public final class AlliancePartnerExportUtil {
                     partnerName,
                     alliancePartner.getAlliancePartnerType(),
                     null,
-                    null);
+                    null,
+                    alliancePartner.getId() == null ? null : alliancePartner.getId().toString());
 
             List<NetworkParticipant> associatedNetworkParticipants = alliancePartner.getAssociatedNetworkParticipants();
             if (associatedNetworkParticipants == null) {
@@ -59,11 +61,12 @@ public final class AlliancePartnerExportUtil {
                         associatedNetworkParticipant.getInttraCompanyId() == null
                                 ? null
                                 : associatedNetworkParticipant.getInttraCompanyId().toString(),
-                        associatedNetworkParticipant.getName());
+                        associatedNetworkParticipant.getName(),
+                    null);
             }
         }
 
-        for (int i = 0; i <= 5; i++) {
+        for (int i = 0; i <= 6; i++) {
             sheet.autoSizeColumn(i);
         }
     }

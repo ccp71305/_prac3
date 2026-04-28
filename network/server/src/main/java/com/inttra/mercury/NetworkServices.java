@@ -15,8 +15,12 @@ import com.inttra.mercury.alias.service.LocationAliasService;
 import com.inttra.mercury.alias.service.ParticipantAliasInttraService;
 import com.inttra.mercury.alias.service.ParticipantAliasMercuryService;
 import com.inttra.mercury.alias.service.ParticipantAliasService;
+import com.inttra.mercury.alliancepartner.persistance.AlliancePartnerImportFileMapper;
 import com.inttra.mercury.alliancepartner.persistance.AlliancePartnerMapper;
+import com.inttra.mercury.alliancepartner.persistance.AlliancePartnerStagingDetailMapper;
+import com.inttra.mercury.alliancepartner.resources.AlliancePartnerImportResource;
 import com.inttra.mercury.alliancepartner.resources.AlliancePartnerResource;
+import com.inttra.mercury.alliancepartner.services.AlliancePartnerImportService;
 import com.inttra.mercury.alliancepartner.services.AlliancePartnerService;
 import com.inttra.mercury.audittrail.persistance.mapper.AuditTrailMapper;
 import com.inttra.mercury.audittrail.persistance.mapper.AuditTrailReadOnlyMapper;
@@ -267,6 +271,8 @@ public class NetworkServices {
                                 CarrierEBLProviderConnectionMapper.class,
                                 EBLProviderMapper.class, StatusMapper.class,ParticipantAddOnsMapper.class,CommercialEntityMapper.class,
                                 AlliancePartnerMapper.class,
+                                AlliancePartnerImportFileMapper.class,
+                                AlliancePartnerStagingDetailMapper.class,
                                 CommercialEntityImportFileMapper.class,
                                 CommercialEntityStagingDetailMapper.class);
 
@@ -347,7 +353,8 @@ public class NetworkServices {
                                 ParticipantAddOnsResource.class,
                                 CommercialEntityResource.class,
                                 AlliancePartnerResource.class,
-                                CommercialEntityImportResource.class));
+                                CommercialEntityImportResource.class,
+                                AlliancePartnerImportResource.class));
 
                 List<Task> taskList = new ArrayList<>(Arrays.asList(
                                 new CountryMasterDataUpload(),
@@ -378,7 +385,8 @@ public class NetworkServices {
                                 ParticipantAddOnsService.class,
                                 CommercialEntityService.class,
                                 AlliancePartnerService.class,
-                                CommercialEntityImportService.class);
+                                CommercialEntityImportService.class,
+                                AlliancePartnerImportService.class);
 
                 List<Class<?>> transactionalServiceForInttraDB = Arrays.asList(
                                 com.inttra.mercury.networkparticipant.service.provider.inttra.InttraCompanyService.class,
@@ -445,6 +453,7 @@ public class NetworkServices {
                                 .moduleGenerator((c, e) -> new ExternalServiceModule(c.getExternalService(), e))
                                 .moduleGenerator((c, e) -> new MonitoringModule(c, e))
                                 .moduleGenerator((c, e) -> new CommercialEntityModule(c, e))
+                                .moduleGenerator((c, e) -> new AlliancePartnerModule(c, e))
                                 .exceptionMappers(NetworkServiceExceptionMapper.getExceptionMappers())
                                 .postSetupHook(CarrierConnectionsModule::startConnectionNotificationServiceListener)
                                 .postSetupHook((c, e, i) -> ExcelModule

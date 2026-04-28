@@ -279,4 +279,10 @@ public interface AlliancePartnerMapper {
                         @Result(column = "displayName", property = "displayName")
         })
         List<Partnership> getPartnerships(@Param("networkParticipantId") Integer networkParticipantId);
+
+        @Delete({
+                        "DELETE FROM Network.AlliancePartnerMap",
+                        "WHERE alliancePartnerId = #{alliancePartnerId}"
+        })
+        void demapAllPartnersByAlliancePartnerId(@Param("alliancePartnerId") Integer alliancePartnerId);
 }

@@ -67,4 +67,8 @@ public class AlliancePartnerDao {
     public List<Partnership> getPartnerships(Integer networkParticipantId) {
         return alliancePartnerMapper.getPartnerships(networkParticipantId);
     }
+
+    public void demapAllPartnersByAlliancePartnerId(Integer alliancePartnerId) {
+        alliancePartnerMapper.demapAllPartnersByAlliancePartnerId(alliancePartnerId);
+    }
 }

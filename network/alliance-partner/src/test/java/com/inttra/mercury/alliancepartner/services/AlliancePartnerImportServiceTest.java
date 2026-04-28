@@ -121,10 +121,12 @@ class AlliancePartnerImportServiceTest {
         AlliancePartner existingPartner = new AlliancePartner();
         existingPartner.setId(200);
         existingPartner.setAlliancePartnerName("Existing Alliance Partner");
+        existingPartner.setAlliancePartnerType("Reseller");
 
         AlliancePartner previousPartner = new AlliancePartner();
         previousPartner.setId(200);
         previousPartner.setAlliancePartnerName("Existing Alliance Partner");
+        previousPartner.setAlliancePartnerType("Reseller");
 
         when(alliancePartnerDao.getAlliancePartner(200))
                 .thenReturn(previousPartner)
@@ -145,10 +147,12 @@ class AlliancePartnerImportServiceTest {
         AlliancePartner existingPartner = new AlliancePartner();
         existingPartner.setId(300);
         existingPartner.setAlliancePartnerName("Alliance Partner With Associations");
+        existingPartner.setAlliancePartnerType("Reseller");
         existingPartner.setAssociatedNetworkParticipants(participants);
 
         AlliancePartner previousPartner = new AlliancePartner();
         previousPartner.setId(300);
+        previousPartner.setAlliancePartnerType("Reseller");
 
         when(alliancePartnerDao.getAlliancePartner(300))
                 .thenReturn(previousPartner)
@@ -166,12 +170,15 @@ class AlliancePartnerImportServiceTest {
     void applyBulkImportAlliancePartner_recordsAuditTrailForUpdate() {
         AlliancePartner existingPartner = new AlliancePartner();
         existingPartner.setId(400);
+        existingPartner.setAlliancePartnerType("Reseller");
 
         AlliancePartner previousPartner = new AlliancePartner();
         previousPartner.setId(400);
+        previousPartner.setAlliancePartnerType("Reseller");
 
         AlliancePartner updatedPartner = new AlliancePartner();
         updatedPartner.setId(400);
+        updatedPartner.setAlliancePartnerType("Reseller");
 
         when(alliancePartnerDao.getAlliancePartner(400))
                 .thenReturn(previousPartner)
@@ -186,10 +193,12 @@ class AlliancePartnerImportServiceTest {
     void applyBulkImportAlliancePartner_doNotMapPartnerAssociationsWhenEmpty() {
         AlliancePartner existingPartner = new AlliancePartner();
         existingPartner.setId(500);
+        existingPartner.setAlliancePartnerType("Reseller");
         existingPartner.setAssociatedNetworkParticipants(new ArrayList<>());
 
         AlliancePartner previousPartner = new AlliancePartner();
         previousPartner.setId(500);
+        previousPartner.setAlliancePartnerType("Reseller");
 
         when(alliancePartnerDao.getAlliancePartner(500))
                 .thenReturn(previousPartner)
@@ -205,10 +214,106 @@ class AlliancePartnerImportServiceTest {
     void normalizeAndValidateForImport_doesNotThrowForValidPartner() {
         AlliancePartner partner = new AlliancePartner();
         partner.setAlliancePartnerName("Valid Partner");
+        partner.setAlliancePartnerType("Reseller");
         partner.setNetworkParticipant(new NetworkParticipant());
         partner.getNetworkParticipant().setInttraCompanyId(12345);
 
+        NetworkParticipant resolved = new NetworkParticipant();
+        resolved.setId(999);
+        resolved.setInttraCompanyId(12345);
+        resolved.setStatus("ACTIVE");
+        when(mercuryCompanyService.getNetworkParticipantByInttraCompanyId("12345")).thenReturn(resolved);
+
         // Should not throw
         importService.normalizeAndValidateForImport(partner);
+    }
+
+    @Test
+    void normalizeAndValidateForImport_throwsWhenPartnerIsNull() {
+        try {
+            importService.normalizeAndValidateForImport(null);
+            org.junit.jupiter.api.Assertions.fail("expected IllegalArgumentException");
+        } catch (IllegalArgumentException ex) {
+            assertEquals("Alliance Partner cannot be null", ex.getMessage());
+        }
+    }
+
+    @Test
+    void normalizeAndValidateForImport_throwsWhenPartnerInttraCompanyIdMissing() {
+        AlliancePartner partner = new AlliancePartner();
+        partner.setAlliancePartnerType("Reseller");
+        try {
+            importService.normalizeAndValidateForImport(partner);
+            org.junit.jupiter.api.Assertions.fail("expected IllegalArgumentException");
+        } catch (IllegalArgumentException ex) {
+            assertEquals("partnerInttraCompanyId is required", ex.getMessage());
+        }
+    }
+
+    @Test
+    void normalizeAndValidateForImport_throwsWhenPartnerTypeMissing() {
+        AlliancePartner partner = new AlliancePartner();
+        partner.setNetworkParticipant(new NetworkParticipant());
+        partner.getNetworkParticipant().setInttraCompanyId(12345);
+        try {
+            importService.normalizeAndValidateForImport(partner);
+            org.junit.jupiter.api.Assertions.fail("expected IllegalArgumentException");
+        } catch (IllegalArgumentException ex) {
+            assertEquals("partnerType is required", ex.getMessage());
+        }
+    }
+
+    @Test
+    void normalizeAndValidateForImport_throwsWhenPartnerTypeInvalid() {
+        AlliancePartner partner = new AlliancePartner();
+        partner.setAlliancePartnerType("BogusType");
+        partner.setNetworkParticipant(new NetworkParticipant());
+        partner.getNetworkParticipant().setInttraCompanyId(12345);
+        try {
+            importService.normalizeAndValidateForImport(partner);
+            org.junit.jupiter.api.Assertions.fail("expected IllegalArgumentException");
+        } catch (IllegalArgumentException ex) {
+            org.junit.jupiter.api.Assertions.assertTrue(ex.getMessage().contains("Invalid partnerType"));
+        }
+    }
+
+    @Test
+    void normalizeAndValidateForImport_throwsWhenCompanyNotFound() {
+        AlliancePartner partner = new AlliancePartner();
+        partner.setAlliancePartnerType("Reseller");
+        partner.setNetworkParticipant(new NetworkParticipant());
+        partner.getNetworkParticipant().setInttraCompanyId(99999);
+        when(mercuryCompanyService.getNetworkParticipantByInttraCompanyId("99999")).thenReturn(null);
+        try {
+            importService.normalizeAndValidateForImport(partner);
+            org.junit.jupiter.api.Assertions.fail("expected IllegalArgumentException");
+        } catch (IllegalArgumentException ex) {
+            org.junit.jupiter.api.Assertions.assertTrue(ex.getMessage().contains("Invalid partnerInttraCompanyId"));
+        }
+    }
+
+    @Test
+    void normalizeAndValidateForImport_throwsWhenCompanyInactive() {
+        AlliancePartner partner = new AlliancePartner();
+        partner.setAlliancePartnerType("Reseller");
+        partner.setNetworkParticipant(new NetworkParticipant());
+        partner.getNetworkParticipant().setInttraCompanyId(123);
+        NetworkParticipant resolved = new NetworkParticipant();
+        resolved.setId(123);
+        resolved.setInttraCompanyId(123);
+        resolved.setStatus("INACTIVE");
+        when(mercuryCompanyService.getNetworkParticipantByInttraCompanyId("123")).thenReturn(resolved);
+        try {
+            importService.normalizeAndValidateForImport(partner);
+            org.junit.jupiter.api.Assertions.fail("expected IllegalArgumentException");
+        } catch (IllegalArgumentException ex) {
+            org.junit.jupiter.api.Assertions.assertTrue(ex.getMessage().contains("not active"));
+        }
+    }
+
+    @Test
+    void getImportFilesTotalCount_delegatesToDao() {
+        when(importFileDao.getImportFilesTotalCount(AlliancePartnerEntityType.AlliancePartner)).thenReturn(42);
+        assertEquals(42, importService.getImportFilesTotalCount());
     }
 }
