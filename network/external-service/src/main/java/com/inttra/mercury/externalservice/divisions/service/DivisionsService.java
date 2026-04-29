@@ -105,15 +105,17 @@ public class DivisionsService {
      */
     private void validatePrimaryCompanyBelongsToGlobalParent(NetworkParticipant primaryNetworkParticipant,
                                                              int globalParentCompanyId) {
-        if (Objects.equals(primaryNetworkParticipant.getInttraCompanyId(), globalParentCompanyId)) {
-            return;
-        }
-
+        
         Integer globalNetworkParticipantId = networkParticipantReadService
                 .getNetworkParticipantByInttraCompanyIdOrThrow(globalParentCompanyId)
                 .getId();
 
-        if (!Objects.equals(primaryNetworkParticipant.getGlobalParentId(), globalNetworkParticipantId)) {
+        // If the primary company does not have a global parent, its own id is considered as global parent id.
+        Integer primaryCompanyGlobalParentId = primaryNetworkParticipant.getGlobalParentId() != null
+                ? primaryNetworkParticipant.getGlobalParentId()
+                : primaryNetworkParticipant.getId();
+
+        if (!Objects.equals(primaryCompanyGlobalParentId, globalNetworkParticipantId)) {
             log.warn("Primary company {} does not belong to global parent {} (resolved global NP id={})",
                     primaryNetworkParticipant.getInttraCompanyId(),
                     globalParentCompanyId,

@@ -578,6 +578,30 @@ public class SamlServiceTest {
         verify(rule2).evaluate(any());
     }
 
+    @Test
+    public void testProcessLogout_WhenSingleLogoutServiceMissing_DoesNotFail() throws Exception {
+        // Arrange
+        TestSamlService spySamlService = spy(samlService);
+        SAMLMessageContext requestMessageContext = mock(SAMLMessageContext.class);
+        String authToken = "logout-token";
+        String issuerEntityId = "issuer-entity";
+
+        when(requestMessageContext.getInboundSAMLMessage()).thenReturn(logoutRequest);
+        when(logoutRequest.getIssuer()).thenReturn(issuer);
+        when(issuer.getValue()).thenReturn(issuerEntityId);
+        when(request.getHeader("Authorization")).thenReturn(authToken);
+        doReturn(requestMessageContext).when(spySamlService).extractSAMLMessageContext(request, response);
+        doNothing().when(spySamlService).validateSAMLMessage(logoutRequest);
+        doReturn(null).when(spySamlService).getFirstEndPoint(issuerEntityId, SingleLogoutService.DEFAULT_ELEMENT_NAME);
+
+        // Act
+        spySamlService.processLogout(request, response);
+
+        // Assert
+        verify(tokenService).invalidateToken(authToken);
+        verify(spySamlService, never()).buildAndSendSamlOutboundMessage(any(), eq(response), any(), anyString());
+    }
+
     // Test concrete implementation of abstract SamlService
     private static class TestSamlService extends SamlService {
 

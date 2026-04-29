@@ -68,6 +68,7 @@ public class AuthHelper {
         tokeCookieBuilder.append(String.format(COOKIE_KEY_VALUE_FORMAT, COOKIE_KEY_MAX_AGE, COOKIE_EXPIRY_IN_SECONDS));
         tokeCookieBuilder.append(String.format(COOKIE_KEY_VALUE_FORMAT, COOKIE_KEY_DOMAIN, domain));
         tokeCookieBuilder.append(String.format(COOKIE_KEY_VALUE_FORMAT, COOKIE_KEY_PATH, COOKIE_PATH));
+        tokeCookieBuilder.append(String.format(COOKIE_KEY_ONLY_FORMAT, COOKIE_KEY_HTTP_ONLY));
         tokeCookieBuilder.append(String.format(COOKIE_KEY_ONLY_FORMAT, COOKIE_KEY_SECURE));
         return tokeCookieBuilder.toString();
     }
