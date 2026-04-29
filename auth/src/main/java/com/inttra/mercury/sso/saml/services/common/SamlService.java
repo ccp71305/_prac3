@@ -176,7 +176,8 @@ public abstract class SamlService extends CredentialService {
 
         SingleLogoutService singleLogoutService = getFirstEndPoint(issuerEntityId, SingleLogoutService.DEFAULT_ELEMENT_NAME);
         if(singleLogoutService == null) {
-            throw new MetadataProviderException("No SingleLogoutService endpoint defined for Issuer: " + issuerEntityId);
+            log.warn("No SingleLogoutService endpoint defined for issuerEntityId={}; skipping logout response", issuerEntityId);
+            return;
         }
 
         LogoutResponse logoutResponse = buildLogOutResponse(logoutRequest.getID(), singleLogoutService.getLocation());
