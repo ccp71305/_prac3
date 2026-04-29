@@ -251,7 +251,7 @@ class DivisionsServiceTest {
     }
 
     @Test
-    void testGetDivisions_primaryInttraCompanyIdEqualsGlobalParentCompanyId_skipsFurtherValidation() {
+        void testGetDivisions_primaryInttraCompanyIdEqualsGlobalParentCompanyId_validatesAgainstResolvedGlobalParent() {
         NetworkParticipant primaryNetworkParticipant = NetworkParticipant.builder()
                 .id(200)
                 .inttraCompanyId(1234)
@@ -272,7 +272,7 @@ class DivisionsServiceTest {
         assertEquals(2, divisions.size());
         assertContainsDivision(divisions, 1234, "Primary");
         assertContainsDivision(divisions, 5678, "Child A");
-        verify(networkParticipantReadService, times(1)).getNetworkParticipantByInttraCompanyIdOrThrow(1234);
+                verify(networkParticipantReadService, times(2)).getNetworkParticipantByInttraCompanyIdOrThrow(1234);
     }
 
     @Test
