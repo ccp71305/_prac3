@@ -94,7 +94,6 @@ public class OceanschedulesModule  extends AbstractModule {
                 });
 
         Multibinder<PortPairRequestBuilder> requestBuilderBinder = Multibinder.newSetBinder(binder(), PortPairRequestBuilder.class);
-        requestBuilderBinder.addBinding().to(MaerskPortPairBuilder.class);
         requestBuilderBinder.addBinding().to(MscPortpairBuilder.class);
         requestBuilderBinder.addBinding().to(CmaPortpairBuilder.class);
         requestBuilderBinder.addBinding().to(ZimPortpairBuilder.class);
