@@ -88,5 +88,6 @@
   "tx-tracking/": "tx-tracking",
   "bill-of-lading/": "bill-of-lading",
   "webbl/": "webbl",
-  "booking-bridge/": "booking-bridge"
+  "booking-bridge/": "booking-bridge",
+  "self-service-reports/selfservicereportsengine/": "self-service-reports/selfservicereportsengine"
 }
