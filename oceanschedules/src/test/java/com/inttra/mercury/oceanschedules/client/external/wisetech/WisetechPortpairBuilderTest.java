@@ -53,7 +53,7 @@ public class WisetechPortpairBuilderTest {
         List<String> scacs = builder.getScacs();
 
         assertNotNull(scacs);
-        assertEquals(14, scacs.size());
+        assertEquals(15, scacs.size());
         assertTrue(scacs.contains("OOLU"));
         assertTrue(scacs.contains("ECUW"));
         assertTrue(scacs.contains("WAIC"));
@@ -68,6 +68,46 @@ public class WisetechPortpairBuilderTest {
         assertTrue(scacs.contains("SLSD"));
         assertTrue(scacs.contains("SMLU"));
         assertTrue(scacs.contains("SBLF"));
+        assertTrue(scacs.contains("MAEU"));
+    }
+
+    @Test
+    public void testGetScacs_ContainsMigratedMaeu() {
+        List<String> scacs = builder.getScacs();
+
+        assertNotNull(scacs);
+        assertTrue(scacs.contains("MAEU"),
+                "MAEU should be included as a supported carrier SCAC after migration from Maersk to WiseTech collector");
+    }
+
+    @Test
+    public void testBuildRequestFromPortPair_ForMaeu() {
+        PortPair portPair = new PortPair();
+        portPair.setScac("MAEU");
+        portPair.setLoadPortUnCode("AEAUH");
+        portPair.setDestinationPortUnCode("AEJEA");
+
+        Map<String, Object> result = builder.buildRequestFromPortPair(portPair);
+
+        assertNotNull(result);
+        assertEquals("AEAUH", result.get("LoadPort"));
+        assertEquals("AEJEA", result.get("DischargePort"));
+        assertEquals(2, result.size(),
+                "MAEU port pair payload must contain only LoadPort and DischargePort in WiseTech format");
+    }
+
+    @Test
+    public void testBuildJsonRequestFromPortPair_ForMaeu_ProducesWiseTechFormat() {
+        PortPair portPair = new PortPair();
+        portPair.setScac("MAEU");
+        portPair.setLoadPortUnCode("ADALV");
+        portPair.setDestinationPortUnCode("USLAX");
+
+        String result = builder.buildJsonRequestFromPortPair(portPair);
+
+        assertNotNull(result);
+        assertTrue(result.contains("\"LoadPort\":\"ADALV\""));
+        assertTrue(result.contains("\"DischargePort\":\"USLAX\""));
     }
 
     @Test
