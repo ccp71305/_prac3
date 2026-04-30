@@ -42,8 +42,9 @@
     "watermill-publisher/watermill-commons",
     "tx-tracking",
     "bill-of-lading",
-    "booking-bridge"
-
+    "booking-bridge",
+    "self-service-reports/selfservicereportsengine"
+    
   ], 
   "db-migration": [
     "libs/integration-test-commons"
@@ -101,7 +102,8 @@
     "booking",
     "network/user",
     "registration",
-    "tx-tracking"
+    "tx-tracking",
+    "self-service-reports/selfservicereportsengine"
   ], 
   "libs/embedded-mysql": [
     "libs/integration-test-commons", 
