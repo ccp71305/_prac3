@@ -198,7 +198,7 @@ geographyManagementConfig:
   bucketName: inttra2-test-network-geomaster
 
 entityPartnerManagementConfig:
-  bucketName: inttra2-test-network-entity-partner 
+  bucketName: inttra2-cv-network-entity-partner 
 
 
 uiServiceConfig:
