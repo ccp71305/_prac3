@@ -29,13 +29,13 @@ public class Audit {
 
     private String createdByChannel;
 
-    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSSXXX", timezone = "UTC")
+    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSSZ", timezone = "UTC")
     @JsonDeserialize(using = OffsetDateTimeTypeConverter.class)
     private OffsetDateTime createdDateUtc;
 
     private String lastModifiedBy;
     
-    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSSXXX", timezone = "UTC")
+    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSSZ", timezone = "UTC")
     @JsonDeserialize(using = OffsetDateTimeTypeConverter.class)
     private OffsetDateTime lastModifiedDateUtc;
 
