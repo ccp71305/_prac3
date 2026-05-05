@@ -14,6 +14,7 @@ import static org.mockito.Mockito.mockingDetails;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import java.io.ByteArrayOutputStream;
 import java.util.Arrays;
 import java.util.List;
 
@@ -72,6 +73,24 @@ class AlliancePartnerServiceTest {
 
         assertSame(expected, actual);
         verify(alliancePartnerDao).getAlliancePartner(200);
+    }
+
+    @Test
+    void getAlliancePartnerDataToExport_returnsWorkbookStream() throws Exception {
+        AlliancePartner exportPartner = new AlliancePartner();
+        exportPartner.setId(10);
+        exportPartner.setAlliancePartnerType(AlliancePartnerType.RESELLER.getValue());
+        NetworkParticipant networkParticipant = new NetworkParticipant();
+        networkParticipant.setInttraCompanyId(500123);
+        networkParticipant.setName("Oceanic Logistics");
+        exportPartner.setNetworkParticipant(networkParticipant);
+        when(alliancePartnerDao.exportAlliancePartners(Arrays.asList(10))).thenReturn(Arrays.asList(exportPartner));
+
+        ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+        service.getAlliancePartnerDataToExport(Arrays.asList(10)).write(outputStream);
+
+        assertTrue(outputStream.size() > 0);
+        verify(alliancePartnerDao).exportAlliancePartners(Arrays.asList(10));
     }
 
     @Test
@@ -857,6 +876,47 @@ class AlliancePartnerServiceTest {
                 .filter(invocation -> invocation.getMethod().getName().equals(methodName))
                 .findFirst()
                 .orElse(null);
+    }
+
+    @Test
+    void getAlliancePartnerDataToExport_withNullIdList_callsDaoWithNull() throws Exception {
+        AlliancePartner exportPartner = new AlliancePartner();
+        exportPartner.setId(10);
+        when(alliancePartnerDao.exportAlliancePartners(null)).thenReturn(Arrays.asList(exportPartner));
+
+        ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+        service.getAlliancePartnerDataToExport(null).write(outputStream);
+
+        assertTrue(outputStream.size() > 0);
+        verify(alliancePartnerDao).exportAlliancePartners(null);
+    }
+
+    @Test
+    void getAlliancePartnerDataToExport_withEmptyIdList_callsDaoWithEmpty() throws Exception {
+        AlliancePartner exportPartner = new AlliancePartner();
+        exportPartner.setId(10);
+        when(alliancePartnerDao.exportAlliancePartners(Arrays.asList())).thenReturn(Arrays.asList(exportPartner));
+
+        ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+        service.getAlliancePartnerDataToExport(Arrays.asList()).write(outputStream);
+
+        assertTrue(outputStream.size() > 0);
+        verify(alliancePartnerDao).exportAlliancePartners(Arrays.asList());
+    }
+
+    @Test
+    void getAlliancePartnerDataToExport_withMultipleIds_callsDaoWithIds() throws Exception {
+        AlliancePartner exportPartner1 = new AlliancePartner();
+        exportPartner1.setId(10);
+        AlliancePartner exportPartner2 = new AlliancePartner();
+        exportPartner2.setId(11);
+        when(alliancePartnerDao.exportAlliancePartners(Arrays.asList(10, 11))).thenReturn(Arrays.asList(exportPartner1, exportPartner2));
+
+        ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+        service.getAlliancePartnerDataToExport(Arrays.asList(10, 11)).write(outputStream);
+
+        assertTrue(outputStream.size() > 0);
+        verify(alliancePartnerDao).exportAlliancePartners(Arrays.asList(10, 11));
     }
 
     private AlliancePartner mapPartnersPayload() {

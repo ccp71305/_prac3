@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -22,6 +23,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.inttra.mercury.alliancepartner.model.AlliancePartner;
+import com.inttra.mercury.alliancepartner.model.AlliancePartnerExportRequest;
 import com.inttra.mercury.alliancepartner.model.AlliancePartnerType;
 import com.inttra.mercury.alliancepartner.model.Partnership;
 import com.inttra.mercury.alliancepartner.services.AlliancePartnerService;
@@ -29,8 +31,12 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.service.provider.mercury.MercuryCompanyService;
 
+import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.SecurityContext;
+import jakarta.ws.rs.core.StreamingOutput;
 import org.mockito.invocation.Invocation;
+
+import static com.inttra.mercury.user.utils.Constants.INTTRA_COMPANY_ID;
 
 @ExtendWith(MockitoExtension.class)
 class AlliancePartnerResourceTest {
@@ -69,6 +75,34 @@ class AlliancePartnerResourceTest {
 
         assertSame(expected, actual);
         verify(alliancePartnerService).getAlliancePartner(10);
+    }
+
+    @Test
+    void exportAlliancePartnerData_returnsExcelAttachmentResponse() {
+        AlliancePartnerExportRequest request = new AlliancePartnerExportRequest(Arrays.asList(11, 22));
+        StreamingOutput streamingOutput = outputStream -> {
+        };
+        when(securityContext.getUserPrincipal()).thenReturn(inttraPrincipal);
+        when(inttraPrincipal.getCompanyId()).thenReturn(Integer.valueOf(INTTRA_COMPANY_ID));
+        when(alliancePartnerService.getAlliancePartnerDataToExport(Arrays.asList(11, 22))).thenReturn(streamingOutput);
+
+        Response response = resource.exportAlliancePartnerData(securityContext, request);
+
+        assertSame(streamingOutput, response.getEntity());
+        assertEquals("application/vnd.ms-excel", response.getHeaderString("Content-Type"));
+        assertNotNull(response.getHeaderString("Content-Disposition"));
+        verify(alliancePartnerService).getAlliancePartnerDataToExport(Arrays.asList(11, 22));
+    }
+
+    @Test
+    void exportAlliancePartnerData_throwsForbiddenForNonInttraCompany() {
+        AlliancePartnerExportRequest request = new AlliancePartnerExportRequest(Arrays.asList(11, 22));
+        when(securityContext.getUserPrincipal()).thenReturn(inttraPrincipal);
+        when(inttraPrincipal.getCompanyId()).thenReturn(999999);
+
+        assertThrows(jakarta.ws.rs.WebApplicationException.class,
+                () -> resource.exportAlliancePartnerData(securityContext, request));
+        verify(alliancePartnerService, never()).getAlliancePartnerDataToExport(Arrays.asList(11, 22));
     }
 
     @Test
@@ -437,6 +471,51 @@ class AlliancePartnerResourceTest {
         participant.setId(id);
         participant.setStatus("Active");
         return participant;
+    }
+
+    @Test
+    void exportAlliancePartnerData_withNullRequest_delegatesToService() {
+        StreamingOutput streamingOutput = out -> out.write("test".getBytes());
+        when(securityContext.getUserPrincipal()).thenReturn(inttraPrincipal);
+        when(inttraPrincipal.getCompanyId()).thenReturn(Integer.valueOf(INTTRA_COMPANY_ID));
+        when(alliancePartnerService.getAlliancePartnerDataToExport(null)).thenReturn(streamingOutput);
+
+        Response response = resource.exportAlliancePartnerData(securityContext, null);
+
+        assertSame(streamingOutput, response.getEntity());
+        assertEquals("application/vnd.ms-excel", response.getHeaderString("Content-Type"));
+        verify(alliancePartnerService).getAlliancePartnerDataToExport(null);
+    }
+
+    @Test
+    void exportAlliancePartnerData_withEmptyIdList_delegatesToService() {
+        AlliancePartnerExportRequest request = new AlliancePartnerExportRequest(Arrays.asList());
+        StreamingOutput streamingOutput = out -> out.write("test".getBytes());
+        when(securityContext.getUserPrincipal()).thenReturn(inttraPrincipal);
+        when(inttraPrincipal.getCompanyId()).thenReturn(Integer.valueOf(INTTRA_COMPANY_ID));
+        when(alliancePartnerService.getAlliancePartnerDataToExport(Arrays.asList())).thenReturn(streamingOutput);
+
+        Response response = resource.exportAlliancePartnerData(securityContext, request);
+
+        assertSame(streamingOutput, response.getEntity());
+        verify(alliancePartnerService).getAlliancePartnerDataToExport(Arrays.asList());
+    }
+
+    @Test
+    void exportAlliancePartnerData_returnsCdHeaderWithTimestamp() {
+        AlliancePartnerExportRequest request = new AlliancePartnerExportRequest(Arrays.asList(11));
+        StreamingOutput streamingOutput = out -> out.write("test".getBytes());
+        when(securityContext.getUserPrincipal()).thenReturn(inttraPrincipal);
+        when(inttraPrincipal.getCompanyId()).thenReturn(Integer.valueOf(INTTRA_COMPANY_ID));
+        when(alliancePartnerService.getAlliancePartnerDataToExport(Arrays.asList(11))).thenReturn(streamingOutput);
+
+        Response response = resource.exportAlliancePartnerData(securityContext, request);
+
+        String contentDisposition = response.getHeaderString("Content-Disposition");
+        assertNotNull(contentDisposition);
+        assertTrue(contentDisposition.contains("attachment"));
+        assertTrue(contentDisposition.contains("AlliancePartnerExport"));
+        assertTrue(contentDisposition.contains(".xlsx"));
     }
 
     private AlliancePartner mapPartnersPayload() {
