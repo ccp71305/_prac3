@@ -198,7 +198,7 @@ geographyManagementConfig:
   bucketName: inttra2-prod-network-geomaster
 
 entityPartnerManagementConfig:
-  bucketName: inttra2-prod-network-entity-partner 
+  bucketName: inttra2-pr-network-entity-partner 
 
 uiServiceConfig:
   rumSecretKey: ${awsps:/inttra2/prod/mercuryservices/rumconfig/secretkey}
