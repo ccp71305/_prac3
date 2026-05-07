@@ -181,7 +181,7 @@ class AuditAttributeConverterTest {
         }
 
         @Test
-        @DisplayName("should serialize OffsetDateTime with ISO offset format for backward compatibility")
+        @DisplayName("should serialize OffsetDateTime with ISO_DATE_TIME format (Z suffix) for DynamoDB storage")
         void timestampSerializationFormat() {
             OffsetDateTime date = OffsetDateTime.of(2020, 11, 30, 4, 23, 30, 153000000, ZoneOffset.UTC);
             Audit audit = Audit.builder()
@@ -193,9 +193,9 @@ class AuditAttributeConverterTest {
 
             assertThat(av.hasM()).isTrue();
             String dateStr = av.m().get("createdDateUtc").s();
-            // Should use RFC 822 offset format (+0000) for UTC — matches production REST API and ETL expectations
+            // DynamoDB uses ISO_DATE_TIME format with Z suffix — matches production and visibility compatibility
             assertThat(dateStr).contains("T");
-            assertThat(dateStr).endsWith("+0000");
+            assertThat(dateStr).endsWith("Z");
         }
     }
 
@@ -301,12 +301,12 @@ class AuditAttributeConverterTest {
     }
 
     @Nested
-    @DisplayName("ETL compatibility — serialization format verification")
-    class EtlCompatibility {
+    @DisplayName("DynamoDB storage format — ISO_DATE_TIME with Z suffix for visibility compatibility")
+    class DynamoStorageFormat {
 
         @Test
-        @DisplayName("should serialize UTC createdDateUtc with +0000 offset (not Z) for Redshift ETL compatibility")
-        void createdDateUtcSerializesWithNumericOffset() {
+        @DisplayName("should serialize UTC createdDateUtc with Z suffix for DynamoDB storage")
+        void createdDateUtcSerializesWithZSuffix() {
             OffsetDateTime date = OffsetDateTime.of(2026, 5, 4, 6, 29, 32, 691000000, ZoneOffset.UTC);
             Audit audit = Audit.builder()
                     .createdBy("CU2100")
@@ -316,12 +316,12 @@ class AuditAttributeConverterTest {
             AttributeValue av = converter.transformFrom(audit);
 
             String dateStr = av.m().get("createdDateUtc").s();
-            assertThat(dateStr).isEqualTo("2026-05-04T06:29:32.691+0000");
+            assertThat(dateStr).isEqualTo("2026-05-04T06:29:32.691Z");
         }
 
         @Test
-        @DisplayName("should serialize UTC lastModifiedDateUtc with +0000 offset (not Z) for Redshift ETL compatibility")
-        void lastModifiedDateUtcSerializesWithNumericOffset() {
+        @DisplayName("should serialize UTC lastModifiedDateUtc with Z suffix for DynamoDB storage")
+        void lastModifiedDateUtcSerializesWithZSuffix() {
             OffsetDateTime date = OffsetDateTime.of(2026, 5, 5, 15, 19, 27, 210000000, ZoneOffset.UTC);
             Audit audit = Audit.builder()
                     .createdBy("testUser")
@@ -331,13 +331,13 @@ class AuditAttributeConverterTest {
             AttributeValue av = converter.transformFrom(audit);
 
             String dateStr = av.m().get("lastModifiedDateUtc").s();
-            assertThat(dateStr).isEqualTo("2026-05-05T15:19:27.210+0000");
+            assertThat(dateStr).isEqualTo("2026-05-05T15:19:27.21Z");
         }
 
         @Test
-        @DisplayName("should round-trip records originally written with Z suffix (from SSSXXX period)")
+        @DisplayName("should round-trip records originally written with Z suffix")
         void roundTripZSuffixRecords() {
-            // Simulate a record written between 2026-04-17 and the fix, stored with Z suffix
+            // Simulate a record written with Z suffix
             Map<String, AttributeValue> mapWithZSuffix = Map.of(
                 "createdBy", AttributeValue.builder().s("user").build(),
                 "createdDateUtc", AttributeValue.builder().s("2026-05-04T06:29:32.691Z").build()
@@ -348,10 +348,11 @@ class AuditAttributeConverterTest {
             Audit restored = converter.transformTo(av);
             assertThat(restored.getCreatedDateUtc()).isNotNull();
 
-            // Re-serialize — should now write +0000 format
+            // Re-serialize — should write Z format (ISO_DATE_TIME)
             AttributeValue rewritten = converter.transformFrom(restored);
             String dateStr = rewritten.m().get("createdDateUtc").s();
-            assertThat(dateStr).endsWith("+0000");
+            assertThat(dateStr).endsWith("Z");
+            assertThat(dateStr).isEqualTo("2026-05-04T06:29:32.691Z");
         }
 
         @Test
@@ -369,10 +370,10 @@ class AuditAttributeConverterTest {
             // Nanosecond precision is preserved in the OffsetDateTime object
             assertThat(restored.getCreatedDateUtc().getNano()).isEqualTo(210972723);
 
-            // Re-serialize — truncated to milliseconds with +0000 offset
+            // Re-serialize — preserves nanosecond precision with Z suffix
             AttributeValue rewritten = converter.transformFrom(restored);
             String dateStr = rewritten.m().get("createdDateUtc").s();
-            assertThat(dateStr).isEqualTo("2026-05-05T15:19:27.210+0000");
+            assertThat(dateStr).isEqualTo("2026-05-05T15:19:27.210972723Z");
         }
     }
 }

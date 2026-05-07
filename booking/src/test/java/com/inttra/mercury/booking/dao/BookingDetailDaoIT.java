@@ -4,7 +4,6 @@ import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Artifacts.Address;
-import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
@@ -17,6 +16,7 @@ import com.inttra.mercury.booking.networkservices.referencedata.model.ContainerT
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.outbound.model.MultiVersionAttributes;
 import com.inttra.mercury.booking.util.MetaData;
+import com.inttra.mercury.booking.networkservices.referencedata.model.PackageType;
 import com.inttra.mercury.cloudsdk.database.api.id.DefaultCompositeKey;
 import com.inttra.mercury.cloudsdk.database.config.DynamoRepositoryConfig;
 import com.inttra.mercury.cloudsdk.database.impl.EnhancedDynamoRepository;
@@ -26,6 +26,9 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
+import software.amazon.awssdk.services.dynamodb.model.GetItemRequest;
+import software.amazon.awssdk.services.dynamodb.model.GetItemResponse;
 import software.amazon.awssdk.services.dynamodb.model.GlobalSecondaryIndex;
 import software.amazon.awssdk.services.dynamodb.model.ScalarAttributeType;
 
@@ -930,6 +933,185 @@ class BookingDetailDaoIT extends BaseDynamoDbIT {
             assertThat(ea.getMultiVersionAttributes().getPartyMap().get("Carrier")).hasSize(1);
             assertThat(ea.getMultiVersionAttributes().getPartyMap().get("Carrier").get(0)
                     .getPartyINTTRACompanyId()).isEqualTo("800103");
+        }
+    }
+
+    /**
+     * End-to-end verification that every date field in a complete BookingDetail is
+     * stored in DynamoDB in the format expected by all consumers (visibility,
+     * watermill-publisher, booking outbound, transformer). Uses the raw DynamoDB
+     * Local client to inspect the stored item bytes — bypassing the SDK v2 read
+     * path so we are not asserting a self-consistent round-trip.
+     *
+     * <p>The format expectations are <strong>frozen against pre-AWS-upgrade
+     * production</strong>: any drift here means a regression that will surface
+     * either as a visibility crash (DynamoDB-side) or an ETL parse failure
+     * (REST-API-side, validated separately in
+     * {@link com.inttra.mercury.booking.dynamodb.converter.BookingDetailDateFormatCompatibilityTest}).
+     */
+    @Nested
+    @DisplayName("Raw DynamoDB Stored Date Format Verification")
+    class RawDynamoDbDateFormatTests {
+
+        private Map<String, AttributeValue> getRawItem(String bookingId, String sequenceNumber) {
+            GetItemResponse response = dynamoDbClient.getItem(GetItemRequest.builder()
+                    .tableName(TABLE_NAME)
+                    .key(Map.of(
+                            "bookingId", AttributeValue.builder().s(bookingId).build(),
+                            "sequenceNumber", AttributeValue.builder().s(sequenceNumber).build()))
+                    .build());
+            assertThat(response.hasItem()).isTrue();
+            return response.item();
+        }
+
+        @Test
+        @DisplayName("Audit dates stored with literal Z (visibility-compatible ISO_DATE_TIME)")
+        void auditDatesStoredWithZ() {
+            String bookingId = UUID.randomUUID().toString().replaceAll("\\-", "");
+            String seq = buildSequenceNumber(BookingState.REQUEST, "DATE-AUD-1");
+
+            Audit audit = Audit.builder()
+                    .createdBy("test-user")
+                    .createdById("CU2100")
+                    .createdDateUtc(OffsetDateTime.of(2026, 5, 5, 15, 19, 27, 210972723, ZoneOffset.UTC))
+                    .lastModifiedBy("test-user")
+                    .lastModifiedDateUtc(OffsetDateTime.of(2026, 5, 6, 12, 47, 47, 44_000_000, ZoneOffset.UTC))
+                    .build();
+            BookingDetail detail = buildBookingDetail(bookingId, seq);
+            detail.setAudit(audit);
+            dao.save(detail);
+
+            Map<String, AttributeValue> rawItem = getRawItem(bookingId, seq);
+            Map<String, AttributeValue> auditMap = rawItem.get("audit").m();
+
+            String created = auditMap.get("createdDateUtc").s();
+            String modified = auditMap.get("lastModifiedDateUtc").s();
+
+            // ISO_DATE_TIME preserves nanosecond precision and emits literal Z for UTC
+            assertThat(created).isEqualTo("2026-05-05T15:19:27.210972723Z");
+            assertThat(modified).isEqualTo("2026-05-06T12:47:47.044Z");
+            // Negative checks — these are the formats that would break visibility / break ETL respectively
+            assertThat(created).doesNotEndWith("+0000");
+            assertThat(created).doesNotContain(" ");
+        }
+
+        @Test
+        @DisplayName("MetaData.timestamp stored with ISO T-separator (NOT space-separator from @JsonFormat)")
+        void metaDataTimestampStoredWithTSeparator() {
+            String bookingId = UUID.randomUUID().toString().replaceAll("\\-", "");
+            String seq = buildSequenceNumber(BookingState.REQUEST, "DATE-META-1");
+
+            MetaData metaData = MetaData.builder()
+                    .messageId("MSG-001")
+                    .timestamp(LocalDateTime.of(2020, 4, 14, 10, 21, 53, 780_000_000))
+                    .build();
+            BookingDetail detail = buildBookingDetail(bookingId, seq);
+            detail.setMetaData(metaData);
+            dao.save(detail);
+
+            Map<String, AttributeValue> rawItem = getRawItem(bookingId, seq);
+            String storedTs = rawItem.get("metaData").m().get("timestamp").s();
+
+            assertThat(storedTs).contains("T").doesNotContain(" ");
+            assertThat(storedTs).startsWith("2020-04-14T10:21:53");
+        }
+
+        @Test
+        @DisplayName("ContainerType / PackageType.lastModifiedDateUtc stored with literal Z")
+        void enrichedAttributesDatesStoredWithLiteralZ() {
+            String bookingId = UUID.randomUUID().toString().replaceAll("\\-", "");
+            String seq = buildSequenceNumber(BookingState.REQUEST, "DATE-EA-1");
+
+            // 2018-02-27T16:59:38.000Z — matches actual production reference data
+            Date refDate = new Date(1519750778000L);
+            ContainerType containerType = ContainerType.builder()
+                    .id(93).typeCode("22B0").teu(1.0)
+                    .lastModifiedDateUtc(refDate).build();
+            PackageType packageType = PackageType.builder()
+                    .id(10).standardName("BOX")
+                    .lastModifiedDateUtc(refDate).build();
+            EnrichedAttributes enriched = EnrichedAttributes.builder()
+                    .containerTypeList(new ArrayList<>(List.of(containerType)))
+                    .packageTypeList(new ArrayList<>(List.of(packageType)))
+                    .transactionPartyList(new ArrayList<>())
+                    .transactionLocationInfoList(new ArrayList<>())
+                    .build();
+            BookingDetail detail = buildBookingDetail(bookingId, seq);
+            detail.setEnrichedAttributes(enriched);
+            dao.save(detail);
+
+            Map<String, AttributeValue> rawItem = getRawItem(bookingId, seq);
+            Map<String, AttributeValue> ea = rawItem.get("enrichedAttributes").m();
+
+            String containerDate = ea.get("containerTypeList").l().get(0).m().get("lastModifiedDateUtc").s();
+            String packageDate = ea.get("packageTypeList").l().get(0).m().get("lastModifiedDateUtc").s();
+
+            assertThat(containerDate).isEqualTo("2018-02-27T16:59:38.000Z");
+            assertThat(packageDate).isEqualTo("2018-02-27T16:59:38.000Z");
+        }
+
+        @Test
+        @DisplayName("complete BookingDetail with all date fields stored in production-compatible formats")
+        void completeBookingDetailDatesAllProductionFormat() {
+            String bookingId = UUID.randomUUID().toString().replaceAll("\\-", "");
+            String seq = buildSequenceNumber(BookingState.REQUEST, "DATE-FULL-1");
+
+            // Audit
+            Audit audit = Audit.builder()
+                    .createdBy("Shana Woolfork")
+                    .createdById("CU2100")
+                    .createdDateUtc(OffsetDateTime.of(2026, 5, 5, 15, 19, 27, 210972723, ZoneOffset.UTC))
+                    .lastModifiedBy("System")
+                    .lastModifiedDateUtc(OffsetDateTime.of(2026, 5, 6, 12, 47, 47, 44_000_000, ZoneOffset.UTC))
+                    .build();
+            // MetaData
+            MetaData metaData = MetaData.builder()
+                    .messageId("MSG-FULL-1")
+                    .timestamp(LocalDateTime.of(2020, 4, 14, 10, 21, 53, 780_000_000))
+                    .build();
+            // EnrichedAttributes with reference-data dates
+            Date refDate = new Date(1519750778000L);
+            ContainerType containerType = ContainerType.builder()
+                    .id(93).typeCode("22B0").teu(1.0)
+                    .lastModifiedDateUtc(refDate).build();
+            PackageType packageType = PackageType.builder()
+                    .id(10).standardName("BOX")
+                    .lastModifiedDateUtc(refDate).build();
+            EnrichedAttributes enriched = EnrichedAttributes.builder()
+                    .containerTypeList(new ArrayList<>(List.of(containerType)))
+                    .packageTypeList(new ArrayList<>(List.of(packageType)))
+                    .transactionPartyList(new ArrayList<>())
+                    .transactionLocationInfoList(new ArrayList<>())
+                    .build();
+
+            BookingDetail detail = buildBookingDetail(bookingId, seq);
+            detail.setAudit(audit);
+            detail.setMetaData(metaData);
+            detail.setEnrichedAttributes(enriched);
+            dao.save(detail);
+
+            Map<String, AttributeValue> rawItem = getRawItem(bookingId, seq);
+
+            // === Audit ===
+            Map<String, AttributeValue> auditMap = rawItem.get("audit").m();
+            assertThat(auditMap.get("createdDateUtc").s()).isEqualTo("2026-05-05T15:19:27.210972723Z");
+            assertThat(auditMap.get("lastModifiedDateUtc").s()).isEqualTo("2026-05-06T12:47:47.044Z");
+
+            // === MetaData ===
+            String tsStored = rawItem.get("metaData").m().get("timestamp").s();
+            assertThat(tsStored).contains("T").doesNotContain(" ");
+            assertThat(tsStored).startsWith("2020-04-14T10:21:53");
+
+            // === EnrichedAttributes ===
+            Map<String, AttributeValue> ea = rawItem.get("enrichedAttributes").m();
+            assertThat(ea.get("containerTypeList").l().get(0).m().get("lastModifiedDateUtc").s())
+                    .isEqualTo("2018-02-27T16:59:38.000Z");
+            assertThat(ea.get("packageTypeList").l().get(0).m().get("lastModifiedDateUtc").s())
+                    .isEqualTo("2018-02-27T16:59:38.000Z");
+
+            // === Negative checks — none of the visibility-breaking or ETL-breaking patterns ===
+            assertThat(auditMap.get("createdDateUtc").s()).doesNotEndWith("+0000");
+            assertThat(auditMap.get("lastModifiedDateUtc").s()).doesNotEndWith("+0000");
         }
     }
 }
