@@ -16,7 +16,6 @@ import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
 import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
 import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
-import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
@@ -43,7 +42,6 @@ import org.testng.Assert;
 import org.testng.annotations.Test;
 
 import java.time.LocalDateTime;
-import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -230,17 +228,6 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         // Normalize version for equality comparison.
         bookingResult.getBooking().getDetails().forEach(d -> {
             if (d.getVersion() == null) d.setVersion(1);
-        });
-        // DynamoDB stores audit timestamps via AuditAttributeConverter with @JsonFormat millisecond
-        // precision. Normalize in-memory nanosecond timestamps to millis before comparison.
-        bookingResult.getBooking().getDetails().forEach(d -> {
-            Audit a = d.getAudit();
-            if (a != null) {
-                if (a.getCreatedDateUtc() != null)
-                    a.setCreatedDateUtc(a.getCreatedDateUtc().truncatedTo(ChronoUnit.MILLIS));
-                if (a.getLastModifiedDateUtc() != null)
-                    a.setLastModifiedDateUtc(a.getLastModifiedDateUtc().truncatedTo(ChronoUnit.MILLIS));
-            }
         });
         Assert.assertEquals(booking,bookingResult.getBooking());
 
