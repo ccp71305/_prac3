@@ -65,9 +65,7 @@ public class OceanSchedulesCollectorModule extends AbstractModule {
 
         Multibinder<OceanSchedulesMapper> externalClientBinder = Multibinder.newSetBinder(binder(), OceanSchedulesMapper.class);
 
-        if ("maersk".equalsIgnoreCase(configuration.getExternalServiceDefinition().getName())) {
-            externalClientBinder.addBinding().to(MaerskClient.class);
-        } else if ("msc".equalsIgnoreCase(configuration.getExternalServiceDefinition().getName())) {
+        if ("msc".equalsIgnoreCase(configuration.getExternalServiceDefinition().getName())) {
             externalClientBinder.addBinding().to(MscClient.class);
         } else if ("cma".equalsIgnoreCase(configuration.getExternalServiceDefinition().getName())) {
             externalClientBinder.addBinding().to(CmaClient.class);
